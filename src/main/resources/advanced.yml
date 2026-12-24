@@ -98,6 +98,60 @@ camp:
 # 護衛｜Guards
 # ==============================================================
 
+# 收購單：每批貨抽一樣，寫法是「物品 數量 = 給幾顆綠寶石」
+# Buy orders: one is picked per visit. Write "item amount = emeralds"
+wanted:
+  times: 3                   # 同一批最多收幾次｜How many times per visit
+  items:
+    - 'PUFFERFISH 8 = 14'
+    - 'TROPICAL_FISH 8 = 12'
+    - 'COD 32 = 10'
+    - 'INK_SAC 24 = 10'
+    - 'GLOW_INK_SAC 12 = 14'
+    - 'NAUTILUS_SHELL 3 = 22'
+    - 'TURTLE_SCUTE 5 = 24'
+    - 'SEA_PICKLE 24 = 12'
+    - 'LILY_PAD 24 = 12'
+    - 'KELP 64 = 8'
+    - 'POISONOUS_POTATO 6 = 14'
+    - 'ROTTEN_FLESH 64 = 8'
+    - 'SPIDER_EYE 32 = 10'
+    - 'PHANTOM_MEMBRANE 8 = 20'
+    - 'RABBIT_FOOT 3 = 20'
+    - 'RABBIT_HIDE 16 = 14'
+    - 'ARMADILLO_SCUTE 8 = 14'
+    - 'FEATHER 48 = 10'
+    - 'EGG 16 = 8'
+    - 'HONEYCOMB 24 = 14'
+    - 'COBWEB 12 = 16'
+    - 'DEAD_BUSH 16 = 10'
+    - 'SNOWBALL 16 = 6'
+    - 'CACTUS 64 = 8'
+    - 'SWEET_BERRIES 48 = 10'
+    - 'GLOW_BERRIES 32 = 12'
+    - 'COOKIE 48 = 14'
+    - 'PUMPKIN_PIE 24 = 16'
+    - 'CAKE 1 = 8'
+    - 'GOLDEN_CARROT 16 = 18'
+    - 'CHORUS_FRUIT 32 = 14'
+    - 'BLUE_ORCHID 16 = 12'
+    - 'LILY_OF_THE_VALLEY 16 = 12'
+    - 'WITHER_ROSE 3 = 24'
+    - 'TORCHFLOWER 6 = 20'
+    - 'PITCHER_PLANT 4 = 20'
+    - 'MAGMA_CREAM 16 = 14'
+    - 'GHAST_TEAR 4 = 24'
+    - 'BREEZE_ROD 4 = 20'
+    - 'BLAZE_ROD 12 = 16'
+    - 'SLIME_BALL 32 = 12'
+    - 'POWDER_SNOW_BUCKET 1 = 6'
+    - 'AXOLOTL_BUCKET 1 = 16'
+    - 'PUFFERFISH_BUCKET 1 = 8'
+    - 'SPONGE 3 = 24'
+    - 'CLOCK 4 = 14'
+    - 'SPYGLASS 2 = 10'
+    - 'LEATHER 32 = 12'
+
 # 攻擊商團任何成員，所有護衛會一起反擊｜Hurting anyone in the caravan provokes every guard
 guards:
   melee: 3                   # 近戰人數｜Melee guards

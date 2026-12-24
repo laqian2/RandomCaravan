@@ -46,6 +46,9 @@ final class Caravan {
     Affix.Tier bestAffix;
     boolean dragonEgg, hasPet;
     Extras.Region region;
+    /** 這批貨高價收購的東西；沒有就是 null。 */
+    ItemStack wanted;
+    int reward;
 
     private final CaravanPlugin plugin;
     private final List<Home.Shelf> saved;
@@ -97,6 +100,7 @@ final class Caravan {
     private void spawnAll(Random rng) {
         ConfigurationSection c = plugin.getConfig();
         region = plugin.sells("specialties") ? plugin.extras.region(center) : null;
+        if (saved == null && c.getBoolean("buying", true)) chooseWanted(c, rng);
         int n = saved != null ? saved.size() : clamp(c.getInt("merchant-count", 4), 1, 5);
         boolean decorate = c.getBoolean("show-camp", true);
         List<String> types = new ArrayList<>();
@@ -247,6 +251,13 @@ final class Caravan {
         ConfigurationSection c = plugin.getConfig();
         List<MerchantRecipe> recipes = new ArrayList<>();
         Set<String> used = new HashSet<>();
+        if (leader && wanted != null) {
+            // 收購單：玩家交東西，商人給綠寶石。放第一格最顯眼
+            MerchantRecipe buy = new MerchantRecipe(new ItemStack(Material.EMERALD, reward), 0, Math.max(1, c.getInt("wanted.times", 3)), false, 0, 0f, true);
+            buy.addIngredient(wanted);
+            recipes.add(buy);
+            offered.add(new ItemFactory.Goods(new ItemStack(Material.EMERALD, reward), reward, null, 1, WANTED, null));
+        }
         if (leader) {
             int special = region == null || !plugin.sells("specialties") ? 0 : c.getInt("specialty.count", 4);
             for (int i = 0; i < special; i++) add(recipes, plugin.extras.specialty(region, used));
@@ -282,7 +293,10 @@ final class Caravan {
 
     private List<MerchantRecipe> restore(Home.Shelf s) {
         for (int i = 0; i < s.trades().size(); i++) {
-            goodsKeys.add(s.keys().get(i));
+            if (s.keys().get(i).equals(WANTED)) {
+                wanted = s.trades().get(i).getIngredients().get(0);
+                reward = s.trades().get(i).getResult().getAmount();
+            } else goodsKeys.add(s.keys().get(i));
             offered.add(new ItemFactory.Goods(s.trades().get(i).getResult(), 0, null, 1, s.keys().get(i), null));
         }
         return s.trades();
@@ -298,8 +312,28 @@ final class Caravan {
     /** 有人正在交易或打架，先別換貨。 */
     boolean busy() { return !hostile.isEmpty() || merchants.stream().anyMatch(WanderingTrader::isTrading); }
 
+    private static final String WANTED = "WANTED";
+
+    /** 從 advanced.yml 的 wanted.items 抽一樣：「物品 數量 = 綠寶石」。 */
+    private void chooseWanted(ConfigurationSection c, Random rng) {
+        List<String> lines = c.getStringList("wanted.items");
+        if (lines.isEmpty()) return;
+        String line = lines.get(rng.nextInt(lines.size()));
+        try {
+            String[] p = line.split("=");
+            String[] what = p[0].trim().split("\\s+");
+            Material m = Material.matchMaterial(what[0]);
+            if (m == null) throw new IllegalArgumentException("unknown item");
+            wanted = new ItemStack(m, Math.max(1, Math.min(m.getMaxStackSize(), Integer.parseInt(what[1]))));
+            reward = Math.max(1, Math.min(64, (int) Math.round(Double.parseDouble(p[1].trim()) * Math.max(0.1, plugin.level("price-level", 100)))));
+        } catch (RuntimeException e) {
+            plugin.getLogger().warning("Skipped a wanted.items line: " + line);
+        }
+    }
+
     private boolean add(List<MerchantRecipe> recipes, ItemFactory.Goods g) {
-        if (g == null) return false;
+        // 正在收購的東西這批不賣，不然買來轉手就賺
+        if (g == null || wanted != null && g.item().getType() == wanted.getType()) return false;
         recipes.add(recipe(g));
         return true;
     }
@@ -431,6 +465,12 @@ final class Caravan {
         if (last != null && now - last < plugin.getConfig().getLong("guards.hit-interval-ms", 450) * 1_000_000L) return false;
         lastHit.put(id, now);
         return true;
+    }
+
+    /** 商人在設定檔裡的名稱；商隊長回傳 null。 */
+    String merchantName(UUID id) {
+        for (int i = 0; i < merchants.size() && i < shelves.size(); i++) if (merchants.get(i).getUniqueId().equals(id)) return shelves.get(i).name();
+        return null;
     }
 
     Role role(UUID id) { return roles.get(id); }

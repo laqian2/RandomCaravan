@@ -134,6 +134,8 @@ final class CaravanListener implements Listener {
         } else if (plugin.active.isBanned(id)) {
             e.setCancelled(true);
             e.getPlayer().sendMessage("§c" + Lang.chat(e.getPlayer(), "banned"));
+        } else if (e.getHand() == org.bukkit.inventory.EquipmentSlot.HAND) {
+            plugin.gossip.maybe(e.getPlayer(), plugin.active.merchantName(e.getRightClicked().getUniqueId()), plugin.active.house);
         }
     }
 
@@ -150,6 +152,7 @@ final class CaravanListener implements Listener {
     public void onTrade(PlayerTradeEvent e) {
         if (role(e.getVillager()) == null) return;
         String key = plugin.active.keyOf(e.getTrade().getResult());
+        if (key.equals("WANTED")) return;
         plugin.active.sold(key);
         plugin.demand.bought(key);
     }

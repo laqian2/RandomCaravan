@@ -53,6 +53,14 @@ show-message: true
 # 帳篷、營火、貨車  Tents, campfire and wagon
 show-camp: true
 
+# 收購：每批貨高價收一樣東西，可以賣給他們賺綠寶石
+# Buying: each visit they pay well for one thing you can bring
+buying: true
+
+# 商人會講在線玩家的八卦，用的是遊戲統計，都是真的
+# Merchants gossip about players online. It comes from game statistics, so it is all true
+gossip: true
+
 # 要賣哪些東西  What they sell
 sell:
   # 福袋  Lucky bags

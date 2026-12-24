@@ -38,6 +38,7 @@ public final class CaravanPlugin extends JavaPlugin {
     final Demand demand = new Demand();
     final Updates updates = new Updates(this);
     final Home home = new Home(this);
+    final Gossip gossip = new Gossip(this, rng);
     ItemFactory items;
     Extras extras;
     Oddities oddities;
@@ -340,6 +341,7 @@ public final class CaravanPlugin extends JavaPlugin {
     }
 
     private void hints(Player p) {
+            if (active.wanted != null) say(p, "wanted", active.wanted.getType(), active.wanted.getAmount(), active.reward);
             if (getConfig().getBoolean("announce.hints", true)) {
                 if (active.region != null) p.sendMessage("§7" + Lang.chat(p, "specialty", "@region." + active.region.id()));
                 if (active.hasPet) p.sendMessage("§7" + Lang.chat(p, "pet"));
@@ -571,6 +573,7 @@ public final class CaravanPlugin extends JavaPlugin {
             else if (s instanceof Player p && p.getWorld().equals(active.center.getWorld())) {
                 say(s, "info", "@house." + active.house, where(p, active.center), minutes(active.secondsLeft));
             } else say(s, "info_far", "@house." + active.house, active.center.getWorld().getName(), minutes(active.secondsLeft));
+            if (active != null && active.wanted != null) say(s, "wanted", active.wanted.getType(), active.wanted.getAmount(), active.reward);
             if (args.length == 0) say(s, "hint");
             return true;
         }
@@ -710,7 +713,7 @@ public final class CaravanPlugin extends JavaPlugin {
                         say(s, "bad_value", number(LIMITS.get(path)[0]) + " ~ " + number(LIMITS.get(path)[1]));
                     } else if (change(s, path, v, now)) {
                         say(s, "changed", args[1], show(s, v));
-                        if (active != null && (path.startsWith("sell.") || List.of("merchant-count", "price-level", "show-camp", "stay-minutes").contains(path))) say(s, "next_time");
+                        if (active != null && (path.startsWith("sell.") || List.of("merchant-count", "price-level", "show-camp", "stay-minutes", "buying").contains(path))) say(s, "next_time");
                     }
                 }
             }
