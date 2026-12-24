@@ -1,5 +1,9 @@
 # 更新紀錄 Changelog
 
+## 2.10.0
+- 支援 Spigot：之前在 Spigot 上會出現 `NoClassDefFoundError: net/kyori/adventure` 而載入失敗
+- Spigot 上的小差別：商人名牌用設定檔的語言，不會依玩家語言切換；藏寶圖沒有地形預覽
+
 ## 2.9.1
 - 修正：詞條重錘和三叉戟賣得比普通的還便宜，現在從普通版的價格往上加（`affix.plus-plain-price`）
 - 特產不再賣按鈕、門、半磚這類零件（`themes.skip`）

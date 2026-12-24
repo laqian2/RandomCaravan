@@ -1,8 +1,5 @@
 package me.danny.caravan;
 
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
-import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
@@ -154,23 +151,14 @@ final class Oddities {
         MapCursor.Type icon = Registry.MAP_DECORATION_TYPE.get(key(p[1]));
         if (place == null || icon == null) throw new IllegalArgumentException("treasure-map.list: unknown structure or icon: " + p[0].trim() + ", " + p[1].trim());
         long start = System.currentTimeMillis();
-        ItemStack item = Bukkit.createExplorerMap(from.getWorld(), from, place, icon, Math.max(1, plugin.getConfig().getInt("treasure-map.radius", 100)), true);
+        ItemStack item = Server.IT.map(from, place, icon, p[1].trim().toLowerCase(Locale.ROOT), Math.max(1, plugin.getConfig().getInt("treasure-map.radius", 100)), p[3].trim(), "lang:map.lore");
         long took = System.currentTimeMillis() - start;
         if (took > 1000) plugin.getLogger().info("藏寶圖找了 " + took + " 毫秒。覺得卡就把 treasure-maps 關掉｜Finding a structure took " + took + " ms. Turn treasure-maps off if this bothers you");
         if (item == null) return null;
-        ItemMeta meta = item.getItemMeta();
-        meta.displayName(text(p[3].trim(), null));
-        meta.lore(List.of(text("lang:map.lore", NamedTextColor.GRAY)));
-        item.setItemMeta(meta);
         return goods("map", item, Double.parseDouble(p[2].trim()), 1);
     }
 
     private static NamespacedKey key(String id) { return NamespacedKey.fromString(id.trim().toLowerCase(Locale.ROOT)); }
-
-    private static Component text(String key, NamedTextColor color) {
-        Component c = (key.startsWith("lang:") ? Component.translatable("caravan." + key.substring(5), Lang.text(key.substring(5))) : Component.text(key)).decoration(TextDecoration.ITALIC, false);
-        return color == null ? c : c.color(color);
-    }
 
     // ==================== 怪味藥水 ====================
 

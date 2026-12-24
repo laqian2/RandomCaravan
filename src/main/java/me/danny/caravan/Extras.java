@@ -69,7 +69,7 @@ final class Extras {
         BundleMeta meta = (BundleMeta) bag.getItemMeta();
         meta.setItems(inside);
         bag.setItemMeta(meta);
-        SpecialItems.conceal(bag);
+        Server.IT.conceal(bag);
         return new ItemFactory.Goods(bag, plugin.priced("LUCKY_BAG", c.getDouble("lucky-bag.price", 16)), null, 1, "LUCKY_BAG", null);
     }
 

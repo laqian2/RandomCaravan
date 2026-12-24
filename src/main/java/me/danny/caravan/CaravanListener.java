@@ -1,6 +1,5 @@
 package me.danny.caravan;
 
-import io.papermc.paper.event.player.PlayerTradeEvent;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
@@ -165,14 +164,5 @@ final class CaravanListener implements Listener {
         if (e.getItem().getType().name().endsWith("_SPAWN_EGG") && e.getClickedBlock().getType().name().endsWith("SPAWNER")) {
             e.setCancelled(true);
         }
-    }
-
-    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
-    public void onTrade(PlayerTradeEvent e) {
-        if (role(e.getVillager()) == null) return;
-        String key = plugin.active.keyOf(e.getTrade().getResult());
-        if (key.equals("WANTED")) return;
-        plugin.active.sold(key);
-        plugin.demand.bought(key);
     }
 }

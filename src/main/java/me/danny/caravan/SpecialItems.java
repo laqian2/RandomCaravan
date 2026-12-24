@@ -1,7 +1,5 @@
 package me.danny.caravan;
 
-import io.papermc.paper.datacomponent.DataComponentTypes;
-import io.papermc.paper.datacomponent.item.TooltipDisplay;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -140,7 +138,7 @@ final class SpecialItems {
     ItemFactory.Goods build(Entry e) {
         ConfigurationSection s = e.s;
         int amount = range(s, "amount", 1);
-        ItemStack item = s.contains("data") ? ItemStack.deserializeBytes(Base64.getDecoder().decode(s.getString("data"))) : s.contains("mobs") ? sack(e) : s.contains("heads") ? headSet(e) : s.contains("box") ? box(e) : s.contains("squad") ? squad(e) : single(e);
+        ItemStack item = s.contains("data") ? Server.unpack(s.getString("data")) : s.contains("mobs") ? sack(e) : s.contains("heads") ? headSet(e) : s.contains("box") ? box(e) : s.contains("squad") ? squad(e) : single(e);
         if (amount > 1) item.setAmount(amount);
         String key = "ODD_" + e.file.toUpperCase(Locale.ROOT);
         int price = plugin.priced(key, s.getDouble("price", 10) + s.getDouble("price-each", 0) * amount);
@@ -238,7 +236,7 @@ final class SpecialItems {
         String base = item.getType().name().toLowerCase(Locale.ROOT), id = base;
         for (int i = 2; y.contains(id); i++) id = base + "_" + i;
         y.set(id + ".price", price);
-        y.set(id + ".data", Base64.getEncoder().encodeToString(item.serializeAsBytes()));
+        y.set(id + ".data", Server.IT.pack(item));
         y.save(addedFile());
     }
 
@@ -247,7 +245,7 @@ final class SpecialItems {
         boolean any = false;
         for (String id : new ArrayList<>(y.getKeys(false))) {
             String data = y.getString(id + ".data");
-            if (data != null && ItemStack.deserializeBytes(Base64.getDecoder().decode(data)).isSimilar(item)) {
+            if (data != null && Server.unpack(data).isSimilar(item)) {
                 y.set(id, null);
                 any = true;
             }
@@ -339,13 +337,8 @@ final class SpecialItems {
         BundleMeta meta = (BundleMeta) bag.getItemMeta();
         meta.setItems(content);
         bag.setItemMeta(meta);
-        if (secret) conceal(bag);
+        if (secret) Server.IT.conceal(bag);
         return bag;
-    }
-
-    /** 藏住束口袋的內容，買之前看不到。 */
-    static void conceal(ItemStack bag) {
-        bag.setData(DataComponentTypes.TOOLTIP_DISPLAY, TooltipDisplay.tooltipDisplay().addHiddenComponents(DataComponentTypes.BUNDLE_CONTENTS));
     }
 
     private static String modifier(String type, String id, double amount) {

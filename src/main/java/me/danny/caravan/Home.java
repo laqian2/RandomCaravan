@@ -12,7 +12,6 @@ import org.bukkit.inventory.MerchantRecipe;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.List;
 
 /** 長期駐點：商團固定待在一個地方，每過幾天換一批貨。貨架存在 home.yml，重開伺服器還是同一批。 */
@@ -153,8 +152,8 @@ final class Home {
             List<String> lines = new ArrayList<>();
             for (int j = 0; j < s.trades.size(); j++) {
                 MerchantRecipe r = s.trades.get(j);
-                StringBuilder b = new StringBuilder(s.keys.get(j)).append(' ').append(r.getUses()).append(' ').append(r.getMaxUses()).append(' ').append(pack(r.getResult()));
-                for (ItemStack in : r.getIngredients()) b.append(' ').append(pack(in));
+                StringBuilder b = new StringBuilder(s.keys.get(j)).append(' ').append(r.getUses()).append(' ').append(r.getMaxUses()).append(' ').append(Server.IT.pack(r.getResult()));
+                for (ItemStack in : r.getIngredients()) b.append(' ').append(Server.IT.pack(in));
                 lines.add(b.toString());
             }
             y.set("shelves.s" + i + ".trades", lines);
@@ -194,8 +193,8 @@ final class Home {
             for (String line : all.getStringList("s" + i + ".trades")) {
                 try {
                     String[] p = line.split(" ");
-                    MerchantRecipe r = new MerchantRecipe(unpack(p[3]), Integer.parseInt(p[1]), Integer.parseInt(p[2]), false, 0, 0f, true);
-                    for (int j = 4; j < p.length; j++) r.addIngredient(unpack(p[j]));
+                    MerchantRecipe r = new MerchantRecipe(Server.unpack(p[3]), Integer.parseInt(p[1]), Integer.parseInt(p[2]), false, 0, 0f);
+                    for (int j = 4; j < p.length; j++) r.addIngredient(Server.unpack(p[j]));
                     trades.add(r);
                     keys.add(p[0]);
                 } catch (RuntimeException e) {
@@ -205,8 +204,4 @@ final class Home {
             shelves.add(new Shelf(all.getString("s" + i + ".name"), trades, keys));
         }
     }
-
-    private static String pack(ItemStack i) { return Base64.getEncoder().encodeToString(i.serializeAsBytes()); }
-
-    private static ItemStack unpack(String s) { return ItemStack.deserializeBytes(Base64.getDecoder().decode(s)); }
 }

@@ -1,7 +1,5 @@
 package me.danny.caravan;
 
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.HeightMap;
 import org.bukkit.Location;
@@ -61,6 +59,7 @@ public final class CaravanPlugin extends JavaPlugin {
         sweep();
         home.load();
         getServer().getPluginManager().registerEvents(new CaravanListener(this), this);
+        Server.IT.listen(this);
         getServer().getScheduler().runTaskTimer(this, this::everySecond, 20L, 20L);
         getLogger().info("Ready. " + items.poolSize() + " items in the pool. Made by qian2");
     }
@@ -388,12 +387,9 @@ public final class CaravanPlugin extends JavaPlugin {
             to.sendMessage("§7" + text);
             return;
         }
-        Component out = Component.text("", NamedTextColor.GRAY);
         String[] parts = text.split("\u0001", -1);
-        for (int i = 0; i < parts.length; i++) {
-            out = out.append(i % 2 == 0 ? Component.text(parts[i]) : Component.translatable(items.get(Integer.parseInt(parts[i])).translationKey()));
-        }
-        to.sendMessage(out);
+        for (int i = 1; i < parts.length; i += 2) parts[i] = Server.IT.nameKey(items.get(Integer.parseInt(parts[i])));
+        Server.IT.send(to, parts);
     }
 
     private static long minutes(long seconds) { return Math.max(1, (seconds + 59) / 60); }

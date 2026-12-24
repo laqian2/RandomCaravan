@@ -1,6 +1,5 @@
 package me.danny.caravan;
 
-import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.GameMode;
 import org.bukkit.Location;
@@ -96,6 +95,7 @@ final class Caravan {
             plugin.oddities.mapMade = false;
             plugin.oddities.mapFrom = center;
             spawnAll(rng);
+            countTrades();
         } catch (RuntimeException | LinkageError e) {
             remove();
             throw e;
@@ -236,13 +236,7 @@ final class Caravan {
 
     /** 名牌：有資源包會依玩家語言顯示，沒有就用預設語言。 */
     private static void label(Mob e, String key, String arg) {
-        String text = arg == null ? Lang.text(key) : String.format(Lang.text(key), Lang.text(arg));
-        try {
-            e.customName(arg == null ? Component.translatable("caravan." + key, Lang.text(key))
-                    : Component.translatable("caravan." + key, Lang.text(key), Component.translatable("caravan." + arg, Lang.text(arg))));
-        } catch (LinkageError old) {
-            e.setCustomName(text);
-        }
+        Server.IT.label(e, key, arg);
     }
 
     private static Attribute attribute(String key) {
@@ -261,7 +255,7 @@ final class Caravan {
         List<MerchantRecipe> recipes = new ArrayList<>();
         if (leader && wanted != null) {
             // 收購單：玩家交東西，商人給綠寶石。放第一格最顯眼
-            MerchantRecipe buy = new MerchantRecipe(new ItemStack(Material.EMERALD, reward), 0, Math.max(1, c.getInt("wanted.times", 3)), false, 0, 0f, true);
+            MerchantRecipe buy = new MerchantRecipe(new ItemStack(Material.EMERALD, reward), 0, Math.max(1, c.getInt("wanted.times", 3)), false, 0, 0f);
             buy.addIngredient(wanted);
             recipes.add(buy);
             offered.add(new ItemFactory.Goods(new ItemStack(Material.EMERALD, reward), reward, null, 1, WANTED, null));
@@ -358,7 +352,7 @@ final class Caravan {
     }
 
     private MerchantRecipe recipe(ItemFactory.Goods g) {
-        MerchantRecipe r = new MerchantRecipe(g.item(), 0, g.stock(), false, 0, 0f, true);
+        MerchantRecipe r = new MerchantRecipe(g.item(), 0, g.stock(), false, 0, 0f);
         goodsKeys.add(g.key());
         offered.add(g);
         if (g.barter() != null) {
@@ -379,12 +373,32 @@ final class Caravan {
         return result.getType().name();
     }
 
-    void sold(String key) { soldKeys.add(key); }
+    /** 成交一次。 */
+    void traded(String key) {
+        if (key.equals(WANTED)) return;
+        soldKeys.add(key);
+        plugin.demand.bought(key);
+    }
+
+    private final Map<String, Integer> counted = new HashMap<>();
+
+    /** 沒有成交事件的伺服器：比對每項商品的已售次數。第一次只記下起點，駐點重開時才不會重算。 */
+    private void countTrades() {
+        if (Server.PAPER) return;
+        for (int i = 0; i < merchants.size(); i++) {
+            List<MerchantRecipe> now = merchants.get(i).getRecipes();
+            for (int j = 0; j < now.size(); j++) {
+                Integer before = counted.put(i + ":" + j, now.get(j).getUses());
+                for (int n = before == null ? 0 : now.get(j).getUses() - before; n > 0; n--) traded(shelves.get(i).keys().get(j));
+            }
+        }
+    }
 
     // ==================== 每秒更新 ====================
 
     /** 回傳 true 表示該離開了。 */
     boolean tick() {
+        countTrades();
         if (hostile.isEmpty()) secondsLeft--;
         else fight();
         for (WanderingTrader t : merchants) face(t);
@@ -502,6 +516,7 @@ final class Caravan {
     // ==================== 離開 ====================
 
     void settleDemand() {
+        countTrades();
         for (String k : goodsKeys) if (!soldKeys.contains(k)) plugin.demand.unsold(k);
     }
 
