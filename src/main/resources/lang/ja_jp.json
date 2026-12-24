@@ -109,8 +109,6 @@
  "caravan.tier.epic": "エピック",
  "caravan.tier.legendary": "伝説",
  "caravan.tier.mythic": "神話",
- "caravan.gear.name": "%1$sの%2$s",
- "caravan.gear.flawed": "%1$s・%2$sの%3$s",
  "caravan.bag": "福袋",
  "caravan.bag.lore": "中身は開けてのお楽しみ",
  "caravan.bag.lore2": "返品はお断り",
@@ -807,7 +805,6 @@
  "caravan.gear.trinket.top1": "逆鱗",
  "caravan.gear.trinket.top2": "天命",
  "caravan.gear.trinket.top3": "言葉にできない逸品",
- "caravan.gear.grade": "%1$s・%2$s",
  "caravan.chat.set.lively": "商人と護衛が歩き回る",
  "caravan.kit.count": "建材%sスタック入り。置くと開けます",
  "caravan.kit.machiya": "和風町家の建材箱",
@@ -913,5 +910,7 @@
  "caravan.challenge.storm.boss": "嵐の目",
  "caravan.challenge.inferno": "煉獄の君主",
  "caravan.challenge.inferno.lore": "耐火のポーションを飲もう。もう一本飲もう",
- "caravan.challenge.inferno.boss": "煉獄の君主"
+ "caravan.challenge.inferno.boss": "煉獄の君主",
+ "caravan.gear.name": "%1$s・%2$s",
+ "caravan.gear.flawed": "%1$s・%2$s・%3$s"
 }

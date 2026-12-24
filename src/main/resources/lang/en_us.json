@@ -109,8 +109,6 @@
  "caravan.tier.epic": "Epic",
  "caravan.tier.legendary": "Legendary",
  "caravan.tier.mythic": "Mythic",
- "caravan.gear.name": "%1$s %2$s",
- "caravan.gear.flawed": "%1$s, %2$s %3$s",
  "caravan.bag": "Lucky Bag",
  "caravan.bag.lore": "No telling what is inside",
  "caravan.bag.lore2": "No refunds",
@@ -807,7 +805,6 @@
  "caravan.gear.trinket.top1": "Reversed Scale",
  "caravan.gear.trinket.top2": "Mandate of Heaven",
  "caravan.gear.trinket.top3": "Hard to Explain",
- "caravan.gear.grade": "%1$s · %2$s",
  "caravan.chat.set.lively": "Merchants and guards move around",
  "caravan.kit.count": "Holds %s stacks of materials. Place it to open",
  "caravan.kit.machiya": "Japanese Townhouse Crate",
@@ -913,5 +910,7 @@
  "caravan.challenge.storm.boss": "Eye of the Storm",
  "caravan.challenge.inferno": "The Infernal Monarch",
  "caravan.challenge.inferno.lore": "Drink a fire resistance potion. Then drink another",
- "caravan.challenge.inferno.boss": "The Infernal Monarch"
+ "caravan.challenge.inferno.boss": "The Infernal Monarch",
+ "caravan.gear.name": "%1$s %2$s",
+ "caravan.gear.flawed": "%1$s, %2$s %3$s"
 }

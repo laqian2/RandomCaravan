@@ -294,13 +294,12 @@ final class ItemFactory {
         String flaw = flaws.isEmpty() ? null : title(flaws.get(0).affix());
         boolean top = tier.ordinal() >= Affix.Tier.EPIC.ordinal();
         String called = gearName(m, gear, junk ? "junk" : top ? "top" : "good");
-        // 史詩以上名字單獨亮相，稱號移到下面那行
+        // 詞條一律寫在名字前面，介紹只留品質。有瑕疵的先寫瑕疵
         String name = junk ? Lang.tr("gear.name", flaw == null ? title(best) : flaw, called)
-                : top ? flaw == null ? called : Lang.tr("gear.name", flaw, called)
                 : flaw == null ? Lang.tr("gear.name", title(best), called) : Lang.tr("gear.flawed", flaw, title(best), called);
         String grade = Lang.tr("tier." + tier.name().toLowerCase(Locale.ROOT));
         ItemStack item = Oddities.give(m.name().toLowerCase(Locale.ROOT), Lang.style(name, tier.color), null,
-                List.of(Lang.style(top ? Lang.tr("gear.grade", grade, title(best)) : grade, tier.color)));
+                List.of(Lang.style(grade, tier.color)));
         ItemMeta meta = item.getItemMeta();
 
         // 自訂屬性會蓋掉裝備原本的數值，所以先把原版數值抄回去

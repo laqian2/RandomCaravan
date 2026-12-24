@@ -54,7 +54,7 @@ Paper 和 Spigot 26.3 都能用的插件，作者 qian2。
 
 ## 設定檔
 
-想自己改商品、商人、八卦或文字，看 [自訂說明](docs/CUSTOMIZE.md)。
+全部特殊商品看 [商品總表](docs/ITEMS.md)。想自己改商品、商人、八卦或文字，看 [自訂說明](docs/CUSTOMIZE.md)。
 
 - `config.yml`：基礎設定，看這個就夠了
 - `advanced.yml`：想調更細再看

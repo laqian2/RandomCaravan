@@ -109,8 +109,6 @@
  "caravan.tier.epic": "史詩",
  "caravan.tier.legendary": "傳說",
  "caravan.tier.mythic": "神話",
- "caravan.gear.name": "%1$s的%2$s",
- "caravan.gear.flawed": "%1$s%2$s的%3$s",
  "caravan.bag": "福袋",
  "caravan.bag.lore": "看不出裡面裝了什麼",
  "caravan.bag.lore2": "售出概不退換",
@@ -359,7 +357,7 @@
  "caravan.sound.chest": "偷開箱子聲",
  "caravan.sound.cave": "洞穴怪聲",
  "caravan.sound.warden": "伏守者怒吼",
- "caravan.sound.enderman": "末影人瞪視",
+ "caravan.sound.enderman": "終界使者瞪視",
  "caravan.sound.dragon": "龍吼",
  "caravan.sound.curse": "遠古深海守衛的詛咒",
  "caravan.sound.thunder": "打雷",
@@ -807,7 +805,6 @@
  "caravan.gear.trinket.top1": "逆鱗",
  "caravan.gear.trinket.top2": "天命",
  "caravan.gear.trinket.top3": "說不清的好東西",
- "caravan.gear.grade": "%1$s・%2$s",
  "caravan.chat.set.lively": "商人和護衛會走動",
  "caravan.kit.count": "內含 %s 組建材，放下就能打開",
  "caravan.kit.machiya": "和風町家建材箱",
@@ -913,5 +910,7 @@
  "caravan.challenge.storm.boss": "風暴之眼",
  "caravan.challenge.inferno": "煉獄君王",
  "caravan.challenge.inferno.lore": "建議先喝抗火藥水，再喝一瓶",
- "caravan.challenge.inferno.boss": "煉獄君王"
+ "caravan.challenge.inferno.boss": "煉獄君王",
+ "caravan.gear.name": "%1$s・%2$s",
+ "caravan.gear.flawed": "%1$s・%2$s・%3$s"
 }

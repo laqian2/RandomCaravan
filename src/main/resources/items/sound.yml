@@ -221,7 +221,7 @@ warden:   # 伏守者怒吼 / Warden Roar
   price: 60
   components: ['instrument={sound_event:"minecraft:entity.warden.roar",use_duration:4.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
 
-enderman:   # 末影人瞪視 / Enderman Stare
+enderman:   # 終界使者瞪視 / Enderman Stare
   item: goat_horn
   model: ender_pearl
   name: "lang:sound.enderman"

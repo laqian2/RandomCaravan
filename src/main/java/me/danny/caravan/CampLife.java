@@ -27,7 +27,7 @@ final class CampLife {
     private static final int W = 9, D = 7;
     private static final double SEE = 48;
     private static final int[][] ROUNDS = {{-8, -6}, {0, -7}, {8, -6}, {8, 0}, {3, 6}, {-3, 6}, {-8, 6}, {-8, 0}};
-    private static final int[][] HIDE = {{-2, -7}, {2, -7}, {-7, -5}, {7, -5}, {0, -7}};
+    private static final int[][] HIDE = {{-2, -7}, {2, -7}, {-7, -5}, {7, -5}, {0, -7}, {-4, -7}, {4, -7}, {-3, -6}, {3, -6}};
 
     private enum Doing { HOME, FIRE, LLAMA, WAGON, CHAT, PATROL, HIDE }
 
@@ -39,7 +39,7 @@ final class CampLife {
         double x, y, z, faceX, faceZ;
         float yaw, look;
         List<double[]> path = List.of();
-        int step, wait, round, reply;
+        int step, wait, round, reply, patience;
         boolean arrived = true;
         Doing doing = Doing.HOME;
         Walker friend;
@@ -140,7 +140,10 @@ final class CampLife {
         w.z = at.getZ() - center.getZ();
         if (!fighting) {
             Player guest = guest(w, at, near);
-            if (guest != null) {
+            // 站著發呆的客人招呼 10 秒就好，盯著看的等 1 分鐘，交易中一直等
+            if (guest == null) w.patience = Math.max(0, w.patience - 3);
+            else if (!(w.mob instanceof WanderingTrader t && t.isTrading())) w.patience = Math.min(w.patience + 1, 1300);
+            if (guest != null && (w.mob instanceof WanderingTrader t && t.isTrading() || w.patience < (watching(guest.getLocation(), at) ? 1200 : 200))) {
                 Location g = guest.getLocation();
                 turn(w, angle(w.x, w.z, g.getX() - center.getX(), g.getZ() - center.getZ()), 14);
                 w.mob.setRotation(w.yaw, 0);
@@ -359,6 +362,16 @@ final class CampLife {
         return false;
     }
 
+    /** 躲的時候只看別的商人，護衛馬上就會離開。 */
+    private boolean crowded(Walker me, int[] spot) {
+        for (Walker o : walkers) {
+            if (o == me || !o.merchant() || o.doing != Doing.HIDE || o.path.isEmpty()) continue;
+            double[] end = o.path.get(o.path.size() - 1);
+            if (Math.hypot(end[0] - spot[0], end[1] - spot[1]) < 0.9) return true;
+        }
+        return false;
+    }
+
     private void home(Walker w) {
         w.faceX = 0;
         w.faceZ = 6;
@@ -395,7 +408,7 @@ final class CampLife {
         sound(w, "entity.wandering_trader.no", 1f);
         List<int[]> all = new ArrayList<>(Arrays.asList(HIDE));
         Collections.shuffle(all, rng);
-        for (int[] h : all) if (open(h[0], h[1]) && !taken(w, h[0], h[1]) && send(w, h[0], h[1], Doing.HIDE)) return;
+        for (int[] h : all) if (open(h[0], h[1]) && !crowded(w, h) && send(w, h[0], h[1], Doing.HIDE)) return;
     }
 
     private void arrive(Walker w) {
