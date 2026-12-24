@@ -11,7 +11,7 @@
 # Broke something? Delete this file and reload
 
 
-# 語言  Language
+# 語言，整個伺服器都用這個  Language for the whole server
 # zh_tw 繁中   zh_cn 简中   en_us English   ja_jp 日本語
 language: zh_tw
 
@@ -72,6 +72,9 @@ sell:
   # 生態域主題：每趟從不同的生態域來，整團都帶那裡的特產
   # Biome themes: each visit comes from a different biome and brings its goods
   specialties: true
+  # 換一批貨：買了，那位商人就當場換掉整架商品，越換越貴
+  # Fresh stock: buy it and that merchant swaps the whole shelf. Costs more each time
+  reroll: true
   # 每趟編號的紀念品  Numbered souvenirs
   souvenirs: true
   # 隨機詞條裝備  Gear with random bonuses

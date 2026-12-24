@@ -262,15 +262,20 @@ final class SpecialItems {
         int n = Math.max(1, range(s, "count", 5));
         Map<String, Integer> count = new TreeMap<>();
         for (int i = 0; i < n; i++) count.merge(id(mobs.get(rng.nextInt(mobs.size()))).replace("minecraft:", ""), 1, Integer::sum);
-        String nbt = s.getString("nbt");
+        String nbt = s.getString("nbt"), title = s.getString("title");
+        java.util.Set<org.bukkit.Material> prizes = new java.util.LinkedHashSet<>();
+        if (!s.getStringList("drops").isEmpty() || !s.getStringList("chests").isEmpty()) nbt = carry(nbt == null ? "" : nbt, lootCrate(s, title, prizes));
+        // 有 title 的是頭目：有名字也有血條
+        if (title != null) nbt = mark(nbt, e);
         List<ItemStack> eggs = new ArrayList<>();
         for (Map.Entry<String, Integer> m : count.entrySet()) {
             ItemStack egg = Bukkit.getItemFactory().createItemStack("minecraft:" + m.getKey() + "_spawn_egg"
-                    + (nbt == null ? "" : "[entity_data={id:\"minecraft:" + m.getKey() + "\"," + nbt + "}]"));
+                    + (nbt == null ? "" : "[" + (title == null ? "" : "custom_name=" + Lang.style(text(title), null) + ",") + "entity_data={id:\"minecraft:" + m.getKey() + "\"," + nbt + "}]"));
             egg.setAmount(m.getValue());
             eggs.add(egg);
         }
         List<String> lore = new ArrayList<>(List.of(Lang.gray("sack.count", Lang.plain(n))));
+        lore.addAll(prizeLines(prizes));
         lore.addAll(lore(e));
         return bundle(e, eggs, lore, true);
     }
@@ -337,6 +342,7 @@ final class SpecialItems {
             if (!q.getStringList("drops").isEmpty() || !q.getStringList("chests").isEmpty()) {
                 nbt = carry(nbt == null ? "" : nbt, lootCrate(q, title, prizes));
             }
+            if (title != null) nbt = mark(nbt, e);
             // 生怪蛋的自訂名稱會變成怪物的名字
             ItemStack egg = Bukkit.getItemFactory().createItemStack("minecraft:" + mob + "_spawn_egg[" + (title == null ? "" : "custom_name=" + Lang.style(text(title), null) + ",")
                     + "entity_data={id:\"minecraft:" + mob + "\"" + (nbt == null ? "" : "," + nbt) + "}]");
@@ -349,11 +355,43 @@ final class SpecialItems {
         String tier = e.s.getString("tier");
         if (tier != null) lore.add(Lang.style(Lang.tr("tier." + tier), Affix.Tier.valueOf(tier.toUpperCase(Locale.ROOT)).color));
         lore.add(Lang.gray("challenge.count", Lang.plain(men)));
-        // 買之前就看得到划不划算
-        if (!prizes.isEmpty()) lore.add(Lang.gray("challenge.prize"));
-        prizes.stream().limit(4).forEach(m -> lore.add(Lang.style("{text:\"  \",extra:[" + Lang.vanilla(Server.IT.nameKey(m)) + "]}", "gold")));
+        lore.addAll(prizeLines(prizes));
         lore.addAll(lore(e));
         return bundle(e, eggs, lore, true);
+    }
+
+    /** 買之前就看得到划不划算。 */
+    private static List<String> prizeLines(java.util.Set<org.bukkit.Material> prizes) {
+        if (prizes.isEmpty()) return List.of();
+        List<String> out = new ArrayList<>(List.of(Lang.gray("challenge.prize")));
+        prizes.stream().limit(4).forEach(m -> out.add(Lang.style("{text:\"  \",extra:[" + Lang.vanilla(Server.IT.nameKey(m)) + "]}", "gold")));
+        return out;
+    }
+
+    /** 貼上標籤，血條靠它認出頭目。 */
+    private static String mark(String nbt, Entry e) {
+        String tag = "\"" + BossBars.TAG + e.file + "." + e.id + "\"";
+        if (nbt == null) return "Tags:[" + tag + "]";
+        return nbt.contains("Tags:[") ? nbt.replace("Tags:[", "Tags:[" + tag + ",") : nbt + ",Tags:[" + tag + "]";
+    }
+
+    private ConfigurationSection entry(String file, String id) {
+        YamlConfiguration y = raw.get(file);
+        return y == null ? null : y.getConfigurationSection(id);
+    }
+
+    String tier(String file, String id) {
+        ConfigurationSection s = entry(file, id);
+        return s == null ? null : s.getString("tier");
+    }
+
+    /** 血條上的名字，用設定檔的語言。 */
+    String bossName(String file, String id) {
+        ConfigurationSection s = entry(file, id);
+        String title = s == null ? null : s.getString("title");
+        ConfigurationSection squad = s == null ? null : s.getConfigurationSection("squad");
+        if (squad != null) for (String k : squad.getKeys(false)) if (squad.getString(k + ".title") != null) title = squad.getString(k + ".title");
+        return title == null ? id : title.startsWith("lang:") ? Lang.text(title.substring(5)) : title;
     }
 
     /** 頭目身上帶的戰利品箱，寫成原版物品資料。內容在這裡就抽好。 */

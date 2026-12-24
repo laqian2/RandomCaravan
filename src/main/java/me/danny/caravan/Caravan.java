@@ -140,7 +140,7 @@ final class Caravan {
             t.setCustomNameVisible(true);
             int before = offered.size();
             if (saved != null) t.setRecipes(restore(saved.get(i)));
-            else stock(t, rng, leader, type);
+            else stock(t, rng, leader, type, c.getInt("reroll.price", 10));
             shelves.add(new Home.Shelf(title, List.of(), offered.subList(before, offered.size()).stream().map(ItemFactory.Goods::key).toList()));
             merchants.add(t);
         }
@@ -260,7 +260,7 @@ final class Caravan {
     }
 
     /** type 為 null 代表商隊長：賣特產、福袋、紀念品、寵物和龍蛋。 */
-    private void stock(WanderingTrader t, Random rng, boolean leader, ConfigurationSection type) {
+    private void stock(WanderingTrader t, Random rng, boolean leader, ConfigurationSection type, int reroll) {
         ConfigurationSection c = plugin.getConfig();
         List<MerchantRecipe> recipes = new ArrayList<>();
         if (leader && wanted != null) {
@@ -309,6 +309,8 @@ final class Caravan {
             for (int i = 0; i < bags; i++) offer(recipes, () -> plugin.extras.luckyBag());
             if (plugin.sells("dragon-egg") && rng.nextDouble() * 100 < c.getDouble("barter.dragon-egg-chance", 3)) dragonEgg = offer(recipes, () -> plugin.items.treasure(Material.DRAGON_EGG));
         }
+        // 貴到這個程度就不再換了
+        if (plugin.sells("reroll") && reroll > 0 && reroll <= c.getInt("reroll.max", 200)) recipes.add(reroll(reroll));
         t.setRecipes(recipes);
     }
 
@@ -317,7 +319,7 @@ final class Caravan {
             if (s.keys().get(i).equals(WANTED)) {
                 wanted = s.trades().get(i).getIngredients().get(0);
                 reward = s.trades().get(i).getResult().getAmount();
-            } else goodsKeys.add(s.keys().get(i));
+            } else if (!s.keys().get(i).equals(REROLL)) goodsKeys.add(s.keys().get(i));
             offered.add(new ItemFactory.Goods(s.trades().get(i).getResult(), 0, null, 1, s.keys().get(i), null));
         }
         return s.trades();
@@ -333,7 +335,87 @@ final class Caravan {
     /** 有人正在交易或打架，先別換貨。 */
     boolean busy() { return !hostile.isEmpty() || merchants.stream().anyMatch(WanderingTrader::isTrading); }
 
-    private static final String WANTED = "WANTED";
+    private static final String WANTED = "WANTED", REROLL = "REROLL";
+
+    // ==================== 換一批貨 ====================
+
+    /** 每位商人最底下那格：買了就當場換掉整架商品，下次更貴。price 是綠寶石。 */
+    private MerchantRecipe reroll(int price) {
+        ItemStack ticket = Oddities.give("paper", Lang.style(Lang.tr("reroll"), "yellow"), null, List.of(Lang.gray("reroll.lore"), Lang.gray("reroll.lore2")), "max_stack_size=1", "enchantment_glint_override=true");
+        MerchantRecipe r = new MerchantRecipe(ticket, 0, 1, false, 0, 0f);
+        int[] one = PriceModel.single(price);
+        r.addIngredient(new ItemStack(one[0] == 1 ? Material.EMERALD_BLOCK : Material.EMERALD, one[1]));
+        offered.add(new ItemFactory.Goods(ticket, price, null, 1, REROLL, null));
+        return r;
+    }
+
+    private static int cost(MerchantRecipe r) {
+        int sum = 0;
+        for (ItemStack i : r.getIngredients()) sum += i.getAmount() * (i.getType() == Material.EMERALD_BLOCK ? 9 : 1);
+        return sum;
+    }
+
+    /** 有沒有人剛買了換貨。 */
+    private void checkRerolls() {
+        for (int i = 0; i < merchants.size(); i++) {
+            int at = shelves.get(i).keys().lastIndexOf(REROLL);
+            if (at < 0) continue;
+            List<MerchantRecipe> now = merchants.get(i).getRecipes();
+            if (at < now.size() && now.get(at).getUses() > 0) restock(i, now, now.get(at));
+        }
+    }
+
+    private void restock(int i, List<MerchantRecipe> old, MerchantRecipe ticket) {
+        WanderingTrader t = merchants.get(i);
+        countTrades();
+        Player buyer = t.getTrader() instanceof Player p ? p : null;
+        // 換貨單用過就收走
+        for (Player p : world.getPlayers()) {
+            if (p != buyer && p.getLocation().distanceSquared(t.getLocation()) > 100) continue;
+            if (p.getItemOnCursor() != null && p.getItemOnCursor().isSimilar(ticket.getResult())) p.setItemOnCursor(null);
+            p.getInventory().removeItem(ticket.getResult());
+        }
+        if (buyer != null) buyer.closeInventory();
+        Home.Shelf before = shelves.get(i);
+        List<Pet> led = pets.stream().filter(p -> p.merchant == i).toList();
+        led.forEach(this::release);
+        pets.removeAll(led);
+        offered.removeIf(g -> old.stream().anyMatch(r -> r.getResult() == g.item() || r.getResult().isSimilar(g.item())));
+        boolean leader = before.name() == null && i == merchants.size() / 2;
+        ConfigurationSection type = null, all = plugin.getConfig().getConfigurationSection("merchants.types");
+        if (!leader && all != null) for (String k : all.getKeys(false)) if (String.valueOf(all.getString(k + ".name")).equals(before.name())) type = all.getConfigurationSection(k);
+        int from = offered.size(), next = (int) Math.ceil(cost(ticket) * Math.max(1, plugin.getConfig().getDouble("reroll.raise", 2)));
+        plugin.oddities.mapFrom = center;
+        try {
+            stock(t, plugin.rng, leader, type, next);
+        } finally {
+            plugin.oddities.mapFrom = null;
+        }
+        shelves.set(i, new Home.Shelf(before.name(), List.of(), offered.subList(from, offered.size()).stream().map(ItemFactory.Goods::key).toList()));
+        // 收購單已經賣掉的次數要留著，不能靠換貨重來
+        List<MerchantRecipe> fresh = t.getRecipes();
+        if (leader && !before.keys().isEmpty() && before.keys().get(0).equals(WANTED) && !fresh.isEmpty()) {
+            fresh.get(0).setUses(old.get(0).getUses());
+            t.setRecipes(fresh);
+        }
+        // 舊貨以後還可以再抽到；沒賣掉也不算滯銷
+        List<String> keys = shelves.get(i).keys();
+        for (String k : before.keys()) if (!keys.contains(k)) {
+            used.remove(k);
+            goodsKeys.remove(k);
+        }
+        counted.keySet().removeIf(k -> k.startsWith(i + ":"));
+        countTrades();
+        showAnimals(i);
+        if (life != null) for (Pet p : pets) if (p.merchant == i) life.lead(p);
+        world.playSound(t.getLocation(), "minecraft:block.barrel.open", 1f, 1f);
+        world.playSound(t.getLocation(), "minecraft:entity.wandering_trader.yes", 1f, 1f);
+        world.spawnParticle(Particle.HAPPY_VILLAGER, t.getLocation().add(0, 1.4, 0), 12, 0.5, 0.6, 0.5, 0);
+        if (buyer == null) return;
+        plugin.getServer().getScheduler().runTask(plugin, () -> {
+            if (plugin.active == this && t.isValid() && buyer.isOnline() && !isBanned(buyer.getUniqueId())) buyer.openMerchant(t, true);
+        });
+    }
 
     /** 從 advanced.yml 的 wanted.items 抽一樣：「物品 數量 = 綠寶石」。 */
     private void chooseWanted(ConfigurationSection c, Random rng) {
@@ -394,7 +476,7 @@ final class Caravan {
 
     /** 成交一次。 */
     void traded(String key) {
-        if (key.equals(WANTED)) return;
+        if (key.equals(WANTED) || key.equals(REROLL)) return;
         soldKeys.add(key);
         plugin.demand.bought(key);
     }
@@ -419,8 +501,12 @@ final class Caravan {
 
     /** 把貨架上的動物牽出來給人看。用生怪蛋裡的資料生出來，所以體型和樣子跟買到的一樣。 */
     private void showAnimals() {
+        for (int i = 0; i < merchants.size(); i++) showAnimals(i);
+    }
+
+    private void showAnimals(int i) {
         int most = clamp(plugin.getConfig().getInt("camp.animals", 5), 0, 12);
-        for (int i = 0; i < merchants.size() && most > 0; i++) {
+        if (most > 0) {
             List<MerchantRecipe> trades = merchants.get(i).getRecipes();
             List<String> keys = shelves.get(i).keys();
             for (int j = 0, mine = 0; j < trades.size() && j < keys.size() && mine < 2 && pets.size() < most; j++) {
@@ -438,7 +524,7 @@ final class Caravan {
     private boolean lead(SpawnEggMeta egg, int merchant, int trade, int nth) {
         EntitySnapshot look = egg.getSpawnedEntity();
         if (look == null) return false;
-        Location by = posts.get(merchants.get(merchant).getUniqueId());
+        Location by = merchants.get(merchant).getLocation();
         // 站在商人的外側後方，不擋客人
         double side = by.getX() < center.getX() ? -1 : 1;
         Location at = CaravanPlugin.surface(world, by.getX() + side * (1.3 + nth * 0.5), by.getZ() - 0.9 - nth * 0.9, by.getY());
@@ -515,6 +601,7 @@ final class Caravan {
 
     /** 每刻一次。 */
     void step() {
+        checkRerolls();
         if (life != null) life.tick(!hostile.isEmpty());
     }
 

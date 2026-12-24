@@ -1,6 +1,8 @@
 # 怪物包：束口袋裡裝生怪蛋｜Monster sacks: bundles full of spawn eggs
 # count 隻數範圍、mobs 隨機挑的怪、nbt 套用到每隻的原版生物資料
 # count: how many. mobs: picked at random. nbt: vanilla entity data for every mob
+# title 寫了就是頭目，有名字和血條；drops、chests 的寫法看 challenge.yml
+# title makes it a boss with a name and a health bar. See challenge.yml for drops and chests
 # 欄位說明請看 example.yml｜See example.yml for every field
 # 改完打 /caravan reload｜Run /caravan reload after editing
 
@@ -68,7 +70,10 @@ boss:   # 魔王怪物包 / Boss Monster Sack
   lore: ["lang:sack.boss.lore"]
   count: [1, 1]
   mobs: [zombie, husk, wither_skeleton, vindicator]
-  nbt: 'PersistenceRequired:1b,Health:400.0f,DeathLootTable:"minecraft:chests/end_city_treasure",attributes:[{id:"minecraft:scale",base:3.0d},{id:"minecraft:max_health",base:400.0d},{id:"minecraft:attack_damage",base:36.0d},{id:"minecraft:armor",base:14.0d},{id:"minecraft:movement_speed",base:0.32d},{id:"minecraft:knockback_resistance",base:1.0d},{id:"minecraft:follow_range",base:48.0d},{id:"minecraft:step_height",base:2.0d}]'
+  title: "lang:sack.boss.title"
+  drops: [netherite_ingot 1-2, diamond_block 2-3, totem_of_undying 1, "enchanted_golden_apple 1 50%"]
+  chests: [end_city_treasure 2]
+  nbt: 'PersistenceRequired:1b,CustomNameVisible:1b,Health:400.0f,attributes:[{id:"minecraft:scale",base:3.0d},{id:"minecraft:max_health",base:400.0d},{id:"minecraft:attack_damage",base:36.0d},{id:"minecraft:armor",base:14.0d},{id:"minecraft:movement_speed",base:0.32d},{id:"minecraft:knockback_resistance",base:1.0d},{id:"minecraft:follow_range",base:48.0d},{id:"minecraft:step_height",base:2.0d}]'
   price: 90
   barter: true
 
@@ -144,6 +149,7 @@ king_slime:   # 史萊姆王怪物包 / King Slime Sack
   lore: ["lang:sack.king_slime.lore"]
   count: [1, 1]
   mobs: [slime]
+  title: "lang:sack.king_slime.title"
   nbt: 'Size:9,Health:100.0f,attributes:[{id:"minecraft:max_health",base:100.0d}]'
   price: 30
 

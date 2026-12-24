@@ -4,13 +4,6 @@
 # 改完打 /caravan reload｜Run /caravan reload after editing
 # 改壞了？刪掉這個檔案再 reload，就會恢復預設｜Broke something? Delete this file and reload to reset it
 
-# 選用：翻譯資源包的直接下載網址，填了會在玩家加入時詢問
-# Optional: direct download link of the language pack, offered to players on join
-# 用 /caravan pack 產生檔案和 SHA-1｜Create the file and its SHA-1 with /caravan pack
-resource-pack:
-  url: ""
-  sha1: ""
-
 # 禁止玩家用生怪蛋改變生怪磚｜Stop players from changing spawners with spawn eggs
 protect-spawners: true
 
@@ -170,6 +163,15 @@ gossip-talk:
   # Merchants also gossip when they meet, and the other one answers. 0 = never
   chat-seconds: 40           # 至少隔幾秒講一次｜Seconds between overheard chats
   replies: ["lang:gossip.reply1", "lang:gossip.reply2", "lang:gossip.reply3", "lang:gossip.reply4", "lang:gossip.reply5", "lang:gossip.reply6", "lang:gossip.reply7", "lang:gossip.reply8"]
+
+# 換一批貨｜Fresh stock
+reroll:
+  price: 10                  # 第一次多少綠寶石｜Emeralds for the first swap
+  raise: 2                   # 同一位商人每換一次乘多少｜Multiplier after each swap with the same merchant
+  max: 200                   # 超過這個價錢就不換了｜No more swaps above this price
+
+# 怪物包頭目的血條，幾格內看得到，0＝不顯示｜Health bars for sack bosses. How far they are seen, 0 = off
+boss-bar-distance: 48
 
 # 藏寶圖｜Treasure maps
 # list 寫法：結構 | 地圖圖示 | 價格 | 名稱。資料包加的結構也可以，要寫完整 ID

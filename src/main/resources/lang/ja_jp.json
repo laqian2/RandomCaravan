@@ -255,7 +255,6 @@
  "caravan.chat.help.reload": "ファイル編集後に再読み込み",
  "caravan.chat.help.more": "その他：/caravan help more",
  "caravan.chat.help.weight": "重みで調整（低いほど希少）",
- "caravan.chat.help.pack": "翻訳リソースパックを作成",
  "caravan.chat.help.cleanup": "残った野営や商人を片付ける",
  "caravan.chat.demand": "現在の相場は通常の%s倍です",
  "caravan.chat.hint": "/caravan help で全コマンドを表示",
@@ -273,7 +272,6 @@
  "caravan.chat.changed": "%1$s を %2$s に変更しました",
  "caravan.chat.bad_path": "その設定はありません：%s",
  "caravan.chat.bad_value": "その値は使えません。使える値：%s",
- "caravan.chat.packed": "リソースパックを作成しました：%1$s（SHA-1：%2$s）",
  "caravan.chat.arrive": "%1$sが%2$sに野営しました。約%3$s分間滞在します。",
  "caravan.chat.where": "あなたの%1$s%2$sブロック先（%3$s）",
  "caravan.chat.pet": "檻の中から奇妙な鳴き声がする……",
@@ -302,7 +300,6 @@
  "caravan.chat.bad_tier": "品質：%s",
  "caravan.chat.reloaded": "再読み込みしました。商品は%s種類です。",
  "caravan.chat.bad_config": "設定エラー：%s",
- "caravan.chat.pack": "隊商の商品名があなたの言語で表示されます（テキストのみ）。",
  "caravan.merchant.7": "建築家",
  "caravan.decor.invisible_frame": "透明な額縁",
  "caravan.decor.invisible_frame.lore": "中のアイテムだけが見える",
@@ -917,5 +914,11 @@
  "caravan.challenge.loot": "戦利品の樽",
  "caravan.challenge.loot_of": "%sの戦利品",
  "caravan.challenge.chest": "まだ開けていない宝箱",
- "caravan.challenge.open": "置くと開けられる"
+ "caravan.challenge.open": "置くと開けられる",
+ "caravan.reroll": "品ぞろえを一新",
+ "caravan.reroll.lore": "この商人の商品がすべて入れ替わる",
+ "caravan.reroll.lore2": "次はもっと高くなる",
+ "caravan.chat.set.reroll": "品ぞろえの一新",
+ "caravan.sack.boss.title": "通りすがりの魔王",
+ "caravan.sack.king_slime.title": "キングスライム"
 }

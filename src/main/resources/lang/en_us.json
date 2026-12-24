@@ -255,7 +255,6 @@
  "caravan.chat.help.reload": "Reload after editing files",
  "caravan.chat.help.more": "Rarely needed: /caravan help more",
  "caravan.chat.help.weight": "Tune an item by weight. Lower is rarer",
- "caravan.chat.help.pack": "Create the language resource pack",
  "caravan.chat.help.cleanup": "Remove leftover camp pieces or merchants",
  "caravan.chat.demand": "Demand puts it at x%s right now",
  "caravan.chat.hint": "Type /caravan help for all commands",
@@ -273,7 +272,6 @@
  "caravan.chat.changed": "%1$s is now %2$s",
  "caravan.chat.bad_path": "No such setting: %s",
  "caravan.chat.bad_value": "That will not work. Try: %s",
- "caravan.chat.packed": "Resource pack written: %1$s (SHA-1: %2$s)",
  "caravan.chat.arrive": "%1$s has set up camp %2$s. They will stay for about %3$s minutes.",
  "caravan.chat.where": "%2$s blocks to your %1$s (%3$s)",
  "caravan.chat.pet": "Strange noises come from a cage...",
@@ -302,7 +300,6 @@
  "caravan.chat.bad_tier": "Qualities: %s",
  "caravan.chat.reloaded": "Reloaded. %s items in the pool.",
  "caravan.chat.bad_config": "Config error: %s",
- "caravan.chat.pack": "Shows caravan goods in your language. Text only.",
  "caravan.merchant.7": "Builder",
  "caravan.decor.invisible_frame": "Invisible Item Frame",
  "caravan.decor.invisible_frame.lore": "Only the item inside is visible",
@@ -917,5 +914,11 @@
  "caravan.challenge.loot": "Loot Crate",
  "caravan.challenge.loot_of": "Loot of %s",
  "caravan.challenge.chest": "Unopened Treasure Chest",
- "caravan.challenge.open": "Place it to open"
+ "caravan.challenge.open": "Place it to open",
+ "caravan.reroll": "Fresh Stock",
+ "caravan.reroll.lore": "This merchant swaps the whole shelf at once",
+ "caravan.reroll.lore2": "The next one costs more",
+ "caravan.chat.set.reroll": "Fresh stock",
+ "caravan.sack.boss.title": "The Passing Overlord",
+ "caravan.sack.king_slime.title": "King Slime"
 }

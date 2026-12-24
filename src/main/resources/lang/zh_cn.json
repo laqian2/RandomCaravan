@@ -255,7 +255,6 @@
  "caravan.chat.help.reload": "改完文件后重新加载",
  "caravan.chat.help.more": "少用的指令：/caravan help more",
  "caravan.chat.help.weight": "用权重调整物品，越低越稀有",
- "caravan.chat.help.pack": "产生翻译资源包",
  "caravan.chat.help.cleanup": "清除残留的营地或商人",
  "caravan.chat.demand": "最近行情是平常的 %s 倍",
  "caravan.chat.hint": "输入 /caravan help 看所有指令",
@@ -273,7 +272,6 @@
  "caravan.chat.changed": "%1$s 改成 %2$s 了",
  "caravan.chat.bad_path": "没有这个设置：%s",
  "caravan.chat.bad_value": "不能填这个，可以填：%s",
- "caravan.chat.packed": "资源包已产生：%1$s（SHA-1：%2$s）",
  "caravan.chat.arrive": "%1$s在%2$s扎营，停留约 %3$s 分钟。",
  "caravan.chat.where": "你%1$s方 %2$s 格（%3$s）",
  "caravan.chat.pet": "笼子里传来奇怪的叫声……",
@@ -302,7 +300,6 @@
  "caravan.chat.bad_tier": "品质：%s",
  "caravan.chat.reloaded": "已重新加载，商品池 %s 种。",
  "caravan.chat.bad_config": "设置有误：%s",
- "caravan.chat.pack": "安装后，商团的商品会显示成你的语言（只有文字）。",
  "caravan.merchant.7": "建筑师",
  "caravan.decor.invisible_frame": "隐形物品展示框",
  "caravan.decor.invisible_frame.lore": "只看得到挂上去的东西",
@@ -917,5 +914,11 @@
  "caravan.challenge.loot": "战利品箱",
  "caravan.challenge.loot_of": "%s的战利品箱",
  "caravan.challenge.chest": "还没打开的宝箱",
- "caravan.challenge.open": "放下就能打开"
+ "caravan.challenge.open": "放下就能打开",
+ "caravan.reroll": "换一批货",
+ "caravan.reroll.lore": "这位商人会马上换掉整架商品",
+ "caravan.reroll.lore2": "下一次会更贵",
+ "caravan.chat.set.reroll": "换一批货",
+ "caravan.sack.boss.title": "路过的魔王",
+ "caravan.sack.king_slime.title": "黏液王"
 }

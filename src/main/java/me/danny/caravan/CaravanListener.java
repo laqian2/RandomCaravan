@@ -19,16 +19,12 @@ import org.bukkit.event.entity.EntityTargetEvent;
 import org.bukkit.event.entity.PotionSplashEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.inventory.ItemStack;
 
-import java.util.HexFormat;
 import java.util.UUID;
 
 final class CaravanListener implements Listener {
-    private static final UUID PACK_ID = UUID.fromString("6f0c1a52-7e0b-4a3e-9d55-2c4b8f1e7a90");
-
     private final CaravanPlugin plugin;
 
     CaravanListener(CaravanPlugin plugin) { this.plugin = plugin; }
@@ -48,15 +44,6 @@ final class CaravanListener implements Listener {
     @EventHandler(priority = EventPriority.HIGHEST)
     public void onSpawn(CreatureSpawnEvent e) {
         if (plugin.spawning) e.setCancelled(false);
-    }
-
-    /** 選用：把翻譯資源包送給玩家。 */
-    @EventHandler
-    public void onJoin(PlayerJoinEvent e) {
-        String url = plugin.getConfig().getString("resource-pack.url"), sha1 = plugin.getConfig().getString("resource-pack.sha1");
-        if (url == null || url.isBlank()) return;
-        byte[] hash = sha1 != null && sha1.matches("[0-9a-fA-F]{40}") ? HexFormat.of().parseHex(sha1) : null;
-        e.getPlayer().addResourcePack(PACK_ID, url, hash, Lang.chat(e.getPlayer(), "pack"), false);
     }
 
     /** 保險：若有貼著商團標記、卻不屬於目前商團的實體被載入，直接清掉。 */

@@ -55,7 +55,7 @@ merchants:
 { "caravan.merchant.7": "木匠", "caravan.house.0": "我的商會" }
 ```
 
-代號可以在原始碼的 `src/main/resources/lang` 找到。商品名稱要讓玩家看到，請再打 `/caravan pack` 產生新的語言資源包。
+代號可以在原始碼的 `src/main/resources/lang` 找到。改完打 `/caravan reload`，之後進的貨就會用新文字。
 Keys are listed in `src/main/resources/lang`. For item names, run `/caravan pack` to build a new language pack.
 
 ## 還是寫在程式裡的 Still in code

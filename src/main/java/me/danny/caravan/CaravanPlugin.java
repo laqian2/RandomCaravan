@@ -36,6 +36,7 @@ public final class CaravanPlugin extends JavaPlugin {
     final Demand demand = new Demand();
     final Updates updates = new Updates(this);
     final Home home = new Home(this);
+    private final BossBars bars = new BossBars(this);
     final Gossip gossip = new Gossip(this, rng);
     ItemFactory items;
     Extras extras;
@@ -60,14 +61,18 @@ public final class CaravanPlugin extends JavaPlugin {
         home.load();
         getServer().getPluginManager().registerEvents(new CaravanListener(this), this);
         Server.IT.listen(this);
+        getServer().getPluginManager().registerEvents(bars, this);
+        bars.find();
         getServer().getScheduler().runTaskTimer(this, this::everySecond, 20L, 20L);
         getServer().getScheduler().runTaskTimer(this, () -> { if (active != null) active.step(); }, 1L, 1L);
+        getServer().getScheduler().runTaskTimer(this, bars::tick, 5L, 5L);
         getLogger().info("Ready. " + items.poolSize() + " items in the pool. Made by qian2");
     }
 
     @Override
     public void onDisable() {
         home.save();
+        bars.clear();
         if (active != null) active.remove();
         active = null;
         saveDemand();
@@ -441,7 +446,7 @@ public final class CaravanPlugin extends JavaPlugin {
             Map.entry("home", "stay"), Map.entry("駐點", "stay"), Map.entry("get", "set"), Map.entry("settings", "set"), Map.entry("在哪", "info"), Map.entry("來", "spawn"), Map.entry("走", "leave"),
             Map.entry("給", "give"), Map.entry("價格", "price"), Map.entry("加", "add"), Map.entry("移除", "remove"), Map.entry("設定", "set"), Map.entry("重載", "reload"), Map.entry("離開", "leave"), Map.entry("叫", "spawn"), Map.entry("召喚", "spawn"), Map.entry("拿", "give"), Map.entry("幫助", "help"), Map.entry("說明", "help"), Map.entry("?", "help"));
 
-    private static final java.util.Set<String> KNOWN = java.util.Set.of("spawn", "stay", "leave", "price", "affix", "bag", "pet", "odd", "pack", "cleanup", "set", "add", "remove", "weight", "reload");
+    private static final java.util.Set<String> KNOWN = java.util.Set.of("spawn", "stay", "leave", "price", "affix", "bag", "pet", "odd", "cleanup", "set", "add", "remove", "weight", "reload");
 
     private static boolean isOff(String text) { return List.of("false", "off", "no", "關").contains(text.toLowerCase(Locale.ROOT)); }
 
@@ -484,7 +489,7 @@ public final class CaravanPlugin extends JavaPlugin {
     /** 指令與參數；說明文字在語言檔的 chat.help.*。前兩個所有人都能用。 */
     private static final String[][] HELP = {{"where", ""}, {"help", ""}, {"come", ""}, {"stay", "[days]"}, {"go", ""}, {"give", "<item>"}, {"price", "<item> [emeralds]"},
             {"add", "<emeralds>"}, {"set", "[setting] [value]"}, {"reload", ""}};
-    private static final String[][] MORE = {{"remove", ""}, {"weight", "<item> [weight]"}, {"pack", ""}, {"cleanup", ""}};
+    private static final String[][] MORE = {{"remove", ""}, {"weight", "<item> [weight]"}, {"cleanup", ""}};
 
     private static void help(CommandSender s, boolean more) {
         boolean admin = s.hasPermission("caravan.admin");
@@ -677,16 +682,6 @@ public final class CaravanPlugin extends JavaPlugin {
                     if (g == null) { say(s, "give_list", String.join(" ", things())); continue; }
                     if (want.size() == 1) cost(s, g);
                     for (ItemStack left : p.getInventory().addItem(g.item()).values()) p.getWorld().dropItem(p.getLocation(), left);
-                }
-            }
-            case "pack" -> {
-                File out = new File(getDataFolder(), "RandomCaravan-Lang.zip");
-                try {
-                    String sha = Lang.writePack(out);
-                    say(s, "packed", out.getPath(), sha);
-                    getLogger().info("Language pack: " + out.getPath() + "  sha1: " + sha);
-                } catch (IOException e) {
-                    say(s, "bad_config", e.getMessage());
                 }
             }
             case "cleanup" -> say(s, "cleaned", sweep());

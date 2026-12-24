@@ -71,7 +71,8 @@ final class CampLife {
             this.keeper = keeper;
             this.gap = gap;
             yaw = keeper.yaw;
-            trail.add(new double[]{keeper.homeX, keeper.homeZ});
+            Location at = keeper.mob.getLocation();
+            trail.add(new double[]{at.getX() - center.getX(), at.getZ() - center.getZ()});
         }
     }
 
@@ -99,9 +100,15 @@ final class CampLife {
         int i = 0;
         for (Mob m : merchants) walkers.add(new Walker(m, Caravan.Role.MERCHANT, i++));
         for (Mob m : guards) walkers.add(new Walker(m, roles.apply(m.getUniqueId()), i++));
-        int[] led = new int[merchants.size()];
-        for (Caravan.Pet p : pets) followers.add(new Follower(p.mob(), walkers.get(p.merchant()), 2.1 + 1.1 * led[p.merchant()]++));
+        for (Caravan.Pet p : pets) lead(p);
         survey();
+    }
+
+    /** 多牽一隻。 */
+    void lead(Caravan.Pet p) {
+        Walker keeper = walkers.get(p.merchant());
+        long mine = followers.stream().filter(f -> f.keeper == keeper && f.mob.isValid()).count();
+        followers.add(new Follower(p.mob(), keeper, 2.1 + 1.1 * mine));
     }
 
     // ==================== 每刻 ====================
