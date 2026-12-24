@@ -37,6 +37,7 @@ announce:
 merchants:
   llamas: 2                  # 羊駝數量 0~4｜Llamas 0-4
   goods: [9, 14]             # 每人賣幾樣一般商品｜Regular goods per merchant
+  min-price: 3               # 整份低於這個價錢的雜物，十次有九次換別的｜Goods cheaper than this are mostly skipped
   leader-goods: [3, 6]       # 商隊長另外賣特產、福袋、紀念品、寵物｜The leader also sells specialties, bags, souvenirs, and pets
   theme-share: 85            # 商品符合商人身分的比例 (%)｜How often goods match the merchant (%)
   # 商人種類，每趟隨機挑，可以自己增加｜Merchant types, picked at random. Add your own
@@ -179,10 +180,10 @@ guards:
 
 # 每格先抽稀有度，再依權重抽物品｜Each slot rolls a rarity first, then an item by weight
 tier-chance:
-  common: 52                 # 權重 40 以上｜Weight 40+
-  uncommon: 30               # 權重 15~39｜Weight 15-39
-  rare: 14                   # 權重 5~14｜Weight 5-14
-  epic: 4                    # 權重 1~4｜Weight 1-4
+  common: 42                 # 權重 40 以上｜Weight 40+
+  uncommon: 33               # 權重 15~39｜Weight 15-39
+  rare: 19                   # 權重 5~14｜Weight 5-14
+  epic: 6                    # 權重 1~4｜Weight 1-4
 
 price:
   # 單價 = scale x (100 / 權重) ^ power，單位是綠寶石｜Unit price in emeralds = scale x (100 / weight) ^ power
@@ -473,6 +474,9 @@ weights:
   - 'BARRIER|LIGHT|BEDROCK|.*COMMAND_BLOCK.*|STRUCTURE_.*|JIGSAW|DEBUG_STICK|KNOWLEDGE_BOOK|TEST_.* = 0'
   - '.*SPAWNER|VAULT|END_PORTAL_FRAME|.*_SPAWN_EGG|INFESTED_.*|REINFORCED_DEEPSLATE|PETRIFIED_OAK_SLAB = 0'
   - 'BUDDING_AMETHYST|FARMLAND|DIRT_PATH|CHORUS_PLANT|FROGSPAWN|PLAYER_HEAD|SUSPICIOUS_.*|WRITTEN_BOOK|FILLED_MAP = 0'
+  - 'FIREWORK_STAR|GOAT_HORN = 0'            # 空白的沒有用，會響的另外賣｜Blank ones are useless
+  - 'COPPER_NUGGET = 113'
+  - '(IRON|GOLD)_NUGGET = 90'          # 粒不能比錠還貴｜Nuggets must not cost more than ingots
   # --- 極稀有 (1~4)｜Epic (1-4) ---
   - 'DRAGON_EGG|ELYTRA|HEAVY_CORE|MACE|NETHERITE_BLOCK = 1'
   - 'NETHERITE_(SWORD|AXE|PICKAXE|SHOVEL|HOE|SPEAR|HELMET|CHESTPLATE|LEGGINGS|BOOTS|.*ARMOR)|ENCHANTED_GOLDEN_APPLE|BEACON|NETHER_STAR|TRIDENT|SILENCE_ARMOR_TRIM.* = 2'
@@ -497,7 +501,9 @@ less-often:
   - '.*_(STAIRS|SLAB|WALL|FENCE|FENCE_GATE|BUTTON|PRESSURE_PLATE|DOOR|TRAPDOOR|SIGN) = 0.08'
   - '(WAXED|EXPOSED|WEATHERED|OXIDIZED|STRIPPED|CRACKED)_.* = 0.08'
   - '.*_(GLASS_PANE|CARPET|BED|BANNER|CONCRETE_POWDER|CANDLE|HARNESS|BUNDLE|CONCRETE|TERRACOTTA|DYE|WOOL|STAINED_GLASS)|DEAD_.*CORAL.* = 0.2'
-  - 'DIRT|COARSE_DIRT|ROOTED_DIRT|GRAVEL|STICK|BOWL|DEAD_BUSH|SHORT_GRASS|FERN|ROTTEN_FLESH|NETHERRACK|WOODEN_.*|STONE_.*|POISONOUS_POTATO = 0.2'
+  - 'DIRT|COARSE_DIRT|ROOTED_DIRT|GRAVEL|STICK|BOWL|DEAD_BUSH|SHORT_GRASS|FERN|ROTTEN_FLESH|NETHERRACK|POISONOUS_POTATO = 0.2'
+  - '(WOODEN|STONE|COPPER|LEATHER)_(PICKAXE|AXE|SHOVEL|HOE|SWORD|SPEAR|HELMET|CHESTPLATE|LEGGINGS|BOOTS) = 0.05'
+  - 'BRUSH|.*_STEW|BEETROOT_SOUP = 0.25'
 
 # 沒列到的物品（包含未來版本的新物品）｜Anything not listed, including items from future versions
 default-weight: 65

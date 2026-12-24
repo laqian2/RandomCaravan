@@ -64,6 +64,8 @@ final class Caravan {
     private final List<ItemFactory.Goods> offered = new ArrayList<>();
     private final Set<String> goodsKeys = new HashSet<>();
     private final Set<String> soldKeys = new HashSet<>();
+    /** 這批已經有人在賣的東西，其他商人就不重複賣。 */
+    private final Set<String> used = new HashSet<>();
     private final Set<Long> chunks = new HashSet<>();
     /** 仇恨名單 → 已脫離範圍幾秒 */
     private final Map<UUID, Integer> hostile = new HashMap<>();
@@ -254,7 +256,6 @@ final class Caravan {
     private void stock(WanderingTrader t, Random rng, boolean leader, ConfigurationSection type) {
         ConfigurationSection c = plugin.getConfig();
         List<MerchantRecipe> recipes = new ArrayList<>();
-        Set<String> used = new HashSet<>();
         if (leader && wanted != null) {
             // 收購單：玩家交東西，商人給綠寶石。放第一格最顯眼
             MerchantRecipe buy = new MerchantRecipe(new ItemStack(Material.EMERALD, reward), 0, Math.max(1, c.getInt("wanted.times", 3)), false, 0, 0f, true);
@@ -284,7 +285,9 @@ final class Caravan {
         }
         Set<String> kinds = new HashSet<>();
         int odd = c.getInt("oddities.per-merchant", 3);
-        for (int i = 0; i < odd; i++) add(recipes, plugin.oddities.random(kinds, type == null ? List.of() : type.getStringList("oddities")));
+        for (int i = 0, got = 0; i < odd * 3 && got < odd; i++) {
+            if (add(recipes, plugin.oddities.random(kinds, type == null ? List.of() : type.getStringList("oddities")))) got++;
+        }
         if (leader) {
             if (plugin.sells("pets") && rng.nextDouble() * 100 < c.getDouble("pets.chance", 50)) hasPet = add(recipes, plugin.extras.pet());
             if (plugin.sells("souvenirs")) add(recipes, plugin.oddities.souvenir(house, plugin.trips + 1));
@@ -338,6 +341,7 @@ final class Caravan {
     private boolean add(List<MerchantRecipe> recipes, ItemFactory.Goods g) {
         // 正在收購的東西這批不賣，不然買來轉手就賺
         if (g == null || wanted != null && g.item().getType() == wanted.getType()) return false;
+        for (ItemFactory.Goods o : offered) if (o.item().isSimilar(g.item())) return false;
         recipes.add(recipe(g));
         return true;
     }

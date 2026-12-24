@@ -70,14 +70,25 @@ public final class PriceModel {
     }
 
     public double unitPrice(String item) {
-        return Math.max(scale * Math.pow(100 / weight(item), power), floor(item));
+        double own = Math.max(scale * Math.pow(100 / weight(item), power), floor(item));
+        String part = parts.get(item);
+        // 能拆成 9 個的磚塊，不能比拆開買便宜太多；自己指定過價格的就照指定的
+        if (part == null || rules.stream().anyMatch(r -> r.pattern.pattern().equals(item))) return own;
+        return Math.max(own, 9 * 0.9 * unitPrice(part));
     }
+
+    private static final Map<String, String> parts = Map.ofEntries(Map.entry("IRON_BLOCK", "IRON_INGOT"), Map.entry("GOLD_BLOCK", "GOLD_INGOT"),
+            Map.entry("DIAMOND_BLOCK", "DIAMOND"), Map.entry("LAPIS_BLOCK", "LAPIS_LAZULI"), Map.entry("REDSTONE_BLOCK", "REDSTONE"),
+            Map.entry("COAL_BLOCK", "COAL"), Map.entry("NETHERITE_BLOCK", "NETHERITE_INGOT"), Map.entry("RAW_IRON_BLOCK", "RAW_IRON"),
+            Map.entry("RAW_GOLD_BLOCK", "RAW_GOLD"), Map.entry("RAW_COPPER_BLOCK", "RAW_COPPER"), Map.entry("COPPER_BLOCK", "COPPER_INGOT"),
+            Map.entry("SLIME_BLOCK", "SLIME_BALL"), Map.entry("HAY_BLOCK", "WHEAT"), Map.entry("BONE_BLOCK", "BONE_MEAL"), Map.entry("DRIED_KELP_BLOCK", "DRIED_KELP"));
 
     /** 反過來算：想賣這個單價，權重該是多少。 */
     public double weightFor(double price) { return Math.max(0.01, 100 / Math.pow(price / scale, 1 / power)); }
 
     public double floor(String item) {
-        return floors.getOrDefault(item, 0.0);
+        String part = parts.get(item);
+        return Math.max(floors.getOrDefault(item, 0.0), part == null ? 0 : 9 * floors.getOrDefault(part, 0.0));
     }
 
     /** 便宜的東西整組賣，貴的零售。 */

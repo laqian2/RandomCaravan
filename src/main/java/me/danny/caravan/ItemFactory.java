@@ -118,7 +118,10 @@ final class ItemFactory {
             Material m = pick(pools.get(tier));
             if (m == null || !used.add(m.name()) && !VARIED.contains(m.name())) continue;
             try {
-                return build(m, tier);
+                Goods g = build(m, tier);
+                // 太便宜的雜物多半換別的，貨架才不會被佔滿
+                if (g.barter() == null && g.price() < c.getDouble("merchants.min-price", 3) && tries < 19 && rng.nextInt(10) != 0) continue;
+                return g;
             } catch (RuntimeException | LinkageError e) {
                 plugin.getLogger().log(Level.WARNING, "Skipped an item that could not be created: " + m.name(), e);
             }
