@@ -1,7 +1,7 @@
 # 插件靠這個檔案知道有沒有新版｜The plugin reads this to find new versions
-version: '2.19.1'
+version: '2.19.2'
 needs: '26.3'
-sha256: 6c7211cd886f052c40365d5e621cab6d679e95597f68a5b67cd5c3d1cf12d77e
+sha256: e142b7b942a120654976d2b3c415d27671ba771812c4b0526a64c6ee7202fbc9
 notes:
-  zh: [修正 Spigot 上駐點時的錯誤, 重開伺服器後貨架保留得更完整]
-  en: [Fixed an error when settling in one spot on Spigot, Goods survive server restarts better]
+  zh: [不祥試煉鑰匙變值錢了，換東西少收很多]
+  en: ["Ominous trial keys are worth more, so goods ask for fewer"]
