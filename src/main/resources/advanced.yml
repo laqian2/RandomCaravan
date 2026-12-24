@@ -41,6 +41,7 @@ merchants:
   theme-share: 85            # 商品符合商人身分的比例 (%)｜How often goods match the merchant (%)
   # 商人種類，每趟隨機挑，可以自己增加｜Merchant types, picked at random. Add your own
   # name 名稱（lang:代號 或直接寫字）、goods 物品ID正則、oddities 會賣的奇怪商品（空＝全部）、gear 會不會賣詞條裝備
+  # specialty 招牌：固定多賣某一類幾件，例如 [head 5]｜specialty: always sells this many of one category
   # name: lang:key or plain text. goods: item regex. oddities: categories sold (empty = all). gear: sells affix gear
   types:
     sundries:   # 雜貨郎：什麼都賣｜Sundries: anything
@@ -51,7 +52,7 @@ merchants:
     potion:   # 藥販｜Potion seller
       name: "lang:merchant.1"
       goods: '.*POTION|TIPPED_ARROW|BREWING_STAND|GLASS_BOTTLE|NETHER_WART|BLAZE_(POWDER|ROD)|GHAST_TEAR|MAGMA_CREAM|.*SPIDER_EYE|PHANTOM_MEMBRANE|RABBIT_FOOT|GLISTERING_MELON_SLICE|GOLDEN_(CARROT|APPLE)|ENCHANTED_GOLDEN_APPLE|SUGAR|REDSTONE|GLOWSTONE_DUST|GUNPOWDER|DRAGON_BREATH|TURTLE_(SCUTE|HELMET)|EXPERIENCE_BOTTLE|OMINOUS_BOTTLE|CAULDRON|HONEY_BOTTLE|MILK_BUCKET|(RED|BROWN)_MUSHROOM|TOTEM_OF_UNDYING'
-      oddities: [potion, food, charm]
+      oddities: [potion, food, charm, cocktail]
       gear: false
     antique:   # 古物商｜Antique dealer
       name: "lang:merchant.2"
@@ -76,6 +77,7 @@ merchants:
     builder:   # 建築師｜Builder
       name: "lang:merchant.7"
       goods: '.*_HEAD|.*_SKULL|PAINTING|.*ITEM_FRAME|ARMOR_STAND|.*LANTERN|.*CANDLE|FLOWER_POT|DECORATED_POT|.*GLAZED_TERRACOTTA|.*_BANNER|CHISELED_.*|END_ROD|.*FROGLIGHT|SHROOMLIGHT|QUARTZ_BLOCK|.*_BRICKS|.*SHELF|CHAIN|IRON_CHAIN|BELL|MOSS.*|PALE_MOSS.*|.*CORAL_BLOCK|SCAFFOLDING|LIGHT_BLUE_CONCRETE|WHITE_CONCRETE|SMOOTH_.*|SPORE_BLOSSOM|LADDER|.*LEAVES'
+      specialty: [headset 2, head 4]
       oddities: [decor, banner, friend, added]
       gear: false
     curio:   # 珍奇商｜Curio dealer
@@ -260,6 +262,9 @@ oddities:
     sound: 16                # 怪聲音樂器｜Silly instruments
     baby: 12                 # 長不大的動物｜Forever babies
     added: 20                # 用 /caravan add 加進來的東西｜Things added with /caravan add
+    head: 0                  # 裝飾頭顱：由建築師專賣，不混進其他商人｜Decorative heads: the builder's specialty
+    headset: 0               # 頭顱組合包：同上｜Head sets: same as above
+    cocktail: 3              # 極致雞尾酒，很少見也很貴｜The furious cocktail, rare and pricey
     fake: 12                 # 假貨｜Fakes
     weapon: 20               # 搞怪武器｜Silly weapons
     sack: 18                 # 怪物包，苦力怕會炸壞建築｜Monster sacks. Creepers can wreck builds

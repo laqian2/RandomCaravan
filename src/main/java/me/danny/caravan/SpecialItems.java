@@ -22,7 +22,7 @@ import java.util.TreeMap;
 
 /** 讀取 items 資料夾：每個檔案是一類商品，每個項目是一件商品。 */
 final class SpecialItems {
-    private static final String[] DEFAULTS = {"example", "hat", "food", "fake", "weapon", "charm", "sack", "decor", "sound", "baby", "banner", "pet", "potion"};
+    private static final String[] DEFAULTS = {"example", "hat", "food", "fake", "weapon", "charm", "sack", "decor", "sound", "baby", "banner", "head", "headset", "cocktail", "pet", "potion"};
 
     static final String ADDED = "added";
 
@@ -116,6 +116,15 @@ final class SpecialItems {
         return list.get(PriceModel.pick(list.stream().mapToDouble(Entry::weight).toArray(), rng));
     }
 
+    /** 同一類一次抽好幾件不同的。 */
+    List<Entry> pickSeveral(String file, int count) {
+        List<Entry> left = new ArrayList<>(files.getOrDefault(file, List.of())), out = new ArrayList<>();
+        while (out.size() < count && !left.isEmpty()) {
+            out.add(left.remove(PriceModel.pick(left.stream().mapToDouble(Entry::weight).toArray(), rng)));
+        }
+        return out;
+    }
+
     List<Fx> pool(String key, boolean bad) {
         List<Fx> out = new ArrayList<>();
         YamlConfiguration y = raw.get("potion");
@@ -128,7 +137,7 @@ final class SpecialItems {
     ItemFactory.Goods build(Entry e) {
         ConfigurationSection s = e.s;
         int amount = range(s, "amount", 1);
-        ItemStack item = s.contains("data") ? ItemStack.deserializeBytes(Base64.getDecoder().decode(s.getString("data"))) : s.contains("mobs") ? sack(e) : single(e);
+        ItemStack item = s.contains("data") ? ItemStack.deserializeBytes(Base64.getDecoder().decode(s.getString("data"))) : s.contains("mobs") ? sack(e) : s.contains("heads") ? headSet(e) : single(e);
         if (amount > 1) item.setAmount(amount);
         String key = "ODD_" + e.file.toUpperCase(Locale.ROOT);
         int price = plugin.priced(key, s.getDouble("price", 10) + s.getDouble("price-each", 0) * amount);
@@ -254,11 +263,37 @@ final class SpecialItems {
         }
         List<String> lore = new ArrayList<>(List.of(Lang.gray("sack.count", Lang.plain(n))));
         lore.addAll(lore(e));
+        return bundle(e, eggs, lore, true);
+    }
+
+    /** 束口袋裡裝一整套裝飾頭顱。 */
+    private ItemStack headSet(Entry e) {
+        List<ItemStack> heads = new ArrayList<>();
+        int total = 0;
+        for (String line : e.s.getStringList("heads")) {
+            String[] p = line.trim().split("\\s+");
+            int n = p.length > 1 ? Integer.parseInt(p[1]) : 1;
+            YamlConfiguration all = raw.get("head");
+            ConfigurationSection s = all == null ? null : all.getConfigurationSection(p[0]);
+            if (s == null) throw new IllegalArgumentException("'" + p[0] + "' is not in head.yml");
+            ItemStack head = single(new Entry("head", p[0], s, 1));
+            head.setAmount(n);
+            heads.add(head);
+            total += n;
+        }
+        if (total < 1 || total > 64) throw new IllegalArgumentException("a set holds 1 to 64 heads, this one has " + total);
+        List<String> lore = new ArrayList<>(List.of(Lang.gray("headset.count", Lang.plain(total))));
+        lore.addAll(lore(e));
+        return bundle(e, heads, lore, false);
+    }
+
+    private static ItemStack bundle(Entry e, List<ItemStack> content, List<String> lore, boolean secret) {
+        ConfigurationSection s = e.s;
         String color = s.getString("color");
         ItemStack bag = Oddities.give(color == null ? "bundle" : color.toLowerCase(Locale.ROOT) + "_bundle", Lang.style(name(e), null), s.getString("rarity"), lore);
         BundleMeta meta = (BundleMeta) bag.getItemMeta();
-        meta.setItems(eggs);
-        meta.addItemFlags(ItemFlag.HIDE_ADDITIONAL_TOOLTIP);
+        meta.setItems(content);
+        if (secret) meta.addItemFlags(ItemFlag.HIDE_ADDITIONAL_TOOLTIP);
         bag.setItemMeta(meta);
         return bag;
     }
