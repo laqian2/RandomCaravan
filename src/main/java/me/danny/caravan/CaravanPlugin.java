@@ -177,6 +177,21 @@ public final class CaravanPlugin extends JavaPlugin {
         }
     }
 
+    /** 給 CaravanApi 用。沒有或關掉了就回傳 null。 */
+    public ItemStack make(String what) {
+        String[] p = what.trim().toLowerCase(Locale.ROOT).split("\\s+");
+        try {
+            if (p[0].equals("lucky-bag")) return sells("lucky-bags") ? extras.luckyBag().item() : null;
+            if (p[0].equals("gear")) return sells("affix-gear") ? items.affixed(p.length > 1 ? Affix.Tier.valueOf(p[1].toUpperCase(Locale.ROOT)) : items.randomTier()).item() : null;
+            SpecialItems.Entry e = sells("odd-items") ? special.pick(p[0]) : null;
+            ItemFactory.Goods g = e == null ? null : p[0].equals("pet") ? extras.pet(e) : special.build(e);
+            return g == null ? null : g.item();
+        } catch (RuntimeException | LinkageError e) {
+            getLogger().log(java.util.logging.Level.WARNING, "做不出來｜Could not make: " + what, e);
+            return null;
+        }
+    }
+
     boolean sells(String what) { return getConfig().getBoolean("sell." + what, true); }
 
     /** 限制在合理範圍，填錯也不會壞。 */
@@ -774,7 +789,7 @@ public final class CaravanPlugin extends JavaPlugin {
                         say(s, "bad_value", number(LIMITS.get(path)[0]) + " ~ " + number(LIMITS.get(path)[1]));
                     } else if (change(s, path, v, now)) {
                         say(s, "changed", args[1], show(s, v));
-                        if (active != null && (path.startsWith("sell.") || List.of("merchant-count", "price-level", "show-camp", "stay-minutes", "buying").contains(path))) say(s, "next_time");
+                        if (active != null && (path.startsWith("sell.") || List.of("merchant-count", "price-level", "show-camp", "stay-minutes", "buying", "guests").contains(path))) say(s, "next_time");
                     }
                 }
             }

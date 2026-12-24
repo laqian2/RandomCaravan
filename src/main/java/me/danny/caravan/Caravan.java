@@ -127,8 +127,12 @@ final class Caravan {
             wanted = orders.get(0).item();
             reward = orders.get(0).pays();
         }
+        // 客座商人排在最後面，先分出來
+        List<Home.Shelf> guests = this.saved == null ? List.of() : this.saved.stream().filter(s -> guest(s.name())).toList();
+        List<Home.Shelf> saved = this.saved == null ? null : this.saved.stream().filter(s -> !guest(s.name())).toList();
         boolean buyerCame = saved != null && !saved.isEmpty() && BUYER.equals(saved.get(saved.size() - 1).name());
-        int n = saved != null ? saved.size() - (buyerCame ? 1 : 0) : clamp(c.getInt("merchant-count", 4), 1, 5);
+        stalls = saved != null ? saved.size() - (buyerCame ? 1 : 0) : clamp(c.getInt("merchant-count", 4), 1, 5);
+        int n = stalls;
         boolean decorate = c.getBoolean("show-camp", true);
         List<String> types = new ArrayList<>();
         ConfigurationSection all = c.getConfigurationSection("merchants.types");
@@ -171,6 +175,7 @@ final class Caravan {
             shelves.add(new Home.Shelf(BUYER, List.of(), offered.subList(before, offered.size()).stream().map(ItemFactory.Goods::key).toList()));
             merchants.add(t);
         }
+        invite(guests);
         if (decorate) {
             camp.fireside(spot(0, 1));
             List<String> cloth = region == null || region.tents().isEmpty() ? c.getStringList("camp.tent-cloth") : region.tents();
@@ -215,6 +220,38 @@ final class Caravan {
         }
         for (int i = 0; i < archers; i++) {
             guard(place(Pillager.class, i * 5 - (archers - 1) * 2.5, -6, Role.ARCHER), "archer", health, Material.CROSSBOW);
+        }
+    }
+
+    /** 一般商人有幾位，不含收購員和客座商人。 */
+    private int stalls;
+    private static final String GUEST = "GUEST";
+
+    private static boolean guest(String shelf) { return shelf != null && shelf.startsWith("guest:"); }
+
+    /** 其他插件的商人，例如釣魚插件的魚販。貨架名稱存成「guest:代號:名字」，駐點重開時才認得回來。 */
+    private void invite(List<Home.Shelf> before) {
+        if (!plugin.getConfig().getBoolean("guests", true)) return;
+        List<Home.Shelf> come = new ArrayList<>(before);
+        if (saved == null) {
+            me.danny.caravan.api.CaravanStockEvent e = new me.danny.caravan.api.CaravanStockEvent(center, region == null ? null : region.id());
+            Bukkit.getPluginManager().callEvent(e);
+            for (var s : e.getStalls()) come.add(new Home.Shelf("guest:" + s.id() + ":" + s.name(), s.trades(), java.util.Collections.nCopies(s.trades().size(), GUEST)));
+        }
+        double[][] where = {{-3.6, 2.4}, {3.6, 4.6}, {-1.2, 5.2}};
+        for (int i = 0; i < come.size() && i < where.length; i++) {
+            Home.Shelf s = come.get(i);
+            String[] p = s.name().split(":", 3);
+            WanderingTrader t = place(WanderingTrader.class, where[i][0], where[i][1], Role.MERCHANT);
+            t.setAI(false);
+            t.setDespawnDelay(0);
+            t.addScoreboardTag(me.danny.caravan.api.CaravanStockEvent.TAG + p[1]);
+            t.setCustomName(p[2]);
+            t.setCustomNameVisible(true);
+            t.setRecipes(s.trades());
+            for (MerchantRecipe r : s.trades()) offered.add(new ItemFactory.Goods(r.getResult(), 0, null, 1, GUEST, null));
+            shelves.add(new Home.Shelf(s.name(), List.of(), s.keys()));
+            merchants.add(t);
         }
     }
 
@@ -427,7 +464,6 @@ final class Caravan {
         led.forEach(this::release);
         pets.removeAll(led);
         offered.removeIf(g -> old.stream().anyMatch(r -> r.getResult() == g.item() || r.getResult().isSimilar(g.item())));
-        int stalls = merchants.size() - (BUYER.equals(shelves.get(shelves.size() - 1).name()) ? 1 : 0);
         boolean leader = before.name() == null && i == stalls / 2;
         ConfigurationSection type = null, all = plugin.getConfig().getConfigurationSection("merchants.types");
         if (!leader && all != null) for (String k : all.getKeys(false)) if (String.valueOf(all.getString(k + ".name")).equals(before.name())) type = all.getConfigurationSection(k);
@@ -542,7 +578,7 @@ final class Caravan {
 
     /** 成交一次。 */
     void traded(String key) {
-        if (key.equals(WANTED) || key.equals(BUY) || key.equals(REROLL)) return;
+        if (key.equals(WANTED) || key.equals(BUY) || key.equals(REROLL) || key.equals(GUEST)) return;
         soldKeys.add(key);
         plugin.demand.bought(key);
     }
@@ -724,9 +760,16 @@ final class Caravan {
     void charge(Player p, Entity merchant) {
         if (!(merchant instanceof WanderingTrader t)) return;
         double more = plugin.grudges.wanted(p.getUniqueId()) ? plugin.getConfig().getDouble("raid.wanted-price", 50) / 100 : 0;
-        boolean told = false;
+        boolean told = false, guest = guest(shelfName(t.getUniqueId()));
         for (MerchantRecipe r : t.getRecipes()) {
             ItemStack first = r.getIngredients().get(0);
+            if (guest) {
+                // 客座商人不一定收綠寶石，所以是交的東西變多
+                int extra = more <= 0 ? 0 : (int) Math.ceil(first.getAmount() * more - 0.0001);
+                r.setSpecialPrice(Math.max(0, Math.min(first.getMaxStackSize() - first.getAmount(), extra)));
+                told |= extra > 0;
+                continue;
+            }
             boolean block = first.getType() == Material.EMERALD_BLOCK;
             if (!block && first.getType() != Material.EMERALD) continue;
             int extra = more <= 0 ? 0 : (int) Math.ceil(cost(r) * more / (block ? 9 : 1) - 0.0001);
@@ -766,7 +809,7 @@ final class Caravan {
             for (int j = 0; j < now.size() && j < keys.size(); j++) {
                 MerchantRecipe r = now.get(j);
                 String k = keys.get(j);
-                if (k.equals(WANTED) || k.equals(BUY) || k.equals(REROLL) || r.getUses() >= r.getMaxUses() || r.getResult().getType() == Material.DRAGON_EGG
+                if (k.equals(WANTED) || k.equals(BUY) || k.equals(REROLL) || k.equals(GUEST) || r.getUses() >= r.getMaxUses() || r.getResult().getType() == Material.DRAGON_EGG
                         || r.getIngredients().stream().anyMatch(x -> !x.getType().name().startsWith("EMERALD"))) continue;
                 left.add(r);
                 worth += cost(r);
@@ -881,7 +924,7 @@ final class Caravan {
         List<Offer> good = new ArrayList<>();
         for (int i = 0; i < merchants.size(); i++) {
             Home.Shelf s = shelves.get(i);
-            if (java.util.Objects.equals(s.name(), me) || BUYER.equals(s.name())) continue;
+            if (java.util.Objects.equals(s.name(), me) || BUYER.equals(s.name()) || guest(s.name())) continue;
             List<MerchantRecipe> now = merchants.get(i).getRecipes();
             for (int j = 0; j < now.size() && j < s.keys().size(); j++) {
                 MerchantRecipe r = now.get(j);
@@ -896,6 +939,11 @@ final class Caravan {
 
     /** 商人在設定檔裡的名稱；商隊長回傳 null。 */
     String merchantName(UUID id) {
+        String name = shelfName(id);
+        return guest(name) ? name.split(":", 3)[2] : name;
+    }
+
+    private String shelfName(UUID id) {
         for (int i = 0; i < merchants.size() && i < shelves.size(); i++) if (merchants.get(i).getUniqueId().equals(id)) return shelves.get(i).name();
         return null;
     }

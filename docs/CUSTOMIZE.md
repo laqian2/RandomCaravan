@@ -66,6 +66,23 @@ Chat messages and affix names go in a language file instead, e.g. `lang/en_us.js
 代號可以在原始碼的 `src/main/resources/lang` 找到。改完打 `/caravan reload`，之後進的貨就會用新文字。
 Keys are listed in `src/main/resources/lang`. Run `/caravan reload` afterwards. New goods use the new text.
 
+## 其他插件加商人 Merchants from other plugins
+
+```java
+@EventHandler
+public void onStock(CaravanStockEvent e) {
+    MerchantRecipe r = new MerchantRecipe(CaravanApi.item("box"), 3);
+    r.addIngredient(new ItemStack(Material.COD, 8));
+    e.addStall("fisher", "漁夫", List.of(r));
+}
+```
+
+一趟最多 3 位。商人身上會有 `caravan_guest_fisher` 標籤，可以用來認人。被打、通緝加價、駐點存檔都由商團處理。
+Up to 3 per visit. The merchant carries the tag `caravan_guest_fisher`. The caravan handles protection, bounty prices and saving.
+
+`CaravanApi.item` 可以拿：`items/` 的任何類別、`lucky-bag`、`gear rare`（`junk`、`fine`、`rare`、`epic`、`legendary`、`mythic`）。
+`CaravanApi.item` accepts any category in `items/`, `lucky-bag`, or `gear` with a tier.
+
 ## 還是寫在程式裡的 Still in code
 
 - 詞條的種類（可以停用、改數值，但不能新增）Affix types: can be disabled or retuned, not added

@@ -1,5 +1,11 @@
 # 更新紀錄 Changelog
 
+## 2.19.0
+- 其他插件的商人可以進營地了。裝了隨機釣魚（RandomFishing），就會多一位魚販，用特別的魚換東西
+- 被通緝的人，魚販也會多收
+- `config.yml` 新增 `guests` 開關
+- 給開發者：`CaravanStockEvent` 可以加商人，`CaravanApi.item` 可以拿商團的商品，寫法在 `docs/CUSTOMIZE.md`
+
 ## 2.18.0
 - 自動更新：開機和每天檢查一次 GitHub，有新版會通知管理員，打 `/caravan update` 就下載，重開伺服器換上
 - `config.yml` 新增 `updates`：`notify` 只通知（預設）、`auto` 自動下載、`off` 不檢查

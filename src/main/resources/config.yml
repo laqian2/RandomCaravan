@@ -75,6 +75,10 @@ lively: true
 # The buyer: comes with every visit and pays emeralds for things you bring
 buying: true
 
+# 讓其他插件的商人進營地，例如隨機釣魚（RandomFishing）的魚販
+# Let merchants from other plugins join the camp, such as the fishmonger from RandomFishing
+guests: true
+
 # 商人會講在線玩家的八卦，用的是遊戲統計，都是真的
 # Merchants gossip about players online. It comes from game statistics, so it is all true
 gossip: true
