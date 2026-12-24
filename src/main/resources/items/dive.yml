@@ -1,0 +1,13 @@
+# 潛水藥水：商團在海底時，深海行商一定會賣｜Diving potion, always sold by the deep-sea trader
+# 欄位說明請看 example.yml｜See example.yml for every field
+
+diving:
+  item: potion
+  tint: "#3FA7C9"
+  brew: [water_breathing 1 480, night_vision 1 480]
+  name: "lang:dive"
+  lore: ["lang:dive.lore"]
+  max-stack: 16
+  amount: 1
+  price: 9
+  stock: 6

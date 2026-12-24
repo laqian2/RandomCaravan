@@ -19,6 +19,17 @@ language: zh_tw
 # off 不會自己來   few 很少   normal 普通   many 常常
 visits: normal
 
+# 會去哪些地方  Where they go
+visit:
+  # 陸地  On land
+  land: true
+  # 海底，附近沒有陸地時才會去  The sea floor, when there is no land nearby
+  ocean: true
+  # 地獄  The Nether
+  nether: true
+  # 終界  The End
+  end: true
+
 # 停留幾分鐘  How many minutes they stay
 stay-minutes: 12
 

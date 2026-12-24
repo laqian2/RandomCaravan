@@ -20,7 +20,7 @@ protect-spawners: true
 # ==============================================================
 
 spawn:
-  worlds: []                 # 世界名稱，留空＝所有主世界｜World names. Empty = every overworld
+  worlds: []                 # 世界名稱，留空＝所有世界｜World names. Empty = every world
   check-minutes: 10          # 每隔幾分鐘判定一次｜Minutes between rolls
   chance: 25                 # 每次成功機率 (%)｜Chance per roll (%)
   cooldown-minutes: 30       # 離開後至少隔多久｜Minimum wait after leaving
@@ -28,7 +28,8 @@ spawn:
   avoid-buildings: 8         # 離建築至少幾格，0＝不檢查｜Blocks to keep from builds, 0 = no check
   avoid-villagers: 24        # 幾格內有村民就不紮營（村民會怕護衛），0＝不檢查｜Skip spots with villagers this close (guards scare them), 0 = no check
   # 只在這些天然地面紮營，避免站到建築屋頂｜Only camps on natural ground, never on your roofs
-  ground: [GRASS_BLOCK, DIRT, COARSE_DIRT, PODZOL, MYCELIUM, SAND, RED_SAND, STONE, SNOW_BLOCK, MOSS_BLOCK, PALE_MOSS_BLOCK, GRAVEL, DIRT_PATH, TERRACOTTA]
+  ground: [GRASS_BLOCK, DIRT, COARSE_DIRT, PODZOL, MYCELIUM, SAND, RED_SAND, STONE, SNOW_BLOCK, MOSS_BLOCK, PALE_MOSS_BLOCK, GRAVEL, DIRT_PATH, TERRACOTTA,
+           CLAY, MUD, SANDSTONE, NETHERRACK, SOUL_SAND, SOUL_SOIL, CRIMSON_NYLIUM, WARPED_NYLIUM, BASALT, BLACKSTONE, END_STONE]
 
 announce:
   hints: true                # 順便提示特產、寵物、珍品｜Also hint at specialties, pets, and treasures
@@ -39,6 +40,7 @@ merchants:
   goods: [9, 14]             # 每人賣幾樣一般商品｜Regular goods per merchant
   min-price: 3               # 整份低於這個價錢的雜物，十次有九次換別的｜Goods cheaper than this are mostly skipped
   leader-goods: [3, 6]       # 商隊長另外賣特產、福袋、紀念品、寵物｜The leader also sells specialties, bags, souvenirs, and pets
+  travelers: 25              # 有 home 的商人離開地盤時多常出現 (%)｜How often merchants with a home show up elsewhere (%)
   theme-share: 85            # 商品符合商人身分的比例 (%)｜How often goods match the merchant (%)
   # 商人種類，每趟隨機挑，可以自己增加｜Merchant types, picked at random. Add your own
   # name 名稱（lang:代號 或直接寫字）、goods 物品ID正則、oddities 會賣的奇怪商品（空＝全部）、gear 會不會賣詞條裝備
@@ -81,6 +83,25 @@ merchants:
       specialty: [headset 2, head 4]
       oddities: [decor, banner, outfit, added]
       gear: false
+    nether:   # 地獄行商｜Nether trader
+      name: "lang:merchant.8"
+      home: nether             # 地盤：land ocean nether end，在那裡一定會來｜Home turf. Always there when the caravan visits
+      goods: 'NETHERRACK|NETHER_BRICK.*|RED_NETHER_BRICK.*|CHISELED_NETHER.*|SOUL_.*|.*BASALT.*|.*BLACKSTONE.*|CRIMSON_.*|WARPED_.*|SHROOMLIGHT|GLOWSTONE.*|QUARTZ.*|NETHER_.*|MAGMA_.*|BLAZE_.*|GHAST_TEAR|DRIED_GHAST|CRYING_OBSIDIAN|RESPAWN_ANCHOR|WITHER_ROSE|WITHER_SKELETON_SKULL|ANCIENT_DEBRIS|NETHERITE_SCRAP|FIRE_CHARGE|GOLD_BLOCK|GILDED_BLACKSTONE|WEEPING_VINES|TWISTING_VINES|SNOUT_ARMOR.*|RIB_ARMOR.*|MUSIC_DISC_PIGSTEP|MUSIC_DISC_TEARS|PIGLIN_HEAD|LODESTONE'
+      oddities: [brew, toss, challenge, sack, weapon]
+      gear: true
+    end:   # 終界行商｜End trader
+      name: "lang:merchant.9"
+      home: end
+      goods: 'END_.*|PURPUR.*|.*CHORUS.*|SHULKER_SHELL|.*SHULKER_BOX|ELYTRA|DRAGON_(HEAD|BREATH)|ENDER_.*|PHANTOM_MEMBRANE|OBSIDIAN|SPIRE_ARMOR.*|LINGERING_POTION|.*SHULKER_BOX|ENCHANTED_BOOK|GHAST_TEAR|END_CRYSTAL'
+      oddities: [brew, snack, fake, charm, song]
+      gear: true
+    ocean:   # 深海行商｜Deep-sea trader
+      name: "lang:merchant.10"
+      home: ocean
+      goods: 'PRISMARINE.*|DARK_PRISMARINE.*|SEA_.*|.*SPONGE|(?!DEAD_).*CORAL.*|KELP|DRIED_KELP.*|NAUTILUS_SHELL|.*NAUTILUS_ARMOR|HEART_OF_THE_SEA|CONDUIT|TRIDENT|TURTLE_.*|COD|SALMON|TROPICAL_FISH|PUFFERFISH|.*_BUCKET|.*INK_SAC|FISHING_ROD|(TIDE|COAST)_ARMOR.*|ANGLER_POTTERY.*|LILY_PAD|CLAY|BLUE_ICE'
+      specialty: [dive 1]
+      oddities: [toss, food, potion, charm]
+      gear: false
     curio:   # 珍奇商｜Curio dealer
       name: "lang:merchant.6"
       goods: 'TRIDENT|MACE|HEAVY_CORE|BEACON|NETHER_STAR|END_CRYSTAL|ENDER_(PEARL|EYE)|.*SHULKER_.*|TOTEM_OF_UNDYING|DRAGON_(HEAD|BREATH)|WITHER_ROSE|.*TRIAL_KEY|BREEZE_ROD|WIND_CHARGE|SCULK.*|CALIBRATED.*|.*FROGLIGHT|TURTLE_EGG|.*_BUCKET|SLIME_BLOCK|DRIED_GHAST|CREAKING_HEART|CHORUS_FLOWER|END_ROD|SEA_LANTERN|RESPAWN_ANCHOR|CONDUIT|ELYTRA|.*EYEBLOSSOM'
@@ -93,6 +114,17 @@ camp:
   tents: 3                   # 帳篷數量 0~3｜Tents 0-3
   tent-cloth: [green_terracotta, brown_terracotta, light_gray_terracotta]   # 帳篷顏色，方塊 ID｜Tent colors, block ids
   wagon: true                # 貨車｜Supply wagon
+  # 不同地方的樣子，沒寫的照上面｜A different look per place. Anything missing uses the lines above
+  looks:
+    ocean:
+      tent-cloth: [cyan_terracotta, light_blue_terracotta, blue_terracotta]
+      fire: sea_lantern
+    nether:
+      tent-cloth: [red_terracotta, black_terracotta, gray_terracotta]
+      fire: "soul_campfire[lit=true]"
+    end:
+      tent-cloth: [purple_terracotta, magenta_terracotta, black_terracotta]
+      fire: "campfire[lit=true]"
 
 
 # ==============================================================
@@ -327,6 +359,12 @@ specialty:
   # 格式：生態域正則 = 名稱代號 = 物品，第一個符合的生效。代號對應語言檔 region.*，也可以直接寫名稱
   # Format: biome regex = name = items. First match wins. The name is a region.* key or plain text
   regions:
+    - 'crimson_forest = crimson = CRIMSON_STEM CRIMSON_NYLIUM CRIMSON_FUNGUS NETHER_WART_BLOCK WEEPING_VINES SHROOMLIGHT CRIMSON_ROOTS'
+    - 'warped_forest = warped = WARPED_STEM WARPED_NYLIUM WARPED_FUNGUS WARPED_WART_BLOCK TWISTING_VINES SHROOMLIGHT ENDER_PEARL'
+    - 'soul_sand_valley = soul = SOUL_SAND SOUL_SOIL BONE_BLOCK SOUL_LANTERN SOUL_TORCH BASALT GHAST_TEAR DRIED_GHAST'
+    - 'basalt_deltas = basalt = BASALT SMOOTH_BASALT POLISHED_BASALT BLACKSTONE MAGMA_CREAM MAGMA_BLOCK'
+    - 'nether_wastes = nether = NETHERRACK QUARTZ GLOWSTONE NETHER_BRICKS GOLD_NUGGET BLAZE_POWDER NETHER_WART MAGMA_BLOCK'
+    - 'the_end|end_.*|small_end_islands = end = END_STONE END_STONE_BRICKS PURPUR_BLOCK CHORUS_FRUIT END_ROD ENDER_PEARL SHULKER_SHELL'
     - 'desert = desert = CACTUS SANDSTONE CUT_SANDSTONE SAND TERRACOTTA RABBIT_HIDE CHISELED_SANDSTONE ARCHER_POTTERY_SHERD DEAD_BUSH CACTUS_FLOWER'
     - '.*badlands = badlands = RED_SAND RED_SANDSTONE ORANGE_TERRACOTTA YELLOW_TERRACOTTA RED_TERRACOTTA GOLD_INGOT RAIL POWERED_RAIL DEAD_BUSH'
     - 'cherry_grove = cherry = CHERRY_LOG CHERRY_PLANKS CHERRY_LEAVES CHERRY_SAPLING PINK_PETALS CHERRY_DOOR CHERRY_HANGING_SIGN PINK_WOOL HONEY_BOTTLE BEEHIVE'
@@ -390,6 +428,7 @@ oddities:
     toss: 18                 # 丟丟樂：砸臉蛋糕、河豚手榴彈｜Throwables
     snack: 18                # 管理員點心：指令方塊巧克力｜Edible admin blocks
     challenge: 20            # 挑戰怪物包，分五級｜Challenge sacks in five tiers
+    dive: 0                  # 潛水藥水，深海行商專賣｜Diving potion, sold by the deep-sea trader
     cocktail: 3              # 極致雞尾酒，很少見也很貴｜The furious cocktail, rare and pricey
     fake: 12                 # 假貨｜Fakes
     weapon: 20               # 搞怪武器｜Silly weapons
@@ -428,7 +467,7 @@ pets:
 # ==============================================================
 
 affix:
-  chance: 25                 # 會賣裝備的商人帶一件的機率 (%)｜Chance per merchant whose type has gear: true (%)
+  chance: 45                 # 會賣裝備的商人帶一件的機率 (%)｜Chance per merchant whose type has gear: true (%)
   tier-weight:               # 品質權重｜Quality weights
     junk: 25                 # 廢品｜Junk
     fine: 55                 # 精良｜Fine
@@ -462,7 +501,9 @@ affix:
     legendary: {diamond: 3, netherite: 7}
     mythic: {netherite: 1}
   junk-material: golden      # 廢品的材質｜Junk gear
-  material-price: {copper: 0.35, chainmail: 0.4, iron: 0.45, diamond: 0.75, netherite: 1}
+  # 副手小飾品會用哪些東西，效果要拿在副手才有｜Offhand trinkets. Their bonuses work only in the off hand
+  trinkets: [RABBIT_FOOT, FEATHER, CLOCK, COMPASS, SPYGLASS, HEART_OF_THE_SEA, NAUTILUS_SHELL, AMETHYST_SHARD, ENDER_EYE]
+  material-price: {trinket: 0.45, shield: 0.45, totem_of_undying: 0.7, copper: 0.35, chainmail: 0.4, iron: 0.45, diamond: 0.75, netherite: 1}
   # 底子附魔有多完整，0~1。1 是全部都有而且滿級，0.5 是大約一半有、等級也只有一半
   # How complete the starting enchantments are, 0-1. 1 = all of them at max, 0.5 = about half, at half level
   start:

@@ -23,7 +23,7 @@ import java.util.TreeMap;
 
 /** 讀取 items 資料夾：每個檔案是一類商品，每個項目是一件商品。 */
 final class SpecialItems {
-    private static final String[] DEFAULTS = {"example", "hat", "food", "fake", "weapon", "charm", "sack", "decor", "sound", "baby", "banner", "head", "headset", "horse", "outfit", "box", "cocktail", "brew", "toss", "snack", "challenge", "pet", "potion"};
+    private static final String[] DEFAULTS = {"example", "hat", "food", "fake", "weapon", "charm", "sack", "decor", "sound", "baby", "banner", "head", "headset", "horse", "outfit", "box", "cocktail", "brew", "toss", "snack", "dive", "challenge", "pet", "potion"};
 
     static final String ADDED = "added";
 

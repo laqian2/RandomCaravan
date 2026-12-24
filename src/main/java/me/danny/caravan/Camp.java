@@ -52,9 +52,9 @@ final class Camp {
     }
 
     /** 營火和三張圓木座椅。 */
-    void fireside(Location at) {
-        fire = at.clone().add(0, 0.8, 0);
-        piece(at, "campfire[lit=true]", 0, 0.5, 0, 1, 1, 1, 0, 0, true);
+    void fireside(Location at, String block, boolean smoke) {
+        fire = smoke ? at.clone().add(0, 0.8, 0) : null;
+        piece(at, block, 0, 0.5, 0, 1, 1, 1, 0, 0, true);
         box(at, "spruce_log[axis=x]", 0, 0.2, 1.7, 1.5, 0.4, 0.42);
         box(at, "spruce_log[axis=z]", -1.75, 0.2, 0.1, 0.42, 0.4, 1.4);
         box(at, "spruce_log[axis=z]", 1.75, 0.2, 0.1, 0.42, 0.4, 1.4);

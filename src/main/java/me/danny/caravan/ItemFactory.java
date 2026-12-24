@@ -240,7 +240,11 @@ final class ItemFactory {
             new Gear('C', EquipmentSlot.CHEST, EquipmentSlotGroup.CHEST, "CHESTPLATE"),
             new Gear('L', EquipmentSlot.LEGS, EquipmentSlotGroup.LEGS, "LEGGINGS"),
             new Gear('B', EquipmentSlot.FEET, EquipmentSlotGroup.FEET, "BOOTS"),
-            new Gear('Y', EquipmentSlot.HAND, EquipmentSlotGroup.MAINHAND, "SPEAR"));
+            new Gear('Y', EquipmentSlot.HAND, EquipmentSlotGroup.MAINHAND, "SPEAR"),
+            // 副手：不死圖騰照樣擋一次死，擋完就消耗
+            new Gear('T', EquipmentSlot.OFF_HAND, EquipmentSlotGroup.OFFHAND, "=TOTEM_OF_UNDYING"),
+            new Gear('D', EquipmentSlot.OFF_HAND, EquipmentSlotGroup.OFFHAND, "=SHIELD"),
+            new Gear('O', EquipmentSlot.OFF_HAND, EquipmentSlotGroup.OFFHAND, "=TRINKET"));
 
     Affix.Tier randomTier() {
         Affix.Tier[] t = Affix.Tier.values();
@@ -258,7 +262,9 @@ final class ItemFactory {
     Goods affixed(Affix.Tier tier, int gearIndex) {
         Gear gear = GEAR.get(gearIndex);
         boolean junk = tier == Affix.Tier.JUNK;
-        Material m = junk ? Material.valueOf(gear.suffix.startsWith("=") ? (gear.code == 'M' || gear.code == 'N' ? "WOODEN_SWORD" : gear.suffix.substring(1)) : material("junk-material", "GOLDEN", gear.suffix))
+        // 廢品圖騰太浪費，換成小飾品
+        if (junk && gear.code == 'T') gear = GEAR.get(GEAR.size() - 1);
+        Material m = gear.code == 'O' ? trinket() : junk ? Material.valueOf(gear.suffix.startsWith("=") ? (gear.code == 'M' || gear.code == 'N' ? "WOODEN_SWORD" : gear.suffix.substring(1)) : material("junk-material", "GOLDEN", gear.suffix))
                 : gear.suffix.startsWith("=") ? Material.valueOf(gear.suffix.substring(1))
                 : goodMaterial(tier, gear.suffix);
         List<Affix.Roll> rolls = Affix.roll(tier, gear.code, rng);
@@ -288,7 +294,7 @@ final class ItemFactory {
         if (!junk) {
             double[] share = plugin.range("affix.start." + tier.name().toLowerCase(Locale.ROOT), 1, 1);
             double most = 0;
-            for (String part : new String[]{"all", gear.suffix.replace("=", "").toLowerCase(Locale.ROOT)}) {
+            for (String part : new String[]{m.getMaxDurability() > 0 ? "all" : "none", gear.suffix.replace("=", "").toLowerCase(Locale.ROOT)}) {
                 ConfigurationSection q = plugin.getConfig().getConfigurationSection("affix.base-enchants." + part);
                 if (q != null) for (String k : q.getKeys(false)) {
                     int max = q.getInt(k, 0);
@@ -350,10 +356,16 @@ final class ItemFactory {
         return found.isEmpty() ? Material.valueOf("DIAMOND_" + suffix) : found.get(PriceModel.pick(w.stream().mapToDouble(Double::doubleValue).toArray(), rng));
     }
 
+    /** 拿在副手的小飾品，清單在 affix.trinkets。 */
+    private Material trinket() {
+        List<Material> all = plugin.getConfig().getStringList("affix.trinkets").stream().map(Material::matchMaterial).filter(java.util.Objects::nonNull).toList();
+        return all.isEmpty() ? Material.RABBIT_FOOT : all.get(rng.nextInt(all.size()));
+    }
+
     private double materialPrice(Material m) {
         ConfigurationSection q = plugin.getConfig().getConfigurationSection("affix.material-price");
-        if (q != null) for (String k : q.getKeys(false)) if (m.name().startsWith(k.toUpperCase(Locale.ROOT) + "_")) return q.getDouble(k, 1);
-        return 1;
+        if (q != null) for (String k : q.getKeys(false)) if (m.name().startsWith(k.toUpperCase(Locale.ROOT) + "_") || m.name().equalsIgnoreCase(k)) return q.getDouble(k, 1);
+        return plugin.getConfig().getStringList("affix.trinkets").contains(m.name()) ? q == null ? 1 : q.getDouble("trinket", 1) : 1;
     }
 
     /** 設定的材質沒有這種裝備時（例如填錯字），退回原本的。 */
