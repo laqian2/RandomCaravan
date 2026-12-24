@@ -1,9 +1,17 @@
 package me.danny.caravan;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
+import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
+import org.bukkit.generator.structure.Structure;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.map.MapCursor;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -17,7 +25,7 @@ import java.util.logging.Level;
 /** 奇怪的商品。全部用 /give 的組件語法產生，是純原版物品。 */
 final class Oddities {
     /** 內容會隨機組合的種類；其餘種類來自 items 資料夾。 */
-    private static final List<String> BUILT_IN = List.of("song", "potion", "firework", "diary", "friend");
+    private static final List<String> BUILT_IN = List.of("song", "potion", "firework", "diary", "friend", "map");
 
     private final CaravanPlugin plugin;
     private final Random rng;
@@ -46,6 +54,7 @@ final class Oddities {
         if (!plugin.sells("monster-sacks")) kinds.remove("sack");
         if (!plugin.sells("pets")) kinds.remove("baby");
         if (!plugin.sells("player-heads")) kinds.remove("friend");
+        if (!plugin.sells("treasure-maps") || mapFrom == null || mapMade) kinds.remove("map");
         if (!plugin.sells("cocktail")) kinds.remove("cocktail");
         if (!plugin.sells("heads")) kinds.removeAll(List.of("head", "headset"));
         if (!allowed.isEmpty()) kinds.retainAll(allowed);
@@ -68,6 +77,7 @@ final class Oddities {
                 case "firework" -> firework();
                 case "diary" -> diary();
                 case "friend" -> friend();
+                case "map" -> map();
                 default -> {
                     SpecialItems.Entry e = plugin.special.pick(kind);
                     yield e == null ? null : plugin.special.build(e);
@@ -118,6 +128,39 @@ final class Oddities {
         String who = one(names);
         return goods("friend", give("player_head", Lang.style(Lang.vanilla("block.minecraft.player_head.named", Lang.plain(who)), null), null, List.of(Lang.gray("friend.lore")),
                 "profile=\"" + who + "\""), price("friend"), 1);
+    }
+
+    // ==================== 藏寶圖 ====================
+
+    /** 找結構很花時間，每批貨最多做一張。 */
+    boolean mapMade;
+    Location mapFrom;
+
+    /** 原版的探險家地圖，標出附近沒人去過的結構。附近沒有就不賣。 */
+    private ItemFactory.Goods map() {
+        Location from = mapFrom != null ? mapFrom : Bukkit.getOnlinePlayers().stream().findFirst().map(Player::getLocation).orElse(null);
+        if (from == null || from.getWorld().getEnvironment() != World.Environment.NORMAL) return null;
+        mapMade = true;
+        int which = rng.nextInt(4);
+        Structure[] all = {Structure.ANCIENT_CITY, Structure.TRIAL_CHAMBERS, Structure.MANSION, Structure.MONUMENT};
+        MapCursor.Type[] icon = {MapCursor.Type.RED_X, MapCursor.Type.TRIAL_CHAMBERS, MapCursor.Type.MANSION, MapCursor.Type.MONUMENT};
+        String[] id = {"ancient_city", "trial_chambers", "mansion", "monument"};
+        int[] worth = {44, 26, 48, 26};
+        long start = System.currentTimeMillis();
+        ItemStack item = Bukkit.createExplorerMap(from.getWorld(), from, all[which], icon[which], 100, true);
+        long took = System.currentTimeMillis() - start;
+        if (took > 1000) plugin.getLogger().info("藏寶圖找了 " + took + " 毫秒。覺得卡就把 treasure-maps 關掉｜Finding a structure took " + took + " ms. Turn treasure-maps off if this bothers you");
+        if (item == null) return null;
+        ItemMeta meta = item.getItemMeta();
+        meta.displayName(text("map." + id[which], null));
+        meta.lore(List.of(text("map.lore", NamedTextColor.GRAY)));
+        item.setItemMeta(meta);
+        return goods("map", item, worth[which], 1);
+    }
+
+    private static Component text(String key, NamedTextColor color) {
+        Component c = Component.translatable("caravan." + key, Lang.text(key)).decoration(TextDecoration.ITALIC, false);
+        return color == null ? c : c.color(color);
     }
 
     // ==================== 怪味藥水 ====================

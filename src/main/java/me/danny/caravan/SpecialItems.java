@@ -23,7 +23,7 @@ import java.util.TreeMap;
 
 /** 讀取 items 資料夾：每個檔案是一類商品，每個項目是一件商品。 */
 final class SpecialItems {
-    private static final String[] DEFAULTS = {"example", "hat", "food", "fake", "weapon", "charm", "sack", "decor", "sound", "baby", "banner", "head", "headset", "cocktail", "pet", "potion"};
+    private static final String[] DEFAULTS = {"example", "hat", "food", "fake", "weapon", "charm", "sack", "decor", "sound", "baby", "banner", "head", "headset", "horse", "outfit", "box", "cocktail", "pet", "potion"};
 
     static final String ADDED = "added";
 
@@ -136,7 +136,7 @@ final class SpecialItems {
     ItemFactory.Goods build(Entry e) {
         ConfigurationSection s = e.s;
         int amount = range(s, "amount", 1);
-        ItemStack item = s.contains("data") ? ItemStack.deserializeBytes(Base64.getDecoder().decode(s.getString("data"))) : s.contains("mobs") ? sack(e) : s.contains("heads") ? headSet(e) : single(e);
+        ItemStack item = s.contains("data") ? ItemStack.deserializeBytes(Base64.getDecoder().decode(s.getString("data"))) : s.contains("mobs") ? sack(e) : s.contains("heads") ? headSet(e) : s.contains("box") ? box(e) : single(e);
         if (amount > 1) item.setAmount(amount);
         String key = "ODD_" + e.file.toUpperCase(Locale.ROOT);
         int price = plugin.priced(key, s.getDouble("price", 10) + s.getDouble("price-each", 0) * amount);
@@ -284,6 +284,16 @@ final class SpecialItems {
         List<String> lore = new ArrayList<>(List.of(Lang.gray("headset.count", Lang.plain(total))));
         lore.addAll(lore(e));
         return bundle(e, heads, lore, false);
+    }
+
+    /** 盲盒：依權重抽一樣，藏在束口袋裡。 */
+    private ItemStack box(Entry e) {
+        List<String> lines = e.s.getStringList("box");
+        double[] w = lines.stream().mapToDouble(l -> l.trim().contains(" ") ? Double.parseDouble(l.trim().split("\\s+")[1]) : 1).toArray();
+        String id = lines.get(PriceModel.pick(w, rng)).trim().split("\\s+")[0];
+        org.bukkit.Material m = org.bukkit.Material.matchMaterial(id);
+        if (m == null) throw new IllegalArgumentException("'box' unknown item: " + id);
+        return bundle(e, List.of(new ItemStack(m, 1)), new ArrayList<>(lore(e)), true);
     }
 
     private static ItemStack bundle(Entry e, List<ItemStack> content, List<String> lore, boolean secret) {

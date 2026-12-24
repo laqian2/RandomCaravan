@@ -1,0 +1,36 @@
+# 坐騎：速度和跳躍都在原版範圍內，還是要自己馴服
+# Mounts: speed and jump stay within vanilla limits. You still have to tame them
+# 欄位說明請看 example.yml｜See example.yml for every field
+
+swift_horse:   # 千里馬 / Thousand-Mile Horse
+  item: horse_spawn_egg
+  name: "lang:horse.swift_horse"
+  lore: ["lang:horse.swift_horse.lore"]
+  weight: 2
+  price: 95
+  components: ['entity_data={id:"minecraft:horse",PersistenceRequired:1b,Health:28.0f,attributes:[{id:"minecraft:movement_speed",base:0.33d},{id:"minecraft:jump_strength",base:0.95d},{id:"minecraft:max_health",base:28.0d}]}']
+
+jumpy_horse:   # 跳跳馬 / Bouncy Horse
+  item: horse_spawn_egg
+  name: "lang:horse.jumpy_horse"
+  lore: ["lang:horse.jumpy_horse.lore"]
+  weight: 2
+  price: 40
+  components: ['entity_data={id:"minecraft:horse",PersistenceRequired:1b,Health:20.0f,attributes:[{id:"minecraft:movement_speed",base:0.12d},{id:"minecraft:jump_strength",base:1.0d},{id:"minecraft:max_health",base:20.0d}]}']
+
+slow_donkey:   # 千里驢 / Thousand-Mile Donkey
+  item: donkey_spawn_egg
+  name: "lang:horse.slow_donkey"
+  lore: ["lang:horse.slow_donkey.lore"]
+  weight: 2
+  price: 18
+  components: ['entity_data={id:"minecraft:donkey",PersistenceRequired:1b,Health:24.0f,attributes:[{id:"minecraft:movement_speed",base:0.05d},{id:"minecraft:jump_strength",base:0.3d},{id:"minecraft:max_health",base:24.0d}]}']
+
+sturdy_mule:   # 耐操騾子 / Hard-Working Mule
+  item: mule_spawn_egg
+  name: "lang:horse.sturdy_mule"
+  lore: ["lang:horse.sturdy_mule.lore"]
+  weight: 2
+  price: 48
+  components: ['entity_data={id:"minecraft:mule",PersistenceRequired:1b,Health:30.0f,attributes:[{id:"minecraft:movement_speed",base:0.17d},{id:"minecraft:jump_strength",base:0.6d},{id:"minecraft:max_health",base:30.0d}]}']
+

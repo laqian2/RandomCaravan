@@ -81,10 +81,13 @@ sell:
   player-heads: true
   # 極致雞尾酒（直接解鎖雞尾酒進度）  The furious cocktail (unlocks that advancement)
   cocktail: true
-  # 奇怪的商品：帽子、食物、武器、藥水、樂器、旗幟、隱形展示框……
-  # 關掉這個，上面三樣也會一起關
-  # Odd goods: hats, food, weapons, potions, instruments, banners, invisible frames...
-  # Turning this off also turns off the three above
+  # 藏寶圖（做地圖時伺服器可能頓一下，覺得卡就關掉）
+  # Treasure maps (the server may pause briefly to find a place. Turn off if it bothers you)
+  treasure-maps: true
+  # 奇怪的商品：帽子、食物、武器、藥水、樂器、旗幟、隱形展示框、馬、盔甲座、唱片盲盒……
+  # 關掉這個，上面四樣也會一起關
+  # Odd goods: hats, food, weapons, potions, instruments, banners, invisible frames, horses, armor stands, mystery discs...
+  # Turning this off also turns off the four above
   odd-items: true
   # 假貨（其實是木棒）  Fakes (really just sticks)
   fakes: true

@@ -1,0 +1,32 @@
+# 盲盒：從 box 隨機抽一樣，買之前看不到。後面的數字越大越常抽到
+# Blind boxes: one random thing from the list, hidden until bought. Bigger number = more common
+# 欄位說明請看 example.yml｜See example.yml for every field
+
+disc:   # 唱片盲盒 / Mystery Disc
+  color: black
+  name: "lang:box.disc"
+  lore: ["lang:box.disc.lore"]
+  stock: 2
+  price: 18
+  box:
+    - disc_fragment_5 14
+    - music_disc_13 8
+    - music_disc_cat 8
+    - music_disc_blocks 8
+    - music_disc_chirp 8
+    - music_disc_far 8
+    - music_disc_mall 8
+    - music_disc_mellohi 8
+    - music_disc_stal 8
+    - music_disc_strad 8
+    - music_disc_ward 8
+    - music_disc_11 6
+    - music_disc_wait 8
+    - music_disc_tears 4
+    - music_disc_lava_chicken 5
+    - music_disc_creator_music_box 3
+    - music_disc_otherside 1
+    - music_disc_precipice 1
+    - music_disc_relic 1
+    - music_disc_creator 1
+    - music_disc_pigstep 1

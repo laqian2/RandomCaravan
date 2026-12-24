@@ -36,8 +36,8 @@ announce:
 
 merchants:
   llamas: 2                  # 羊駝數量 0~4｜Llamas 0-4
-  goods: [5, 8]              # 每人賣幾樣一般商品｜Regular goods per merchant
-  leader-goods: [1, 3]       # 商隊長另外賣特產、福袋、紀念品、寵物｜The leader also sells specialties, bags, souvenirs, and pets
+  goods: [9, 14]             # 每人賣幾樣一般商品｜Regular goods per merchant
+  leader-goods: [3, 6]       # 商隊長另外賣特產、福袋、紀念品、寵物｜The leader also sells specialties, bags, souvenirs, and pets
   theme-share: 85            # 商品符合商人身分的比例 (%)｜How often goods match the merchant (%)
   # 商人種類，每趟隨機挑，可以自己增加｜Merchant types, picked at random. Add your own
   # name 名稱（lang:代號 或直接寫字）、goods 物品ID正則、oddities 會賣的奇怪商品（空＝全部）、gear 會不會賣詞條裝備
@@ -57,33 +57,33 @@ merchants:
     antique:   # 古物商｜Antique dealer
       name: "lang:merchant.2"
       goods: '.*POTTERY_SHERD|DECORATED_POT|MUSIC_DISC_.*|DISC_FRAGMENT.*|JUKEBOX|PAINTING|.*ITEM_FRAME|CLOCK|.*COMPASS|SPYGLASS|BELL|GOAT_HORN|.*ARMOR_TRIM.*|NETHERITE_UPGRADE.*|BRUSH|.*BANNER_PATTERN|BOOK|ENCHANTED_BOOK|LECTERN|.*BOOKSHELF|LODESTONE|.*_HEAD|.*_SKULL|ENDER_CHEST|HEART_OF_THE_SEA|NAUTILUS_SHELL|CONDUIT|SPONGE|SNIFFER_EGG|TORCHFLOWER.*|PITCHER_.*|ECHO_SHARD'
-      oddities: [diary, fake, song, sound, friend]
+      oddities: [diary, fake, song, sound, friend, box, map]
       gear: true
     leather:   # 皮貨商｜Leather trader
       name: "lang:merchant.3"
       goods: 'LEATHER.*|SADDLE|LEAD|.*BUNDLE|RABBIT_HIDE|.*HARNESS|.*_HORSE_ARMOR|WOLF_ARMOR|ARMADILLO_SCUTE|NAME_TAG|.*WOOL|.*CARPET|.*_BED|STRING|FEATHER|ITEM_FRAME|CHAINMAIL.*|ELYTRA|PHANTOM_MEMBRANE|SHIELD|BOW|CROSSBOW|ARMOR_STAND'
-      oddities: [hat, weapon]
+      oddities: [hat, weapon, horse, outfit]
       gear: true
     ore:   # 礦石商｜Ore merchant
       name: "lang:merchant.4"
       goods: 'COAL.*|CHARCOAL|RAW_.*|(IRON|GOLD|COPPER)_(INGOT|NUGGET|BLOCK)|DIAMOND|DIAMOND_BLOCK|LAPIS.*|REDSTONE(_BLOCK)?|QUARTZ|QUARTZ_BLOCK|AMETHYST.*|.*_ORE|ANCIENT_DEBRIS|NETHERITE_(SCRAP|INGOT|BLOCK)|.*OBSIDIAN|FLINT|GLOWSTONE.*|.*_(PICKAXE|SHOVEL)|PRISMARINE_(SHARD|CRYSTALS)|CALCITE|RESIN_CLUMP|MINECART|TNT|LANTERN'
-      oddities: [firework, fake]
+      oddities: [firework, fake, box]
       gear: false
     spice:   # 香料商｜Spice merchant
       name: "lang:merchant.5"
       goods: 'SUGAR.*|COCOA_BEANS|.*DYE|HONEY.*|.*_BERRIES|.*_SEEDS|BREAD|CAKE|COOKIE|PUMPKIN_PIE|COOKED_.*|APPLE|GOLDEN_(APPLE|CARROT)|ENCHANTED_GOLDEN_APPLE|CARROT|POTATO|BAKED_POTATO|BEETROOT.*|MELON.*|DRIED_KELP.*|KELP|.*STEW|.*CHORUS_FRUIT|BLAZE_POWDER|.*CANDLE|NETHER_WART|SPORE_BLOSSOM|.*TULIP|LILAC|PEONY|ROSE_BUSH|SUNFLOWER|ALLIUM|WHEAT|TROPICAL_FISH'
-      oddities: [food, potion]
+      oddities: [food, potion, horse]
       gear: false
     builder:   # 建築師｜Builder
       name: "lang:merchant.7"
       goods: '.*_HEAD|.*_SKULL|PAINTING|.*ITEM_FRAME|ARMOR_STAND|.*LANTERN|.*CANDLE|FLOWER_POT|DECORATED_POT|.*GLAZED_TERRACOTTA|.*_BANNER|CHISELED_.*|END_ROD|.*FROGLIGHT|SHROOMLIGHT|QUARTZ_BLOCK|.*_BRICKS|.*SHELF|CHAIN|IRON_CHAIN|BELL|MOSS.*|PALE_MOSS.*|.*CORAL_BLOCK|SCAFFOLDING|LIGHT_BLUE_CONCRETE|WHITE_CONCRETE|SMOOTH_.*|SPORE_BLOSSOM|LADDER|.*LEAVES'
       specialty: [headset 2, head 4]
-      oddities: [decor, banner, added]
+      oddities: [decor, banner, outfit, added]
       gear: false
     curio:   # 珍奇商｜Curio dealer
       name: "lang:merchant.6"
       goods: 'TRIDENT|MACE|HEAVY_CORE|BEACON|NETHER_STAR|END_CRYSTAL|ENDER_(PEARL|EYE)|.*SHULKER_.*|TOTEM_OF_UNDYING|DRAGON_(HEAD|BREATH)|WITHER_ROSE|.*TRIAL_KEY|BREEZE_ROD|WIND_CHARGE|SCULK.*|CALIBRATED.*|.*FROGLIGHT|TURTLE_EGG|.*_BUCKET|SLIME_BLOCK|DRIED_GHAST|CREAKING_HEART|CHORUS_FLOWER|END_ROD|SEA_LANTERN|RESPAWN_ANCHOR|CONDUIT|ELYTRA|.*EYEBLOSSOM'
-      oddities: [weapon, sack, song, charm, sound, baby, friend]
+      oddities: [weapon, sack, song, charm, sound, baby, friend, map]
       gear: true
 
 # 營地布置，用不存檔的展示實體做成，離開就消失，不會改動地形
@@ -149,7 +149,7 @@ wanted:
     - 'PUFFERFISH_BUCKET 1 = 8'
     - 'SPONGE 3 = 24'
     - 'CLOCK 4 = 14'
-    - 'SPYGLASS 2 = 10'
+    - 'SPYGLASS 1 = 5'
     - 'LEATHER 32 = 12'
 
 # 攻擊商團任何成員，所有護衛會一起反擊｜Hurting anyone in the caravan provokes every guard
@@ -304,7 +304,7 @@ lucky-bag:
 # ==============================================================
 
 oddities:
-  per-merchant: 2            # 每個商人幾樣，不重複｜Per merchant, no repeats
+  per-merchant: 3            # 每個商人幾樣，不重複｜Per merchant, no repeats
   # 類別權重，0＝不賣。名稱對應 items 資料夾的檔名，自己新增的檔案也寫在這裡
   # Category weights, 0 = never. Names match files in the items folder, including your own
   weights:
@@ -316,6 +316,10 @@ oddities:
     sound: 16                # 怪聲音樂器｜Silly instruments
     baby: 12                 # 長不大的動物｜Forever babies
     added: 20                # 用 /caravan add 加進來的東西｜Things added with /caravan add
+    horse: 14                # 千里馬、千里驢｜Fast horses, slow donkeys
+    outfit: 18               # 造型盔甲座｜Dressed armor stands
+    box: 14                  # 唱片盲盒｜Mystery discs
+    map: 5                   # 藏寶圖，每批最多一張｜Treasure maps, one per visit at most
     head: 0                  # 裝飾頭顱：由建築師專賣，不混進其他商人｜Decorative heads: the builder's specialty
     headset: 0               # 頭顱組合包：同上｜Head sets: same as above
     cocktail: 3              # 極致雞尾酒，很少見也很貴｜The furious cocktail, rare and pricey

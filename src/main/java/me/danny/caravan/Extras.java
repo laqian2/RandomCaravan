@@ -50,7 +50,7 @@ final class Extras {
             case 3 -> inside.add(packable(3));
             case 6 -> {
                 ItemFactory.Goods g = null;
-                for (int i = 0; i < 10 && (g == null || g.item().getType().name().endsWith("BUNDLE")); i++) g = plugin.oddities.random(new java.util.HashSet<>());
+                for (int i = 0; i < 10 && (g == null || g.item().getType().name().endsWith("BUNDLE")); i++) g = plugin.oddities.random(new java.util.HashSet<>(Set.of("map")));
                 inside.add(g == null || g.item().getType().name().endsWith("BUNDLE") ? packable(1) : g.item());
             }
             case 4 -> inside.add(plugin.items.affixed(Affix.Tier.JUNK).item());

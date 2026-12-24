@@ -1,0 +1,68 @@
+# 造型盔甲座：放下去就是穿好整套的盔甲座，衣服也能拿下來自己穿
+# Dressed armor stands: place one and it wears the full outfit. You can take the armor and wear it
+# 欄位說明請看 example.yml｜See example.yml for every field
+
+starry:   # 星空法師 / Starry Mage
+  item: armor_stand
+  name: "lang:outfit.starry"
+  lore: ["lang:outfit.lore"]
+  max-stack: 1
+  price: 34
+  components: ['entity_data={id:"minecraft:armor_stand",ShowArms:1b,NoBasePlate:1b,equipment:{head:{id:"minecraft:leather_helmet",count:1,components:{"minecraft:trim":{pattern:"minecraft:flow",material:"minecraft:amethyst"},"minecraft:dyed_color":2106959}},chest:{id:"minecraft:leather_chestplate",count:1,components:{"minecraft:trim":{pattern:"minecraft:silence",material:"minecraft:amethyst"},"minecraft:dyed_color":2831463}},legs:{id:"minecraft:leather_leggings",count:1,components:{"minecraft:trim":{pattern:"minecraft:silence",material:"minecraft:lapis"},"minecraft:dyed_color":2106959}},feet:{id:"minecraft:leather_boots",count:1,components:{"minecraft:trim":{pattern:"minecraft:silence",material:"minecraft:amethyst"},"minecraft:dyed_color":1448504}}}}']
+
+sakura:   # 櫻花和服 / Sakura Kimono
+  item: armor_stand
+  name: "lang:outfit.sakura"
+  lore: ["lang:outfit.lore"]
+  max-stack: 1
+  price: 34
+  components: ['entity_data={id:"minecraft:armor_stand",ShowArms:1b,NoBasePlate:1b,equipment:{chest:{id:"minecraft:leather_chestplate",count:1,components:{"minecraft:trim":{pattern:"minecraft:host",material:"minecraft:quartz"},"minecraft:dyed_color":15250628}},legs:{id:"minecraft:leather_leggings",count:1,components:{"minecraft:trim":{pattern:"minecraft:host",material:"minecraft:quartz"},"minecraft:dyed_color":10242662}},feet:{id:"minecraft:leather_boots",count:1,components:{"minecraft:trim":{pattern:"minecraft:tide",material:"minecraft:gold"},"minecraft:dyed_color":5910592}}}}']
+
+ranger:   # 森林遊俠 / Forest Ranger
+  item: armor_stand
+  name: "lang:outfit.ranger"
+  lore: ["lang:outfit.lore"]
+  max-stack: 1
+  price: 34
+  components: ['entity_data={id:"minecraft:armor_stand",ShowArms:1b,NoBasePlate:1b,equipment:{head:{id:"minecraft:leather_helmet",count:1,components:{"minecraft:trim":{pattern:"minecraft:wild",material:"minecraft:copper"},"minecraft:dyed_color":4086579}},chest:{id:"minecraft:leather_chestplate",count:1,components:{"minecraft:trim":{pattern:"minecraft:wild",material:"minecraft:copper"},"minecraft:dyed_color":5008188}},legs:{id:"minecraft:leather_leggings",count:1,components:{"minecraft:trim":{pattern:"minecraft:coast",material:"minecraft:copper"},"minecraft:dyed_color":5981744}},feet:{id:"minecraft:leather_boots",count:1,components:{"minecraft:trim":{pattern:"minecraft:coast",material:"minecraft:copper"},"minecraft:dyed_color":3877918}}}}']
+
+nomad:   # 沙漠旅人 / Desert Nomad
+  item: armor_stand
+  name: "lang:outfit.nomad"
+  lore: ["lang:outfit.lore"]
+  max-stack: 1
+  price: 34
+  components: ['entity_data={id:"minecraft:armor_stand",ShowArms:1b,NoBasePlate:1b,equipment:{head:{id:"minecraft:leather_helmet",count:1,components:{"minecraft:trim":{pattern:"minecraft:dune",material:"minecraft:gold"},"minecraft:dyed_color":14206106}},chest:{id:"minecraft:leather_chestplate",count:1,components:{"minecraft:trim":{pattern:"minecraft:dune",material:"minecraft:lapis"},"minecraft:dyed_color":13215339}},legs:{id:"minecraft:leather_leggings",count:1,components:{"minecraft:trim":{pattern:"minecraft:dune",material:"minecraft:gold"},"minecraft:dyed_color":9202498}},feet:{id:"minecraft:leather_boots",count:1,components:{"minecraft:trim":{pattern:"minecraft:dune",material:"minecraft:gold"},"minecraft:dyed_color":6178091}}}}']
+
+royal:   # 王室禮服 / Royal Attire
+  item: armor_stand
+  name: "lang:outfit.royal"
+  lore: ["lang:outfit.lore"]
+  max-stack: 1
+  price: 34
+  components: ['entity_data={id:"minecraft:armor_stand",ShowArms:1b,NoBasePlate:1b,equipment:{head:{id:"minecraft:golden_helmet",count:1,components:{"minecraft:trim":{pattern:"minecraft:spire",material:"minecraft:redstone"}}},chest:{id:"minecraft:leather_chestplate",count:1,components:{"minecraft:trim":{pattern:"minecraft:ward",material:"minecraft:gold"},"minecraft:dyed_color":8003371}},legs:{id:"minecraft:leather_leggings",count:1,components:{"minecraft:trim":{pattern:"minecraft:ward",material:"minecraft:gold"},"minecraft:dyed_color":15130576}},feet:{id:"minecraft:golden_boots",count:1,components:{"minecraft:trim":{pattern:"minecraft:ward",material:"minecraft:redstone"}}}}}']
+
+snow:   # 雪地獵人 / Snow Hunter
+  item: armor_stand
+  name: "lang:outfit.snow"
+  lore: ["lang:outfit.lore"]
+  max-stack: 1
+  price: 34
+  components: ['entity_data={id:"minecraft:armor_stand",ShowArms:1b,NoBasePlate:1b,equipment:{head:{id:"minecraft:leather_helmet",count:1,components:{"minecraft:trim":{pattern:"minecraft:snout",material:"minecraft:iron"},"minecraft:dyed_color":15331058}},chest:{id:"minecraft:leather_chestplate",count:1,components:{"minecraft:trim":{pattern:"minecraft:snout",material:"minecraft:iron"},"minecraft:dyed_color":13358556}},legs:{id:"minecraft:leather_leggings",count:1,components:{"minecraft:trim":{pattern:"minecraft:snout",material:"minecraft:iron"},"minecraft:dyed_color":8227476}},feet:{id:"minecraft:leather_boots",count:1,components:{"minecraft:trim":{pattern:"minecraft:snout",material:"minecraft:iron"},"minecraft:dyed_color":4871002}}}}']
+
+samurai:   # 赤鬼武士 / Crimson Samurai
+  item: armor_stand
+  name: "lang:outfit.samurai"
+  lore: ["lang:outfit.lore"]
+  max-stack: 1
+  price: 34
+  components: ['entity_data={id:"minecraft:armor_stand",ShowArms:1b,NoBasePlate:1b,equipment:{head:{id:"minecraft:iron_helmet",count:1,components:{"minecraft:trim":{pattern:"minecraft:rib",material:"minecraft:redstone"}}},chest:{id:"minecraft:leather_chestplate",count:1,components:{"minecraft:trim":{pattern:"minecraft:rib",material:"minecraft:netherite"},"minecraft:dyed_color":9315107}},legs:{id:"minecraft:leather_leggings",count:1,components:{"minecraft:trim":{pattern:"minecraft:rib",material:"minecraft:redstone"},"minecraft:dyed_color":2761250}},feet:{id:"minecraft:leather_boots",count:1,components:{"minecraft:trim":{pattern:"minecraft:rib",material:"minecraft:redstone"},"minecraft:dyed_color":1972505}}}}']
+
+captain:   # 老船長 / Old Captain
+  item: armor_stand
+  name: "lang:outfit.captain"
+  lore: ["lang:outfit.lore"]
+  max-stack: 1
+  price: 34
+  components: ['entity_data={id:"minecraft:armor_stand",ShowArms:1b,NoBasePlate:1b,equipment:{head:{id:"minecraft:leather_helmet",count:1,components:{"minecraft:trim":{pattern:"minecraft:eye",material:"minecraft:gold"},"minecraft:dyed_color":2042426}},chest:{id:"minecraft:leather_chestplate",count:1,components:{"minecraft:trim":{pattern:"minecraft:coast",material:"minecraft:gold"},"minecraft:dyed_color":2504783}},legs:{id:"minecraft:leather_leggings",count:1,components:{"minecraft:trim":{pattern:"minecraft:coast",material:"minecraft:iron"},"minecraft:dyed_color":14275524}},feet:{id:"minecraft:leather_boots",count:1,components:{"minecraft:trim":{pattern:"minecraft:coast",material:"minecraft:gold"},"minecraft:dyed_color":2827040}}}}']
+

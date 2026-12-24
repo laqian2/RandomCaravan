@@ -88,10 +88,14 @@ final class Caravan {
         this.secondsLeft = seconds;
         this.house = house < 0 ? rng.nextInt(8) : house;
         try {
+            plugin.oddities.mapMade = false;
+            plugin.oddities.mapFrom = center;
             spawnAll(rng);
         } catch (RuntimeException | LinkageError e) {
             remove();
             throw e;
+        } finally {
+            plugin.oddities.mapFrom = null;
         }
     }
 
@@ -262,7 +266,7 @@ final class Caravan {
             int special = region == null || !plugin.sells("specialties") ? 0 : c.getInt("specialty.count", 4);
             for (int i = 0; i < special; i++) add(recipes, plugin.extras.specialty(region, used));
         }
-        int[] range = leader ? plugin.intRange("merchants.leader-goods", 1, 3) : plugin.intRange("merchants.goods", 5, 8);
+        int[] range = leader ? plugin.intRange("merchants.leader-goods", 3, 6) : plugin.intRange("merchants.goods", 9, 14);
         int count = range[0] + rng.nextInt(Math.max(1, range[1] - range[0] + 1));
         String theme = type == null ? null : type.getString("goods");
         double loyal = c.getDouble("merchants.theme-share", 85);
@@ -279,7 +283,7 @@ final class Caravan {
             for (SpecialItems.Entry e : plugin.special.pickSeveral(k[0], k.length > 1 ? Integer.parseInt(k[1]) : 3)) add(recipes, plugin.special.build(e));
         }
         Set<String> kinds = new HashSet<>();
-        int odd = c.getInt("oddities.per-merchant", 2);
+        int odd = c.getInt("oddities.per-merchant", 3);
         for (int i = 0; i < odd; i++) add(recipes, plugin.oddities.random(kinds, type == null ? List.of() : type.getStringList("oddities")));
         if (leader) {
             if (plugin.sells("pets") && rng.nextDouble() * 100 < c.getDouble("pets.chance", 50)) hasPet = add(recipes, plugin.extras.pet());
