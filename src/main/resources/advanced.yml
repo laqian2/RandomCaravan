@@ -399,38 +399,21 @@ barter:
   share: [0.3, 0.9]          # 稀有物佔總價的比例｜Share of the price paid with the rare item
   gear-from: 45              # 詞條裝備低於這個價錢就只收綠寶石｜Affix gear cheaper than this costs emeralds only
   max-count: 5               # 同一種最多收幾個｜Most of one item they will ask for
-  # 格式：物品ID = 折抵多少綠寶石。建議不要放能蓋農場刷的東西
-  # Format: ITEM = value in emeralds. Avoid anything that can be farmed
+  # 格式：物品ID = 折抵多少綠寶石。挑的標準：可以自己去挖或去打、不靠運氣開箱、也不能蓋農場刷
+  # Format: ITEM = value in emeralds. Good picks can be mined or fought for, need no lucky chest, and cannot be farmed
   items:
-    # 打王、終界｜Bosses, the End
-    - 'DRAGON_EGG = 800'
-    - 'ELYTRA = 220'
-    - 'NETHER_STAR = 88'
-    - 'BEACON = 85'
-    # 試煉密室｜Trial chambers
-    - 'MACE = 285'
-    - 'HEAVY_CORE = 280'
-    # 地獄｜Nether
-    - 'NETHERITE_BLOCK = 650'
-    - 'NETHERITE_INGOT = 80'
+    # 便宜的收鑽石｜Diamonds for cheaper goods
+    - 'DIAMOND = 5'
+    - 'DIAMOND_BLOCK = 45'
+    # 貴的收獄髓｜Netherite for expensive ones
     - 'NETHERITE_SCRAP = 19'
-    # 寶箱、古城｜Chests, ancient cities
-    - 'ENCHANTED_GOLDEN_APPLE = 85'
-    - 'RECOVERY_COMPASS = 40'
-    - 'ECHO_SHARD = 5'
-    # 海洋｜Ocean
-    - 'CONDUIT = 62'
-    - 'SPONGE = 36'
-    - 'HEART_OF_THE_SEA = 25'
-    # 只能從寶箱、考古或寶庫取得的唱片｜Discs only found in chests, archaeology, or vaults
-    - 'MUSIC_DISC_PIGSTEP = 24'
-    - 'MUSIC_DISC_OTHERSIDE = 24'
-    - 'MUSIC_DISC_5 = 24'
-    - 'MUSIC_DISC_RELIC = 24'
-    - 'MUSIC_DISC_CREATOR = 24'
-    - 'MUSIC_DISC_PRECIPICE = 24'
-    # 怪物頭顱和不祥試煉鑰匙太麻煩，不當通用貨幣；想加回來就寫 ZOMBIE_HEAD = 24、OMINOUS_TRIAL_KEY = 40
-    # Mob heads and ominous trial keys are too much trouble as a common currency. To use them, add ZOMBIE_HEAD = 24 or OMINOUS_TRIAL_KEY = 40
+    - 'NETHERITE_INGOT = 80'
+    - 'NETHERITE_BLOCK = 730'  # 只有龍蛋這種等級才會收｜Only for things like the dragon egg
+    # 打凋零怪｜Wither fights
+    - 'NETHER_STAR = 88'
+    # 想要更多花樣，可以自己加這些｜For more variety, add any of these:
+    #   ELYTRA = 220、HEART_OF_THE_SEA = 25、SPONGE = 36、CONDUIT = 62、ECHO_SHARD = 5、RECOVERY_COMPASS = 40
+    #   ENCHANTED_GOLDEN_APPLE = 85、OMINOUS_TRIAL_KEY = 40、HEAVY_CORE = 280、MUSIC_DISC_PIGSTEP = 24、ZOMBIE_HEAD = 24
 
 
 # ==============================================================

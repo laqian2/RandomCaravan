@@ -19,7 +19,7 @@
 **買賣**
 
 - 用綠寶石交易，越稀有越貴，價格會隨買氣浮動
-- 很稀有的東西要拿別的稀有物品來換，例如龍蛋
+- 很稀有的東西還要加鑽石、獄髓或地獄之星來換，例如龍蛋
 - 每批都有一位收購員，可以把東西賣給他賺綠寶石
 - 搭配 [RandomFishing](https://github.com/laqian2/RandomFishing) 隨機釣魚，會多一位魚販，用特別的魚換東西
 - 不想要這批貨？買「換一批貨」，當場換掉整架
@@ -107,7 +107,7 @@ Everything uses vanilla mechanics. Players install nothing, and items keep worki
 **Trading**
 
 - Pay in emeralds. Rarer goods cost more, and prices move with demand
-- Very rare goods, like the dragon egg, also cost another rare item
+- Very rare goods, like the dragon egg, also cost diamonds, netherite or a nether star
 - A buyer comes with every visit and pays emeralds for your things
 - With [RandomFishing](https://github.com/laqian2/RandomFishing) installed, a fishmonger joins and trades for rare fish
 - Don't like the stock? Buy "Fresh Stock" and that merchant swaps the whole shelf

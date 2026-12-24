@@ -1,7 +1,7 @@
 # 插件靠這個檔案知道有沒有新版｜The plugin reads this to find new versions
-version: '2.19.3'
+version: '2.20.0'
 needs: '26.3'
-sha256: 8a10a9c5c52ec4c9a0488ddfdd5439e6d9abd993b668b661f4f0fb175b55e68a
+sha256: bc69bdcb004757424116a5d0223f512d138b941fe8cfe5a432ec75100d3337f6
 notes:
-  zh: [商團不再收不祥試煉鑰匙當第二貨幣]
-  en: [Goods no longer ask for ominous trial keys]
+  zh: [第二貨幣改成鑽石、獄髓和地獄之星, 不再收唱片、海靈核心、回聲碎片這些麻煩的東西]
+  en: ["Rare goods now ask for diamonds, netherite or nether stars", No more discs, No more conduits or echo shards]
