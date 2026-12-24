@@ -36,7 +36,7 @@ final class Home {
 
     double days() { return Math.max(0.1, plugin.level("restock-days", 1000)); }
 
-    long minutesLeft() { return left / 60 + 1; }
+    long minutesLeft() { return Math.max(1, (left + 59) / 60); }
 
     boolean near(Location at) {
         return set() && at.getWorld().getName().equals(world) && Math.hypot(at.getX() - x, at.getZ() - z) < 10;

@@ -1,5 +1,7 @@
 package me.danny.caravan;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
 import org.bukkit.HeightMap;
 import org.bukkit.Location;
@@ -368,14 +370,76 @@ public final class CaravanPlugin extends JavaPlugin {
         return Lang.chat(p, "where", "@dir." + i, Math.round(Math.hypot(dx, dz)), at.getBlockX() + ", " + at.getBlockY() + ", " + at.getBlockZ());
     }
 
-    private static void say(CommandSender to, String key, Object... args) { to.sendMessage("§7" + Lang.chat(to, key, args)); }
+    /** 參數可以放 Material，會依玩家的遊戲語言顯示成物品名稱。 */
+    private static void say(CommandSender to, String key, Object... args) {
+        List<Material> items = new ArrayList<>();
+        Object[] a = args.clone();
+        for (int i = 0; i < a.length; i++) if (a[i] instanceof Material m) {
+            a[i] = "\u0001" + items.size() + "\u0001";
+            items.add(m);
+        }
+        String text = Lang.chat(to, key, a);
+        if (items.isEmpty()) {
+            to.sendMessage("§7" + text);
+            return;
+        }
+        Component out = Component.text("", NamedTextColor.GRAY);
+        String[] parts = text.split("\u0001", -1);
+        for (int i = 0; i < parts.length; i++) {
+            out = out.append(i % 2 == 0 ? Component.text(parts[i]) : Component.translatable(items.get(Integer.parseInt(parts[i])).translationKey()));
+        }
+        to.sendMessage(out);
+    }
+
+    private static long minutes(long seconds) { return Math.max(1, (seconds + 59) / 60); }
+
+    /** 打錯字時猜最接近的；差太多就回傳 null。 */
+    static String nearest(String typed, java.util.Collection<String> all) {
+        String best = null;
+        int min = Math.max(1, Math.min(3, typed.length() / 2)) + 1;
+        for (String s : all) {
+            int d = typed.length() >= 3 && (s.contains(typed) || typed.contains(s) && s.length() >= 3) ? 0 : distance(typed, s);
+            if (d < min) { min = d; best = s; }
+        }
+        return best;
+    }
+
+    private static int distance(String a, String b) {
+        int[] row = new int[b.length() + 1];
+        for (int j = 0; j < row.length; j++) row[j] = j;
+        for (int i = 1; i <= a.length(); i++) {
+            int corner = row[0];
+            row[0] = i;
+            for (int j = 1; j < row.length; j++) {
+                int old = row[j];
+                row[j] = Math.min(Math.min(row[j], row[j - 1]) + 1, corner + (a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1));
+                corner = old;
+            }
+        }
+        return row[b.length()];
+    }
+
+    /** 基礎設定能填的範圍。 */
+    private static final Map<String, double[]> LIMITS = Map.of("stay-minutes", new double[]{1, 1440}, "restock-days", new double[]{0.1, 1000},
+            "merchant-count", new double[]{1, 5}, "price-level", new double[]{0.1, 100}, "guard-strength", new double[]{0, 10});
+
+    private static void unknown(CommandSender s, String typed, boolean admin) {
+        List<String> all = new ArrayList<>();
+        for (String[][] list : admin ? new String[][][]{HELP, MORE} : new String[][][]{{HELP[0], HELP[1]}}) for (String[] h : list) all.add(h[0]);
+        if (admin) all.addAll(List.of("spawn", "leave"));
+        String guess = nearest(typed, all);
+        if (guess == null) say(s, "unknown", typed);
+        else say(s, "unknown_near", typed, guess.equals("spawn") ? "come" : guess.equals("leave") ? "go" : guess);
+    }
 
     // ==================== 指令 ====================
 
     /** 同一個指令的不同說法。 */
     private static final Map<String, String> SAME = Map.ofEntries(Map.entry("where", "info"), Map.entry("come", "spawn"), Map.entry("go", "leave"),
             Map.entry("home", "stay"), Map.entry("駐點", "stay"), Map.entry("get", "set"), Map.entry("settings", "set"), Map.entry("在哪", "info"), Map.entry("來", "spawn"), Map.entry("走", "leave"),
-            Map.entry("給", "give"), Map.entry("價格", "price"), Map.entry("加", "add"), Map.entry("移除", "remove"), Map.entry("設定", "set"), Map.entry("重載", "reload"), Map.entry("說明", "help"), Map.entry("?", "help"));
+            Map.entry("給", "give"), Map.entry("價格", "price"), Map.entry("加", "add"), Map.entry("移除", "remove"), Map.entry("設定", "set"), Map.entry("重載", "reload"), Map.entry("離開", "leave"), Map.entry("叫", "spawn"), Map.entry("召喚", "spawn"), Map.entry("拿", "give"), Map.entry("幫助", "help"), Map.entry("說明", "help"), Map.entry("?", "help"));
+
+    private static final java.util.Set<String> KNOWN = java.util.Set.of("spawn", "stay", "leave", "price", "affix", "bag", "pet", "odd", "pack", "cleanup", "set", "add", "remove", "weight", "reload");
 
     private static boolean isOff(String text) { return List.of("false", "off", "no", "關").contains(text.toLowerCase(Locale.ROOT)); }
 
@@ -395,7 +459,7 @@ public final class CaravanPlugin extends JavaPlugin {
 
     private static void cost(CommandSender s, ItemFactory.Goods g) {
         if (g.barter() == null) say(s, "cost", g.price());
-        else say(s, "cost_barter", g.price(), g.barter().getType().name(), g.barter().getAmount());
+        else say(s, "cost_barter", g.price(), g.barter().getType(), g.barter().getAmount());
     }
 
     private void setWeight(CommandSender s, Material m, double weight) {
@@ -407,8 +471,8 @@ public final class CaravanPlugin extends JavaPlugin {
 
     private void showPrice(CommandSender s, Material m) {
         double w = items.prices.weight(m.name());
-        if (w <= 0) say(s, "not_sold", m.name());
-        else say(s, "price", m.name(), String.format(Locale.ROOT, "%.1f", items.prices.unitPrice(m.name()) * Math.max(0.1, level("price-level", 100))),
+        if (w <= 0) say(s, "not_sold", m);
+        else say(s, "price", m, String.format(Locale.ROOT, "%.1f", items.prices.unitPrice(m.name()) * Math.max(0.1, level("price-level", 100))),
                 "@chat.often." + PriceModel.tier(w));
         // 供需另外講，才不會讓人以為改價沒生效
         double d = demand.get(m.name());
@@ -505,13 +569,17 @@ public final class CaravanPlugin extends JavaPlugin {
                 else say(s, "home_info", "@house." + active.house, active.center.getWorld().getName(), home.minutesLeft());
             } else if (active == null) say(s, "none");
             else if (s instanceof Player p && p.getWorld().equals(active.center.getWorld())) {
-                say(s, "info", "@house." + active.house, where(p, active.center), active.secondsLeft / 60 + 1);
-            } else say(s, "info_far", "@house." + active.house, active.center.getWorld().getName(), active.secondsLeft / 60 + 1);
+                say(s, "info", "@house." + active.house, where(p, active.center), minutes(active.secondsLeft));
+            } else say(s, "info_far", "@house." + active.house, active.center.getWorld().getName(), minutes(active.secondsLeft));
             if (args.length == 0) say(s, "hint");
             return true;
         }
         if (sub.equals("help")) {
             help(s, args.length > 1);
+            return true;
+        }
+        if (!KNOWN.contains(sub)) {
+            unknown(s, typed, s.hasPermission("caravan.admin"));
             return true;
         }
         if (!s.hasPermission("caravan.admin")) {
@@ -621,20 +689,29 @@ public final class CaravanPlugin extends JavaPlugin {
             case "set" -> {
                 if (args.length < 2) {
                     say(s, "set_list");
-                    for (String k : basics()) s.sendMessage("§f" + k.replace("sell.", "") + " §7" + show(s, getConfig().get(k)));
+                    for (String k : basics()) s.sendMessage("§f" + k.replace("sell.", "") + " §e" + show(s, getConfig().get(k)) + " §7" + Lang.chat(s, "set." + k.replace("sell.", "")));
                     return true;
                 }
                 // sell.pets 可以只打 pets
                 String path = getConfig().get("sell." + args[1]) != null ? "sell." + args[1] : args[1];
                 Object now = getConfig().get(path);
-                if (now == null || now instanceof ConfigurationSection) say(s, "bad_path", args[1]);
+                if (now == null || now instanceof ConfigurationSection) {
+                    String guess = nearest(args[1], basics().stream().map(k -> k.replace("sell.", "")).toList());
+                    if (guess == null) say(s, "bad_path", args[1]);
+                    else say(s, "bad_path_near", args[1], guess);
+                }
                 else if (args.length < 3) say(s, "setting", args[1], show(s, now));
                 else {
                     Object v = parse(now, String.join(" ", List.of(args).subList(2, args.length)));
                     if (path.equals("visits") && !List.of("off", "few", "normal", "many").contains(String.valueOf(v))) say(s, "bad_value", "off few normal many");
                     else if (v == null && now instanceof List<?> l && !l.isEmpty() && String.valueOf(l.get(0)).contains("=")) say(s, "file_only", path);
                     else if (v == null) say(s, "bad_value", now instanceof Boolean ? "on off" : now);
-                    else if (change(s, path, v, now)) say(s, "changed", args[1], show(s, v));
+                    else if (LIMITS.containsKey(path) && (((Number) v).doubleValue() < LIMITS.get(path)[0] || ((Number) v).doubleValue() > LIMITS.get(path)[1])) {
+                        say(s, "bad_value", number(LIMITS.get(path)[0]) + " ~ " + number(LIMITS.get(path)[1]));
+                    } else if (change(s, path, v, now)) {
+                        say(s, "changed", args[1], show(s, v));
+                        if (active != null && (path.startsWith("sell.") || List.of("merchant-count", "price-level", "show-camp", "stay-minutes").contains(path))) say(s, "next_time");
+                    }
                 }
             }
             case "add", "remove" -> {

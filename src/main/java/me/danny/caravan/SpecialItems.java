@@ -1,9 +1,10 @@
 package me.danny.caravan;
 
+import io.papermc.paper.datacomponent.DataComponentTypes;
+import io.papermc.paper.datacomponent.item.TooltipDisplay;
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BundleMeta;
 
@@ -291,9 +292,14 @@ final class SpecialItems {
         ItemStack bag = Oddities.give(color == null ? "bundle" : color.toLowerCase(Locale.ROOT) + "_bundle", Lang.style(name(e), null), s.getString("rarity"), lore);
         BundleMeta meta = (BundleMeta) bag.getItemMeta();
         meta.setItems(content);
-        if (secret) meta.addItemFlags(ItemFlag.HIDE_ADDITIONAL_TOOLTIP);
         bag.setItemMeta(meta);
+        if (secret) conceal(bag);
         return bag;
+    }
+
+    /** 藏住束口袋的內容，買之前看不到。 */
+    static void conceal(ItemStack bag) {
+        bag.setData(DataComponentTypes.TOOLTIP_DISPLAY, TooltipDisplay.tooltipDisplay().addHiddenComponents(DataComponentTypes.BUNDLE_CONTENTS));
     }
 
     private static String modifier(String type, String id, double amount) {

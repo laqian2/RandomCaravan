@@ -4,7 +4,6 @@ import org.bukkit.Keyed;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.configuration.ConfigurationSection;
-import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BundleMeta;
 
@@ -64,9 +63,8 @@ final class Extras {
                 Lang.style(Lang.tr("bag"), null), null, List.of(Lang.gray("bag.lore"), Lang.gray("bag.lore2")));
         BundleMeta meta = (BundleMeta) bag.getItemMeta();
         meta.setItems(inside);
-        // 藏住內容，買之前看不到
-        meta.addItemFlags(ItemFlag.HIDE_ADDITIONAL_TOOLTIP);
         bag.setItemMeta(meta);
+        SpecialItems.conceal(bag);
         return new ItemFactory.Goods(bag, plugin.priced("LUCKY_BAG", c.getDouble("lucky-bag.price", 16)), null, 1, "LUCKY_BAG", null);
     }
 
