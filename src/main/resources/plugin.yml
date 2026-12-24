@@ -1,5 +1,5 @@
 name: RandomCaravan
-version: '2.3.0'
+version: '2.3.1'
 main: me.danny.caravan.CaravanPlugin
 api-version: '1.21'
 description: 隨機出現的旅行商團，隨機商品、權重定價、隨機詞條裝備

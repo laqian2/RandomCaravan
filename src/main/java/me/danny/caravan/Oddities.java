@@ -107,13 +107,13 @@ final class Oddities {
 
     // ==================== 朋友的頭顱 ====================
 
-    /** 線上某位玩家的頭，擺飾用。 */
+    /** 線上某位玩家的頭，擺飾用。只有一個人在線時不賣，免得買到自己的頭。 */
     private ItemFactory.Goods friend() {
         List<String> names = new ArrayList<>();
         for (Player p : Bukkit.getOnlinePlayers()) if (p.getName().matches("[A-Za-z0-9_]{1,16}")) names.add(p.getName());
-        if (names.isEmpty()) return null;
+        if (names.size() < 2) return null;
         String who = one(names);
-        return goods("friend", give("player_head", Lang.style(Lang.vanilla("block.minecraft.player_head.named", Lang.plain(who)), null), null, List.of(),
+        return goods("friend", give("player_head", Lang.style(Lang.vanilla("block.minecraft.player_head.named", Lang.plain(who)), null), null, List.of(Lang.gray("friend.lore")),
                 "profile=\"" + who + "\""), price("friend"), 1);
     }
 
