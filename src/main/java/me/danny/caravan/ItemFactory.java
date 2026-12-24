@@ -239,7 +239,8 @@ final class ItemFactory {
             new Gear('H', EquipmentSlot.HEAD, EquipmentSlotGroup.HEAD, "HELMET"),
             new Gear('C', EquipmentSlot.CHEST, EquipmentSlotGroup.CHEST, "CHESTPLATE"),
             new Gear('L', EquipmentSlot.LEGS, EquipmentSlotGroup.LEGS, "LEGGINGS"),
-            new Gear('B', EquipmentSlot.FEET, EquipmentSlotGroup.FEET, "BOOTS"));
+            new Gear('B', EquipmentSlot.FEET, EquipmentSlotGroup.FEET, "BOOTS"),
+            new Gear('Y', EquipmentSlot.HAND, EquipmentSlotGroup.MAINHAND, "SPEAR"));
 
     Affix.Tier randomTier() {
         Affix.Tier[] t = Affix.Tier.values();
@@ -259,7 +260,7 @@ final class ItemFactory {
         boolean junk = tier == Affix.Tier.JUNK;
         Material m = junk ? Material.valueOf(gear.suffix.startsWith("=") ? (gear.code == 'M' || gear.code == 'N' ? "WOODEN_SWORD" : gear.suffix.substring(1)) : material("junk-material", "GOLDEN", gear.suffix))
                 : gear.suffix.startsWith("=") ? Material.valueOf(gear.suffix.substring(1))
-                : Material.valueOf(material("material", "NETHERITE", gear.suffix));
+                : goodMaterial(tier, gear.suffix);
         List<Affix.Roll> rolls = Affix.roll(tier, gear.code, rng);
         double quality = Affix.quality(rolls);
         List<Affix.Roll> flaws = Affix.flaws(junk ? 3 : rng.nextDouble() * 100 < plugin.getConfig().getDouble(
@@ -281,10 +282,27 @@ final class ItemFactory {
         Multimap<Attribute, AttributeModifier> defaults = m.getDefaultAttributeModifiers(gear.slot);
         for (Map.Entry<Attribute, AttributeModifier> e : defaults.entries()) meta.addAttributeModifier(e.getKey(), e.getValue());
 
-        // 滿級原版附魔打底，詞條再往上疊
+        // 原版附魔打底，品質越高越完整，詞條再往上疊
         Map<String, Integer> ench = new LinkedHashMap<>();
-        if (!junk) for (String part : new String[]{"affix.base-enchants." + gear.suffix.replace("=", "").toLowerCase(Locale.ROOT), "affix.always"}) {
-            ConfigurationSection q = plugin.getConfig().getConfigurationSection(part);
+        double start = 0;
+        if (!junk) {
+            double[] share = plugin.range("affix.start." + tier.name().toLowerCase(Locale.ROOT), 1, 1);
+            double most = 0;
+            for (String part : new String[]{"all", gear.suffix.replace("=", "").toLowerCase(Locale.ROOT)}) {
+                ConfigurationSection q = plugin.getConfig().getConfigurationSection("affix.base-enchants." + part);
+                if (q != null) for (String k : q.getKeys(false)) {
+                    int max = q.getInt(k, 0);
+                    double s = share[0] + rng.nextDouble() * (share[1] - share[0]);
+                    most++;
+                    // 同一個數字決定有沒有、也決定幾級
+                    if (max <= 0 || rng.nextDouble() >= s) continue;
+                    int level = Math.max(1, (int) Math.round(max * s));
+                    ench.put(k, level);
+                    start += (double) level / max;
+                }
+            }
+            start = most == 0 ? 1 : start / most;
+            ConfigurationSection q = plugin.getConfig().getConfigurationSection("affix.always");
             if (q != null) for (String k : q.getKeys(false)) if (q.getInt(k, 0) > 0) ench.put(k, q.getInt(k, 0));
         }
         // 每件用不同 ID，多件同時裝備才會正確疊加
@@ -311,9 +329,31 @@ final class ItemFactory {
 
         double[] noise = plugin.range("price.random", 0.8, 1.3);
         String key = "AFFIX_" + tier.name();
-        int price = PriceModel.clamp(tier.price * priceLevel * (0.7 + 0.6 * quality) * (junk ? 1 : Math.pow(plugin.getConfig().getDouble("affix.flaw-discount", 0.8), flaws.size())) * plugin.demand.get(key)
+        int price = PriceModel.clamp(tier.price * priceLevel * (junk ? 1 : (0.65 + 0.35 * start) * materialPrice(m)) * (0.7 + 0.6 * quality) * (junk ? 1 : Math.pow(plugin.getConfig().getDouble("affix.flaw-discount", 0.8), flaws.size())) * plugin.demand.get(key)
                 * (noise[0] + rng.nextDouble() * (noise[1] - noise[0])));
-        return goods(item, price, 1, key, tier, !junk);
+        return goods(item, price, 1, key, tier, !junk && price >= plugin.getConfig().getInt("barter.gear-from", 45));
+    }
+
+    /** 依品質抽材質；沒有這種裝備的材質（例如鎖鏈劍）會跳過。 */
+    private Material goodMaterial(Affix.Tier tier, String suffix) {
+        String fixed = plugin.getConfig().getString("affix.material");
+        if (fixed != null && !fixed.equalsIgnoreCase("mixed")) return Material.valueOf(material("material", "NETHERITE", suffix));
+        ConfigurationSection q = plugin.getConfig().getConfigurationSection("affix.materials." + tier.name().toLowerCase(Locale.ROOT));
+        List<Material> found = new ArrayList<>();
+        List<Double> w = new ArrayList<>();
+        if (q != null) for (String k : q.getKeys(false)) {
+            Material m = Material.matchMaterial(k.toUpperCase(Locale.ROOT) + "_" + suffix);
+            if (m == null || q.getDouble(k, 0) <= 0) continue;
+            found.add(m);
+            w.add(q.getDouble(k, 0));
+        }
+        return found.isEmpty() ? Material.valueOf("DIAMOND_" + suffix) : found.get(PriceModel.pick(w.stream().mapToDouble(Double::doubleValue).toArray(), rng));
+    }
+
+    private double materialPrice(Material m) {
+        ConfigurationSection q = plugin.getConfig().getConfigurationSection("affix.material-price");
+        if (q != null) for (String k : q.getKeys(false)) if (m.name().startsWith(k.toUpperCase(Locale.ROOT) + "_")) return q.getDouble(k, 1);
+        return 1;
     }
 
     /** 設定的材質沒有這種裝備時（例如填錯字），退回原本的。 */

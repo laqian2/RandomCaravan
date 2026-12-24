@@ -634,5 +634,6 @@
  "caravan.potion.combo.berserker": "Berserker Potion",
  "caravan.potion.combo.night_run": "Night Run Potion",
  "caravan.potion.over": "Overcharged! %s",
- "caravan.potion.splash": "%s (Splash)"
+ "caravan.potion.splash": "%s (Splash)",
+ "caravan.affix.charge": "Lunging"
 }

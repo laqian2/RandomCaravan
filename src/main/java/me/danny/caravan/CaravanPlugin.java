@@ -95,7 +95,7 @@ public final class CaravanPlugin extends JavaPlugin {
     // ==================== 設定檔 ====================
 
     /** 這幾區若使用者有寫，就整段以他的為準，刪掉的項目不會從預設值跑回來。 */
-    private static final String[] WHOLE = {"merchants.types", "oddities.weights", "affix.values", "affix.base-enchants", "affix.always", "price.enchant-worth"};
+    private static final String[] WHOLE = {"merchants.types", "oddities.weights", "affix.values", "affix.base-enchants", "affix.always", "affix.materials", "price.enchant-worth"};
     private YamlConfiguration settings;
 
     /** 程式各處讀到的都是「預設值 + advanced.yml + config.yml」合併後的結果。 */

@@ -280,6 +280,7 @@ barter:
   enabled: true
   dragon-egg-chance: 3       # 每趟帶龍蛋的機率 (%)｜Chance of a dragon egg for sale per visit (%)
   share: [0.3, 0.9]          # 稀有物佔總價的比例｜Share of the price paid with the rare item
+  gear-from: 45              # 詞條裝備低於這個價錢就只收綠寶石｜Affix gear cheaper than this costs emeralds only
   max-count: 5               # 同一種最多收幾個｜Most of one item they will ask for
   # 格式：物品ID = 折抵多少綠寶石。建議不要放能蓋農場刷的東西
   # Format: ITEM = value in emeralds. Avoid anything that can be farmed
@@ -289,7 +290,6 @@ barter:
     - 'ELYTRA = 220'
     - 'NETHER_STAR = 88'
     - 'BEACON = 85'
-    - 'DRAGON_HEAD = 40'
     # 試煉密室｜Trial chambers
     - 'MACE = 285'
     - 'HEAVY_CORE = 280'
@@ -313,11 +313,8 @@ barter:
     - 'MUSIC_DISC_RELIC = 24'
     - 'MUSIC_DISC_CREATOR = 24'
     - 'MUSIC_DISC_PRECIPICE = 24'
-    # 要用閃電苦力怕炸出來的頭顱｜Heads dropped by charged creepers
-    - 'CREEPER_HEAD = 24'
-    - 'ZOMBIE_HEAD = 24'
-    - 'SKELETON_SKULL = 24'
-    - 'PIGLIN_HEAD = 24'
+    # 怪物頭顱太難拿，不當通用貨幣；想加回來就寫 ZOMBIE_HEAD = 24
+    # Mob heads are too hard to get to be a common currency. To use them, add ZOMBIE_HEAD = 24
 
 
 # ==============================================================
@@ -455,14 +452,31 @@ affix:
     epic:      {affixes: 4, over-enchants: 2, quality: [0.30, 0.80], price: 320, color: "#AE9CC2"}
     legendary: {affixes: 5, over-enchants: 2, quality: [0.50, 0.95], price: 600, color: "#CFB68A"}
     mythic:    {affixes: 6, over-enchants: 3, quality: [0.75, 1.00], price: 900, color: "#CB9494"}
-  # 裝備的底子：材質，和一定會有的附魔（武器和工具另外都有耐久 3、修補）
-  # What gear starts from: material, and enchantments it always has (plus Unbreaking III and Mending)
-  material: netherite        # 正常裝備｜Normal gear
-  junk-material: golden      # 廢品｜Junk gear
-  always: {unbreaking: 3, mending: 1}
-  base-enchants:
+  # 材質：mixed 是照下面的機率抽，也可以固定一種，例如 netherite
+  # Material: mixed rolls from the table below. Or fix one, e.g. netherite
+  material: mixed
+  materials:                 # 各品質抽到哪種材質的機率｜Chances per quality
+    fine: {copper: 1, chainmail: 2, iron: 6, diamond: 3}
+    rare: {iron: 4, diamond: 6}
+    epic: {diamond: 7, netherite: 3}
+    legendary: {diamond: 3, netherite: 7}
+    mythic: {netherite: 1}
+  junk-material: golden      # 廢品的材質｜Junk gear
+  material-price: {copper: 0.35, chainmail: 0.4, iron: 0.45, diamond: 0.75, netherite: 1}
+  # 底子附魔有多完整，0~1。1 是全部都有而且滿級，0.5 是大約一半有、等級也只有一半
+  # How complete the starting enchantments are, 0-1. 1 = all of them at max, 0.5 = about half, at half level
+  start:
+    fine: [0.25, 0.55]
+    rare: [0.40, 0.75]
+    epic: [0.60, 0.90]
+    legendary: [0.80, 1.00]
+    mythic: [1.00, 1.00]
+  always: {}                 # 每件一定會有的附魔｜Enchantments on every piece
+  base-enchants:             # 底子會抽到哪些，all 是每種裝備都可能有｜What the start is made of. all = any gear
+    all: {unbreaking: 3, mending: 1}
     sword: {sharpness: 5, looting: 3, fire_aspect: 2, sweeping_edge: 3}
     axe: {sharpness: 5, efficiency: 5}
+    spear: {sharpness: 5, looting: 3, fire_aspect: 2, lunge: 3}
     mace: {density: 5, wind_burst: 3}
     trident: {impaling: 5, loyalty: 3, channeling: 1}
     bow: {power: 5, punch: 2, flame: 1}

@@ -8,12 +8,12 @@ import java.util.Random;
 /** 詞條定義與擲骰。全部對應原版機制，插件移除後仍然有效。 */
 public enum Affix {
     // ---- 屬性詞條（原版 attribute modifier）----
-    DAMAGE("猛擊", "碎岳", "attack_damage", false, 0.5, 2.5, 1, "攻擊傷害 +%s", "SAMN"),
-    HASTE("疾刃", "逐風", "attack_speed", false, 0.05, 0.25, 2, "攻擊速度 +%s", "SAMN"),
-    REACH("長鋒", "貫虹", "entity_interaction_range", false, 0.2, 0.6, 1, "攻擊距離 +%s 格", "SAMN"),
-    KNOCK("震退", "崩山", "attack_knockback", false, 0.2, 0.8, 1, "擊退 +%s", "SAMN"),
-    SWIFT("輕靈", "流雲", "movement_speed", true, 2, 6, 0, "移動速度 +%s%%", "SAMNRXPVLB"),
-    LUCK("天運", "福星", "luck", false, 0.5, 1, 1, "幸運 +%s", "SAMNRXPVH"),
+    DAMAGE("猛擊", "碎岳", "attack_damage", false, 0.5, 2.5, 1, "攻擊傷害 +%s", "YSAMN"),
+    HASTE("疾刃", "逐風", "attack_speed", false, 0.05, 0.25, 2, "攻擊速度 +%s", "YSAMN"),
+    REACH("長鋒", "貫虹", "entity_interaction_range", false, 0.2, 0.6, 1, "攻擊距離 +%s 格", "YSAMN"),
+    KNOCK("震退", "崩山", "attack_knockback", false, 0.2, 0.8, 1, "擊退 +%s", "YSAMN"),
+    SWIFT("輕靈", "流雲", "movement_speed", true, 2, 6, 0, "移動速度 +%s%%", "YSAMNRXPVLB"),
+    LUCK("天運", "福星", "luck", false, 0.5, 1, 1, "幸運 +%s", "YSAMNRXPVH"),
     HEALTH("厚命", "長生", "max_health", false, 1, 3, 0, "最大生命 +%s", "RXHCLB"),
     ARMOR("堅甲", "玄鐵", "armor", false, 0.5, 1.5, 1, "護甲 +%s", "HCLB"),
     TOUGH("鋼骨", "不壞", "armor_toughness", false, 0.5, 1.5, 1, "盔甲韌性 +%s", "HCLB"),
@@ -46,14 +46,15 @@ public enum Affix {
     SWEEP("橫掃", "千軍", "sweeping_damage_ratio", false, 0.1, 0.25, 2, "橫掃傷害比例 +%s", "S"),
     CAMERA("天眼", "俯瞰", "camera_distance", false, 4, 16, 0, "第三人稱鏡頭拉遠 +%s 格", "H"),
     // ---- 附魔詞條（原版附魔，突破等級上限或裝在原本不能裝的裝備上）----
-    SHARP("斬鐵", "弒星", "@sharpness", false, 6, 6, 0, "鋒利突破至 %s 級", "SA"),
-    LOOT("劫掠", "貪狼", "@looting", false, 4, 4, 0, "搶奪突破至 %s 級", "SAMN"),
-    FLAME("焚身", "焚天", "@fire_aspect", false, 3, 3, 0, "燃燒之刃突破至 %s 級", "SAMN"),
-    BREACH("破甲", "斷罪", "@breach", false, 1, 2, 0, "跨界附魔：破甲 %s 級", "SAN"),
+    SHARP("斬鐵", "弒星", "@sharpness", false, 6, 6, 0, "鋒利突破至 %s 級", "YSA"),
+    LOOT("劫掠", "貪狼", "@looting", false, 4, 4, 0, "搶奪突破至 %s 級", "YSAMN"),
+    FLAME("焚身", "焚天", "@fire_aspect", false, 3, 3, 0, "燃燒之刃突破至 %s 級", "YSAMN"),
+    BREACH("破甲", "斷罪", "@breach", false, 1, 2, 0, "跨界附魔：破甲 %s 級", "YSAN"),
     GUST("乘風", "扶搖", "@wind_burst", false, 1, 1, 0, "跨界附魔：風爆 %s 級", "S"),
     CRUSH("墜星", "隕星", "@density", false, 6, 6, 0, "緻密突破至 %s 級", "M"),
     STORM("狂嵐", "天罡", "@wind_burst", false, 4, 4, 0, "風爆突破至 %s 級", "M"),
     SPEARFISH("獵海", "鎮海", "@impaling", false, 6, 6, 0, "魚叉突破至 %s 級", "N"),
+    CHARGE("突刺", "破陣", "@lunge", false, 4, 4, 0, "突刺突破至 %s 級", "Y"),
     POWER("穿雲", "落日", "@power", false, 6, 6, 0, "強力突破至 %s 級", "R"),
     PUNCH("衝擊", "驚濤", "@punch", false, 3, 3, 0, "衝擊突破至 %s 級", "R"),
     ENDLESS("無盡", "無涯", "@infinity", false, 1, 1, 0, "無限與修補並存", "R"),
@@ -68,15 +69,15 @@ public enum Affix {
     SOUL("魂行", "黃泉", "@soul_speed", false, 4, 4, 0, "靈魂疾走突破至 %s 級", "B"),
     SHADOW("影步", "夜行", "@swift_sneak", false, 4, 4, 0, "迅捷潛行突破至 %s 級", "L"),
     BREATH("龍息", "歸墟", "@respiration", false, 4, 4, 0, "水中呼吸突破至 %s 級", "H"),
-    LASTING("恆久", "永劫", "@unbreaking", false, 4, 4, 0, "耐久突破至 %s 級", "SAMNRXPVHCLB"),
+    LASTING("恆久", "永劫", "@unbreaking", false, 4, 4, 0, "耐久突破至 %s 級", "YSAMNRXPVHCLB"),
     // ---- 負面詞條（CLUMSY 之後全部算負面）----
-    CLUMSY("手殘", "", "attack_damage", false, -3, -0.5, 1, "攻擊傷害 %s", "SAMN"),
-    LAZY("懶散", "", "attack_speed", false, -0.3, -0.05, 2, "攻擊速度 %s", "SAMN"),
+    CLUMSY("手殘", "", "attack_damage", false, -3, -0.5, 1, "攻擊傷害 %s", "YSAMN"),
+    LAZY("懶散", "", "attack_speed", false, -0.3, -0.05, 2, "攻擊速度 %s", "YSAMN"),
     SHORT("手短", "", "block_interaction_range", false, -1.5, -0.5, 1, "建築與挖掘距離 %s 格", "HPV"),
-    TREX("暴龍手", "", "entity_interaction_range", false, -0.8, -0.3, 1, "攻擊距離 %s 格", "HSAMN"),
-    SLOW("腳麻", "", "movement_speed", true, -8, -2, 0, "移動速度 %s%%", "SAMNRXPVCLB"),
+    TREX("暴龍手", "", "entity_interaction_range", false, -0.8, -0.3, 1, "攻擊距離 %s 格", "HYSAMN"),
+    SLOW("腳麻", "", "movement_speed", true, -8, -2, 0, "移動速度 %s%%", "YSAMNRXPVCLB"),
     FRAIL("體虛", "", "max_health", false, -4, -1, 0, "最大生命 %s", "HCLB"),
-    UNLUCKY("衰神", "", "luck", false, -2, -0.5, 1, "幸運 %s", "SAMNRXPVHCLB"),
+    UNLUCKY("衰神", "", "luck", false, -2, -0.5, 1, "幸運 %s", "YSAMNRXPVHCLB"),
     KITE("紙片人", "", "knockback_resistance", false, -0.6, -0.2, 1, "擊退抗性 %s（會被打飛）", "HCLB"),
     FAT("發福", "", "scale", true, 5, 20, 0, "體型 +%s%%", "LB"),
     HEAVY("沉重", "", "gravity", true, 4, 10, 0, "重力 +%s%%", "CB"),
@@ -87,7 +88,7 @@ public enum Affix {
     CRAMP("抽筋", "", "sneaking_speed", false, -0.2, -0.1, 2, "潛行速度 %s", "L"),
     NOTICED("顯眼包", "", "name_tag_distance", true, 100, 300, 0, "名牌可見距離 +%s%%", "H"),
     STUCK("黏人", "", "@binding_curse", false, 1, 1, 0, "綁定詛咒：穿上就脫不掉", "HCLB"),
-    FICKLE("負心", "", "@vanishing_curse", false, 1, 1, 0, "消失詛咒：死了它就走", "SAMNRXPVHCLB");
+    FICKLE("負心", "", "@vanishing_curse", false, 1, 1, 0, "消失詛咒：死了它就走", "YSAMNRXPVHCLB");
 
     /** S劍 A斧 M重錘 N三叉戟 R弓 X弩 P鎬 V鏟 H頭 C胸 L腿 B靴；attribute 以 @ 開頭代表附魔 */
     public final String title, epithet, attribute, text, gear;

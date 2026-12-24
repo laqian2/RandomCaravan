@@ -634,5 +634,6 @@
  "caravan.potion.combo.berserker": "狂戰士藥水",
  "caravan.potion.combo.night_run": "夜跑藥水",
  "caravan.potion.over": "超載！%s",
- "caravan.potion.splash": "%s（投擲）"
+ "caravan.potion.splash": "%s（投擲）",
+ "caravan.affix.charge": "突刺"
 }

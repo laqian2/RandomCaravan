@@ -634,5 +634,6 @@
  "caravan.potion.combo.berserker": "バーサーカーポーション",
  "caravan.potion.combo.night_run": "夜ランのポーション",
  "caravan.potion.over": "過充填！%s",
- "caravan.potion.splash": "%s（スプラッシュ）"
+ "caravan.potion.splash": "%s（スプラッシュ）",
+ "caravan.affix.charge": "突進"
 }
