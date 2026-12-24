@@ -91,7 +91,7 @@ sell:
   odd-items: true
   # 假貨（其實是木棒）  Fakes (really just sticks)
   fakes: true
-  # 怪物包（苦力怕會炸壞建築）  Monster sacks (creepers can blow up builds)
+  # 怪物包和挑戰怪物包（苦力怕會炸壞建築）  Monster and challenge sacks (creepers can blow up builds)
   monster-sacks: true
 
 
@@ -100,6 +100,9 @@ sell:
 #
 # 想做更特別的？看 items 資料夾的 example.yml
 # Something fancier? See example.yml in the items folder
+#
+# 想改名字或加新語言？在 lang 資料夾放 zh_tw.json 之類的檔案，只寫要改的那幾行
+# Want other names or a new language? Put a file like en_us.json in a lang folder, with only the lines you change
 #
 # 想調更細？看 advanced.yml（不看也沒關係）
 # Want finer control? See advanced.yml (totally optional)

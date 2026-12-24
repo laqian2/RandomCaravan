@@ -53,7 +53,7 @@ merchants:
     potion:   # 藥販｜Potion seller
       name: "lang:merchant.1"
       goods: '.*POTION|TIPPED_ARROW|BREWING_STAND|GLASS_BOTTLE|NETHER_WART|BLAZE_(POWDER|ROD)|GHAST_TEAR|MAGMA_CREAM|.*SPIDER_EYE|PHANTOM_MEMBRANE|RABBIT_FOOT|GLISTERING_MELON_SLICE|GOLDEN_(CARROT|APPLE)|ENCHANTED_GOLDEN_APPLE|SUGAR|REDSTONE|GLOWSTONE_DUST|GUNPOWDER|DRAGON_BREATH|TURTLE_(SCUTE|HELMET)|EXPERIENCE_BOTTLE|OMINOUS_BOTTLE|CAULDRON|HONEY_BOTTLE|MILK_BUCKET|(RED|BROWN)_MUSHROOM|TOTEM_OF_UNDYING'
-      oddities: [potion, food, charm, cocktail]
+      oddities: [potion, food, charm, cocktail, brew, toss]
       gear: false
     antique:   # 古物商｜Antique dealer
       name: "lang:merchant.2"
@@ -63,7 +63,7 @@ merchants:
     leather:   # 皮貨商｜Leather trader
       name: "lang:merchant.3"
       goods: 'LEATHER.*|SADDLE|LEAD|.*BUNDLE|RABBIT_HIDE|.*HARNESS|.*_HORSE_ARMOR|WOLF_ARMOR|ARMADILLO_SCUTE|NAME_TAG|.*WOOL|.*CARPET|.*_BED|STRING|FEATHER|ITEM_FRAME|CHAINMAIL.*|ELYTRA|PHANTOM_MEMBRANE|SHIELD|BOW|CROSSBOW|ARMOR_STAND'
-      oddities: [hat, weapon, horse, outfit]
+      oddities: [hat, weapon, horse, outfit, challenge]
       gear: true
     ore:   # 礦石商｜Ore merchant
       name: "lang:merchant.4"
@@ -73,7 +73,7 @@ merchants:
     spice:   # 香料商｜Spice merchant
       name: "lang:merchant.5"
       goods: 'SUGAR.*|COCOA_BEANS|.*DYE|HONEY.*|.*_BERRIES|.*_SEEDS|BREAD|CAKE|COOKIE|PUMPKIN_PIE|COOKED_.*|APPLE|GOLDEN_(APPLE|CARROT)|ENCHANTED_GOLDEN_APPLE|CARROT|POTATO|BAKED_POTATO|BEETROOT.*|MELON.*|DRIED_KELP.*|KELP|.*STEW|.*CHORUS_FRUIT|BLAZE_POWDER|.*CANDLE|NETHER_WART|SPORE_BLOSSOM|.*TULIP|LILAC|PEONY|ROSE_BUSH|SUNFLOWER|ALLIUM|WHEAT|TROPICAL_FISH'
-      oddities: [food, potion, horse]
+      oddities: [food, potion, horse, snack]
       gear: false
     builder:   # 建築師｜Builder
       name: "lang:merchant.7"
@@ -84,7 +84,7 @@ merchants:
     curio:   # 珍奇商｜Curio dealer
       name: "lang:merchant.6"
       goods: 'TRIDENT|MACE|HEAVY_CORE|BEACON|NETHER_STAR|END_CRYSTAL|ENDER_(PEARL|EYE)|.*SHULKER_.*|TOTEM_OF_UNDYING|DRAGON_(HEAD|BREATH)|WITHER_ROSE|.*TRIAL_KEY|BREEZE_ROD|WIND_CHARGE|SCULK.*|CALIBRATED.*|.*FROGLIGHT|TURTLE_EGG|.*_BUCKET|SLIME_BLOCK|DRIED_GHAST|CREAKING_HEART|CHORUS_FLOWER|END_ROD|SEA_LANTERN|RESPAWN_ANCHOR|CONDUIT|ELYTRA|.*EYEBLOSSOM'
-      oddities: [weapon, sack, song, charm, sound, baby, friend, map]
+      oddities: [weapon, sack, song, charm, sound, baby, friend, map, brew, toss, snack, challenge]
       gear: true
 
 # 營地布置，用不存檔的展示實體做成，離開就消失，不會改動地形
@@ -98,6 +98,47 @@ camp:
 # ==============================================================
 # 護衛｜Guards
 # ==============================================================
+
+# 八卦｜Gossip
+# lines 寫法：統計項目 | 至少多少才講 | 除以多少 | 內容。%1$s 是名字，%2$s 是數字
+# lines: statistic | minimum | divide by | text. %1$s is the player, %2$s the number
+# 統計項目用 Bukkit 的 Statistic 名稱，冒號後面是方塊、物品或生物｜Bukkit Statistic names, with :block, :item, or :mob
+gossip-talk:
+  chance: 60                 # 打開交易時開口的機率 (%)｜Chance to talk when a shop opens (%)
+  quiet-seconds: 45          # 講完要安靜多久｜Quiet time after each line
+  lines:
+    - 'deaths | 3 | 1 | lang:gossip.deaths'
+    - 'entity_killed_by:creeper | 1 | 1 | lang:gossip.creeper'
+    - 'kill_entity:chicken | 10 | 1 | lang:gossip.chicken'
+    - 'kill_entity:villager | 1 | 1 | lang:gossip.villager'
+    - 'player_kills | 1 | 1 | lang:gossip.players'
+    - 'jump | 1000 | 1 | lang:gossip.jump'
+    - 'fish_caught | 5 | 1 | lang:gossip.fish'
+    - 'cake_slices_eaten | 2 | 1 | lang:gossip.cake'
+    - 'drop_count | 200 | 1 | lang:gossip.drop'
+    - 'sleep_in_bed | 5 | 1 | lang:gossip.sleep'
+    - 'play_one_minute | 5 | 72000 | lang:gossip.hours'
+    - 'time_since_rest | 3 | 24000 | lang:gossip.awake'
+    - 'sneak_time | 10 | 1200 | lang:gossip.sneak'
+    - 'fall_one_cm | 300 | 100 | lang:gossip.fall'
+    - 'walk_one_cm | 5 | 100000 | lang:gossip.walk'
+    - 'pig_one_cm | 20 | 100 | lang:gossip.pig'
+    - 'leave_game | 5 | 1 | lang:gossip.quit'
+    - 'chest_opened | 100 | 1 | lang:gossip.chest'
+    - 'traded_with_villager | 50 | 1 | lang:gossip.trade'
+    - 'bell_ring | 5 | 1 | lang:gossip.bell'
+    - 'mine_block:diamond_ore+deepslate_diamond_ore | 10 | 1 | lang:gossip.diamond'
+
+# 藏寶圖｜Treasure maps
+# list 寫法：結構 | 地圖圖示 | 價格 | 名稱。資料包加的結構也可以，要寫完整 ID
+# list: structure | map icon | price | name. Datapack structures work too, with their full id
+treasure-map:
+  radius: 100                # 找多遠（區塊），越大越可能卡｜Search radius in chunks. Bigger is slower
+  list:
+    - 'ancient_city | ancient_city | 44 | lang:map.ancient_city'
+    - 'trial_chambers | trial_chambers | 26 | lang:map.trial_chambers'
+    - 'mansion | mansion | 48 | lang:map.mansion'
+    - 'monument | monument | 26 | lang:map.monument'
 
 # 收購單：每批貨抽一樣，寫法是「物品 數量 = 給幾顆綠寶石」
 # Buy orders: one is picked per visit. Write "item amount = emeralds"
@@ -199,6 +240,29 @@ price:
   enchanted-gear-chance: 35  # 一般裝備帶附魔的機率 (%)｜Chance that plain gear is enchanted (%)
   over-enchant-chance: 20    # 其中有一條高出原版 1 級的機率 (%)｜...with one enchant a level above vanilla (%)
   enchant-value: 14          # 一條滿級附魔值多少｜Value of one max-level enchantment
+  # 特別值錢或不值錢的附魔，沒寫的是 1 倍｜Enchantments worth more or less. Unlisted = 1
+  enchant-worth: {mending: 4, swift_sneak: 2.5, wind_burst: 2.5, soul_speed: 2.5, binding_curse: 0, vanishing_curse: 0}
+  # 附魔裝在便宜材質上，價值打折｜Enchantments on cheap materials count for less
+  material-worth:
+    - '(LEATHER|WOODEN|GOLDEN|STONE|COPPER|TURTLE)_.* = 0.25'
+    - '(IRON|CHAINMAIL)_.* = 0.5'
+  # 能拆成 9 個的磚塊，不會比拆開買便宜太多｜Blocks that split into nine never cost much less than the parts
+  nine-packs:
+    - 'IRON_BLOCK = IRON_INGOT'
+    - 'GOLD_BLOCK = GOLD_INGOT'
+    - 'DIAMOND_BLOCK = DIAMOND'
+    - 'LAPIS_BLOCK = LAPIS_LAZULI'
+    - 'REDSTONE_BLOCK = REDSTONE'
+    - 'COAL_BLOCK = COAL'
+    - 'NETHERITE_BLOCK = NETHERITE_INGOT'
+    - 'RAW_IRON_BLOCK = RAW_IRON'
+    - 'RAW_GOLD_BLOCK = RAW_GOLD'
+    - 'RAW_COPPER_BLOCK = RAW_COPPER'
+    - 'COPPER_BLOCK = COPPER_INGOT'
+    - 'SLIME_BLOCK = SLIME_BALL'
+    - 'HAY_BLOCK = WHEAT'
+    - 'BONE_BLOCK = BONE_MEAL'
+    - 'DRIED_KELP_BLOCK = DRIED_KELP'
   demand:                    # 供需｜Supply and demand
     buy-raise: 0.10          # 每買一次漲多少｜Price rise per purchase
     unsold-drop: 0.03        # 沒賣掉跌多少｜Price drop when nobody bought it
@@ -298,6 +362,8 @@ lucky-bag:
   junk-gear: 4               # 廢品裝備｜Junk gear
   affix-gear: 1              # 正常詞條裝備｜Proper affix gear
   oddity: 10                 # 奇怪的商品｜Oddities
+  # 「泥土、腐肉」那類會放什麼｜What counts as trash
+  trash-items: [DIRT, ROTTEN_FLESH, DEAD_BUSH, POISONOUS_POTATO, COBBLESTONE, GRAVEL, STICK, BOWL, SPIDER_EYE, PUFFERFISH]
 
 
 # ==============================================================
@@ -323,6 +389,10 @@ oddities:
     map: 5                   # 藏寶圖，每批最多一張｜Treasure maps, one per visit at most
     head: 0                  # 裝飾頭顱：由建築師專賣，不混進其他商人｜Decorative heads: the builder's specialty
     headset: 0               # 頭顱組合包：同上｜Head sets: same as above
+    brew: 20                 # 特製藥水：飛天、石像……｜Special brews
+    toss: 18                 # 丟丟樂：砸臉蛋糕、河豚手榴彈｜Throwables
+    snack: 18                # 管理員點心：指令方塊巧克力｜Edible admin blocks
+    challenge: 20            # 挑戰怪物包，分五級｜Challenge sacks in five tiers
     cocktail: 3              # 極致雞尾酒，很少見也很貴｜The furious cocktail, rare and pricey
     fake: 12                 # 假貨｜Fakes
     weapon: 20               # 搞怪武器｜Silly weapons
@@ -340,6 +410,14 @@ oddities:
     diary: 9
     souvenir: 10
     friend: 26
+  # 紀念品：物品 = 名稱，%s 會換成商會名字｜Souvenirs: item = name. %s becomes the guild name
+  souvenirs:
+    - 'bowl = lang:souvenir.bowl'
+    - 'gold_nugget = lang:souvenir.gold_nugget'
+    - 'feather = lang:souvenir.feather'
+    - 'brick = lang:souvenir.brick'
+    - 'amethyst_shard = lang:souvenir.amethyst_shard'
+    - 'leather = lang:souvenir.leather'
   songs: [cat, blocks, chirp, far, mall, mellohi, stal, strad, ward, wait, pigstep, otherside, relic, creator, creator_music_box, precipice]
 
 pets:
@@ -377,6 +455,24 @@ affix:
     epic:      {affixes: 4, over-enchants: 2, quality: [0.30, 0.80], price: 320, color: "#AE9CC2"}
     legendary: {affixes: 5, over-enchants: 2, quality: [0.50, 0.95], price: 600, color: "#CFB68A"}
     mythic:    {affixes: 6, over-enchants: 3, quality: [0.75, 1.00], price: 900, color: "#CB9494"}
+  # 裝備的底子：材質，和一定會有的附魔（武器和工具另外都有耐久 3、修補）
+  # What gear starts from: material, and enchantments it always has (plus Unbreaking III and Mending)
+  material: netherite        # 正常裝備｜Normal gear
+  junk-material: golden      # 廢品｜Junk gear
+  always: {unbreaking: 3, mending: 1}
+  base-enchants:
+    sword: {sharpness: 5, looting: 3, fire_aspect: 2, sweeping_edge: 3}
+    axe: {sharpness: 5, efficiency: 5}
+    mace: {density: 5, wind_burst: 3}
+    trident: {impaling: 5, loyalty: 3, channeling: 1}
+    bow: {power: 5, punch: 2, flame: 1}
+    crossbow: {quick_charge: 3, piercing: 4}
+    pickaxe: {efficiency: 5, fortune: 3}
+    shovel: {efficiency: 5, fortune: 3}
+    helmet: {protection: 4, respiration: 3, aqua_affinity: 1}
+    chestplate: {protection: 4}
+    leggings: {protection: 4, swift_sneak: 3}
+    boots: {protection: 4, feather_falling: 4, depth_strider: 3, soul_speed: 3}
   # 停用的詞條，寫代號｜Disabled affixes, by id. e.g. [tiny, titan]
   disabled: []
   # 覆蓋數值範圍，例如 builder: [1, 4]｜Override value ranges, e.g. builder: [1, 4]

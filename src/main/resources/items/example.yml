@@ -92,3 +92,55 @@ my_head:
   head: "貼在這裡｜paste here"
   name: {zh_tw: "小燈籠", en_us: "Tiny Lantern"}
   price: 12
+
+
+# 範例六：藥水。brew 是「效果 等級 秒數」，model 可以讓它看起來像別的東西
+# Example 6: a potion. brew is "effect level seconds". model makes it look like something else
+flying_boot:
+  enabled: false
+  item: splash_potion             # potion 用喝的，splash_potion 用丟的｜potion to drink, splash_potion to throw
+  model: leather_boots
+  tint: "#CFF4FF"
+  brew: [levitation 10 2, "-nausea 1 5"]
+  name: {zh_tw: "飛來的靴子", en_us: "Flying Boot"}
+  price: 14
+
+
+# 範例七：盲盒。數字越大越常抽到｜Example 7: a blind box. Bigger number = more common
+gem_box:
+  enabled: false
+  color: cyan
+  name: {zh_tw: "寶石盲盒", en_us: "Gem Box"}
+  box:
+    - emerald 10
+    - diamond 3
+    - netherite_scrap 1
+  price: 10
+
+
+# 範例八：挑戰怪物包。有 title 的是頭目，tier 是 junk fine rare epic legendary mythic
+# Example 8: a challenge sack. The one with a title is the boss. tier: junk fine rare epic legendary mythic
+rabbit_hole:
+  enabled: false
+  color: white
+  tier: rare
+  name: {zh_tw: "兔子洞", en_us: "Rabbit Hole"}
+  squad:
+    men:
+      mob: rabbit
+      count: 8
+    boss:
+      mob: rabbit
+      count: 1
+      title: "殺手兔"
+      nbt: 'RabbitType:99,Health:80.0f,attributes:[{id:"minecraft:max_health",base:80.0d},{id:"minecraft:scale",base:2.0d}]'
+  price: 30
+
+
+# 範例九：頭顱組合包。heads 填 head.yml 裡的名字｜Example 9: a head set, using names from head.yml
+my_set:
+  enabled: false
+  color: brown
+  name: {zh_tw: "早餐組", en_us: "Breakfast Set"}
+  heads: [bread 2, coffee 1]
+  price: 14

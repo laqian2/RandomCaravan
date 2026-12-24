@@ -52,6 +52,7 @@ final class ItemFactory {
     void reload(ConfigurationSection c) {
         prices = new PriceModel(c.getStringList("weights"), c.getStringList("villager-floors"),
                 c.getDouble("default-weight", 65), c.getDouble("price.scale", 0.1), c.getDouble("price.power", 1.738));
+        prices.setNinePacks(c.getStringList("price.nine-packs"));
         prices.setLessOften(c.getStringList("less-often"));
         priceLevel = Math.max(0.1, plugin.level("price-level", 100));
         themed.clear();
@@ -205,8 +206,10 @@ final class ItemFactory {
             item.setItemMeta(meta);
         }
         // 附魔再好，裝在皮革或黃金上也沒那麼值錢
-        if (key.matches("(LEATHER|WOODEN|GOLDEN|STONE|COPPER|TURTLE)_.*")) extra *= 0.25;
-        else if (key.matches("(IRON|CHAINMAIL)_.*")) extra *= 0.5;
+        for (String l : c.getStringList("price.material-worth")) {
+            int at = l.lastIndexOf('=');
+            if (at > 0 && key.matches(l.substring(0, at).trim())) { extra *= Double.parseDouble(l.substring(at + 1).trim()); break; }
+        }
         double[] noise = plugin.range("price.random", 0.8, 1.3);
         int price = prices.total(key, amount, extra, plugin.demand.get(key) * discount * priceLevel, noise[0] + rng.nextDouble() * (noise[1] - noise[0]));
         int[] st = plugin.intRange("price.stock." + PriceModel.TIERS[tier], 1, 1);
@@ -216,32 +219,27 @@ final class ItemFactory {
 
     private double enchantValue(Enchantment e, int level) {
         String k = ((Keyed) e).getKey().getKey();
-        double mult = switch (k) {
-            case "mending" -> 4;
-            case "swift_sneak", "wind_burst", "soul_speed" -> 2.5;
-            case "binding_curse", "vanishing_curse" -> 0;
-            default -> 1;
-        };
+        double mult = plugin.getConfig().getDouble("price.enchant-worth." + k, 1);
         return plugin.getConfig().getDouble("price.enchant-value", 14) * mult * level / e.getMaxLevel();
     }
 
     // ==================== 詞條裝備 ====================
 
-    private record Gear(char code, EquipmentSlot slot, EquipmentSlotGroup group, String suffix, String suite) {}
+    private record Gear(char code, EquipmentSlot slot, EquipmentSlotGroup group, String suffix) {}
 
     private static final List<Gear> GEAR = List.of(
-            new Gear('S', EquipmentSlot.HAND, EquipmentSlotGroup.MAINHAND, "SWORD", "sharpness:5 looting:3 fire_aspect:2 sweeping_edge:3"),
-            new Gear('A', EquipmentSlot.HAND, EquipmentSlotGroup.MAINHAND, "AXE", "sharpness:5 efficiency:5"),
-            new Gear('M', EquipmentSlot.HAND, EquipmentSlotGroup.MAINHAND, "=MACE", "density:5 wind_burst:3"),
-            new Gear('N', EquipmentSlot.HAND, EquipmentSlotGroup.MAINHAND, "=TRIDENT", "impaling:5 loyalty:3 channeling:1"),
-            new Gear('R', EquipmentSlot.HAND, EquipmentSlotGroup.MAINHAND, "=BOW", "power:5 punch:2 flame:1"),
-            new Gear('X', EquipmentSlot.HAND, EquipmentSlotGroup.MAINHAND, "=CROSSBOW", "quick_charge:3 piercing:4"),
-            new Gear('P', EquipmentSlot.HAND, EquipmentSlotGroup.MAINHAND, "PICKAXE", "efficiency:5 fortune:3"),
-            new Gear('V', EquipmentSlot.HAND, EquipmentSlotGroup.MAINHAND, "SHOVEL", "efficiency:5 fortune:3"),
-            new Gear('H', EquipmentSlot.HEAD, EquipmentSlotGroup.HEAD, "HELMET", "protection:4 respiration:3 aqua_affinity:1"),
-            new Gear('C', EquipmentSlot.CHEST, EquipmentSlotGroup.CHEST, "CHESTPLATE", "protection:4"),
-            new Gear('L', EquipmentSlot.LEGS, EquipmentSlotGroup.LEGS, "LEGGINGS", "protection:4 swift_sneak:3"),
-            new Gear('B', EquipmentSlot.FEET, EquipmentSlotGroup.FEET, "BOOTS", "protection:4 feather_falling:4 depth_strider:3 soul_speed:3"));
+            new Gear('S', EquipmentSlot.HAND, EquipmentSlotGroup.MAINHAND, "SWORD"),
+            new Gear('A', EquipmentSlot.HAND, EquipmentSlotGroup.MAINHAND, "AXE"),
+            new Gear('M', EquipmentSlot.HAND, EquipmentSlotGroup.MAINHAND, "=MACE"),
+            new Gear('N', EquipmentSlot.HAND, EquipmentSlotGroup.MAINHAND, "=TRIDENT"),
+            new Gear('R', EquipmentSlot.HAND, EquipmentSlotGroup.MAINHAND, "=BOW"),
+            new Gear('X', EquipmentSlot.HAND, EquipmentSlotGroup.MAINHAND, "=CROSSBOW"),
+            new Gear('P', EquipmentSlot.HAND, EquipmentSlotGroup.MAINHAND, "PICKAXE"),
+            new Gear('V', EquipmentSlot.HAND, EquipmentSlotGroup.MAINHAND, "SHOVEL"),
+            new Gear('H', EquipmentSlot.HEAD, EquipmentSlotGroup.HEAD, "HELMET"),
+            new Gear('C', EquipmentSlot.CHEST, EquipmentSlotGroup.CHEST, "CHESTPLATE"),
+            new Gear('L', EquipmentSlot.LEGS, EquipmentSlotGroup.LEGS, "LEGGINGS"),
+            new Gear('B', EquipmentSlot.FEET, EquipmentSlotGroup.FEET, "BOOTS"));
 
     Affix.Tier randomTier() {
         Affix.Tier[] t = Affix.Tier.values();
@@ -259,9 +257,9 @@ final class ItemFactory {
     Goods affixed(Affix.Tier tier, int gearIndex) {
         Gear gear = GEAR.get(gearIndex);
         boolean junk = tier == Affix.Tier.JUNK;
-        Material m = junk ? Material.valueOf(gear.suffix.startsWith("=") ? (gear.code == 'M' || gear.code == 'N' ? "WOODEN_SWORD" : gear.suffix.substring(1)) : "GOLDEN_" + gear.suffix)
+        Material m = junk ? Material.valueOf(gear.suffix.startsWith("=") ? (gear.code == 'M' || gear.code == 'N' ? "WOODEN_SWORD" : gear.suffix.substring(1)) : material("junk-material", "GOLDEN", gear.suffix))
                 : gear.suffix.startsWith("=") ? Material.valueOf(gear.suffix.substring(1))
-                : Material.valueOf("NETHERITE_" + gear.suffix);
+                : Material.valueOf(material("material", "NETHERITE", gear.suffix));
         List<Affix.Roll> rolls = Affix.roll(tier, gear.code, rng);
         double quality = Affix.quality(rolls);
         List<Affix.Roll> flaws = Affix.flaws(junk ? 3 : rng.nextDouble() * 100 < plugin.getConfig().getDouble(
@@ -285,9 +283,9 @@ final class ItemFactory {
 
         // 滿級原版附魔打底，詞條再往上疊
         Map<String, Integer> ench = new LinkedHashMap<>();
-        if (!junk) for (String s : (gear.suite + " unbreaking:3 mending:1").split(" ")) {
-            String[] p = s.split(":");
-            ench.put(p[0], Integer.parseInt(p[1]));
+        if (!junk) for (String part : new String[]{"affix.base-enchants." + gear.suffix.replace("=", "").toLowerCase(Locale.ROOT), "affix.always"}) {
+            ConfigurationSection q = plugin.getConfig().getConfigurationSection(part);
+            if (q != null) for (String k : q.getKeys(false)) if (q.getInt(k, 0) > 0) ench.put(k, q.getInt(k, 0));
         }
         // 每件用不同 ID，多件同時裝備才會正確疊加
         String id = Long.toHexString(rng.nextLong());
@@ -316,6 +314,13 @@ final class ItemFactory {
         int price = PriceModel.clamp(tier.price * priceLevel * (0.7 + 0.6 * quality) * (junk ? 1 : Math.pow(plugin.getConfig().getDouble("affix.flaw-discount", 0.8), flaws.size())) * plugin.demand.get(key)
                 * (noise[0] + rng.nextDouble() * (noise[1] - noise[0])));
         return goods(item, price, 1, key, tier, !junk);
+    }
+
+    /** 設定的材質沒有這種裝備時（例如填錯字），退回原本的。 */
+    private String material(String path, String normal, String suffix) {
+        String want = plugin.getConfig().getString("affix." + path);
+        String id = (want == null ? normal : want.trim().toUpperCase(Locale.ROOT)) + "_" + suffix;
+        return Material.matchMaterial(id) == null ? normal + "_" + suffix : id;
     }
 
     private static String title(Affix a) { return Lang.tr("affix." + a.name().toLowerCase(Locale.ROOT)); }

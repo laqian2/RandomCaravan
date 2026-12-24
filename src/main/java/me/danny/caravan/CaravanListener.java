@@ -2,6 +2,7 @@ package me.danny.caravan;
 
 import io.papermc.paper.event.player.PlayerTradeEvent;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
@@ -10,11 +11,13 @@ import org.bukkit.entity.Tameable;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.AreaEffectCloudApplyEvent;
 import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityTargetEvent;
+import org.bukkit.event.entity.PotionSplashEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
@@ -96,6 +99,22 @@ final class CaravanListener implements Listener {
         EntityDamageEvent.DamageCause cause = e.getCause();
         if (cause == EntityDamageEvent.DamageCause.KILL || cause == EntityDamageEvent.DamageCause.VOID) return;
         if (!guard || player == null) e.setCancelled(true);
+    }
+
+    /** 對商團丟藥水等於動手，而且沒有效果，免得把護衛送上天。 */
+    @EventHandler(ignoreCancelled = true)
+    public void onSplash(PotionSplashEvent e) {
+        boolean hit = false;
+        for (LivingEntity x : e.getAffectedEntities()) if (role(x) != null) {
+            e.setIntensity(x, 0);
+            hit = true;
+        }
+        if (hit && e.getEntity().getShooter() instanceof Player p) plugin.active.provoke(p);
+    }
+
+    @EventHandler(ignoreCancelled = true)
+    public void onCloud(AreaEffectCloudApplyEvent e) {
+        e.getAffectedEntities().removeIf(x -> role(x) != null);
     }
 
     @EventHandler(ignoreCancelled = true)

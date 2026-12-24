@@ -5,6 +5,8 @@ import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Registry;
 import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
@@ -51,7 +53,7 @@ final class Oddities {
         if (!plugin.sells("odd-items")) return null;
         kinds.removeAll(used);
         if (!plugin.sells("fakes")) kinds.remove("fake");
-        if (!plugin.sells("monster-sacks")) kinds.remove("sack");
+        if (!plugin.sells("monster-sacks")) kinds.removeAll(List.of("sack", "challenge"));
         if (!plugin.sells("pets")) kinds.remove("baby");
         if (!plugin.sells("player-heads")) kinds.remove("friend");
         if (!plugin.sells("treasure-maps") || mapFrom == null || mapMade) kinds.remove("map");
@@ -98,9 +100,12 @@ final class Oddities {
 
     // ==================== 組件小工具 ====================
 
+    /** 這些放下去會變成生物或實體，用 custom_name 的話商品名稱會跟著變成牠的名字。 */
+    private static final java.util.regex.Pattern PLACED = java.util.regex.Pattern.compile(".*_spawn_egg|armor_stand|.*item_frame|painting");
+
     /** name 與 lore 都是組件語法。 */
     static ItemStack give(String id, String name, String rarity, List<String> lore, String... components) {
-        StringBuilder s = new StringBuilder("minecraft:").append(id).append("[custom_name=").append(name);
+        StringBuilder s = new StringBuilder("minecraft:").append(id).append(PLACED.matcher(id).matches() ? "[item_name=" : "[custom_name=").append(name);
         if (rarity != null) s.append(",rarity=").append(rarity);
         if (!lore.isEmpty()) s.append(",lore=[").append(String.join(",", lore)).append("]");
         for (String c : components) s.append(',').append(c);
@@ -141,42 +146,87 @@ final class Oddities {
         Location from = mapFrom != null ? mapFrom : Bukkit.getOnlinePlayers().stream().findFirst().map(Player::getLocation).orElse(null);
         if (from == null || from.getWorld().getEnvironment() != World.Environment.NORMAL) return null;
         mapMade = true;
-        int which = rng.nextInt(4);
-        Structure[] all = {Structure.ANCIENT_CITY, Structure.TRIAL_CHAMBERS, Structure.MANSION, Structure.MONUMENT};
-        MapCursor.Type[] icon = {MapCursor.Type.RED_X, MapCursor.Type.TRIAL_CHAMBERS, MapCursor.Type.MANSION, MapCursor.Type.MONUMENT};
-        String[] id = {"ancient_city", "trial_chambers", "mansion", "monument"};
-        int[] worth = {44, 26, 48, 26};
+        List<String> all = plugin.getConfig().getStringList("treasure-map.list");
+        if (all.isEmpty()) return null;
+        // 「結構 | 圖示 | 價格 | 名稱」
+        String[] p = one(all).split("\\|", 4);
+        Structure place = Registry.STRUCTURE.get(key(p[0]));
+        MapCursor.Type icon = Registry.MAP_DECORATION_TYPE.get(key(p[1]));
+        if (place == null || icon == null) throw new IllegalArgumentException("treasure-map.list: unknown structure or icon: " + p[0].trim() + ", " + p[1].trim());
         long start = System.currentTimeMillis();
-        ItemStack item = Bukkit.createExplorerMap(from.getWorld(), from, all[which], icon[which], 100, true);
+        ItemStack item = Bukkit.createExplorerMap(from.getWorld(), from, place, icon, Math.max(1, plugin.getConfig().getInt("treasure-map.radius", 100)), true);
         long took = System.currentTimeMillis() - start;
         if (took > 1000) plugin.getLogger().info("藏寶圖找了 " + took + " 毫秒。覺得卡就把 treasure-maps 關掉｜Finding a structure took " + took + " ms. Turn treasure-maps off if this bothers you");
         if (item == null) return null;
         ItemMeta meta = item.getItemMeta();
-        meta.displayName(text("map." + id[which], null));
-        meta.lore(List.of(text("map.lore", NamedTextColor.GRAY)));
+        meta.displayName(text(p[3].trim(), null));
+        meta.lore(List.of(text("lang:map.lore", NamedTextColor.GRAY)));
         item.setItemMeta(meta);
-        return goods("map", item, worth[which], 1);
+        return goods("map", item, Double.parseDouble(p[2].trim()), 1);
     }
 
+    private static NamespacedKey key(String id) { return NamespacedKey.fromString(id.trim().toLowerCase(Locale.ROOT)); }
+
     private static Component text(String key, NamedTextColor color) {
-        Component c = Component.translatable("caravan." + key, Lang.text(key)).decoration(TextDecoration.ITALIC, false);
+        Component c = (key.startsWith("lang:") ? Component.translatable("caravan." + key.substring(5), Lang.text(key.substring(5))) : Component.text(key)).decoration(TextDecoration.ITALIC, false);
         return color == null ? c : c.color(color);
     }
 
     // ==================== 怪味藥水 ====================
 
+    private String potionName(ConfigurationSection c) {
+        List<String> names = c == null ? List.of() : c.getStringList("names");
+        String n = names.isEmpty() ? "lang:potion." + rng.nextInt(8) : one(names);
+        return n.startsWith("lang:") ? Lang.tr(n.substring(5)) : Lang.plain(n);
+    }
+
+    private static final Set<String> SCALES = Set.of("speed", "strength", "haste", "jump_boost", "regeneration", "resistance", "luck");
+
     private ItemFactory.Goods potion() {
+        ConfigurationSection c = plugin.special.settings("potion");
         List<SpecialItems.Fx> nice = plugin.special.pool("good", false), nasty = plugin.special.pool("bad", true), fx = new ArrayList<>();
-        Collections.shuffle(nice, rng);
-        Collections.shuffle(nasty, rng);
-        int n = Math.min(nice.size(), 1 + rng.nextInt(2));
-        fx.addAll(nice.subList(0, n));
-        fx.addAll(nasty.subList(0, Math.min(nasty.size(), 1 + rng.nextInt(3 - n))));
+        List<String> combos = c == null ? List.of() : c.getStringList("combos");
+        String combo = null;
+        if (!combos.isEmpty() && rng.nextInt(100) < c.getInt("combo-chance", 30)) {
+            String[] p = one(combos).split("=", 2);
+            combo = p[0].trim();
+            for (String l : p[1].split(",")) fx.add(SpecialItems.Fx.parse(l, false));
+        } else {
+            Collections.shuffle(nice, rng);
+            Collections.shuffle(nasty, rng);
+            int n = Math.min(nice.size(), 1 + rng.nextInt(2));
+            fx.addAll(nice.subList(0, n));
+            for (String l : combos) {
+                Set<String> ids = new java.util.HashSet<>();
+                for (String e : l.split("=", 2)[1].split(",")) ids.add(SpecialItems.Fx.parse(e, false).id());
+                if (fx.size() == ids.size() && fx.stream().allMatch(e -> ids.contains(e.id()))) combo = l.split("=", 2)[0].trim();
+            }
+            fx.addAll(nasty.subList(0, Math.min(nasty.size(), 1 + rng.nextInt(3 - n))));
+        }
+        boolean over = false;
+        if (c != null && rng.nextInt(100) < c.getInt("over-chance", 20)) {
+            List<Double> r = c.getDoubleList("over-levels");
+            int lo = r.size() < 2 ? 2 : r.get(0).intValue(), hi = r.size() < 2 ? 6 : r.get(1).intValue();
+            for (int i = 0; i < fx.size() && !over; i++) {
+                SpecialItems.Fx e = fx.get(i);
+                if (e.bad() || !SCALES.contains(e.id())) continue;
+                // 抗性 5 級就是無敵，所以最多 4 級
+                int level = Math.min(e.id().equals("resistance") ? 4 : 100, e.level() + lo + rng.nextInt(Math.max(1, hi - lo + 1)));
+                fx.set(i, new SpecialItems.Fx(e.id(), level, Math.max(5, e.seconds() / 2), false));
+                over = true;
+            }
+        }
         String id = rng.nextInt(4) == 0 ? "splash_potion" : "potion";
-        String taste = "potion." + rng.nextInt(8);
-        // 效果由遊戲自己顯示，不用另外寫說明
-        return goods("potion", give(id, Lang.style(id.equals("splash_potion") ? Lang.tr("potion.splash", Lang.tr(taste)) : Lang.tr(taste), null), null, List.of(),
-                "potion_contents={custom_color:" + rng.nextInt(0x1000000) + ",custom_effects:" + SpecialItems.Fx.list(fx) + "}"), price("potion"), 2);
+        String title = combo == null ? potionName(c) : Lang.has("potion.combo." + combo) ? Lang.tr("potion.combo." + combo) : Lang.plain(combo);
+        if (over) title = Lang.tr("potion.over", title);
+        if (id.equals("splash_potion")) title = Lang.tr("potion.splash", title);
+        List<String> lore = new ArrayList<>();
+        // 高等級的原版說明會變成亂碼，所以一律自己寫
+        for (SpecialItems.Fx e : fx) lore.add(e.line());
+        double worth = price("potion") * (combo == null ? 1 : 1.5) * (over ? 1.5 : 1);
+        return goods("potion", give(id, Lang.style(title, null), over || combo != null ? "uncommon" : null, lore,
+                "potion_contents={custom_color:" + rng.nextInt(0x1000000) + ",custom_effects:" + SpecialItems.Fx.list(fx) + "}",
+                "tooltip_display={hidden_components:[\"minecraft:potion_contents\"]}"), worth, 2);
     }
 
     // ==================== 煙火 ====================
@@ -219,12 +269,13 @@ final class Oddities {
 
     // ==================== 紀念品 ====================
 
-    private static final List<String> SOUVENIRS = List.of("bowl", "gold_nugget", "feather", "brick", "amethyst_shard", "leather");
-
     ItemFactory.Goods souvenir(int house, long trip) {
         try {
-            String id = one(SOUVENIRS);
-            return goods("souvenir", give(id, name("souvenir." + id, Lang.tr("house." + house)), "uncommon",
+            List<String> all = plugin.getConfig().getStringList("oddities.souvenirs");
+            if (all.isEmpty()) return null;
+            String[] p = one(all).split("=", 2);
+            String id = p[0].trim().toLowerCase(Locale.ROOT), called = p[1].trim(), guild = Lang.tr("house." + house);
+            return goods("souvenir", give(id, called.startsWith("lang:") ? name(called.substring(5), guild) : Lang.style(Lang.plain(called.replace("%s", Lang.text("house." + house))), null), "uncommon",
                     List.of(Lang.gray("souvenir.trip", Lang.plain(trip)), Lang.style(Lang.plain(LocalDate.now()), "gray")),
                     "max_stack_size=1", "enchantment_glint_override=true"), price("souvenir"), 1);
         } catch (RuntimeException | LinkageError e) {

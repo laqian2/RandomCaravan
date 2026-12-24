@@ -82,6 +82,7 @@ public final class CaravanPlugin extends JavaPlugin {
         }
         items.reload(getConfig());
         special.load();
+        gossip.load();
         updates.report();
         demand.configure(getConfig().getDouble("price.demand.buy-raise", 0.1), getConfig().getDouble("price.demand.unsold-drop", 0.03),
                 getConfig().getDouble("price.demand.recover-per-hour", 0.08), getConfig().getDouble("price.demand.min", 0.6),
@@ -94,7 +95,7 @@ public final class CaravanPlugin extends JavaPlugin {
     // ==================== 設定檔 ====================
 
     /** 這幾區若使用者有寫，就整段以他的為準，刪掉的項目不會從預設值跑回來。 */
-    private static final String[] WHOLE = {"merchants.types", "oddities.weights", "affix.values"};
+    private static final String[] WHOLE = {"merchants.types", "oddities.weights", "affix.values", "affix.base-enchants", "affix.always", "price.enchant-worth"};
     private YamlConfiguration settings;
 
     /** 程式各處讀到的都是「預設值 + advanced.yml + config.yml」合併後的結果。 */

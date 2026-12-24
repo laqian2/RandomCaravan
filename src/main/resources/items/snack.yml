@@ -1,0 +1,160 @@
+# 管理員點心：生存拿不到的方塊，做成吃的。只是外觀像，不能放也不能用
+# Admin snacks: blocks you cannot get in survival, in edible form. They only look the part
+# 欄位說明請看 example.yml｜See example.yml for every field
+
+command_block:   # 指令方塊造型巧克力 / Command Block-Shaped Chocolate
+  item: paper
+  model: command_block
+  name: "lang:snack.command_block"
+  lore: ["lang:snack.command_block.lore"]
+  rarity: rare
+  amount: [1, 3]
+  price: 4
+  price-each: 10
+  stock: 2
+  weight: 3
+  effects: [glowing 1 20]
+  teleport: 48
+  food: {nutrition: 6, saturation: 6, seconds: 2}
+
+repeating_command_block:   # 循環指令方塊造型軟糖 / Repeating Command Block-Shaped Gummy
+  item: paper
+  model: repeating_command_block
+  name: "lang:snack.repeating_command_block"
+  lore: ["lang:snack.repeating_command_block.lore"]
+  rarity: rare
+  amount: [1, 3]
+  price: 4
+  price-each: 10
+  stock: 2
+  weight: 3
+  effects: [speed 3 30, haste 3 30, "-hunger 2 30"]
+  food: {nutrition: 6, saturation: 6, seconds: 1}
+
+bedrock:   # 基岩造型核桃酥 / Bedrock-Shaped Walnut Crisp
+  item: paper
+  model: bedrock
+  name: "lang:snack.bedrock"
+  lore: ["lang:snack.bedrock.lore"]
+  rarity: rare
+  amount: [1, 3]
+  price: 4
+  price-each: 13
+  stock: 2
+  weight: 3
+  effects: [resistance 4 12, "-slowness 2 12"]
+  food: {nutrition: 6, saturation: 6, seconds: 6}
+
+barrier:   # 屏障造型果凍 / Barrier-Shaped Jelly
+  item: paper
+  model: barrier
+  name: "lang:snack.barrier"
+  lore: ["lang:snack.barrier.lore"]
+  rarity: rare
+  amount: [1, 3]
+  price: 4
+  price-each: 10
+  stock: 2
+  weight: 3
+  effects: [invisibility 1 45]
+  food: {nutrition: 6, saturation: 6, seconds: 1.6}
+
+structure_block:   # 結構方塊造型千層酥 / Structure Block-Shaped Mille-Feuille
+  item: paper
+  model: structure_block
+  name: "lang:snack.structure_block"
+  lore: ["lang:snack.structure_block.lore"]
+  rarity: rare
+  amount: [1, 3]
+  price: 4
+  price-each: 12
+  stock: 2
+  weight: 2
+  effects: [haste 3 60]
+  food: {nutrition: 6, saturation: 6, seconds: 1.6}
+
+jigsaw:   # 拼圖方塊造型餅乾 / Jigsaw-Shaped Cookie
+  item: paper
+  model: jigsaw
+  name: "lang:snack.jigsaw"
+  lore: ["lang:snack.jigsaw.lore"]
+  rarity: rare
+  amount: [1, 3]
+  price: 4
+  price-each: 7
+  stock: 2
+  weight: 2
+  effects: ["-nausea 1 8", luck 2 60]
+  food: {nutrition: 6, saturation: 6, seconds: 1.6}
+
+spawner:   # 生怪磚造型焦糖格子酥 / Spawner-Shaped Caramel Lattice
+  item: paper
+  model: spawner
+  name: "lang:snack.spawner"
+  lore: ["lang:snack.spawner.lore"]
+  rarity: rare
+  amount: [1, 3]
+  price: 4
+  price-each: 12
+  stock: 2
+  weight: 3
+  effects: [strength 2 30, "-infested 1 60"]
+  food: {nutrition: 6, saturation: 6, seconds: 1.6}
+
+end_portal_frame:   # 終界傳送門框架造型起司蛋糕 / End Portal Frame-Shaped Cheesecake
+  item: paper
+  model: end_portal_frame
+  name: "lang:snack.end_portal_frame"
+  lore: ["lang:snack.end_portal_frame.lore"]
+  rarity: rare
+  amount: [1, 3]
+  price: 4
+  price-each: 13
+  stock: 2
+  weight: 2
+  effects: [night_vision 1 60]
+  teleport: 64
+  food: {nutrition: 6, saturation: 6, seconds: 1.6}
+
+light:   # 光源方塊造型檸檬糖 / Light Block-Shaped Lemon Drop
+  item: paper
+  model: light
+  name: "lang:snack.light"
+  lore: ["lang:snack.light.lore"]
+  rarity: rare
+  amount: [1, 3]
+  price: 4
+  price-each: 8
+  stock: 2
+  weight: 2
+  effects: [night_vision 1 180, "-glowing 1 180"]
+  food: {nutrition: 6, saturation: 6, seconds: 1}
+
+debug_stick:   # 除錯棒造型巧克力棒 / Debug Stick-Shaped Chocolate Stick
+  item: paper
+  model: debug_stick
+  name: "lang:snack.debug_stick"
+  lore: ["lang:snack.debug_stick.lore"]
+  rarity: rare
+  amount: [1, 3]
+  price: 4
+  price-each: 7
+  stock: 2
+  weight: 2
+  effects: [luck 3 60, "-weakness 1 20"]
+  food: {nutrition: 6, saturation: 6, seconds: 0.8}
+
+nether_portal_glass:   # 地獄傳送門造型葡萄凍 / Nether Portal-Shaped Grape Jelly
+  item: paper
+  model: purple_stained_glass
+  name: "lang:snack.nether_portal_glass"
+  lore: ["lang:snack.nether_portal_glass.lore"]
+  rarity: rare
+  amount: [1, 3]
+  price: 4
+  price-each: 9
+  stock: 2
+  weight: 2
+  effects: [fire_resistance 1 90, "-nausea 1 6"]
+  food: {nutrition: 6, saturation: 6, seconds: 1.6}
+

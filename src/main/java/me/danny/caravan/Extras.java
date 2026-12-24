@@ -21,8 +21,6 @@ final class Extras {
     record Region(String id, List<Material> goods) {}
 
     private static final String[] COLORS = {"WHITE", "ORANGE", "MAGENTA", "LIGHT_BLUE", "YELLOW", "LIME", "PINK", "CYAN", "PURPLE", "BLUE", "GREEN", "RED", "BLACK"};
-    private static final Material[] TRASH = {Material.DIRT, Material.ROTTEN_FLESH, Material.DEAD_BUSH, Material.POISONOUS_POTATO,
-            Material.COBBLESTONE, Material.GRAVEL, Material.STICK, Material.BOWL, Material.SPIDER_EYE, Material.PUFFERFISH};
 
     private final CaravanPlugin plugin;
     private final Random rng;
@@ -42,8 +40,12 @@ final class Extras {
         List<ItemStack> inside = new ArrayList<>();
         switch (PriceModel.pick(w, rng)) {
             case 0 -> {
+                List<Material> trash = c.getStringList("lucky-bag.trash-items").stream().map(Material::matchMaterial).filter(java.util.Objects::nonNull).toList();
                 int kinds = 1 + rng.nextInt(3);
-                for (int i = 0; i < kinds; i++) inside.add(new ItemStack(TRASH[rng.nextInt(TRASH.length)], 4 + rng.nextInt(13)));
+                for (int i = 0; i < kinds; i++) {
+                    Material m = trash.isEmpty() ? Material.DIRT : trash.get(rng.nextInt(trash.size()));
+                    inside.add(new ItemStack(m, Math.min(Math.min(16, m.getMaxStackSize()), 4 + rng.nextInt(13))));
+                }
             }
             case 1 -> inside.add(packable(1));
             case 2 -> inside.add(packable(2));

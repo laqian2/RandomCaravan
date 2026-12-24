@@ -77,11 +77,18 @@ public final class PriceModel {
         return Math.max(own, 9 * 0.9 * unitPrice(part));
     }
 
-    private static final Map<String, String> parts = Map.ofEntries(Map.entry("IRON_BLOCK", "IRON_INGOT"), Map.entry("GOLD_BLOCK", "GOLD_INGOT"),
-            Map.entry("DIAMOND_BLOCK", "DIAMOND"), Map.entry("LAPIS_BLOCK", "LAPIS_LAZULI"), Map.entry("REDSTONE_BLOCK", "REDSTONE"),
-            Map.entry("COAL_BLOCK", "COAL"), Map.entry("NETHERITE_BLOCK", "NETHERITE_INGOT"), Map.entry("RAW_IRON_BLOCK", "RAW_IRON"),
-            Map.entry("RAW_GOLD_BLOCK", "RAW_GOLD"), Map.entry("RAW_COPPER_BLOCK", "RAW_COPPER"), Map.entry("COPPER_BLOCK", "COPPER_INGOT"),
-            Map.entry("SLIME_BLOCK", "SLIME_BALL"), Map.entry("HAY_BLOCK", "WHEAT"), Map.entry("BONE_BLOCK", "BONE_MEAL"), Map.entry("DRIED_KELP_BLOCK", "DRIED_KELP"));
+    /** 磚塊 → 拆開的東西，來自 price.nine-packs。 */
+    private final Map<String, String> parts = new HashMap<>();
+
+    void setNinePacks(List<String> lines) {
+        parts.clear();
+        for (String l : lines) {
+            String[] p = l.split("=", 2);
+            // 指向自己會無限循環
+            if (p.length == 2 && !p[0].trim().equals(p[1].trim())) parts.put(p[0].trim(), p[1].trim());
+        }
+        parts.values().removeIf(parts::containsKey);
+    }
 
     /** 反過來算：想賣這個單價，權重該是多少。 */
     public double weightFor(double price) { return Math.max(0.01, 100 / Math.pow(price / scale, 1 / power)); }

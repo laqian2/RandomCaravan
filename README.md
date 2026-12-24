@@ -47,7 +47,11 @@ Paper 26.3 插件，作者 qian2。
 
 管理指令需要權限 `caravan.admin`，預設只有 OP 有。
 
+![有趣的商品](docs/fun-items.png)
+
 ## 設定檔
+
+想自己改商品、商人、八卦或文字，看 [自訂說明](docs/CUSTOMIZE.md)。
 
 - `config.yml`：基礎設定，看這個就夠了
 - `advanced.yml`：想調更細再看

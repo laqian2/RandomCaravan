@@ -1,0 +1,130 @@
+# 丟丟樂：看起來是普通東西，丟出去是藥水。model 換外觀，brew 換效果
+# Throwables: they look like ordinary things but burst like splash potions. model changes the look, brew the effect
+# 欄位說明請看 example.yml｜See example.yml for every field
+
+egg:   # 臭雞蛋 / Rotten Egg
+  item: splash_potion
+  model: egg
+  tint: "#C9D47A"
+  brew: [-nausea 1 12, -poison 1 5]
+  name: "lang:toss.egg"
+  lore: ["lang:throwable", "lang:toss.egg.lore"]
+  max-stack: 16
+  amount: [2, 4]
+  price: 4
+  price-each: 6
+  stock: 2
+  weight: 3
+
+brick:   # 講道理用的磚頭 / Persuasive Brick
+  item: splash_potion
+  model: brick
+  tint: "#B25B45"
+  brew: [-instant_damage 1 1, -slowness 3 4]
+  name: "lang:toss.brick"
+  lore: ["lang:throwable", "lang:toss.brick.lore"]
+  max-stack: 16
+  amount: [2, 4]
+  price: 4
+  price-each: 7
+  stock: 2
+  weight: 3
+
+cake:   # 砸臉蛋糕 / Face Cake
+  item: splash_potion
+  model: cake
+  tint: "#F2D7DE"
+  brew: [saturation 2 1, absorption 2 60, -blindness 1 3]
+  name: "lang:toss.cake"
+  lore: ["lang:throwable", "lang:toss.cake.lore"]
+  max-stack: 16
+  amount: [2, 4]
+  price: 4
+  price-each: 9
+  stock: 2
+  weight: 3
+
+pufferfish:   # 河豚手榴彈 / Pufferfish Grenade
+  item: splash_potion
+  model: pufferfish
+  tint: "#E5B93C"
+  brew: [-poison 3 6, -nausea 1 10]
+  name: "lang:toss.pufferfish"
+  lore: ["lang:throwable", "lang:toss.pufferfish.lore"]
+  max-stack: 16
+  amount: [2, 4]
+  price: 4
+  price-each: 8
+  stock: 2
+  weight: 3
+
+tnt:   # 啞彈 / Dud TNT
+  item: splash_potion
+  model: tnt
+  tint: "#D64B3A"
+  brew: [levitation 12 1]
+  name: "lang:toss.tnt"
+  lore: ["lang:throwable", "lang:toss.tnt.lore"]
+  max-stack: 16
+  amount: [2, 4]
+  price: 4
+  price-each: 8
+  stock: 2
+  weight: 3
+
+pillow:   # 晚安枕頭 / Goodnight Pillow
+  item: splash_potion
+  model: white_wool
+  tint: "#EDEDED"
+  brew: [-slowness 6 5, -darkness 1 5, regeneration 2 5]
+  name: "lang:toss.pillow"
+  lore: ["lang:throwable", "lang:toss.pillow.lore"]
+  max-stack: 16
+  amount: [2, 4]
+  price: 4
+  price-each: 8
+  stock: 2
+  weight: 3
+
+anvil:   # 隨身鐵砧 / Pocket Anvil
+  item: splash_potion
+  model: anvil
+  tint: "#5B5B5B"
+  brew: [-slowness 8 5, -mining_fatigue 3 8]
+  name: "lang:toss.anvil"
+  lore: ["lang:throwable", "lang:toss.anvil.lore"]
+  max-stack: 16
+  amount: [2, 4]
+  price: 4
+  price-each: 8
+  stock: 2
+  weight: 2
+
+banana:   # 滑溜溜的香蕉皮 / Slippery Banana Peel
+  item: splash_potion
+  model: yellow_dye
+  tint: "#F0DA5A"
+  brew: [-speed 12 3, -nausea 1 6]
+  name: "lang:toss.banana"
+  lore: ["lang:throwable", "lang:toss.banana.lore"]
+  max-stack: 16
+  amount: [2, 4]
+  price: 4
+  price-each: 7
+  stock: 2
+  weight: 3
+
+campfire:   # 冷掉的營火 / Cold Campfire
+  item: splash_potion
+  model: campfire
+  tint: "#E07B32"
+  brew: [fire_resistance 1 60, -glowing 1 30]
+  name: "lang:toss.campfire"
+  lore: ["lang:throwable", "lang:toss.campfire.lore"]
+  max-stack: 16
+  amount: [2, 4]
+  price: 4
+  price-each: 6
+  stock: 2
+  weight: 2
+

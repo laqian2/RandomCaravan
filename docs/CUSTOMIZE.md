@@ -1,0 +1,61 @@
+# 自訂說明 Customizing
+
+改完打 `/caravan reload` 就生效，不用重開伺服器，也不用改程式。
+Edit, then run `/caravan reload`. No restart and no code needed.
+
+## 我想改… / I want to change…
+
+| 想改什麼 What | 去哪裡 Where |
+| --- | --- |
+| 開關、價格、多久來一次 Switches, prices, visits | `config.yml` |
+| 商人種類和各自賣什麼 Merchants and what they sell | `advanced.yml` → `merchants.types` |
+| 哪種商品比較常出現 How often each category shows up | `advanced.yml` → `oddities.weights` |
+| 某樣物品的稀有度和價格 Rarity and price of an item | `advanced.yml` → `weights`，或 `/caravan price 物品 價格` |
+| 收購單 Buy orders | `advanced.yml` → `wanted.items` |
+| 八卦內容 Gossip | `advanced.yml` → `gossip-talk.lines` |
+| 藏寶圖地點，含資料包結構 Treasure maps, datapack structures too | `advanced.yml` → `treasure-map.list` |
+| 詞條裝備的材質、附魔、品質 Gear material, enchantments, quality | `advanced.yml` → `affix` |
+| 福袋、紀念品、地區特產 Lucky bags, souvenirs, specialties | `advanced.yml` → `lucky-bag`、`oddities.souvenirs`、`specialty` |
+| 隨機藥水的效果、組合、名字 Random potion effects, combos, names | `items/potion.yml` |
+| 任何特殊商品 Any special item | `items/` 裡同名的檔案 |
+| 所有文字、新語言 Any text, or a new language | `lang/xx_xx.json`，只寫要改的那幾行 only the lines you change |
+
+## 加自己的商品 Adding goods
+
+1. **最簡單 Easiest**：在遊戲裡拿著東西打 `/caravan add 20`。
+2. **寫檔案 In a file**：在 `items/` 新增 `my_goods.yml`，格式抄 `example.yml`，裡面有九種範例。檔名會自動變成一個新類別。
+3. 在 `advanced.yml` 的 `oddities.weights` 加上 `my_goods: 20`，再把 `my_goods` 寫進想賣它的商人的 `oddities`。
+
+壞掉的商品只會被略過，後台會告訴你是哪一個、哪裡錯。
+A broken item is skipped, and the console says which one and why.
+
+## 加一種商人 Adding a merchant
+
+```yaml
+merchants:
+  types:
+    fisher:
+      name: "漁夫"                 # 也可以寫 lang:代號 or lang:your.key
+      goods: '.*FISH|COD|SALMON|FISHING_ROD|KELP'
+      oddities: [food, toss]
+      gear: false
+```
+
+`advanced.yml` 裡的 `merchants.types` 是整段採用，刪掉的商人不會再出現。
+
+## 改名字 Renaming things
+
+建立 `plugins/RandomCaravan/lang/zh_tw.json`：
+
+```json
+{ "caravan.merchant.7": "木匠", "caravan.house.0": "我的商會" }
+```
+
+代號可以在原始碼的 `src/main/resources/lang` 找到。商品名稱要讓玩家看到，請再打 `/caravan pack` 產生新的語言資源包。
+Keys are listed in `src/main/resources/lang`. For item names, run `/caravan pack` to build a new language pack.
+
+## 還是寫在程式裡的 Still in code
+
+- 詞條的種類（可以停用、改數值，但不能新增）Affix types: can be disabled or retuned, not added
+- 帳篷和貨車的造型（可以改布料、數量、關掉）Shape of tents and wagon
+- 旅人日記的集數，內容可用語言檔改 Number of diaries, though the text can be changed

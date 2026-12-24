@@ -1,0 +1,115 @@
+# 特製藥水：等級比原版高很多，比隨機混合的藥水貴
+# Special brews, far stronger than vanilla and pricier than random mixes
+# brew 寫法：效果 等級 秒數，前面加 - 是負面效果｜brew: effect level seconds, a leading - marks a bad one
+# 欄位說明請看 example.yml｜See example.yml for every field
+
+sky:   # 飛天藥水 / Sky-High Potion
+  item: splash_potion
+  tint: "#CFF4FF"
+  brew: [levitation 40 3]
+  name: "lang:brew.sky"
+  lore: ["lang:brew.sky.lore"]
+  max-stack: 16
+  price: 26
+  stock: 2
+  weight: 3
+
+round_trip:   # 飛天藥水（來回票） / Sky-High Potion (Round Trip)
+  item: splash_potion
+  tint: "#FFE4B4"
+  brew: [levitation 40 3, slow_falling 1 60]
+  name: "lang:brew.round_trip"
+  lore: ["lang:brew.round_trip.lore"]
+  max-stack: 16
+  price: 34
+  stock: 2
+  weight: 2
+
+flea:   # 跳蚤藥水 / Flea Potion
+  item: potion
+  tint: "#9BD37A"
+  brew: [jump_boost 12 30]
+  name: "lang:brew.flea"
+  lore: ["lang:brew.flea.lore"]
+  max-stack: 16
+  price: 28
+  stock: 2
+  weight: 2
+
+brakeless:   # 煞車失靈藥水 / Brakeless Potion
+  item: potion
+  tint: "#8FD6E8"
+  brew: [speed 15 20]
+  name: "lang:brew.brakeless"
+  lore: ["lang:brew.brakeless.lore"]
+  max-stack: 16
+  price: 28
+  stock: 2
+  weight: 2
+
+statue:   # 石像藥水 / Statue Potion
+  item: splash_potion
+  tint: "#8E8E8A"
+  brew: [resistance 5 8, -slowness 10 8, -mining_fatigue 5 8]
+  name: "lang:brew.statue"
+  lore: ["lang:brew.statue.lore"]
+  max-stack: 16
+  price: 36
+  stock: 2
+  weight: 2
+
+blackout:   # 停電藥水 / Blackout Potion
+  item: splash_potion
+  tint: "#1E1A24"
+  brew: [-darkness 1 15, -blindness 1 15]
+  name: "lang:brew.blackout"
+  lore: ["lang:brew.blackout.lore"]
+  max-stack: 16
+  price: 26
+  stock: 2
+  weight: 2
+
+seasick:   # 暈船藥水 / Seasick Potion
+  item: splash_potion
+  tint: "#7FA08A"
+  brew: [-nausea 1 30, -slowness 2 30]
+  name: "lang:brew.seasick"
+  lore: ["lang:brew.seasick.lore"]
+  max-stack: 16
+  price: 26
+  stock: 2
+  weight: 2
+
+obvious:   # 此地無銀藥水 / Nothing-to-See-Here Potion
+  item: potion
+  tint: "#D9D3C4"
+  brew: [invisibility 1 180, -glowing 1 180]
+  name: "lang:brew.obvious"
+  lore: ["lang:brew.obvious.lore"]
+  max-stack: 16
+  price: 28
+  stock: 2
+  weight: 1
+
+digger:   # 手停不下來藥水 / Unstoppable Digger Potion
+  item: potion
+  tint: "#E0B96A"
+  brew: [haste 10 60]
+  name: "lang:brew.digger"
+  lore: ["lang:brew.digger.lore"]
+  max-stack: 16
+  price: 58
+  stock: 2
+  weight: 1
+
+surprise:   # 死後驚喜藥水 / Afterlife Surprise Potion
+  item: splash_potion
+  tint: "#A9B98C"
+  brew: [-infested 1 300, -oozing 1 300, -weaving 1 300, -wind_charged 1 300]
+  name: "lang:brew.surprise"
+  lore: ["lang:brew.surprise.lore"]
+  max-stack: 16
+  price: 30
+  stock: 2
+  weight: 2
+

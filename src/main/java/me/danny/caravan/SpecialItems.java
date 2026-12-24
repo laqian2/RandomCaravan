@@ -23,7 +23,7 @@ import java.util.TreeMap;
 
 /** 讀取 items 資料夾：每個檔案是一類商品，每個項目是一件商品。 */
 final class SpecialItems {
-    private static final String[] DEFAULTS = {"example", "hat", "food", "fake", "weapon", "charm", "sack", "decor", "sound", "baby", "banner", "head", "headset", "horse", "outfit", "box", "cocktail", "pet", "potion"};
+    private static final String[] DEFAULTS = {"example", "hat", "food", "fake", "weapon", "charm", "sack", "decor", "sound", "baby", "banner", "head", "headset", "horse", "outfit", "box", "cocktail", "brew", "toss", "snack", "challenge", "pet", "potion"};
 
     static final String ADDED = "added";
 
@@ -45,7 +45,9 @@ final class SpecialItems {
         /** 和原版藥水說明相同的寫法。 */
         String line() {
             String n = Lang.vanilla("effect.minecraft." + id);
-            if (level > 1) n = Lang.vanilla("potion.withAmplifier", n, Lang.vanilla("potion.potency." + (level - 1)));
+            // 原版只翻譯到 6 級，再高就直接寫數字
+            if (level > 1) n = Lang.vanilla("potion.withAmplifier", n, level > 6 ? Lang.plain(level) : Lang.vanilla("potion.potency." + (level - 1)));
+            if (id.startsWith("instant_") || id.equals("saturation")) return Lang.style(n, bad ? "red" : "blue");
             return Lang.style(Lang.vanilla("potion.withDuration", n, Lang.plain(String.format(Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60))),
                     bad ? "red" : "blue");
         }
@@ -124,6 +126,8 @@ final class SpecialItems {
         return out;
     }
 
+    ConfigurationSection settings(String file) { return raw.get(file); }
+
     List<Fx> pool(String key, boolean bad) {
         List<Fx> out = new ArrayList<>();
         YamlConfiguration y = raw.get("potion");
@@ -136,7 +140,7 @@ final class SpecialItems {
     ItemFactory.Goods build(Entry e) {
         ConfigurationSection s = e.s;
         int amount = range(s, "amount", 1);
-        ItemStack item = s.contains("data") ? ItemStack.deserializeBytes(Base64.getDecoder().decode(s.getString("data"))) : s.contains("mobs") ? sack(e) : s.contains("heads") ? headSet(e) : s.contains("box") ? box(e) : single(e);
+        ItemStack item = s.contains("data") ? ItemStack.deserializeBytes(Base64.getDecoder().decode(s.getString("data"))) : s.contains("mobs") ? sack(e) : s.contains("heads") ? headSet(e) : s.contains("box") ? box(e) : s.contains("squad") ? squad(e) : single(e);
         if (amount > 1) item.setAmount(amount);
         String key = "ODD_" + e.file.toUpperCase(Locale.ROOT);
         int price = plugin.priced(key, s.getDouble("price", 10) + s.getDouble("price-each", 0) * amount);
@@ -196,10 +200,18 @@ final class SpecialItems {
             c.add("death_protection={death_effects:[{type:\"minecraft:clear_all_effects\"},{type:\"minecraft:apply_effects\",effects:"
                     + Fx.list(List.of(new Fx("regeneration", 2, 45, false), new Fx("absorption", 2, 5, false), new Fx("fire_resistance", 1, 40, false))) + "}]}");
         }
+        List<Fx> brew = s.getStringList("brew").stream().map(l -> Fx.parse(l, false)).toList();
+        if (!brew.isEmpty()) {
+            // 高等級的原版說明會變成亂碼，所以藏起來自己寫
+            String tint = s.getString("tint");
+            c.add("potion_contents={" + (tint == null ? "" : "custom_color:" + Integer.parseInt(tint.replace("#", ""), 16) + ",") + "custom_effects:" + Fx.list(brew) + "}");
+            c.add("tooltip_display={hidden_components:[\"minecraft:potion_contents\"]}");
+        }
         c.addAll(s.getStringList("components"));
 
         lore.addAll(lore(e));
         if (s.contains("food")) for (Fx f : fx) lore.add(f.line());
+        for (Fx f : brew) lore.add(f.line());
         String head = s.getString("head");
         if (head != null) c.add("profile={properties:[{name:\"textures\",value:\"" + texture(head) + "\"}]}");
         String base = head != null ? "player_head" : s.getString("item");
@@ -286,6 +298,30 @@ final class SpecialItems {
         return bundle(e, heads, lore, false);
     }
 
+    /** 挑戰怪物包：一群小兵加一名頭目，每組各有自己的裝備。 */
+    private ItemStack squad(Entry e) {
+        ConfigurationSection all = e.s.getConfigurationSection("squad");
+        List<ItemStack> eggs = new ArrayList<>();
+        int men = 0;
+        for (String k : all.getKeys(false)) {
+            ConfigurationSection q = all.getConfigurationSection(k);
+            String mob = id(q.getString("mob")).replace("minecraft:", ""), title = q.getString("title"), nbt = q.getString("nbt");
+            // 生怪蛋的自訂名稱會變成怪物的名字
+            ItemStack egg = Bukkit.getItemFactory().createItemStack("minecraft:" + mob + "_spawn_egg[" + (title == null ? "" : "custom_name=" + Lang.style(text(title), null) + ",")
+                    + "entity_data={id:\"minecraft:" + mob + "\"" + (nbt == null ? "" : "," + nbt) + "}]");
+            int n = Math.max(1, Math.min(64, q.getInt("count", 1)));
+            egg.setAmount(n);
+            eggs.add(egg);
+            if (title == null) men += n;
+        }
+        List<String> lore = new ArrayList<>();
+        String tier = e.s.getString("tier");
+        if (tier != null) lore.add(Lang.style(Lang.tr("tier." + tier), Affix.Tier.valueOf(tier.toUpperCase(Locale.ROOT)).color));
+        lore.add(Lang.gray("challenge.count", Lang.plain(men)));
+        lore.addAll(lore(e));
+        return bundle(e, eggs, lore, true);
+    }
+
     /** 盲盒：依權重抽一樣，藏在束口袋裡。 */
     private ItemStack box(Entry e) {
         List<String> lines = e.s.getStringList("box");
@@ -299,7 +335,7 @@ final class SpecialItems {
     private static ItemStack bundle(Entry e, List<ItemStack> content, List<String> lore, boolean secret) {
         ConfigurationSection s = e.s;
         String color = s.getString("color");
-        ItemStack bag = Oddities.give(color == null ? "bundle" : color.toLowerCase(Locale.ROOT) + "_bundle", Lang.style(name(e), null), s.getString("rarity"), lore);
+        ItemStack bag = Oddities.give(color == null ? "bundle" : color.toLowerCase(Locale.ROOT) + "_bundle", Lang.style(name(e), s.contains("tier") ? Affix.Tier.valueOf(s.getString("tier").toUpperCase(Locale.ROOT)).color : null), s.getString("rarity"), lore);
         BundleMeta meta = (BundleMeta) bag.getItemMeta();
         meta.setItems(content);
         bag.setItemMeta(meta);
