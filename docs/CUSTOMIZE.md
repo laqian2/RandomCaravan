@@ -56,7 +56,7 @@ merchants:
 ```
 
 代號可以在原始碼的 `src/main/resources/lang` 找到。改完打 `/caravan reload`，之後進的貨就會用新文字。
-Keys are listed in `src/main/resources/lang`. For item names, run `/caravan pack` to build a new language pack.
+Keys are listed in `src/main/resources/lang`. Run `/caravan reload` afterwards. New goods use the new text.
 
 ## 還是寫在程式裡的 Still in code
 
