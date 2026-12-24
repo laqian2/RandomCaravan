@@ -261,9 +261,9 @@ final class Caravan {
             offered.add(new ItemFactory.Goods(new ItemStack(Material.EMERALD, reward), reward, null, 1, WANTED, null));
         }
         if (leader) {
-            for (int i = 0; region != null && i < c.getInt("themes.leader", 6); i++) add(recipes, plugin.extras.specialty(region, used, null));
+            for (int i = 0; region != null && i < c.getInt("themes.leader", 6); i++) offer(recipes, () -> plugin.extras.specialty(region, used, null));
             if (region != null && plugin.sells("odd-items")) for (String kind : region.also()) {
-                for (SpecialItems.Entry e : plugin.special.pickSeveral(kind, 1)) add(recipes, plugin.special.build(e));
+                for (SpecialItems.Entry e : plugin.special.pickSeveral(kind, 1)) offer(recipes, () -> plugin.special.build(e));
             }
         }
         int[] range = leader ? plugin.intRange("merchants.leader-goods", 3, 6) : plugin.intRange("merchants.goods", 9, 14);
@@ -274,31 +274,30 @@ final class Caravan {
             // 特產算在一般商品裡，貨架不會變長
             int[] local = plugin.intRange("themes.per-merchant", 4, 6);
             int n = Math.min(count, local[0] + rng.nextInt(Math.max(1, local[1] - local[0] + 1)));
-            for (int i = 0; i < n; i++) if (add(recipes, plugin.extras.specialty(region, used, theme))) count--;
+            for (int i = 0; i < n; i++) if (offer(recipes, () -> plugin.extras.specialty(region, used, theme))) count--;
         }
-        for (int i = 0; i < count; i++) add(recipes, plugin.items.random(used, rng.nextDouble() * 100 < loyal ? theme : null));
+        for (int i = 0; i < count; i++) offer(recipes, () -> plugin.items.random(used, rng.nextDouble() * 100 < loyal ? theme : null));
         if (plugin.sells("affix-gear") && type != null && type.getBoolean("gear", false) && rng.nextDouble() * 100 < c.getDouble("affix.chance", 25)) {
-            ItemFactory.Goods g = plugin.items.affixed(plugin.items.randomTier());
-            if (bestAffix == null || g.tier().ordinal() > bestAffix.ordinal()) bestAffix = g.tier();
-            add(recipes, g);
+            Affix.Tier tier = plugin.items.randomTier();
+            if (offer(recipes, () -> plugin.items.affixed(tier)) && (bestAffix == null || tier.ordinal() > bestAffix.ordinal())) bestAffix = tier;
         }
         // 招牌商品，例如建築師固定賣 2 種頭顱組合包和 4 種單顆：「類別 數量」
         for (String known : type == null || !plugin.sells("odd-items") ? List.<String>of() : type.getStringList("specialty")) {
             String[] k = known.trim().split("\\s+");
             if (k[0].startsWith("head") && !plugin.sells("heads")) continue;
-            for (SpecialItems.Entry e : plugin.special.pickSeveral(k[0], k.length > 1 ? Integer.parseInt(k[1]) : 3)) add(recipes, plugin.special.build(e));
+            for (SpecialItems.Entry e : plugin.special.pickSeveral(k[0], k.length > 1 ? Integer.parseInt(k[1]) : 3)) offer(recipes, () -> plugin.special.build(e));
         }
         Set<String> kinds = new HashSet<>();
         int odd = c.getInt("oddities.per-merchant", 3);
         for (int i = 0, got = 0; i < odd * 3 && got < odd; i++) {
-            if (add(recipes, plugin.oddities.random(kinds, type == null ? List.of() : type.getStringList("oddities")))) got++;
+            if (offer(recipes, () -> plugin.oddities.random(kinds, type == null ? List.of() : type.getStringList("oddities")))) got++;
         }
         if (leader) {
-            if (plugin.sells("pets") && rng.nextDouble() * 100 < c.getDouble("pets.chance", 50)) hasPet = add(recipes, plugin.extras.pet());
-            if (plugin.sells("souvenirs")) add(recipes, plugin.oddities.souvenir(house, plugin.trips + 1));
+            if (plugin.sells("pets") && rng.nextDouble() * 100 < c.getDouble("pets.chance", 50)) hasPet = offer(recipes, () -> plugin.extras.pet());
+            if (plugin.sells("souvenirs")) offer(recipes, () -> plugin.oddities.souvenir(house, plugin.trips + 1));
             int bags = plugin.sells("lucky-bags") ? c.getInt("lucky-bag.count", 3) : 0;
-            for (int i = 0; i < bags; i++) add(recipes, plugin.extras.luckyBag());
-            if (plugin.sells("dragon-egg") && rng.nextDouble() * 100 < c.getDouble("barter.dragon-egg-chance", 3)) dragonEgg = add(recipes, plugin.items.treasure(Material.DRAGON_EGG));
+            for (int i = 0; i < bags; i++) offer(recipes, () -> plugin.extras.luckyBag());
+            if (plugin.sells("dragon-egg") && rng.nextDouble() * 100 < c.getDouble("barter.dragon-egg-chance", 3)) dragonEgg = offer(recipes, () -> plugin.items.treasure(Material.DRAGON_EGG));
         }
         t.setRecipes(recipes);
     }
@@ -340,6 +339,16 @@ final class Caravan {
             reward = Math.max(1, Math.min(64, (int) Math.round(Double.parseDouble(p[1].trim()) * Math.max(0.1, plugin.level("price-level", 100)))));
         } catch (RuntimeException e) {
             plugin.getLogger().warning("Skipped a wanted.items line: " + line);
+        }
+    }
+
+    /** 做不出來的商品跳過就好，不能讓整團商人都出不來。 */
+    private boolean offer(List<MerchantRecipe> recipes, java.util.function.Supplier<ItemFactory.Goods> make) {
+        try {
+            return add(recipes, make.get());
+        } catch (RuntimeException | LinkageError e) {
+            plugin.getLogger().log(java.util.logging.Level.WARNING, "有一件商品做不出來，先跳過，請把這段貼給作者｜Skipped goods that could not be made", e);
+            return false;
         }
     }
 

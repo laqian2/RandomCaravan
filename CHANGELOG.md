@@ -1,5 +1,9 @@
 # 更新紀錄 Changelog
 
+## 2.10.1
+- 修正：Spigot 上抽到詞條護甲時，商團整個出不來（`Modifier is already applied`）
+- 有商品做不出來時只跳過那一件，不影響整團
+
 ## 2.10.0
 - 支援 Spigot：之前在 Spigot 上會出現 `NoClassDefFoundError: net/kyori/adventure` 而載入失敗
 - Spigot 上的小差別：商人名牌用設定檔的語言，不會依玩家語言切換；藏寶圖沒有地形預覽

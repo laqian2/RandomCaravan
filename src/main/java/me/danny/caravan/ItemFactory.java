@@ -1,5 +1,6 @@
 package me.danny.caravan;
 
+import com.google.common.collect.LinkedHashMultimap;
 import com.google.common.collect.Multimap;
 import org.bukkit.Keyed;
 import org.bukkit.Material;
@@ -304,7 +305,8 @@ final class ItemFactory {
 
         // 自訂屬性會蓋掉裝備原本的數值，所以先把原版數值抄回去
         Multimap<Attribute, AttributeModifier> defaults = m.getDefaultAttributeModifiers(gear.slot);
-        for (Map.Entry<Attribute, AttributeModifier> e : defaults.entries()) meta.addAttributeModifier(e.getKey(), e.getValue());
+        // 最後整組一起設定：護甲和韌性的原版代號相同，Spigot 的 addAttributeModifier 會拒絕
+        Multimap<Attribute, AttributeModifier> stats = LinkedHashMultimap.create(defaults);
 
         // 原版附魔打底，品質越高越完整，詞條再往上疊
         Map<String, Integer> ench = new LinkedHashMap<>();
@@ -339,7 +341,7 @@ final class ItemFactory {
             } else {
                 Attribute attr = Registry.ATTRIBUTE.get(NamespacedKey.minecraft(a.attribute));
                 if (attr == null) continue;
-                meta.addAttributeModifier(attr, new AttributeModifier(new NamespacedKey("caravan", "affix_" + id + "_" + i),
+                stats.put(attr, new AttributeModifier(new NamespacedKey("caravan", "affix_" + id + "_" + i),
                         a.percent ? r.value() / 100 : r.value(),
                         a.percent ? AttributeModifier.Operation.ADD_SCALAR : AttributeModifier.Operation.ADD_NUMBER, gear.group));
             }
@@ -349,6 +351,7 @@ final class ItemFactory {
             if (en != null) meta.addEnchant(en, e.getValue(), true);
         }
 
+        if (!stats.isEmpty()) meta.setAttributeModifiers(stats);
         item.setItemMeta(meta);
 
         double[] noise = plugin.range("price.random", 0.8, 1.3);
