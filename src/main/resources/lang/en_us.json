@@ -908,8 +908,6 @@
  "caravan.challenge.inferno": "The Infernal Monarch",
  "caravan.challenge.inferno.lore": "Drink a fire resistance potion. Then drink another",
  "caravan.challenge.inferno.boss": "The Infernal Monarch",
- "caravan.gear.name": "%1$s %2$s",
- "caravan.gear.flawed": "%1$s, %2$s %3$s",
  "caravan.challenge.prize": "The boss may carry:",
  "caravan.challenge.loot": "Loot Crate",
  "caravan.challenge.loot_of": "Loot of %s",
@@ -920,5 +918,9 @@
  "caravan.reroll.lore2": "The next one costs more",
  "caravan.chat.set.reroll": "Fresh stock",
  "caravan.sack.boss.title": "The Passing Overlord",
- "caravan.sack.king_slime.title": "King Slime"
+ "caravan.sack.king_slime.title": "King Slime",
+ "caravan.gear.name": "%1$s %2$s",
+ "caravan.gear.name_tight": "%1$s %2$s",
+ "caravan.gear.flawed": "%1$s, %2$s %3$s",
+ "caravan.gear.flawed_tight": "%1$s, %2$s %3$s"
 }

@@ -908,8 +908,6 @@
  "caravan.challenge.inferno": "炼狱君王",
  "caravan.challenge.inferno.lore": "建议先喝抗火药水，再喝一瓶",
  "caravan.challenge.inferno.boss": "炼狱君王",
- "caravan.gear.name": "%1$s・%2$s",
- "caravan.gear.flawed": "%1$s・%2$s・%3$s",
  "caravan.challenge.prize": "头目可能带着：",
  "caravan.challenge.loot": "战利品箱",
  "caravan.challenge.loot_of": "%s的战利品箱",
@@ -920,5 +918,9 @@
  "caravan.reroll.lore2": "下一次会更贵",
  "caravan.chat.set.reroll": "换一批货",
  "caravan.sack.boss.title": "路过的魔王",
- "caravan.sack.king_slime.title": "黏液王"
+ "caravan.sack.king_slime.title": "黏液王",
+ "caravan.gear.name": "%1$s的%2$s",
+ "caravan.gear.name_tight": "%1$s%2$s",
+ "caravan.gear.flawed": "%1$s%2$s的%3$s",
+ "caravan.gear.flawed_tight": "%1$s%2$s%3$s"
 }

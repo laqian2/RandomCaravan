@@ -295,8 +295,10 @@ final class ItemFactory {
         boolean top = tier.ordinal() >= Affix.Tier.EPIC.ordinal();
         String called = gearName(m, gear, junk ? "junk" : top ? "top" : "good");
         // 詞條一律寫在名字前面，介紹只留品質。有瑕疵的先寫瑕疵
-        String name = junk ? Lang.tr("gear.name", flaw == null ? title(best) : flaw, called)
-                : flaw == null ? Lang.tr("gear.name", title(best), called) : Lang.tr("gear.flawed", flaw, title(best), called);
+        // 名字裡已經有「的」就直接接上，唸起來才順
+        String tight = called.contains("的") || called.contains("の") ? "_tight" : "";
+        String name = junk ? Lang.tr("gear.name" + tight, flaw == null ? title(best) : flaw, called)
+                : flaw == null ? Lang.tr("gear.name" + tight, title(best), called) : Lang.tr("gear.flawed" + tight, flaw, title(best), called);
         String grade = Lang.tr("tier." + tier.name().toLowerCase(Locale.ROOT));
         ItemStack item = Oddities.give(m.name().toLowerCase(Locale.ROOT), Lang.style(name, tier.color), null,
                 List.of(Lang.style(grade, tier.color)));

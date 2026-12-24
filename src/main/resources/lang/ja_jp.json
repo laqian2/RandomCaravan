@@ -908,8 +908,6 @@
  "caravan.challenge.inferno": "煉獄の君主",
  "caravan.challenge.inferno.lore": "耐火のポーションを飲もう。もう一本飲もう",
  "caravan.challenge.inferno.boss": "煉獄の君主",
- "caravan.gear.name": "%1$s・%2$s",
- "caravan.gear.flawed": "%1$s・%2$s・%3$s",
  "caravan.challenge.prize": "ボスが持っているかも：",
  "caravan.challenge.loot": "戦利品の樽",
  "caravan.challenge.loot_of": "%sの戦利品",
@@ -920,5 +918,9 @@
  "caravan.reroll.lore2": "次はもっと高くなる",
  "caravan.chat.set.reroll": "品ぞろえの一新",
  "caravan.sack.boss.title": "通りすがりの魔王",
- "caravan.sack.king_slime.title": "キングスライム"
+ "caravan.sack.king_slime.title": "キングスライム",
+ "caravan.gear.name": "%1$sの%2$s",
+ "caravan.gear.name_tight": "%1$s%2$s",
+ "caravan.gear.flawed": "%1$s%2$sの%3$s",
+ "caravan.gear.flawed_tight": "%1$s%2$s%3$s"
 }
