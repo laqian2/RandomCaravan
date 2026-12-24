@@ -17,8 +17,11 @@ import java.util.regex.Pattern;
 /** 福袋、地區特產、怪寵物。產物全是原版物品與原版生物資料。 */
 final class Extras {
     /** 某個地區的特產。 */
-    /** id 對應 lang 的 region.*；沒有對應時直接顯示 id。 */
-    record Region(String id, List<Material> goods) {}
+    /** 商團從哪個生態域來，設定在 themes.list。 */
+    record Region(String id, String name, String goods, List<String> tents, List<String> also) {
+        /** 給 Lang.chat 用：lang:代號 會翻譯，其他照原文顯示。 */
+        String title() { return name.startsWith("lang:") ? "@" + name.substring(5) : name; }
+    }
 
     private static final String[] COLORS = {"WHITE", "ORANGE", "MAGENTA", "LIGHT_BLUE", "YELLOW", "LIME", "PINK", "CYAN", "PURPLE", "BLUE", "GREEN", "RED", "BLACK"};
 
@@ -81,31 +84,41 @@ final class Extras {
         return new ItemStack(Material.DIRT, 1);
     }
 
-    // ==================== 地區特產 ====================
+    // ==================== 生態域主題 ====================
 
-    Region region(Location at) {
-        String biome = ((Keyed) at.getWorld().getBlockAt(at.getBlockX(), at.getBlockY(), at.getBlockZ()).getBiome()).getKey().getKey();
-        for (String line : plugin.getConfig().getStringList("specialty.regions")) {
-            String[] p = line.split("=", 3);
-            if (p.length < 3 || !Pattern.matches(p[0].trim(), biome)) continue;
-            List<Material> goods = new ArrayList<>();
-            for (String s : p[2].trim().split("[ ,]+")) {
-                Material m = Material.matchMaterial(s);
-                if (m != null && plugin.items.prices.weight(m.name()) > 0) goods.add(m);
-            }
-            return goods.isEmpty() ? null : new Region(p[1].trim(), goods);
+    private String lastTheme;
+
+    /** want 是指定的主題代號；null 就隨機抽，不會連續兩趟一樣。 */
+    Region region(String want, Random rng) {
+        ConfigurationSection all = plugin.getConfig().getConfigurationSection("themes.list");
+        if (all == null) return null;
+        List<String> ids = new ArrayList<>();
+        for (String id : all.getKeys(false)) {
+            ConfigurationSection t = all.getConfigurationSection(id);
+            if (t != null && t.getDouble("weight", 10) > 0 && t.getString("goods") != null && !t.getString("goods").isBlank()) ids.add(id);
         }
-        return null;
+        if (want != null && !ids.contains(want)) return null;
+        if (ids.size() > 1 && want == null) ids.remove(lastTheme);
+        if (ids.isEmpty()) return null;
+        String id = want != null ? want : ids.get(PriceModel.pick(ids.stream().mapToDouble(k -> all.getDouble(k + ".weight", 10)).toArray(), rng));
+        lastTheme = id;
+        ConfigurationSection t = all.getConfigurationSection(id);
+        String goods = String.join("|", t.getString("goods").trim().split("[ ,]+"));
+        try {
+            Pattern.compile(goods);
+        } catch (java.util.regex.PatternSyntaxException e) {
+            plugin.getLogger().warning("themes.list." + id + " 的 goods 寫錯了，先跳過｜goods is not valid, skipped: " + e.getDescription());
+            return null;
+        }
+        return new Region(id, t.getString("name") == null ? id : t.getString("name"), goods, t.getStringList("tents"), t.getStringList("also"));
     }
 
-    ItemFactory.Goods specialty(Region r, Set<String> used) {
-        List<Material> left = new ArrayList<>(r.goods);
-        left.removeIf(m -> used.contains(m.name()));
-        if (left.isEmpty()) return null;
-        Material m = left.get(rng.nextInt(left.size()));
-        used.add(m.name());
-        return plugin.items.build(m, PriceModel.tier(plugin.items.prices.weight(m.name())),
-                plugin.getConfig().getDouble("specialty.discount", 0.6));
+    /** 一樣特產。merchant 是商人自己的商品，優先挑兩邊都符合的，例如礦石商賣地獄的石英。 */
+    ItemFactory.Goods specialty(Region r, Set<String> used, String merchant) {
+        double price = plugin.getConfig().getDouble("themes.discount", 0.8);
+        String both = merchant == null || merchant.equals(".*") ? null : "(?=(?:" + merchant + ")$)(?:" + r.goods + ")";
+        if (both != null && plugin.items.stocks(both, used)) return plugin.items.random(used, both, price);
+        return plugin.items.stocks(r.goods, used) ? plugin.items.random(used, r.goods, price) : null;
     }
 
     // ==================== 怪寵物 ====================

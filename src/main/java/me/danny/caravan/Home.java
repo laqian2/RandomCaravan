@@ -27,6 +27,7 @@ final class Home {
     private double x, y, z;
     private long left;
     private int wait, house;
+    private String theme;
     private boolean beaten;
     private List<Shelf> shelves;
 
@@ -110,9 +111,10 @@ final class Home {
         if (w == null) { wait = 60; return false; }
         boolean fresh = left <= 0 || shelves == null || shelves.isEmpty();
         try {
-            Caravan c = new Caravan(plugin, new Location(w, x, y, z), fresh ? -1 : house, fresh ? null : shelves, plugin.rng);
+            Caravan c = new Caravan(plugin, new Location(w, x, y, z), fresh ? -1 : house, fresh ? null : theme, fresh ? null : shelves, plugin.rng);
             plugin.active = c;
             house = c.house;
+            theme = c.region == null ? null : c.region.id();
         } catch (IllegalStateException e) {
             if (tell) plugin.getLogger().warning("駐點被擋住了，擺不下商團，一分鐘後再試｜The caravan's spot is blocked. Trying again in a minute");
             wait = 60;
@@ -143,6 +145,7 @@ final class Home {
         y.set("z", z);
         y.set("seconds-left", left);
         y.set("house", house);
+        y.set("theme", theme);
         y.set("beaten", beaten);
         for (int i = 0; shelves != null && i < shelves.size(); i++) {
             Shelf s = shelves.get(i);
@@ -178,6 +181,7 @@ final class Home {
         z = y.getDouble("z", 0);
         left = y.getLong("seconds-left", 0);
         house = y.getInt("house", 0);
+        theme = y.getString("theme");
         beaten = y.getBoolean("beaten", false);
         // 等世界都載好再開張
         wait = 3;

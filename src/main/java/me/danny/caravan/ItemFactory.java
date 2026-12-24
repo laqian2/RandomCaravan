@@ -107,9 +107,17 @@ final class ItemFactory {
     private static final List<String> VARIED = List.of("POTION", "SPLASH_POTION", "LINGERING_POTION", "TIPPED_ARROW", "ENCHANTED_BOOK");
 
     /** 先抽稀有度，再依權重抽物品；theme 是物品 ID 正則，null 代表不限。 */
-    Goods random(java.util.Set<String> used, String theme) {
+    Goods random(java.util.Set<String> used, String theme) { return random(used, theme, 1); }
+
+    /** 符合的東西裡還有沒有人在賣的。 */
+    boolean stocks(String theme, java.util.Set<String> used) {
+        return pools(theme).stream().flatMap(List::stream).anyMatch(m -> !used.contains(m.name()) || VARIED.contains(m.name()));
+    }
+
+    Goods random(java.util.Set<String> used, String theme, double discount) {
         ConfigurationSection c = plugin.getConfig();
-        List<List<Material>> pools = pools(theme);
+        // 已經有人在賣的先拿掉，才不會一直抽到重複的
+        List<List<Material>> pools = pools(theme).stream().map(p -> p.stream().filter(m -> !used.contains(m.name()) || VARIED.contains(m.name())).toList()).toList();
         double[] tw = new double[4];
         double sum = 0;
         for (int i = 0; i < 4; i++) sum += tw[i] = pools.get(i).isEmpty() ? 0 : c.getDouble("tier-chance." + PriceModel.TIERS[i]);
@@ -119,7 +127,7 @@ final class ItemFactory {
             Material m = pick(pools.get(tier));
             if (m == null || !used.add(m.name()) && !VARIED.contains(m.name())) continue;
             try {
-                Goods g = build(m, tier);
+                Goods g = build(m, tier, discount);
                 // 太便宜的雜物多半換別的，貨架才不會被佔滿
                 if (g.barter() == null && g.price() < c.getDouble("merchants.min-price", 3) && tries < 19 && rng.nextInt(10) != 0) continue;
                 return g;
@@ -274,14 +282,18 @@ final class ItemFactory {
         List<Affix.Roll> all = new ArrayList<>(rolls);
         all.addAll(flaws);
 
-        // 原版風格：附魔與屬性交給遊戲顯示，只補一個稱號和一行品質
+        // 附魔與屬性交給遊戲顯示，這裡只取名字和寫一行品質
         Affix best = rolls.stream().max(java.util.Comparator.comparingDouble(Affix.Roll::quality)).orElseThrow().affix();
-        String itemName = Lang.vanilla("item.minecraft." + m.name().toLowerCase(Locale.ROOT));
-        String name = junk ? Lang.tr("gear.name", title(flaws.isEmpty() ? best : flaws.get(0).affix()), itemName)
-                : flaws.isEmpty() ? Lang.tr("gear.name", title(best), itemName)
-                : Lang.tr("gear.flawed", title(flaws.get(0).affix()), title(best), itemName);
+        String flaw = flaws.isEmpty() ? null : title(flaws.get(0).affix());
+        boolean top = tier.ordinal() >= Affix.Tier.EPIC.ordinal();
+        String called = gearName(m, gear, junk ? "junk" : top ? "top" : "good");
+        // 史詩以上名字單獨亮相，稱號移到下面那行
+        String name = junk ? Lang.tr("gear.name", flaw == null ? title(best) : flaw, called)
+                : top ? flaw == null ? called : Lang.tr("gear.name", flaw, called)
+                : flaw == null ? Lang.tr("gear.name", title(best), called) : Lang.tr("gear.flawed", flaw, title(best), called);
+        String grade = Lang.tr("tier." + tier.name().toLowerCase(Locale.ROOT));
         ItemStack item = Oddities.give(m.name().toLowerCase(Locale.ROOT), Lang.style(name, tier.color), null,
-                List.of(Lang.style(Lang.tr("tier." + tier.name().toLowerCase(Locale.ROOT)), tier.color)));
+                List.of(Lang.style(top ? Lang.tr("gear.grade", grade, title(best)) : grade, tier.color)));
         ItemMeta meta = item.getItemMeta();
 
         // 自訂屬性會蓋掉裝備原本的數值，所以先把原版數值抄回去
@@ -335,9 +347,11 @@ final class ItemFactory {
 
         double[] noise = plugin.range("price.random", 0.8, 1.3);
         String key = "AFFIX_" + tier.name();
-        int price = PriceModel.clamp(tier.price * priceLevel * (junk ? 1 : (0.65 + 0.35 * start) * materialPrice(m)) * (0.7 + 0.6 * quality) * (junk ? 1 : Math.pow(plugin.getConfig().getDouble("affix.flaw-discount", 0.8), flaws.size())) * plugin.demand.get(key)
+        // 會用掉的東西以普通版的價格起跳
+        boolean spent = plugin.getConfig().getStringList("affix.emeralds-only").contains(m.name());
+        int price = PriceModel.clamp(((spent ? prices.unitPrice(m.name()) : 0) + tier.price * priceLevel * (junk ? 1 : (0.65 + 0.35 * start) * materialPrice(m)) * (0.7 + 0.6 * quality) * (junk ? 1 : Math.pow(plugin.getConfig().getDouble("affix.flaw-discount", 0.8), flaws.size()))) * plugin.demand.get(key)
                 * (noise[0] + rng.nextDouble() * (noise[1] - noise[0])));
-        return goods(item, price, 1, key, tier, !junk && price >= plugin.getConfig().getInt("barter.gear-from", 45));
+        return goods(item, price, 1, key, tier, !junk && !spent && price >= plugin.getConfig().getInt("barter.gear-from", 45));
     }
 
     /** 依品質抽材質；沒有這種裝備的材質（例如鎖鏈劍）會跳過。 */
@@ -354,6 +368,15 @@ final class ItemFactory {
             w.add(q.getDouble(k, 0));
         }
         return found.isEmpty() ? Material.valueOf("DIAMOND_" + suffix) : found.get(PriceModel.pick(w.stream().mapToDouble(Double::doubleValue).toArray(), rng));
+    }
+
+    /** 從 affix.names 抽一個名字；沒寫就用原版物品名稱。 */
+    private String gearName(Material m, Gear gear, String part) {
+        String kind = m.name().endsWith("_SWORD") ? "sword" : gear.suffix.replace("=", "").toLowerCase(Locale.ROOT);
+        List<String> all = plugin.getConfig().getStringList("affix.names." + kind + "." + part);
+        if (all.isEmpty()) return Lang.vanilla("item.minecraft." + m.name().toLowerCase(Locale.ROOT));
+        String n = all.get(rng.nextInt(all.size()));
+        return n.startsWith("lang:") ? Lang.tr(n.substring(5)) : Lang.plain(n);
     }
 
     /** 拿在副手的小飾品，清單在 affix.trinkets。 */

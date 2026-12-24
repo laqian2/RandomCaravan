@@ -15,7 +15,9 @@ Edit, then run `/caravan reload`. No restart and no code needed.
 | 八卦內容 Gossip | `advanced.yml` → `gossip-talk.lines` |
 | 藏寶圖地點，含資料包結構 Treasure maps, datapack structures too | `advanced.yml` → `treasure-map.list` |
 | 詞條裝備的材質、附魔、品質 Gear material, enchantments, quality | `advanced.yml` → `affix` |
-| 福袋、紀念品、地區特產 Lucky bags, souvenirs, specialties | `advanced.yml` → `lucky-bag`、`oddities.souvenirs`、`specialty` |
+| 福袋、紀念品 Lucky bags, souvenirs | `advanced.yml` → `lucky-bag`、`oddities.souvenirs` |
+| 生態域主題 Biome themes | `advanced.yml` → `themes` |
+| 裝備名字 Gear names | `advanced.yml` → `affix.names` |
 | 隨機藥水的效果、組合、名字 Random potion effects, combos, names | `items/potion.yml` |
 | 任何特殊商品 Any special item | `items/` 裡同名的檔案 |
 | 所有文字、新語言 Any text, or a new language | `lang/xx_xx.json`，只寫要改的那幾行 only the lines you change |

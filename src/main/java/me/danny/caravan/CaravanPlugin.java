@@ -95,7 +95,7 @@ public final class CaravanPlugin extends JavaPlugin {
     // ==================== 設定檔 ====================
 
     /** 這幾區若使用者有寫，就整段以他的為準，刪掉的項目不會從預設值跑回來。 */
-    private static final String[] WHOLE = {"merchants.types", "oddities.weights", "affix.values", "affix.base-enchants", "affix.always", "affix.materials", "price.enchant-worth"};
+    private static final String[] WHOLE = {"merchants.types", "themes.list", "oddities.weights", "affix.values", "affix.base-enchants", "affix.always", "affix.materials", "price.enchant-worth"};
     private YamlConfiguration settings;
 
     /** 程式各處讀到的都是「預設值 + advanced.yml + config.yml」合併後的結果。 */
@@ -212,7 +212,7 @@ public final class CaravanPlugin extends JavaPlugin {
         if (rng.nextDouble() * 100 >= getConfig().getDouble("spawn.chance", 25)) return;
         List<String> worlds = getConfig().getStringList("spawn.worlds");
         List<Player> players = new ArrayList<>();
-        for (Player p : Bukkit.getOnlinePlayers()) if (worlds.isEmpty() ? !places(p.getWorld()).isEmpty()
+        for (Player p : Bukkit.getOnlinePlayers()) if (worlds.isEmpty() ? p.getWorld().getEnvironment() == World.Environment.NORMAL
                 : worlds.contains(p.getWorld().getName())) players.add(p);
         if (players.isEmpty()) return;
         int[] dist = intRange("spawn.distance", 24, 56);
@@ -226,40 +226,20 @@ public final class CaravanPlugin extends JavaPlugin {
     }
 
     private Location findCamp(Location near, double min, double max) {
-        for (Place place : places(near.getWorld())) for (int i = 0; i < (place == Place.LAND ? 150 : 100); i++) {
+        for (int i = 0; i < 150; i++) {
             double a = rng.nextDouble() * Math.PI * 2, d = min + rng.nextDouble() * (max - min);
-            Location at = campAt(near.getWorld(), (int) Math.floor(near.getX() + Math.cos(a) * d), (int) Math.floor(near.getZ() + Math.sin(a) * d), true, place, near.getBlockY());
+            Location at = campAt(near.getWorld(), (int) Math.floor(near.getX() + Math.cos(a) * d), (int) Math.floor(near.getZ() + Math.sin(a) * d), true);
             if (at != null && !villagersNear(at)) return at;
         }
         return null;
-    }
-
-    /** 這個世界可以紮營的地方，先試陸地，找不到才去海底。空的代表商團不去。 */
-    private List<Place> places(World w) {
-        List<Place> out = new ArrayList<>(w.getEnvironment() == World.Environment.NETHER ? List.of(Place.NETHER)
-                : w.getEnvironment() == World.Environment.THE_END ? List.of(Place.END) : List.of(Place.LAND, Place.OCEAN));
-        out.removeIf(p -> !getConfig().getBoolean("visit." + p.id(), true));
-        return out;
-    }
-
-    /** 玩家腳下。游泳時會往下找海床。 */
-    private Location campHere(Location at, int dx, int dz, int drop) {
-        World w = at.getWorld();
-        int x = at.getBlockX() + dx, z = at.getBlockZ() + dz;
-        Place p = w.getEnvironment() == World.Environment.NETHER ? Place.NETHER : w.getEnvironment() == World.Environment.THE_END ? Place.END : Place.LAND;
-        Location here = Place.of(at) == Place.OCEAN ? null : campAt(w, x, z, false, p, at.getBlockY());
-        if (here != null && Math.abs(here.getY() - at.getY()) <= 3) return here;
-        if (p != Place.LAND) return null;
-        here = campAt(w, x, z, false, Place.OCEAN, at.getBlockY());
-        return here != null && at.getY() - here.getY() <= drop && here.getY() - at.getY() <= 3 ? here : null;
     }
 
     /** 駐點要在玩家指定的地方：腳下放不下，最多往旁邊挪 6 格。 */
     private Location roomAround(Location at) {
         for (int r = 0; r <= 6; r++) for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
             if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
-            Location here = campHere(at, dx, dz, 8);
-            if (here != null) return here;
+            Location here = campAt(at.getWorld(), at.getBlockX() + dx, at.getBlockZ() + dz, false);
+            if (here != null && Math.abs(here.getY() - at.getY()) <= 3) return here;
         }
         return null;
     }
@@ -274,20 +254,21 @@ public final class CaravanPlugin extends JavaPlugin {
      * 這裡放不放得下整個營地。放得下就回傳中心點，否則 null。
      * natural：地面必須是天然方塊，而且附近不能有建築；手動召喚時不要求，但仍然必須平坦、露天。
      */
-    private Location campAt(World w, int x, int z, boolean natural, Place place, int near) {
+    private Location campAt(World w, int x, int z, boolean natural) {
+        // 地獄和終界不紮營
+        if (w.getEnvironment() != World.Environment.NORMAL) return null;
         if (!w.isChunkLoaded(x >> 4, z >> 4)) return null;
         List<String> ground = getConfig().getStringList("spawn.ground");
-        int y = place.ground(w, x, z, near, natural ? 14 : 3);
-        if (y == Place.NONE) return null;
+        int y = w.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING);
         for (int dx = -9; dx <= 9; dx++) for (int dz = -7; dz <= 7; dz++) {
             if (!w.isChunkLoaded((x + dx) >> 4, (z + dz) >> 4)) return null;
             // 最高的方塊就是地面，代表頭上沒有屋頂、樹葉或屋簷
-            int h = place.ground(w, x + dx, z + dz, y, 3);
-            if (h == Place.NONE || Math.abs(h - y) > (dz >= -1 && dz <= 2 ? 1 : 2)) return null;
+            int h = w.getHighestBlockYAt(x + dx, z + dz, HeightMap.MOTION_BLOCKING);
+            if (Math.abs(h - y) > (dz >= -1 && dz <= 2 ? 1 : 2)) return null;
             Material top = w.getBlockAt(x + dx, h, z + dz).getType();
             if (natural ? !ground.contains(top.name()) : !top.isSolid()) return null;
             // 草皮屋頂：往下幾格是空的，或是人造方塊
-            if (natural && place == Place.LAND && dx % 3 == 0 && dz % 3 == 0) {
+            if (natural && dx % 3 == 0 && dz % 3 == 0) {
                 for (int down = 1; down <= 4; down++) if (!earthy(w.getBlockAt(x + dx, h - down, z + dz).getType(), ground)) return null;
             }
         }
@@ -295,16 +276,14 @@ public final class CaravanPlugin extends JavaPlugin {
         if (margin > 0) for (int dx = -9 - margin; dx <= 9 + margin; dx += 2) for (int dz = -7 - margin; dz <= 7 + margin; dz += 2) {
             if (Math.abs(dx) <= 9 && Math.abs(dz) <= 7) continue;
             if (!w.isChunkLoaded((x + dx) >> 4, (z + dz) >> 4)) continue;
-            int h = place.ground(w, x + dx, z + dz, y, 8);
-            if (h == Place.NONE) continue;
-            Material top = w.getBlockAt(x + dx, h, z + dz).getType();
+            Material top = w.getBlockAt(x + dx, w.getHighestBlockYAt(x + dx, z + dz, HeightMap.MOTION_BLOCKING), z + dz).getType();
             if (!earthy(top, ground) && !WILD.matcher(top.name()).matches()) return null;
         }
         return new Location(w, x + 0.5, y + 1, z + 0.5);
     }
 
     /** 野外地表會出現、但不是地面的東西。 */
-    private static final Pattern WILD = Pattern.compile("WATER|LAVA|.*_LEAVES|.*_LOG|.*_WOOD|.*ICE|SNOW|.*MUSHROOM.*|CACTUS|BAMBOO.*|MANGROVE_ROOTS|MUDDY_MANGROVE_ROOTS|VINE|BEE_NEST|PUMPKIN|MELON|LILY_PAD|.*LEAF.*|SUGAR_CANE|.*CORAL.*|SEA_PICKLE|MAGMA_BLOCK|SHROOMLIGHT|.*_STEM|.*_HYPHAE|.*WART_BLOCK|GLOWSTONE|CHORUS_.*|BONE_BLOCK");
+    private static final Pattern WILD = Pattern.compile("WATER|LAVA|.*_LEAVES|.*_LOG|.*_WOOD|.*ICE|SNOW|.*MUSHROOM.*|CACTUS|BAMBOO.*|MANGROVE_ROOTS|MUDDY_MANGROVE_ROOTS|VINE|BEE_NEST|PUMPKIN|MELON|LILY_PAD|.*LEAF.*|SUGAR_CANE");
     private static final Pattern EARTH = Pattern.compile(".*(DIRT|STONE|DEEPSLATE|TUFF|CLAY|MUD|SAND|GRAVEL|TERRACOTTA|GRANITE|DIORITE|ANDESITE|CALCITE|BASALT|_ORE|ROOTS)");
 
     private static boolean earthy(Material m, List<String> ground) {
@@ -329,11 +308,11 @@ public final class CaravanPlugin extends JavaPlugin {
     }
 
     /** 找指定高度附近的可站立位置（室內手動召喚也適用）。 */
-    static Location surface(World w, double x, double z, double y, boolean wet) {
+    static Location surface(World w, double x, double z, double y) {
         int bx = (int) Math.floor(x), bz = (int) Math.floor(z), by = (int) Math.floor(y);
         for (int off : new int[]{0, 1, -1, 2, -2, 3, -3, 4, -4}) {
             Block feet = w.getBlockAt(bx, by + off, bz);
-            if (feet.isPassable() && (wet || !feet.isLiquid()) && w.getBlockAt(bx, by + off + 1, bz).isPassable()
+            if (feet.isPassable() && !feet.isLiquid() && w.getBlockAt(bx, by + off + 1, bz).isPassable()
                     && w.getBlockAt(bx, by + off - 1, bz).getType().isSolid()) {
                 return new Location(w, bx + 0.5, by + off, bz + 0.5);
             }
@@ -349,7 +328,6 @@ public final class CaravanPlugin extends JavaPlugin {
         for (Player p : Bukkit.getOnlinePlayers()) {
             if (!getConfig().getBoolean("show-message", true) || !p.getWorld().equals(at.getWorld())) continue;
             p.sendMessage("§e" + Lang.chat(p, "arrive", "@house." + active.house, where(p, at), minutes));
-            if (active.place != Place.LAND) p.sendMessage("§7" + Lang.chat(p, "place." + active.place.id()));
             hints(p);
             String sound = getConfig().getString("announce.sound");
             if (sound != null && !sound.isBlank()) p.playSound(p.getLocation(), sound, 1f, 1f);
@@ -368,7 +346,7 @@ public final class CaravanPlugin extends JavaPlugin {
     private void hints(Player p) {
             if (active.wanted != null) say(p, "wanted", active.wanted.getType(), active.wanted.getAmount(), active.reward);
             if (getConfig().getBoolean("announce.hints", true)) {
-                if (active.region != null) p.sendMessage("§7" + Lang.chat(p, "specialty", "@region." + active.region.id()));
+                if (active.region != null) p.sendMessage("§7" + Lang.chat(p, "specialty", active.region.title()));
                 if (active.hasPet) p.sendMessage("§7" + Lang.chat(p, "pet"));
                 if (active.bestAffix == Affix.Tier.JUNK) p.sendMessage("§7" + Lang.chat(p, "junk"));
                 else if (active.bestAffix != null) p.sendMessage("§7" + Lang.chat(p, "gear", "@tier." + active.bestAffix.name().toLowerCase(Locale.ROOT)));
@@ -467,9 +445,6 @@ public final class CaravanPlugin extends JavaPlugin {
             Map.entry("給", "give"), Map.entry("價格", "price"), Map.entry("加", "add"), Map.entry("移除", "remove"), Map.entry("設定", "set"), Map.entry("重載", "reload"), Map.entry("離開", "leave"), Map.entry("叫", "spawn"), Map.entry("召喚", "spawn"), Map.entry("拿", "give"), Map.entry("幫助", "help"), Map.entry("說明", "help"), Map.entry("?", "help"));
 
     private static final java.util.Set<String> KNOWN = java.util.Set.of("spawn", "stay", "leave", "price", "affix", "bag", "pet", "odd", "pack", "cleanup", "set", "add", "remove", "weight", "reload");
-
-    /** sell.pets 可以只打 pets，visit.end 可以只打 end。 */
-    private static String shortName(String path) { return path.replace("sell.", "").replace("visit.", ""); }
 
     private static boolean isOff(String text) { return List.of("false", "off", "no", "關").contains(text.toLowerCase(Locale.ROOT)); }
 
@@ -602,6 +577,7 @@ public final class CaravanPlugin extends JavaPlugin {
                 say(s, "info", "@house." + active.house, where(p, active.center), minutes(active.secondsLeft));
             } else say(s, "info_far", "@house." + active.house, active.center.getWorld().getName(), minutes(active.secondsLeft));
             if (active != null && active.wanted != null) say(s, "wanted", active.wanted.getType(), active.wanted.getAmount(), active.reward);
+            if (active != null && active.region != null) say(s, "specialty", active.region.title());
             if (args.length == 0) say(s, "hint");
             return true;
         }
@@ -624,9 +600,10 @@ public final class CaravanPlugin extends JavaPlugin {
                 else if (home.set()) { if (!home.restock()) say(s, "no_ground"); }
                 else {
                     // 腳下放得下就在這裡，否則找附近最近的空地，不會硬塞進建築
-                    Location here = campHere(p.getLocation(), 0, 0, 80);
+                    Location here = campAt(p.getWorld(), p.getLocation().getBlockX(), p.getLocation().getBlockZ(), false);
+                    if (here != null && Math.abs(here.getY() - p.getLocation().getY()) > 3) here = null;
                     for (int far = 24; here == null && far <= 64; far += 20) here = findCamp(p.getLocation(), 6, far);
-                    if (here == null) { say(s, "no_ground"); return true; }
+                    if (here == null) { say(s, p.getWorld().getEnvironment() == World.Environment.NORMAL ? "no_ground" : "only_overworld"); return true; }
                     try {
                         arrive(here);
                     } catch (IllegalStateException e) {
@@ -644,7 +621,7 @@ public final class CaravanPlugin extends JavaPlugin {
                 // 已經住在這裡：只是改天數，貨不動
                 if (home.near(p.getLocation())) { say(s, "home_same", number(home.days())); return true; }
                 Location here = roomAround(p.getLocation());
-                if (here == null) { say(s, "home_no_room"); return true; }
+                if (here == null) { say(s, p.getWorld().getEnvironment() == World.Environment.NORMAL ? "home_no_room" : "only_overworld"); return true; }
                 if (active != null) {
                     active.settleDemand();
                     active.remove();
@@ -719,14 +696,14 @@ public final class CaravanPlugin extends JavaPlugin {
             case "set" -> {
                 if (args.length < 2) {
                     say(s, "set_list");
-                    for (String k : basics()) s.sendMessage("§f" + shortName(k) + " §e" + show(s, getConfig().get(k)) + " §7" + Lang.chat(s, "set." + shortName(k)));
+                    for (String k : basics()) s.sendMessage("§f" + k.replace("sell.", "") + " §e" + show(s, getConfig().get(k)) + " §7" + Lang.chat(s, "set." + k.replace("sell.", "")));
                     return true;
                 }
                 // sell.pets 可以只打 pets
-                String path = getConfig().get("sell." + args[1]) != null ? "sell." + args[1] : getConfig().get("visit." + args[1]) != null ? "visit." + args[1] : args[1];
+                String path = getConfig().get("sell." + args[1]) != null ? "sell." + args[1] : args[1];
                 Object now = getConfig().get(path);
                 if (now == null || now instanceof ConfigurationSection) {
-                    String guess = nearest(args[1], basics().stream().map(k -> shortName(k)).toList());
+                    String guess = nearest(args[1], basics().stream().map(k -> k.replace("sell.", "")).toList());
                     if (guess == null) say(s, "bad_path", args[1]);
                     else say(s, "bad_path_near", args[1], guess);
                 }
@@ -797,11 +774,11 @@ public final class CaravanPlugin extends JavaPlugin {
             all = List.of("1", "3", "7");
         } else if (admin && sub.equals("set")) {
             if (args.length == 2) all = args[1].contains(".") ? getConfig().getKeys(true).stream().filter(k -> !getConfig().isConfigurationSection(k)).toList()
-                    : basics().stream().map(k -> shortName(k)).toList();
+                    : basics().stream().map(k -> k.replace("sell.", "")).toList();
             else if (args[1].equals("visits")) all = List.of("off", "few", "normal", "many");
             else if (args[1].equals("language")) all = List.of("zh_tw", "zh_cn", "en_us", "ja_jp");
             else {
-                Object now = getConfig().get("sell." + args[1], getConfig().get("visit." + args[1], getConfig().get(args[1])));
+                Object now = getConfig().get("sell." + args[1], getConfig().get(args[1]));
                 if (now instanceof Boolean) all = List.of("on", "off");
                 else if (now != null && !(now instanceof ConfigurationSection)) all = List.of(String.valueOf(now).replaceAll("[\\[\\] ]", ""));
             }

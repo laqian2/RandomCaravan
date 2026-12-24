@@ -20,7 +20,7 @@ protect-spawners: true
 # ==============================================================
 
 spawn:
-  worlds: []                 # 世界名稱，留空＝所有世界｜World names. Empty = every world
+  worlds: []                 # 世界名稱，留空＝所有主世界，地獄和終界不會去｜World names. Empty = every overworld. Never the Nether or End
   check-minutes: 10          # 每隔幾分鐘判定一次｜Minutes between rolls
   chance: 25                 # 每次成功機率 (%)｜Chance per roll (%)
   cooldown-minutes: 30       # 離開後至少隔多久｜Minimum wait after leaving
@@ -28,8 +28,7 @@ spawn:
   avoid-buildings: 8         # 離建築至少幾格，0＝不檢查｜Blocks to keep from builds, 0 = no check
   avoid-villagers: 24        # 幾格內有村民就不紮營（村民會怕護衛），0＝不檢查｜Skip spots with villagers this close (guards scare them), 0 = no check
   # 只在這些天然地面紮營，避免站到建築屋頂｜Only camps on natural ground, never on your roofs
-  ground: [GRASS_BLOCK, DIRT, COARSE_DIRT, PODZOL, MYCELIUM, SAND, RED_SAND, STONE, SNOW_BLOCK, MOSS_BLOCK, PALE_MOSS_BLOCK, GRAVEL, DIRT_PATH, TERRACOTTA,
-           CLAY, MUD, SANDSTONE, NETHERRACK, SOUL_SAND, SOUL_SOIL, CRIMSON_NYLIUM, WARPED_NYLIUM, BASALT, BLACKSTONE, END_STONE]
+  ground: [GRASS_BLOCK, DIRT, COARSE_DIRT, PODZOL, MYCELIUM, SAND, RED_SAND, STONE, SNOW_BLOCK, MOSS_BLOCK, PALE_MOSS_BLOCK, GRAVEL, DIRT_PATH, TERRACOTTA]
 
 announce:
   hints: true                # 順便提示特產、寵物、珍品｜Also hint at specialties, pets, and treasures
@@ -40,7 +39,6 @@ merchants:
   goods: [9, 14]             # 每人賣幾樣一般商品｜Regular goods per merchant
   min-price: 3               # 整份低於這個價錢的雜物，十次有九次換別的｜Goods cheaper than this are mostly skipped
   leader-goods: [3, 6]       # 商隊長另外賣特產、福袋、紀念品、寵物｜The leader also sells specialties, bags, souvenirs, and pets
-  travelers: 25              # 有 home 的商人離開地盤時多常出現 (%)｜How often merchants with a home show up elsewhere (%)
   theme-share: 85            # 商品符合商人身分的比例 (%)｜How often goods match the merchant (%)
   # 商人種類，每趟隨機挑，可以自己增加｜Merchant types, picked at random. Add your own
   # name 名稱（lang:代號 或直接寫字）、goods 物品ID正則、oddities 會賣的奇怪商品（空＝全部）、gear 會不會賣詞條裝備
@@ -83,25 +81,6 @@ merchants:
       specialty: [headset 2, head 4]
       oddities: [decor, banner, outfit, added]
       gear: false
-    nether:   # 地獄行商｜Nether trader
-      name: "lang:merchant.8"
-      home: nether             # 地盤：land ocean nether end，在那裡一定會來｜Home turf. Always there when the caravan visits
-      goods: 'NETHERRACK|NETHER_BRICK.*|RED_NETHER_BRICK.*|CHISELED_NETHER.*|SOUL_.*|.*BASALT.*|.*BLACKSTONE.*|CRIMSON_.*|WARPED_.*|SHROOMLIGHT|GLOWSTONE.*|QUARTZ.*|NETHER_.*|MAGMA_.*|BLAZE_.*|GHAST_TEAR|DRIED_GHAST|CRYING_OBSIDIAN|RESPAWN_ANCHOR|WITHER_ROSE|WITHER_SKELETON_SKULL|ANCIENT_DEBRIS|NETHERITE_SCRAP|FIRE_CHARGE|GOLD_BLOCK|GILDED_BLACKSTONE|WEEPING_VINES|TWISTING_VINES|SNOUT_ARMOR.*|RIB_ARMOR.*|MUSIC_DISC_PIGSTEP|MUSIC_DISC_TEARS|PIGLIN_HEAD|LODESTONE'
-      oddities: [brew, toss, challenge, sack, weapon]
-      gear: true
-    end:   # 終界行商｜End trader
-      name: "lang:merchant.9"
-      home: end
-      goods: 'END_.*|PURPUR.*|.*CHORUS.*|SHULKER_SHELL|.*SHULKER_BOX|ELYTRA|DRAGON_(HEAD|BREATH)|ENDER_.*|PHANTOM_MEMBRANE|OBSIDIAN|SPIRE_ARMOR.*|LINGERING_POTION|.*SHULKER_BOX|ENCHANTED_BOOK|GHAST_TEAR|END_CRYSTAL'
-      oddities: [brew, snack, fake, charm, song]
-      gear: true
-    ocean:   # 深海行商｜Deep-sea trader
-      name: "lang:merchant.10"
-      home: ocean
-      goods: 'PRISMARINE.*|DARK_PRISMARINE.*|SEA_.*|.*SPONGE|(?!DEAD_).*CORAL.*|KELP|DRIED_KELP.*|NAUTILUS_SHELL|.*NAUTILUS_ARMOR|HEART_OF_THE_SEA|CONDUIT|TRIDENT|TURTLE_.*|COD|SALMON|TROPICAL_FISH|PUFFERFISH|.*_BUCKET|.*INK_SAC|FISHING_ROD|(TIDE|COAST)_ARMOR.*|ANGLER_POTTERY.*|LILY_PAD|CLAY|BLUE_ICE'
-      specialty: [dive 1]
-      oddities: [toss, food, potion, charm]
-      gear: false
     curio:   # 珍奇商｜Curio dealer
       name: "lang:merchant.6"
       goods: 'TRIDENT|MACE|HEAVY_CORE|BEACON|NETHER_STAR|END_CRYSTAL|ENDER_(PEARL|EYE)|.*SHULKER_.*|TOTEM_OF_UNDYING|DRAGON_(HEAD|BREATH)|WITHER_ROSE|.*TRIAL_KEY|BREEZE_ROD|WIND_CHARGE|SCULK.*|CALIBRATED.*|.*FROGLIGHT|TURTLE_EGG|.*_BUCKET|SLIME_BLOCK|DRIED_GHAST|CREAKING_HEART|CHORUS_FLOWER|END_ROD|SEA_LANTERN|RESPAWN_ANCHOR|CONDUIT|ELYTRA|.*EYEBLOSSOM'
@@ -114,17 +93,6 @@ camp:
   tents: 3                   # 帳篷數量 0~3｜Tents 0-3
   tent-cloth: [green_terracotta, brown_terracotta, light_gray_terracotta]   # 帳篷顏色，方塊 ID｜Tent colors, block ids
   wagon: true                # 貨車｜Supply wagon
-  # 不同地方的樣子，沒寫的照上面｜A different look per place. Anything missing uses the lines above
-  looks:
-    ocean:
-      tent-cloth: [cyan_terracotta, light_blue_terracotta, blue_terracotta]
-      fire: sea_lantern
-    nether:
-      tent-cloth: [red_terracotta, black_terracotta, gray_terracotta]
-      fire: "soul_campfire[lit=true]"
-    end:
-      tent-cloth: [purple_terracotta, magenta_terracotta, black_terracotta]
-      fire: "campfire[lit=true]"
 
 
 # ==============================================================
@@ -350,36 +318,180 @@ barter:
 
 
 # ==============================================================
-# 地區特產｜Regional specialties
+# 生態域主題｜Biome themes
 # ==============================================================
+# 每趟商團從一個隨機的生態域來，整團商人都會帶那裡的特產。營地還是只在主世界
+# Each visit comes from a random biome, and every merchant carries its goods. Camps are always in the overworld
 
-specialty:
-  count: 4                   # 商隊長賣幾樣特產｜Specialties sold by the leader
-  discount: 0.6              # 價格倍率｜Price multiplier
-  # 格式：生態域正則 = 名稱代號 = 物品，第一個符合的生效。代號對應語言檔 region.*，也可以直接寫名稱
-  # Format: biome regex = name = items. First match wins. The name is a region.* key or plain text
-  regions:
-    - 'crimson_forest = crimson = CRIMSON_STEM CRIMSON_NYLIUM CRIMSON_FUNGUS NETHER_WART_BLOCK WEEPING_VINES SHROOMLIGHT CRIMSON_ROOTS'
-    - 'warped_forest = warped = WARPED_STEM WARPED_NYLIUM WARPED_FUNGUS WARPED_WART_BLOCK TWISTING_VINES SHROOMLIGHT ENDER_PEARL'
-    - 'soul_sand_valley = soul = SOUL_SAND SOUL_SOIL BONE_BLOCK SOUL_LANTERN SOUL_TORCH BASALT GHAST_TEAR DRIED_GHAST'
-    - 'basalt_deltas = basalt = BASALT SMOOTH_BASALT POLISHED_BASALT BLACKSTONE MAGMA_CREAM MAGMA_BLOCK'
-    - 'nether_wastes = nether = NETHERRACK QUARTZ GLOWSTONE NETHER_BRICKS GOLD_NUGGET BLAZE_POWDER NETHER_WART MAGMA_BLOCK'
-    - 'the_end|end_.*|small_end_islands = end = END_STONE END_STONE_BRICKS PURPUR_BLOCK CHORUS_FRUIT END_ROD ENDER_PEARL SHULKER_SHELL'
-    - 'desert = desert = CACTUS SANDSTONE CUT_SANDSTONE SAND TERRACOTTA RABBIT_HIDE CHISELED_SANDSTONE ARCHER_POTTERY_SHERD DEAD_BUSH CACTUS_FLOWER'
-    - '.*badlands = badlands = RED_SAND RED_SANDSTONE ORANGE_TERRACOTTA YELLOW_TERRACOTTA RED_TERRACOTTA GOLD_INGOT RAIL POWERED_RAIL DEAD_BUSH'
-    - 'cherry_grove = cherry = CHERRY_LOG CHERRY_PLANKS CHERRY_LEAVES CHERRY_SAPLING PINK_PETALS CHERRY_DOOR CHERRY_HANGING_SIGN PINK_WOOL HONEY_BOTTLE BEEHIVE'
-    - 'pale_garden = pale = PALE_OAK_LOG PALE_OAK_SAPLING PALE_MOSS_BLOCK PALE_HANGING_MOSS RESIN_CLUMP RESIN_BRICKS OPEN_EYEBLOSSOM CREAKING_HEART'
-    - '(snowy|frozen|ice).*|grove|jagged_peaks|deep_frozen_ocean = snow = PACKED_ICE BLUE_ICE ICE SNOW_BLOCK SPRUCE_LOG SWEET_BERRIES POWDER_SNOW_BUCKET LEATHER_BOOTS SALMON LANTERN'
-    - '.*jungle = jungle = JUNGLE_LOG BAMBOO BAMBOO_BLOCK COCOA_BEANS MELON VINE JUNGLE_SAPLING MOSSY_COBBLESTONE SCAFFOLDING'
-    - 'mangrove_swamp|swamp = swamp = MANGROVE_LOG MANGROVE_PROPAGULE MUD PACKED_MUD MUD_BRICKS SLIME_BALL LILY_PAD OCHRE_FROGLIGHT VERDANT_FROGLIGHT PEARLESCENT_FROGLIGHT BLUE_ORCHID'
-    - '.*taiga|windswept_forest = taiga = SPRUCE_LOG PODZOL SWEET_BERRIES FERN LARGE_FERN MOSSY_COBBLESTONE CAMPFIRE LEATHER SPRUCE_SAPLING'
-    - 'dark_forest = dark_forest = DARK_OAK_LOG DARK_OAK_SAPLING RED_MUSHROOM_BLOCK BROWN_MUSHROOM_BLOCK MUSHROOM_STEM RED_MUSHROOM ROSE_BUSH'
-    - '.*savanna.* = savanna = ACACIA_LOG ACACIA_SAPLING ARMADILLO_SCUTE COARSE_DIRT HAY_BLOCK LEATHER SADDLE'
-    - 'mushroom_fields = mushroom = MYCELIUM RED_MUSHROOM_BLOCK BROWN_MUSHROOM_BLOCK MUSHROOM_STEM MUSHROOM_STEW'
-    - '.*ocean|beach|.*shore|river = coast = PRISMARINE SEA_LANTERN PRISMARINE_SHARD NAUTILUS_SHELL TROPICAL_FISH KELP SEA_PICKLE TUBE_CORAL_BLOCK FIRE_CORAL_BLOCK HORN_CORAL_BLOCK SAND'
-    - '.*(peaks|hills).* = mountain = STONE CALCITE GOAT_HORN COAL IRON_INGOT GRAVEL COPPER_INGOT POINTED_DRIPSTONE'
-    - 'meadow|flower_forest|sunflower_plains|.*birch_forest|dappled_forest = flowers = SUNFLOWER LILAC PEONY ROSE_BUSH ALLIUM AZURE_BLUET HONEYCOMB HONEY_BLOCK BIRCH_LOG BEE_NEST'
-    - 'plains|forest = plains = HAY_BLOCK BREAD CARROT POTATO PUMPKIN OAK_LOG WHITE_WOOL APPLE LEAD'
+themes:
+  leader: 6                  # 商隊長賣幾樣特產｜Specialties sold by the leader
+  per-merchant: [4, 6]       # 其他商人各賣幾樣，算在一般商品裡｜Specialties per merchant, part of their regular goods
+  discount: 0.8              # 特產價格倍率｜Price multiplier for specialties
+  # 想刪主題就整段刪掉，想加就照抄一段｜Delete a block to remove a theme, copy one to add your own
+  # name 名稱（lang:代號 或直接寫字）、tents 帳篷顏色、goods 特產（物品ID，可用正則，空格隔開）
+  # weight 出現權重（沒寫是 10）、also 商隊長一定會賣的特殊商品類別
+  # name (lang:key or plain text), tents = tent blocks, goods = item ids or regex, split by spaces
+  # weight = how often (10 if missing), also = special goods the leader always sells
+  list:
+    plains:   # 平原｜Plains
+      name: "lang:region.plains"
+      tents: [yellow_terracotta, lime_terracotta, white_terracotta]
+      goods: 'HAY_BLOCK BREAD WHEAT.* CARROT POTATO PUMPKIN.* SUNFLOWER DANDELION POPPY CORNFLOWER LEAD SADDLE (IRON|GOLDEN|COPPER)_HORSE_ARMOR BEE_NEST HONEY.* OAK_LOG APPLE LEATHER EGG'
+    forest:   # 森林｜Forest
+      name: "lang:region.forest"
+      tents: [green_terracotta, brown_terracotta, lime_terracotta]
+      goods: 'OAK_.* BIRCH_LOG APPLE LEAF_LITTER WOLF_ARMOR BONE BONE_MEAL HONEY.* BEEHIVE BEE_NEST LILY_OF_THE_VALLEY DANDELION POPPY CHARCOAL BOOKSHELF'
+    birch:   # 樺木林｜Birch forest
+      name: "lang:region.birch"
+      tents: [white_terracotta, light_gray_terracotta, lime_terracotta]
+      goods: 'BIRCH_.* WILDFLOWERS LILAC PEONY ROSE_BUSH LILY_OF_THE_VALLEY HONEY.* BEE.* PAPER'
+    flowers:   # 繁花森林｜Flower forest
+      name: "lang:region.flowers"
+      tents: [pink_terracotta, magenta_terracotta, yellow_terracotta]
+      goods: '.*_TULIP ALLIUM AZURE_BLUET OXEYE_DAISY CORNFLOWER LILY_OF_THE_VALLEY LILAC PEONY ROSE_BUSH POPPY HONEY.* BEE.* .*_DYE CANDLE FLOWER_POT'
+    meadow:   # 草甸｜Meadow
+      name: "lang:region.meadow"
+      tents: [lime_terracotta, light_blue_terracotta, yellow_terracotta]
+      goods: 'WILDFLOWERS CORNFLOWER ALLIUM OXEYE_DAISY BEE.* HONEY.* WHITE_WOOL SHEARS BELL MILK_BUCKET CAKE LEAD CANDLE JUKEBOX'
+    dark_forest:   # 黑森林｜Dark forest
+      name: "lang:region.dark_forest"
+      tents: [brown_terracotta, black_terracotta, red_terracotta]
+      goods: 'DARK_OAK_.* (RED|BROWN)_MUSHROOM.* MUSHROOM_.* ROSE_BUSH TOTEM_OF_UNDYING VEX_ARMOR.* CROSSBOW OMINOUS_BOTTLE LEAF_LITTER'
+    pale:   # 蒼白花園｜Pale garden
+      name: "lang:region.pale"
+      tents: [light_gray_terracotta, gray_terracotta, white_terracotta]
+      goods: 'PALE_.* .*RESIN.* .*EYEBLOSSOM CREAKING_HEART'
+    dappled:   # 白楊林｜Dappled forest
+      name: "lang:region.dappled"
+      tents: [orange_terracotta, yellow_terracotta, red_terracotta]
+      goods: '.*POPLAR.* LEAF_LITTER PUMPKIN.* CARVED_PUMPKIN JACK_O_LANTERN APPLE CAMPFIRE HONEY.* BEE.* ORANGE_DYE YELLOW_DYE BREAD'
+    cherry:   # 櫻花林｜Cherry grove
+      name: "lang:region.cherry"
+      tents: [pink_terracotta, white_terracotta, magenta_terracotta]
+      goods: 'CHERRY_.* PINK_(PETALS|WOOL|DYE|TERRACOTTA|CANDLE|BED|CARPET|TULIP|GLAZED_TERRACOTTA|SHULKER_BOX) PEONY HONEY.* BEE.*'
+    taiga:   # 針葉林｜Taiga
+      name: "lang:region.taiga"
+      tents: [green_terracotta, brown_terracotta, cyan_terracotta]
+      goods: 'SPRUCE_.* SWEET_BERRIES FERN LARGE_FERN CAMPFIRE LEATHER RABBIT_.* WOLF_ARMOR'
+    old_taiga:   # 原始針葉林｜Old growth taiga
+      name: "lang:region.old_taiga"
+      tents: [brown_terracotta, green_terracotta, gray_terracotta]
+      goods: 'PODZOL COARSE_DIRT MOSSY_COBBLESTONE.* SPRUCE_(LOG|WOOD|SAPLING|PLANKS|SHELF) BROWN_MUSHROOM RED_MUSHROOM SWEET_BERRIES FOX_.* LARGE_FERN CAMPFIRE BONE LANTERN'
+    snow:   # 雪原｜Snowfields
+      name: "lang:region.snow"
+      tents: [white_terracotta, light_blue_terracotta, light_gray_terracotta]
+      goods: 'SNOW.* PACKED_ICE POWDER_SNOW_BUCKET SWEET_BERRIES SPRUCE_LOG LEATHER_.* LANTERN GOAT_HORN CAMPFIRE RABBIT_HIDE BLUE_WOOL WHITE_WOOL TIPPED_ARROW'
+    ice:   # 冰刺平原｜Ice spikes
+      name: "lang:region.ice"
+      tents: [light_blue_terracotta, white_terracotta, cyan_terracotta]
+      goods: 'BLUE_ICE PACKED_ICE ICE SNOW_BLOCK POWDER_SNOW_BUCKET LIGHT_BLUE_.* DIAMOND IRON_ORE COAL_ORE SALMON'
+    jungle:   # 叢林｜Jungle
+      name: "lang:region.jungle"
+      tents: [lime_terracotta, green_terracotta, brown_terracotta]
+      goods: 'JUNGLE_.* COCOA_BEANS MELON.* VINE COOKIE MOSSY_.* CHISELED_STONE_BRICKS PARROT_.* WILD_ARMOR.* SPORE_BLOSSOM GLISTERING_MELON_SLICE TRIPWIRE_HOOK'
+    bamboo:   # 竹林｜Bamboo jungle
+      name: "lang:region.bamboo"
+      tents: [lime_terracotta, yellow_terracotta, green_terracotta]
+      goods: '.*BAMBOO.* SCAFFOLDING PODZOL COCOA_BEANS LIME_DYE GREEN_DYE STICK LANTERN PAPER'
+    swamp:   # 沼澤｜Swamp
+      name: "lang:region.swamp"
+      tents: [green_terracotta, brown_terracotta, gray_terracotta]
+      goods: 'SLIME_.* LILY_PAD BLUE_ORCHID VINE .*MUSHROOM CAULDRON .*_POTION GLASS_BOTTLE FIREFLY_BUSH CLAY.* SUGAR_CANE STICKY_PISTON OCHRE_FROGLIGHT'
+    mangrove:   # 紅樹林沼澤｜Mangrove swamp
+      name: "lang:region.mangrove"
+      tents: [red_terracotta, brown_terracotta, green_terracotta]
+      goods: 'MANGROVE_.* MUD.* PACKED_MUD MUDDY_.* .*FROGLIGHT TADPOLE_BUCKET MOSS_.*'
+    savanna:   # 莽原｜Savanna
+      name: "lang:region.savanna"
+      tents: [orange_terracotta, yellow_terracotta, brown_terracotta]
+      goods: 'ACACIA_.* ARMADILLO_SCUTE WOLF_ARMOR COARSE_DIRT HAY_BLOCK LEATHER SADDLE LEAD .*_CARPET .*DRY_GRASS'
+    desert:   # 沙漠｜Desert
+      name: "lang:region.desert"
+      tents: [yellow_terracotta, orange_terracotta, white_terracotta]
+      goods: '(SMOOTH_|CUT_|CHISELED_)?SANDSTONE SAND CACTUS.* DEAD_BUSH .*DRY_GRASS TERRACOTTA RABBIT_(HIDE|FOOT) GOLDEN_APPLE (ARCHER|MINER|PRIZE|SKULL|ARMS_UP|BREWER)_POTTERY_SHERD DUNE_ARMOR.* BRUSH TNT BONE'
+    badlands:   # 惡地｜Badlands
+      name: "lang:region.badlands"
+      tents: [red_terracotta, orange_terracotta, yellow_terracotta]
+      goods: '(SMOOTH_|CUT_|CHISELED_)?RED_SANDSTONE RED_SAND (RED|ORANGE|YELLOW|BROWN|WHITE)_TERRACOTTA GOLD_.* RAW_GOLD.* .*RAIL .*MINECART CACTUS.* GOLDEN_.*'
+    mushroom:   # 蘑菇島｜Mushroom fields
+      name: "lang:region.mushroom"
+      tents: [red_terracotta, white_terracotta, brown_terracotta]
+      goods: 'MYCELIUM .*MUSHROOM.* BOWL MILK_BUCKET BUCKET SHEARS LEATHER LEAD RABBIT_STEW FERMENTED_SPIDER_EYE COMPOSTER OAK_BOAT RED_DYE BROWN_DYE RED_WOOL PODZOL CAULDRON'
+    windswept:   # 風蝕山丘｜Windswept hills
+      name: "lang:region.windswept"
+      tents: [gray_terracotta, light_gray_terracotta, green_terracotta]
+      goods: 'STONE.* GRAVEL FLINT COAL.* IRON_.* RAW_IRON.* GOAT_HORN WHITE_WOOL SPRUCE_LOG WIND_CHARGE'
+    peaks:   # 裸岩山峰｜Stony peaks
+      name: "lang:region.peaks"
+      tents: [white_terracotta, light_gray_terracotta, gray_terracotta]
+      goods: 'CALCITE STONE.* .*COPPER_(INGOT|BLOCK) COAL.* .*_ORE IRON_(INGOT|BLOCK) ANDESITE.* GRANITE.* SPYGLASS'
+    beach:   # 海灘｜Beach
+      name: "lang:region.beach"
+      tents: [yellow_terracotta, light_blue_terracotta, white_terracotta]
+      goods: 'SAND SANDSTONE TURTLE_.* .*_BOAT MAP COMPASS SPYGLASS HEART_OF_THE_SEA COD SALMON BUCKET FISHING_ROD GOLD_INGOT TNT'
+    river:   # 河畔｜Riverside
+      name: "lang:region.river"
+      tents: [cyan_terracotta, light_blue_terracotta, green_terracotta]
+      goods: 'CLAY.* SUGAR_CANE PAPER BOOK SALMON.* COOKED_SALMON FISHING_ROD .*_BOAT .*INK_SAC FIREFLY_BUSH SAND GRAVEL BRICK.* LILY_PAD'
+    ocean:   # 海洋｜Ocean
+      name: "lang:region.ocean"
+      tents: [blue_terracotta, cyan_terracotta, light_blue_terracotta]
+      goods: '.*PRISMARINE.* SEA_LANTERN .*SPONGE NAUTILUS_SHELL .*NAUTILUS_ARMOR HEART_OF_THE_SEA CONDUIT TRIDENT KELP DRIED_KELP.* COD .*INK_SAC (TIDE|COAST)_ARMOR.* ANGLER_POTTERY.*'
+      also: [dive]
+    warm_ocean:   # 溫暖海洋｜Warm ocean
+      name: "lang:region.warm_ocean"
+      tents: [cyan_terracotta, pink_terracotta, yellow_terracotta]
+      goods: '(TUBE|BRAIN|BUBBLE|FIRE|HORN)_CORAL.* SEA_PICKLE TROPICAL_FISH.* PUFFERFISH.* AXOLOTL_BUCKET NAUTILUS_SHELL SAND SNIFFER_EGG'
+      also: [dive]
+    frozen_ocean:   # 冰凍海洋｜Frozen ocean
+      name: "lang:region.frozen_ocean"
+      tents: [white_terracotta, blue_terracotta, light_blue_terracotta]
+      goods: 'BLUE_ICE PACKED_ICE ICE SALMON.* COD.* TRIDENT .*INK_SAC SNOW_BLOCK KELP NAUTILUS_SHELL PRISMARINE.*'
+      also: [dive]
+    lush:   # 蒼鬱洞窟｜Lush caves
+      name: "lang:region.lush"
+      tents: [green_terracotta, lime_terracotta, magenta_terracotta]
+      goods: 'MOSS.* .*AZALEA.* SPORE_BLOSSOM GLOW_BERRIES .*DRIPLEAF HANGING_ROOTS ROOTED_DIRT AXOLOTL_BUCKET TROPICAL_FISH_BUCKET CLAY.* GLOW_INK_SAC'
+    dripstone:   # 鐘乳石洞窟｜Dripstone caves
+      name: "lang:region.dripstone"
+      tents: [brown_terracotta, orange_terracotta, gray_terracotta]
+      goods: '.*DRIPSTONE.* .*COPPER.* LAVA_BUCKET CAULDRON .*_ORE AMETHYST.* LANTERN'
+    deep_dark:   # 深淵｜Deep dark
+      name: "lang:region.deep_dark"
+      tents: [black_terracotta, cyan_terracotta, blue_terracotta]
+      goods: 'SCULK.* CALIBRATED.* ECHO_SHARD RECOVERY_COMPASS .*DEEPSLATE.* (WARD|SILENCE)_ARMOR.* DISC_FRAGMENT.* MUSIC_DISC_5 SOUL_LANTERN .*CANDLE WHITE_WOOL ENCHANTED_BOOK'
+    sulfur:   # 硫磺洞窟｜Sulfur caves
+      name: "lang:region.sulfur"
+      tents: [yellow_terracotta, red_terracotta, orange_terracotta]
+      goods: '.*SULFUR.* .*CINNABAR.* GUNPOWDER TNT.* FIRE_CHARGE YELLOW_DYE RED_DYE FLINT_AND_STEEL LAVA_BUCKET MAGMA_BLOCK'
+    nether:   # 地獄荒原｜Nether wastes
+      name: "lang:region.nether"
+      tents: [red_terracotta, black_terracotta, gray_terracotta]
+      goods: 'NETHERRACK (RED_)?NETHER_BRICK.* CHISELED_NETHER.* QUARTZ.* GLOWSTONE.* GOLD_.* NETHER_(WART|GOLD_ORE|QUARTZ_ORE) BLAZE_.* MAGMA_.* FIRE_CHARGE ANCIENT_DEBRIS NETHERITE_SCRAP NETHER_STAR LODESTONE RESPAWN_ANCHOR WITHER_SKELETON_SKULL RIB_ARMOR.*'
+    crimson:   # 緋紅森林｜Crimson forest
+      name: "lang:region.crimson"
+      tents: [red_terracotta, magenta_terracotta, black_terracotta]
+      goods: 'CRIMSON_.* NETHER_WART.* WEEPING_VINES SHROOMLIGHT SNOUT_ARMOR.* PIGLIN_.* MUSIC_DISC_PIGSTEP GILDED_BLACKSTONE CRYING_OBSIDIAN COOKED_PORKCHOP GOLDEN_(SWORD|AXE|HELMET)'
+    warped:   # 扭曲森林｜Warped forest
+      name: "lang:region.warped"
+      tents: [cyan_terracotta, light_blue_terracotta, black_terracotta]
+      goods: 'WARPED_.* TWISTING_VINES SHROOMLIGHT ENDER_(PEARL|EYE|CHEST) SADDLE'
+    soul:   # 靈魂砂谷｜Soul sand valley
+      name: "lang:region.soul"
+      tents: [light_blue_terracotta, brown_terracotta, gray_terracotta]
+      goods: 'SOUL_.* BONE.* GHAST_TEAR DRIED_GHAST .*HARNESS BASALT ARROW SPECTRAL_ARROW MUSIC_DISC_TEARS WITHER_ROSE'
+    basalt:   # 玄武岩三角洲｜Basalt deltas
+      name: "lang:region.basalt"
+      tents: [black_terracotta, gray_terracotta, light_gray_terracotta]
+      goods: '.*BASALT .*BLACKSTONE.* MAGMA_.* LAVA_BUCKET SLIME_BALL OBSIDIAN CRYING_OBSIDIAN ANCIENT_DEBRIS'
+    end:   # 終界｜End
+      name: "lang:region.end"
+      tents: [black_terracotta, purple_terracotta, yellow_terracotta]
+      goods: 'END_(STONE.*|CRYSTAL|ROD) ENDER_.* OBSIDIAN DRAGON_(BREATH|HEAD) LINGERING_POTION GLASS_BOTTLE CHORUS_FRUIT BLACK_CONCRETE PURPLE_STAINED_GLASS TIPPED_ARROW IRON_BARS'
+    end_city:   # 終界高地｜End highlands
+      name: "lang:region.end_city"
+      tents: [purple_terracotta, magenta_terracotta, black_terracotta]
+      goods: 'PURPUR.* .*CHORUS.* SHULKER_SHELL SHULKER_BOX PURPLE_SHULKER_BOX MAGENTA_SHULKER_BOX ELYTRA END_(ROD|STONE_BRICKS) SPIRE_ARMOR.* DIAMOND_(HELMET|CHESTPLATE|LEGGINGS|BOOTS|SWORD) MAGENTA_STAINED_GLASS PHANTOM_MEMBRANE'
 
 
 # ==============================================================
@@ -428,7 +540,7 @@ oddities:
     toss: 18                 # 丟丟樂：砸臉蛋糕、河豚手榴彈｜Throwables
     snack: 18                # 管理員點心：指令方塊巧克力｜Edible admin blocks
     challenge: 20            # 挑戰怪物包，分五級｜Challenge sacks in five tiers
-    dive: 0                  # 潛水藥水，深海行商專賣｜Diving potion, sold by the deep-sea trader
+    dive: 0                  # 潛水藥水，海洋主題才賣｜Diving potion, sold with ocean themes
     cocktail: 3              # 極致雞尾酒，很少見也很貴｜The furious cocktail, rare and pricey
     fake: 12                 # 假貨｜Fakes
     weapon: 20               # 搞怪武器｜Silly weapons
@@ -491,6 +603,73 @@ affix:
     epic:      {affixes: 4, over-enchants: 2, quality: [0.30, 0.80], price: 320, color: "#AE9CC2"}
     legendary: {affixes: 5, over-enchants: 2, quality: [0.50, 0.95], price: 600, color: "#CFB68A"}
     mythic:    {affixes: 6, over-enchants: 3, quality: [0.75, 1.00], price: 900, color: "#CB9494"}
+  # 裝備的名字，直接寫字或用 lang:代號。junk 廢品、good 精良和稀有、top 史詩以上
+  # Gear names, plain text or lang:key. junk = junk, good = fine and rare, top = epic and above
+  names:
+    sword:
+      junk: ["lang:gear.sword.junk1", "lang:gear.sword.junk2"]   # 切不動豆腐、開信刀
+      good: ["lang:gear.sword.good1", "lang:gear.sword.good2", "lang:gear.sword.good3", "lang:gear.sword.good4"]   # 青鋒、斷水、夜雨、見血封喉
+      top: ["lang:gear.sword.top1", "lang:gear.sword.top2", "lang:gear.sword.top3"]   # 斬月、一刀兩斷、天下第一劍
+    axe:
+      junk: ["lang:gear.axe.junk1", "lang:gear.axe.junk2"]   # 劈柴都嫌鈍、借來沒還的斧頭
+      good: ["lang:gear.axe.good1", "lang:gear.axe.good2", "lang:gear.axe.good3", "lang:gear.axe.good4"]   # 開山、裂骨、伐木累、虎嘯
+      top: ["lang:gear.axe.top1", "lang:gear.axe.top2", "lang:gear.axe.top3"]   # 開天、問斬、盾牌看了會怕
+    mace:
+      junk: ["lang:gear.mace.junk1", "lang:gear.mace.junk2"]   # 搗蒜用的、健身房啞鈴
+      good: ["lang:gear.mace.good1", "lang:gear.mace.good2", "lang:gear.mace.good3", "lang:gear.mace.good4"]   # 震山、鎮魂、沉默的道理、鐵頭功
+      top: ["lang:gear.mace.top1", "lang:gear.mace.top2", "lang:gear.mace.top3"]   # 隕星、從天而降的一掌、不服來戰
+    trident:
+      junk: ["lang:gear.trident.junk1", "lang:gear.trident.junk2"]   # 叉燒專用、曬衣竿
+      good: ["lang:gear.trident.good1", "lang:gear.trident.good2", "lang:gear.trident.good3", "lang:gear.trident.good4"]   # 逐浪、寒潮、驚濤、漁夫的驕傲
+      top: ["lang:gear.trident.top1", "lang:gear.trident.top2", "lang:gear.trident.top3"]   # 定海、翻江倒海、龍王的牙籤
+    bow:
+      junk: ["lang:gear.bow.junk1", "lang:gear.bow.junk2"]   # 彈棉花、射了個寂寞
+      good: ["lang:gear.bow.good1", "lang:gear.bow.good2", "lang:gear.bow.good3", "lang:gear.bow.good4"]   # 追風、流螢、百步穿楊、遠遠地討厭你
+      top: ["lang:gear.bow.top1", "lang:gear.bow.top2", "lang:gear.bow.top3"]   # 落日、射日、你跑得掉嗎
+    crossbow:
+      junk: ["lang:gear.crossbow.junk1", "lang:gear.crossbow.junk2"]   # 卡彈王、夜市打氣球
+      good: ["lang:gear.crossbow.good1", "lang:gear.crossbow.good2", "lang:gear.crossbow.good3", "lang:gear.crossbow.good4"]   # 連珠、破陣、驚雷、先射再說
+      top: ["lang:gear.crossbow.top1", "lang:gear.crossbow.top2", "lang:gear.crossbow.top3"]   # 滅影、萬箭齊發、諸葛先生托夢
+    pickaxe:
+      junk: ["lang:gear.pickaxe.junk1", "lang:gear.pickaxe.junk2"]   # 挖鼻孔專用、挖到手痠
+      good: ["lang:gear.pickaxe.good1", "lang:gear.pickaxe.good2", "lang:gear.pickaxe.good3", "lang:gear.pickaxe.good4"]   # 穿石、地鳴、礦工的浪漫、天生打工人
+      top: ["lang:gear.pickaxe.top1", "lang:gear.pickaxe.top2", "lang:gear.pickaxe.top3"]   # 愚公、掏空地心、基岩看了會抖
+    shovel:
+      junk: ["lang:gear.shovel.junk1", "lang:gear.shovel.junk2"]   # 冰淇淋勺、挖坑給自己跳
+      good: ["lang:gear.shovel.good1", "lang:gear.shovel.good2", "lang:gear.shovel.good3", "lang:gear.shovel.good4"]   # 移土、鏟平不平、沙場老將、盜洞
+      top: ["lang:gear.shovel.top1", "lang:gear.shovel.top2", "lang:gear.shovel.top3"]   # 滄海桑田、填海、一鏟定江山
+    helmet:
+      junk: ["lang:gear.helmet.junk1", "lang:gear.helmet.junk2"]   # 隔壁家的鍋子、安全帽沒扣
+      good: ["lang:gear.helmet.good1", "lang:gear.helmet.good2", "lang:gear.helmet.good3", "lang:gear.helmet.good4"]   # 凝神、鷹眼、星冠、頭鐵
+      top: ["lang:gear.helmet.top1", "lang:gear.helmet.top2", "lang:gear.helmet.top3"]   # 天靈、萬古長夜、想太多的王冠
+    chestplate:
+      junk: ["lang:gear.chestplate.junk1", "lang:gear.chestplate.junk2"]   # 露背裝、洗到縮水
+      good: ["lang:gear.chestplate.good1", "lang:gear.chestplate.good2", "lang:gear.chestplate.good3", "lang:gear.chestplate.good4"]   # 玄甲、護心、不動如山、皮厚
+      top: ["lang:gear.chestplate.top1", "lang:gear.chestplate.top2", "lang:gear.chestplate.top3"]   # 龍鱗、金身、打我啊笨蛋
+    leggings:
+      junk: ["lang:gear.leggings.junk1", "lang:gear.leggings.junk2"]   # 破洞牛仔褲、睡褲出門
+      good: ["lang:gear.leggings.good1", "lang:gear.leggings.good2", "lang:gear.leggings.good3", "lang:gear.leggings.good4"]   # 踏雲、磐根、夜行、站得住腳
+      top: ["lang:gear.leggings.top1", "lang:gear.leggings.top2", "lang:gear.leggings.top3"]   # 撼地、乾坤、大腿給你抱
+    boots:
+      junk: ["lang:gear.boots.junk1", "lang:gear.boots.junk2"]   # 開口笑、左右都是左腳
+      good: ["lang:gear.boots.good1", "lang:gear.boots.good2", "lang:gear.boots.good3", "lang:gear.boots.good4"]   # 追月、輕塵、踏雪無痕、溜了溜了
+      top: ["lang:gear.boots.top1", "lang:gear.boots.top2", "lang:gear.boots.top3"]   # 縮地、凌波、千里之外
+    spear:
+      junk: ["lang:gear.spear.junk1", "lang:gear.spear.junk2"]   # 烤魚串、撐蚊帳的
+      good: ["lang:gear.spear.good1", "lang:gear.spear.good2", "lang:gear.spear.good3", "lang:gear.spear.good4"]   # 破風、游龍、長虹、別靠近我
+      top: ["lang:gear.spear.top1", "lang:gear.spear.top2", "lang:gear.spear.top3"]   # 燎原、龍膽、一寸長一寸強
+    totem_of_undying:
+      junk: ["lang:gear.totem_of_undying.junk1", "lang:gear.totem_of_undying.junk2"]   # 保固已過期、盜版小金人
+      good: ["lang:gear.totem_of_undying.good1", "lang:gear.totem_of_undying.good2", "lang:gear.totem_of_undying.good3", "lang:gear.totem_of_undying.good4"]   # 還魂、九命、閻王再等等、再來一局
+      top: ["lang:gear.totem_of_undying.top1", "lang:gear.totem_of_undying.top2", "lang:gear.totem_of_undying.top3"]   # 不滅、鳳凰、生死簿查無此人
+    shield:
+      junk: ["lang:gear.shield.junk1", "lang:gear.shield.junk2"]   # 鍋蓋、披薩盒
+      good: ["lang:gear.shield.good1", "lang:gear.shield.good2", "lang:gear.shield.good3", "lang:gear.shield.good4"]   # 磐石、鐵壁、吃閉門羹、已讀不回
+      top: ["lang:gear.shield.top1", "lang:gear.shield.top2", "lang:gear.shield.top3"]   # 不周、嘆息之壁、此路不通
+    trinket:
+      junk: ["lang:gear.trinket.junk1", "lang:gear.trinket.junk2"]   # 過期優惠券、路邊撿的
+      good: ["lang:gear.trinket.good1", "lang:gear.trinket.good2", "lang:gear.trinket.good3", "lang:gear.trinket.good4"]   # 錦囊、小確幸、隨身靈物、祖傳的
+      top: ["lang:gear.trinket.top1", "lang:gear.trinket.top2", "lang:gear.trinket.top3"]   # 逆鱗、天命、說不清的好東西
   # 材質：mixed 是照下面的機率抽，也可以固定一種，例如 netherite
   # Material: mixed rolls from the table below. Or fix one, e.g. netherite
   material: mixed
@@ -502,8 +681,11 @@ affix:
     mythic: {netherite: 1}
   junk-material: golden      # 廢品的材質｜Junk gear
   # 副手小飾品會用哪些東西，效果要拿在副手才有｜Offhand trinkets. Their bonuses work only in the off hand
-  trinkets: [RABBIT_FOOT, FEATHER, CLOCK, COMPASS, SPYGLASS, HEART_OF_THE_SEA, NAUTILUS_SHELL, AMETHYST_SHARD, ENDER_EYE]
-  material-price: {trinket: 0.45, shield: 0.45, totem_of_undying: 0.7, copper: 0.35, chainmail: 0.4, iron: 0.45, diamond: 0.75, netherite: 1}
+  trinkets: [RABBIT_FOOT, FEATHER, CLOCK, COMPASS, SPYGLASS, HEART_OF_THE_SEA, NAUTILUS_SHELL, AMETHYST_SHARD]
+  # 用掉就沒了的東西，只比普通的貴一點，而且只收綠寶石｜Used up when they work, so just above the plain item, emeralds only
+  emeralds-only: [TOTEM_OF_UNDYING]
+  # 價格倍率，會消耗的圖騰便宜，永久的副手貴｜Price multipliers. Totems get used up, other offhand gear lasts
+  material-price: {trinket: 0.9, shield: 0.9, totem_of_undying: 0.08, copper: 0.35, chainmail: 0.4, iron: 0.45, diamond: 0.75, netherite: 1}
   # 底子附魔有多完整，0~1。1 是全部都有而且滿級，0.5 是大約一半有、等級也只有一半
   # How complete the starting enchantments are, 0-1. 1 = all of them at max, 0.5 = about half, at half level
   start:

@@ -42,7 +42,6 @@ final class Caravan {
     /** 商會編號，對應 lang 的 house.*。 */
     final int house;
     final Location center;
-    final Place place;
     long secondsLeft;
     Affix.Tier bestAffix;
     boolean dragonEgg, hasPet;
@@ -53,6 +52,8 @@ final class Caravan {
 
     private final CaravanPlugin plugin;
     private final List<Home.Shelf> saved;
+    /** 駐點重開時沿用上次的主題，null 代表隨機。 */
+    private final String theme;
     /** 每位商人的名稱與商品種類，順序和 merchants 相同。 */
     private final List<Home.Shelf> shelves = new ArrayList<>();
     private final World world;
@@ -75,20 +76,20 @@ final class Caravan {
     private final Set<UUID> banned = new HashSet<>();
 
     /** 長期駐點用：不會因為時間到而離開。house 小於 0 表示隨機；saved 是上次的貨架，沒有就重新進貨。 */
-    Caravan(CaravanPlugin plugin, Location center, int house, List<Home.Shelf> saved, Random rng) {
-        this(plugin, center, Long.MAX_VALUE / 2, house, saved, rng);
+    Caravan(CaravanPlugin plugin, Location center, int house, String theme, List<Home.Shelf> saved, Random rng) {
+        this(plugin, center, Long.MAX_VALUE / 2, house, theme, saved, rng);
     }
 
     Caravan(CaravanPlugin plugin, Location center, int minutes, Random rng) {
-        this(plugin, center, minutes * 60L, -1, null, rng);
+        this(plugin, center, minutes * 60L, -1, null, null, rng);
     }
 
-    private Caravan(CaravanPlugin plugin, Location center, long seconds, int house, List<Home.Shelf> saved, Random rng) {
+    private Caravan(CaravanPlugin plugin, Location center, long seconds, int house, String theme, List<Home.Shelf> saved, Random rng) {
+        this.theme = theme;
         this.plugin = plugin;
         this.saved = saved;
         this.center = center;
         this.world = center.getWorld();
-        this.place = Place.of(center);
         this.secondsLeft = seconds;
         this.house = house < 0 ? rng.nextInt(8) : house;
         try {
@@ -107,7 +108,7 @@ final class Caravan {
 
     private void spawnAll(Random rng) {
         ConfigurationSection c = plugin.getConfig();
-        region = plugin.sells("specialties") ? plugin.extras.region(center) : null;
+        region = plugin.sells("specialties") ? plugin.extras.region(theme, rng) : null;
         if (saved == null && c.getBoolean("buying", true)) chooseWanted(c, rng);
         int n = saved != null ? saved.size() : clamp(c.getInt("merchant-count", 4), 1, 5);
         boolean decorate = c.getBoolean("show-camp", true);
@@ -115,16 +116,6 @@ final class Caravan {
         ConfigurationSection all = c.getConfigurationSection("merchants.types");
         if (all != null) types.addAll(all.getKeys(false));
         java.util.Collections.shuffle(types, rng);
-        // home：在自己的地盤一定會來，在別的地方偶爾才出現
-        List<String> local = new ArrayList<>();
-        int travel = c.getInt("merchants.travelers", 25);
-        for (String t : new ArrayList<>(types)) {
-            String home = all.getString(t + ".home");
-            if (home == null) continue;
-            if (home.equalsIgnoreCase(place.name())) local.add(t);
-            if (local.contains(t) || rng.nextInt(100) >= travel) types.remove(t);
-        }
-        types.addAll(0, local);
         for (int i = 0, next = 0; i < n; i++) {
             boolean leader = i == n / 2;
             ConfigurationSection type = leader || types.isEmpty() ? null : all.getConfigurationSection(types.get(next++ % types.size()));
@@ -144,11 +135,8 @@ final class Caravan {
             merchants.add(t);
         }
         if (decorate) {
-            // 每個地方的帳篷顏色和營火可以不一樣
-            String look = "camp.looks." + place.id() + ".", fire = c.getString(look + "fire");
-            camp.fireside(spot(0, 1), fire == null ? "campfire" : fire, place != Place.OCEAN);
-            List<String> cloth = c.getStringList(look + "tent-cloth");
-            if (cloth.isEmpty()) cloth = c.getStringList("camp.tent-cloth");
+            camp.fireside(spot(0, 1));
+            List<String> cloth = region == null || region.tents().isEmpty() ? c.getStringList("camp.tent-cloth") : region.tents();
             double[][] tents = {{0, -5, 0}, {-5, -3, -42}, {5, -3, 42}};
             int count = clamp(c.getInt("camp.tents", 3), 0, tents.length);
             for (int i = 0; i < count; i++) {
@@ -191,8 +179,8 @@ final class Caravan {
 
     /** 營地裡某個位置的地面，並在停留期間保持該區塊載入（票據不會寫進存檔）。 */
     private Location spot(double dx, double dz) {
-        Location at = CaravanPlugin.surface(world, center.getX() + dx, center.getZ() + dz, center.getY(), place == Place.OCEAN);
-        if (at == null) at = CaravanPlugin.surface(world, center.getX(), center.getZ(), center.getY(), place == Place.OCEAN);
+        Location at = CaravanPlugin.surface(world, center.getX() + dx, center.getZ() + dz, center.getY());
+        if (at == null) at = CaravanPlugin.surface(world, center.getX(), center.getZ(), center.getY());
         if (at == null) throw new IllegalStateException("no_ground");
         int cx = at.getBlockX() >> 4, cz = at.getBlockZ() >> 4;
         if (chunks.add(((long) cx << 32) | (cz & 0xffffffffL))) world.addPluginChunkTicket(cx, cz, plugin);
@@ -279,13 +267,21 @@ final class Caravan {
             offered.add(new ItemFactory.Goods(new ItemStack(Material.EMERALD, reward), reward, null, 1, WANTED, null));
         }
         if (leader) {
-            int special = region == null || !plugin.sells("specialties") ? 0 : c.getInt("specialty.count", 4);
-            for (int i = 0; i < special; i++) add(recipes, plugin.extras.specialty(region, used));
+            for (int i = 0; region != null && i < c.getInt("themes.leader", 6); i++) add(recipes, plugin.extras.specialty(region, used, null));
+            if (region != null && plugin.sells("odd-items")) for (String kind : region.also()) {
+                for (SpecialItems.Entry e : plugin.special.pickSeveral(kind, 1)) add(recipes, plugin.special.build(e));
+            }
         }
         int[] range = leader ? plugin.intRange("merchants.leader-goods", 3, 6) : plugin.intRange("merchants.goods", 9, 14);
         int count = range[0] + rng.nextInt(Math.max(1, range[1] - range[0] + 1));
         String theme = type == null ? null : type.getString("goods");
         double loyal = c.getDouble("merchants.theme-share", 85);
+        if (!leader && region != null) {
+            // 特產算在一般商品裡，貨架不會變長
+            int[] local = plugin.intRange("themes.per-merchant", 4, 6);
+            int n = Math.min(count, local[0] + rng.nextInt(Math.max(1, local[1] - local[0] + 1)));
+            for (int i = 0; i < n; i++) if (add(recipes, plugin.extras.specialty(region, used, theme))) count--;
+        }
         for (int i = 0; i < count; i++) add(recipes, plugin.items.random(used, rng.nextDouble() * 100 < loyal ? theme : null));
         if (plugin.sells("affix-gear") && type != null && type.getBoolean("gear", false) && rng.nextDouble() * 100 < c.getDouble("affix.chance", 25)) {
             ItemFactory.Goods g = plugin.items.affixed(plugin.items.randomTier());
