@@ -57,8 +57,8 @@ show-camp: true
 # Merchants stroll, warm up by the fire and chat, and guards patrol. Turn off to keep them still
 lively: true
 
-# 收購：每批貨高價收一樣東西，可以賣給他們賺綠寶石
-# Buying: each visit they pay well for one thing you can bring
+# 收購員：每批都有一位，可以把東西賣給他賺綠寶石
+# The buyer: comes with every visit and pays emeralds for things you bring
 buying: true
 
 # 商人會講在線玩家的八卦，用的是遊戲統計，都是真的

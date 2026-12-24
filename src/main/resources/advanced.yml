@@ -53,6 +53,13 @@ merchants:
       goods: '.*POTTERY_SHERD|DECORATED_POT|MUSIC_DISC_.*|DISC_FRAGMENT.*|JUKEBOX|PAINTING|.*ITEM_FRAME|CLOCK|.*COMPASS|SPYGLASS|BELL|GOAT_HORN|.*ARMOR_TRIM.*|NETHERITE_UPGRADE.*|BRUSH|.*BANNER_PATTERN|BOOK|ENCHANTED_BOOK|LECTERN|.*BOOKSHELF|LODESTONE|.*_HEAD|.*_SKULL|ENDER_CHEST|HEART_OF_THE_SEA|NAUTILUS_SHELL|CONDUIT|SPONGE|SNIFFER_EGG|TORCHFLOWER.*|PITCHER_.*|ECHO_SHARD'
       oddities: [diary, fake, song, sound, friend, box, map]
       gear: true
+    armorer:   # 裝備商，專賣詞條裝備｜Armorer, sells gear with bonuses
+      name: "lang:merchant.11"
+      comes: 65              # 每趟有多少機率會來 (%)，沒寫的商人平分剩下的位子｜Chance to come each visit (%). The rest share the other places
+      pieces: [4, 6]         # 帶幾件詞條裝備｜Pieces of gear with bonuses
+      goods: '(IRON|DIAMOND|CHAINMAIL|COPPER)_(HELMET|CHESTPLATE|LEGGINGS|BOOTS|SWORD|AXE|SPEAR|PICKAXE)|SHIELD|BOW|CROSSBOW|ARROW|SPECTRAL_ARROW|TIPPED_ARROW|MACE|TRIDENT|TURTLE_HELMET|WOLF_ARMOR|.*_HORSE_ARMOR|.*ARMOR_TRIM.*|NETHERITE_UPGRADE.*|ENCHANTED_BOOK|EXPERIENCE_BOTTLE|ANVIL|SMITHING_TABLE|GRINDSTONE|IRON_INGOT|DIAMOND|LEATHER|STRING|FLINT'
+      oddities: [weapon, outfit, fake]
+      gear: true
     leather:   # 皮貨商｜Leather trader
       name: "lang:merchant.3"
       goods: 'LEATHER.*|SADDLE|LEAD|.*BUNDLE|RABBIT_HIDE|.*HARNESS|.*_HORSE_ARMOR|WOLF_ARMOR|ARMADILLO_SCUTE|NAME_TAG|.*WOOL|.*CARPET|.*_BED|STRING|FEATHER|ITEM_FRAME|CHAINMAIL.*|ELYTRA|PHANTOM_MEMBRANE|SHIELD|BOW|CROSSBOW|ARMOR_STAND'
@@ -162,7 +169,47 @@ gossip-talk:
   # 商人聚在一起聊天時也會講，另一位會接話。0＝不講
   # Merchants also gossip when they meet, and the other one answers. 0 = never
   chat-seconds: 40           # 至少隔幾秒講一次｜Seconds between overheard chats
-  replies: ["lang:gossip.reply1", "lang:gossip.reply2", "lang:gossip.reply3", "lang:gossip.reply4", "lang:gossip.reply5", "lang:gossip.reply6", "lang:gossip.reply7", "lang:gossip.reply8"]
+  replies: ["lang:gossip.reply1", "lang:gossip.reply2", "lang:gossip.reply3", "lang:gossip.reply4", "lang:gossip.reply5", "lang:gossip.reply6", "lang:gossip.reply7", "lang:gossip.reply8", "lang:gossip.reply9", "lang:gossip.reply10", "lang:gossip.reply11", "lang:gossip.reply12", "lang:gossip.reply13", "lang:gossip.reply14", "lang:gossip.reply15", "lang:gossip.reply16"]
+  # 各種話題多常出現，0＝不聊。players 統計、compare 互比、now 現況、sky 天氣、goods 貨架行情、trip 旅途、tales 怪談
+  # How often each kind of talk comes up, 0 = never
+  kinds: {players: 30, compare: 12, now: 18, sky: 7, goods: 13, trip: 8, tales: 22}
+  # 兩個在線玩家互比：統計項目 | 至少差多少 | 除以 | 內容（多的人、少的人、差多少）
+  # Two players compared: statistic | smallest gap | divide by | text (higher, lower, gap)
+  compare:
+    - 'deaths | 3 | 1 | lang:gossip.vs.deaths'
+    - 'jump | 500 | 1 | lang:gossip.vs.jump'
+    - 'mob_kills | 50 | 1 | lang:gossip.vs.kills'
+    - 'fish_caught | 5 | 1 | lang:gossip.vs.fish'
+    - 'play_one_minute | 5 | 72000 | lang:gossip.vs.hours'
+    - 'mine_block:diamond_ore+deepslate_diamond_ore | 5 | 1 | lang:gossip.vs.diamond'
+    - 'traded_with_villager | 30 | 1 | lang:gossip.vs.trade'
+    - 'sleep_in_bed | 5 | 1 | lang:gossip.vs.sleep'
+  # 怪談和商人日常，直接寫一句話就能加｜Tall tales and daily life. Add a plain sentence to add your own
+  tales:
+    - "lang:gossip.tale.llama"
+    - "lang:gossip.tale.well"
+    - "lang:gossip.tale.cat"
+    - "lang:gossip.tale.gold"
+    - "lang:gossip.tale.pumpkin"
+    - "lang:gossip.tale.sheep"
+    - "lang:gossip.tale.creeper"
+    - "lang:gossip.tale.dig"
+    - "lang:gossip.tale.map"
+    - "lang:gossip.tale.boss"
+    - "lang:gossip.tale.egg"
+    - "lang:gossip.tale.inventory"
+    - "lang:gossip.tale.fake"
+    - "lang:gossip.tale.bed"
+    - "lang:gossip.tale.wither"
+    - "lang:gossip.tale.soup"
+    - "lang:gossip.tale.guard"
+    - "lang:gossip.tale.beard"
+    - "lang:gossip.tale.price"
+    - "lang:gossip.tale.moon"
+    - "lang:gossip.tale.door"
+    - "lang:gossip.tale.potato"
+    - "lang:gossip.tale.bell"
+    - "lang:gossip.tale.retire"
 
 # 換一批貨｜Fresh stock
 reroll:
@@ -184,9 +231,11 @@ treasure-map:
     - 'mansion | mansion | 48 | lang:map.mansion'
     - 'monument | monument | 26 | lang:map.monument'
 
-# 收購單：每批貨抽一樣，寫法是「物品 數量 = 給幾顆綠寶石」
-# Buy orders: one is picked per visit. Write "item amount = emeralds"
+# 收購員：每批貨跟著來一位，跟玩家收東西。寫法是「物品 數量 = 給幾顆綠寶石」
+# The buyer: one comes with every visit and buys things from players. Write "item amount = emeralds"
 wanted:
+  orders: 8                  # 一次收幾樣，第一樣照下面的價錢｜How many things he buys. The first pays the full price below
+  others-pay: 0.7            # 其他幾樣打幾折收｜What the rest pay, compared to the list
   times: 3                   # 同一批最多收幾次｜How many times per visit
   items:
     - 'PUFFERFISH 8 = 14'
@@ -375,6 +424,7 @@ themes:
   skip: '.*_(BUTTON|PRESSURE_PLATE|SLAB|STAIRS|WALL|FENCE|FENCE_GATE|DOOR|TRAPDOOR|SIGN)|(STRIPPED|CRACKED|WAXED|EXPOSED|WEATHERED|OXIDIZED)_.*'
   # 想刪主題就整段刪掉，想加就照抄一段｜Delete a block to remove a theme, copy one to add your own
   # name 名稱（lang:代號 或直接寫字）、tents 帳篷顏色、goods 特產（物品ID，可用正則，空格隔開）
+  # talk 商人聊這趟旅途時會說的話｜talk = what merchants say about the trip
   # weight 出現權重（沒寫是 10）、also 商隊長一定會賣的特殊商品類別
   # name (lang:key or plain text), tents = tent blocks, goods = item ids or regex, split by spaces
   # weight = how often (10 if missing), also = special goods the leader always sells
@@ -383,161 +433,200 @@ themes:
       name: "lang:region.plains"
       tents: [yellow_terracotta, lime_terracotta, white_terracotta]
       goods: 'HAY_BLOCK BREAD WHEAT.* CARROT POTATO PUMPKIN.* SUNFLOWER DANDELION POPPY CORNFLOWER LEAD SADDLE (IRON|GOLDEN|COPPER)_HORSE_ARMOR BEE_NEST HONEY.* OAK_LOG APPLE LEATHER EGG'
+      talk: ["lang:gossip.trip.plains"]
     forest:   # 森林｜Forest
       name: "lang:region.forest"
       tents: [green_terracotta, brown_terracotta, lime_terracotta]
       goods: 'OAK_.* BIRCH_LOG APPLE LEAF_LITTER WOLF_ARMOR BONE BONE_MEAL HONEY.* BEEHIVE BEE_NEST LILY_OF_THE_VALLEY DANDELION POPPY CHARCOAL BOOKSHELF'
+      talk: ["lang:gossip.trip.forest"]
     birch:   # 樺木林｜Birch forest
       name: "lang:region.birch"
       tents: [white_terracotta, light_gray_terracotta, lime_terracotta]
       goods: 'BIRCH_.* WILDFLOWERS LILAC PEONY ROSE_BUSH LILY_OF_THE_VALLEY HONEY.* BEE.* PAPER'
+      talk: ["lang:gossip.trip.birch"]
     flowers:   # 繁花森林｜Flower forest
       name: "lang:region.flowers"
       tents: [pink_terracotta, magenta_terracotta, yellow_terracotta]
       goods: '.*_TULIP ALLIUM AZURE_BLUET OXEYE_DAISY CORNFLOWER LILY_OF_THE_VALLEY LILAC PEONY ROSE_BUSH POPPY HONEY.* BEE.* .*_DYE CANDLE FLOWER_POT'
+      talk: ["lang:gossip.trip.flowers"]
     meadow:   # 草甸｜Meadow
       name: "lang:region.meadow"
       tents: [lime_terracotta, light_blue_terracotta, yellow_terracotta]
       goods: 'WILDFLOWERS CORNFLOWER ALLIUM OXEYE_DAISY BEE.* HONEY.* WHITE_WOOL SHEARS BELL MILK_BUCKET CAKE LEAD CANDLE JUKEBOX'
+      talk: ["lang:gossip.trip.meadow"]
     dark_forest:   # 黑森林｜Dark forest
       name: "lang:region.dark_forest"
       tents: [brown_terracotta, black_terracotta, red_terracotta]
       goods: 'DARK_OAK_.* (RED|BROWN)_MUSHROOM.* MUSHROOM_.* ROSE_BUSH TOTEM_OF_UNDYING VEX_ARMOR.* CROSSBOW OMINOUS_BOTTLE LEAF_LITTER'
+      talk: ["lang:gossip.trip.dark_forest"]
     pale:   # 蒼白花園｜Pale garden
       name: "lang:region.pale"
       tents: [light_gray_terracotta, gray_terracotta, white_terracotta]
       goods: 'PALE_.* .*RESIN.* .*EYEBLOSSOM CREAKING_HEART'
+      talk: ["lang:gossip.trip.pale"]
     dappled:   # 白楊林｜Dappled forest
       name: "lang:region.dappled"
       tents: [orange_terracotta, yellow_terracotta, red_terracotta]
       goods: '.*POPLAR.* LEAF_LITTER PUMPKIN.* CARVED_PUMPKIN JACK_O_LANTERN APPLE CAMPFIRE HONEY.* BEE.* ORANGE_DYE YELLOW_DYE BREAD'
+      talk: ["lang:gossip.trip.dappled"]
     cherry:   # 櫻花林｜Cherry grove
       name: "lang:region.cherry"
       tents: [pink_terracotta, white_terracotta, magenta_terracotta]
       goods: 'CHERRY_.* PINK_(PETALS|WOOL|DYE|TERRACOTTA|CANDLE|BED|CARPET|TULIP|GLAZED_TERRACOTTA|SHULKER_BOX) PEONY HONEY.* BEE.*'
+      talk: ["lang:gossip.trip.cherry"]
     taiga:   # 針葉林｜Taiga
       name: "lang:region.taiga"
       tents: [green_terracotta, brown_terracotta, cyan_terracotta]
       goods: 'SPRUCE_.* SWEET_BERRIES FERN LARGE_FERN CAMPFIRE LEATHER RABBIT_.* WOLF_ARMOR SPRUCE_BOAT BOW ARROW BREAD COOKED_RABBIT RED_BED LANTERN PODZOL BROWN_MUSHROOM PUMPKIN BONE'
+      talk: ["lang:gossip.trip.taiga"]
     old_taiga:   # 原始針葉林｜Old growth taiga
       name: "lang:region.old_taiga"
       tents: [brown_terracotta, green_terracotta, gray_terracotta]
       goods: 'PODZOL COARSE_DIRT MOSSY_COBBLESTONE.* SPRUCE_(LOG|WOOD|SAPLING|PLANKS|SHELF) BROWN_MUSHROOM RED_MUSHROOM SWEET_BERRIES LARGE_FERN CAMPFIRE BONE LANTERN SPRUCE_BOAT IRON_AXE BOW LEATHER COOKED_RABBIT ARROW BARREL TORCH STRING'
+      talk: ["lang:gossip.trip.old_taiga"]
     snow:   # 雪原｜Snowfields
       name: "lang:region.snow"
       tents: [white_terracotta, light_blue_terracotta, light_gray_terracotta]
       goods: 'SNOW.* PACKED_ICE POWDER_SNOW_BUCKET SWEET_BERRIES SPRUCE_LOG LEATHER_.* LANTERN CAMPFIRE RABBIT_HIDE BLUE_WOOL WHITE_WOOL TIPPED_ARROW WHITE_BED BLUE_ICE ICE COD SALMON RABBIT_STEW WHITE_CANDLE LIGHT_BLUE_WOOL IRON_INGOT BEETROOT_SOUP FURNACE LEAD WHITE_BANNER SPRUCE_SAPLING'
+      talk: ["lang:gossip.trip.snow"]
     ice:   # 冰刺平原｜Ice spikes
       name: "lang:region.ice"
       tents: [light_blue_terracotta, white_terracotta, cyan_terracotta]
       goods: 'BLUE_ICE PACKED_ICE ICE SNOW_BLOCK POWDER_SNOW_BUCKET LIGHT_BLUE_.* DIAMOND IRON_ORE COAL_ORE SALMON'
+      talk: ["lang:gossip.trip.ice"]
     jungle:   # 叢林｜Jungle
       name: "lang:region.jungle"
       tents: [lime_terracotta, green_terracotta, brown_terracotta]
       goods: 'JUNGLE_.* COCOA_BEANS MELON.* VINE COOKIE MOSSY_.* CHISELED_STONE_BRICKS WILD_ARMOR.* SPORE_BLOSSOM GLISTERING_MELON_SLICE TRIPWIRE_HOOK'
+      talk: ["lang:gossip.trip.jungle"]
     bamboo:   # 竹林｜Bamboo jungle
       name: "lang:region.bamboo"
       tents: [lime_terracotta, yellow_terracotta, green_terracotta]
       goods: '.*BAMBOO.* SCAFFOLDING PODZOL COCOA_BEANS LIME_DYE GREEN_DYE STICK LANTERN PAPER MELON VINE JUNGLE_LOG FEATHER BONE_MEAL LIME_WOOL GREEN_CANDLE SUGAR_CANE FISHING_ROD LOOM'
+      talk: ["lang:gossip.trip.bamboo"]
     swamp:   # 沼澤｜Swamp
       name: "lang:region.swamp"
       tents: [green_terracotta, brown_terracotta, gray_terracotta]
       goods: 'SLIME_.* LILY_PAD BLUE_ORCHID VINE .*MUSHROOM CAULDRON .*_POTION GLASS_BOTTLE FIREFLY_BUSH CLAY.* SUGAR_CANE STICKY_PISTON OCHRE_FROGLIGHT'
+      talk: ["lang:gossip.trip.swamp"]
     mangrove:   # 紅樹林沼澤｜Mangrove swamp
       name: "lang:region.mangrove"
       tents: [red_terracotta, brown_terracotta, green_terracotta]
       goods: 'MANGROVE_.* MUD.* PACKED_MUD MUDDY_.* .*FROGLIGHT TADPOLE_BUCKET MOSS_.*'
+      talk: ["lang:gossip.trip.mangrove"]
     savanna:   # 莽原｜Savanna
       name: "lang:region.savanna"
       tents: [orange_terracotta, yellow_terracotta, brown_terracotta]
       goods: 'ACACIA_.* ARMADILLO_SCUTE WOLF_ARMOR COARSE_DIRT HAY_BLOCK LEATHER SADDLE LEAD .*_CARPET .*DRY_GRASS'
+      talk: ["lang:gossip.trip.savanna"]
     desert:   # 沙漠｜Desert
       name: "lang:region.desert"
       tents: [yellow_terracotta, orange_terracotta, white_terracotta]
       goods: '(SMOOTH_|CUT_|CHISELED_)?SANDSTONE SAND CACTUS.* DEAD_BUSH .*DRY_GRASS TERRACOTTA RABBIT_(HIDE|FOOT) GOLDEN_APPLE (ARCHER|MINER|PRIZE|SKULL|ARMS_UP|BREWER)_POTTERY_SHERD DUNE_ARMOR.* BRUSH TNT BONE'
+      talk: ["lang:gossip.trip.desert"]
     badlands:   # 惡地｜Badlands
       name: "lang:region.badlands"
       tents: [red_terracotta, orange_terracotta, yellow_terracotta]
       goods: '(SMOOTH_|CUT_|CHISELED_)?RED_SANDSTONE RED_SAND (RED|ORANGE|YELLOW|BROWN|WHITE)_TERRACOTTA GOLD_.* RAW_GOLD.* .*RAIL .*MINECART CACTUS.* GOLDEN_.*'
+      talk: ["lang:gossip.trip.badlands"]
     mushroom:   # 蘑菇島｜Mushroom fields
       name: "lang:region.mushroom"
       tents: [red_terracotta, white_terracotta, brown_terracotta]
       goods: 'MYCELIUM .*MUSHROOM.* BOWL MILK_BUCKET BUCKET SHEARS LEATHER LEAD RABBIT_STEW FERMENTED_SPIDER_EYE COMPOSTER OAK_BOAT RED_DYE BROWN_DYE RED_WOOL PODZOL CAULDRON'
+      talk: ["lang:gossip.trip.mushroom"]
     windswept:   # 風蝕山丘｜Windswept hills
       name: "lang:region.windswept"
       tents: [gray_terracotta, light_gray_terracotta, green_terracotta]
       goods: 'STONE.* GRAVEL FLINT COAL.* IRON_.* RAW_IRON.* WHITE_WOOL SPRUCE_LOG WIND_CHARGE'
+      talk: ["lang:gossip.trip.windswept"]
     peaks:   # 裸岩山峰｜Stony peaks
       name: "lang:region.peaks"
       tents: [white_terracotta, light_gray_terracotta, gray_terracotta]
       goods: 'CALCITE STONE.* .*COPPER_(INGOT|BLOCK) COAL.* .*_ORE IRON_(INGOT|BLOCK) ANDESITE.* GRANITE.* SPYGLASS'
+      talk: ["lang:gossip.trip.peaks"]
     beach:   # 海灘｜Beach
       name: "lang:region.beach"
       tents: [yellow_terracotta, light_blue_terracotta, white_terracotta]
       goods: 'SAND SANDSTONE TURTLE_.* .*_BOAT MAP COMPASS SPYGLASS HEART_OF_THE_SEA COD SALMON BUCKET FISHING_ROD GOLD_INGOT TNT'
+      talk: ["lang:gossip.trip.beach"]
     river:   # 河畔｜Riverside
       name: "lang:region.river"
       tents: [cyan_terracotta, light_blue_terracotta, green_terracotta]
       goods: 'CLAY.* SUGAR_CANE PAPER BOOK SALMON.* COOKED_SALMON FISHING_ROD .*_BOAT .*INK_SAC FIREFLY_BUSH SAND GRAVEL BRICK.* LILY_PAD'
+      talk: ["lang:gossip.trip.river"]
     ocean:   # 海洋｜Ocean
       name: "lang:region.ocean"
       tents: [blue_terracotta, cyan_terracotta, light_blue_terracotta]
       goods: '.*PRISMARINE.* SEA_LANTERN .*SPONGE NAUTILUS_SHELL .*NAUTILUS_ARMOR HEART_OF_THE_SEA CONDUIT TRIDENT KELP DRIED_KELP.* COD .*INK_SAC (TIDE|COAST)_ARMOR.* ANGLER_POTTERY.*'
+      talk: ["lang:gossip.trip.ocean"]
       also: [dive]
     warm_ocean:   # 溫暖海洋｜Warm ocean
       name: "lang:region.warm_ocean"
       tents: [cyan_terracotta, pink_terracotta, yellow_terracotta]
       goods: '(TUBE|BRAIN|BUBBLE|FIRE|HORN)_CORAL.* SEA_PICKLE TROPICAL_FISH.* PUFFERFISH.* AXOLOTL_BUCKET NAUTILUS_SHELL SAND SNIFFER_EGG'
+      talk: ["lang:gossip.trip.warm_ocean"]
       also: [dive]
     frozen_ocean:   # 冰凍海洋｜Frozen ocean
       name: "lang:region.frozen_ocean"
       tents: [white_terracotta, blue_terracotta, light_blue_terracotta]
       goods: 'BLUE_ICE PACKED_ICE ICE SALMON.* COD.* TRIDENT .*INK_SAC SNOW_BLOCK KELP NAUTILUS_SHELL PRISMARINE.* PACKED_ICE SEA_LANTERN BONE SPRUCE_BOAT LEATHER_BOOTS WHITE_WOOL LIGHT_BLUE_DYE CONDUIT FISHING_ROD'
+      talk: ["lang:gossip.trip.frozen_ocean"]
       also: [dive]
     lush:   # 蒼鬱洞窟｜Lush caves
       name: "lang:region.lush"
       tents: [green_terracotta, lime_terracotta, magenta_terracotta]
       goods: 'MOSS.* .*AZALEA.* SPORE_BLOSSOM GLOW_BERRIES .*DRIPLEAF HANGING_ROOTS ROOTED_DIRT AXOLOTL_BUCKET TROPICAL_FISH_BUCKET CLAY.* GLOW_INK_SAC'
+      talk: ["lang:gossip.trip.lush"]
     dripstone:   # 鐘乳石洞窟｜Dripstone caves
       name: "lang:region.dripstone"
       tents: [brown_terracotta, orange_terracotta, gray_terracotta]
       goods: '.*DRIPSTONE.* .*COPPER.* LAVA_BUCKET CAULDRON .*_ORE AMETHYST.* LANTERN'
+      talk: ["lang:gossip.trip.dripstone"]
     deep_dark:   # 深淵｜Deep dark
       name: "lang:region.deep_dark"
       tents: [black_terracotta, cyan_terracotta, blue_terracotta]
       goods: 'SCULK.* CALIBRATED.* ECHO_SHARD RECOVERY_COMPASS .*DEEPSLATE.* (WARD|SILENCE)_ARMOR.* DISC_FRAGMENT.* MUSIC_DISC_5 SOUL_LANTERN .*CANDLE WHITE_WOOL ENCHANTED_BOOK'
+      talk: ["lang:gossip.trip.deep_dark"]
     sulfur:   # 硫磺洞窟｜Sulfur caves
       name: "lang:region.sulfur"
       tents: [yellow_terracotta, red_terracotta, orange_terracotta]
       goods: '.*SULFUR.* .*CINNABAR.* GUNPOWDER TNT.* FIRE_CHARGE YELLOW_DYE RED_DYE FLINT_AND_STEEL LAVA_BUCKET MAGMA_BLOCK YELLOW_CONCRETE RED_CONCRETE YELLOW_CANDLE FLINT CREEPER_BANNER_PATTERN FIREWORK_ROCKET TORCH IRON_PICKAXE GLASS_BOTTLE'
+      talk: ["lang:gossip.trip.sulfur"]
     nether:   # 地獄荒原｜Nether wastes
       name: "lang:region.nether"
       tents: [red_terracotta, black_terracotta, gray_terracotta]
       goods: 'NETHERRACK (RED_)?NETHER_BRICK.* CHISELED_NETHER.* QUARTZ.* GLOWSTONE.* GOLD_.* NETHER_(WART|GOLD_ORE|QUARTZ_ORE) BLAZE_.* MAGMA_.* FIRE_CHARGE ANCIENT_DEBRIS NETHERITE_SCRAP NETHER_STAR LODESTONE RESPAWN_ANCHOR WITHER_SKELETON_SKULL RIB_ARMOR.*'
+      talk: ["lang:gossip.trip.nether"]
     crimson:   # 緋紅森林｜Crimson forest
       name: "lang:region.crimson"
       tents: [red_terracotta, magenta_terracotta, black_terracotta]
       goods: 'CRIMSON_.* NETHER_WART.* WEEPING_VINES SHROOMLIGHT SNOUT_ARMOR.* PIGLIN_.* MUSIC_DISC_PIGSTEP GILDED_BLACKSTONE CRYING_OBSIDIAN COOKED_PORKCHOP GOLDEN_(SWORD|AXE|HELMET)'
+      talk: ["lang:gossip.trip.crimson"]
     warped:   # 扭曲森林｜Warped forest
       name: "lang:region.warped"
       tents: [cyan_terracotta, light_blue_terracotta, black_terracotta]
       goods: 'WARPED_.* TWISTING_VINES SHROOMLIGHT ENDER_(PEARL|EYE|CHEST) SADDLE CYAN_DYE BLACK_DYE CHORUS_FRUIT RESPAWN_ANCHOR NETHER_BRICKS GOLD_INGOT CYAN_CONCRETE OBSIDIAN END_CRYSTAL'
+      talk: ["lang:gossip.trip.warped"]
     soul:   # 靈魂砂谷｜Soul sand valley
       name: "lang:region.soul"
       tents: [light_blue_terracotta, brown_terracotta, gray_terracotta]
       goods: 'SOUL_.* BONE.* GHAST_TEAR DRIED_GHAST .*HARNESS BASALT ARROW SPECTRAL_ARROW MUSIC_DISC_TEARS WITHER_ROSE'
+      talk: ["lang:gossip.trip.soul"]
     basalt:   # 玄武岩三角洲｜Basalt deltas
       name: "lang:region.basalt"
       tents: [black_terracotta, gray_terracotta, light_gray_terracotta]
       goods: '.*BASALT .*BLACKSTONE.* MAGMA_.* LAVA_BUCKET SLIME_BALL OBSIDIAN CRYING_OBSIDIAN ANCIENT_DEBRIS LAVA_BUCKET MAGMA_CREAM FIRE_CHARGE GOLD_NUGGET NETHER_BRICKS GRAVEL QUARTZ POLISHED_DEEPSLATE GRAY_CONCRETE LODESTONE STRING'
+      talk: ["lang:gossip.trip.basalt"]
     end:   # 終界｜End
       name: "lang:region.end"
       tents: [black_terracotta, purple_terracotta, yellow_terracotta]
       goods: 'END_(STONE.*|CRYSTAL|ROD) ENDER_.* OBSIDIAN DRAGON_(BREATH|HEAD) LINGERING_POTION GLASS_BOTTLE CHORUS_FRUIT BLACK_CONCRETE PURPLE_STAINED_GLASS TIPPED_ARROW IRON_BARS PURPUR_BLOCK END_STONE_BRICKS ELYTRA SHULKER_SHELL PURPLE_CANDLE YELLOW_CONCRETE BLACK_WOOL'
+      talk: ["lang:gossip.trip.end"]
     end_city:   # 終界高地｜End highlands
       name: "lang:region.end_city"
       tents: [purple_terracotta, magenta_terracotta, black_terracotta]
       goods: 'PURPUR.* .*CHORUS.* SHULKER_SHELL SHULKER_BOX PURPLE_SHULKER_BOX MAGENTA_SHULKER_BOX ELYTRA END_(ROD|STONE_BRICKS) SPIRE_ARMOR.* DIAMOND_(HELMET|CHESTPLATE|LEGGINGS|BOOTS|SWORD) MAGENTA_STAINED_GLASS PHANTOM_MEMBRANE'
+      talk: ["lang:gossip.trip.end_city"]
 
 
 # ==============================================================
