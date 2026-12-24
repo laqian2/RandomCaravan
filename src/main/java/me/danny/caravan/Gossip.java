@@ -1,6 +1,7 @@
 package me.danny.caravan;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.Statistic;
 import org.bukkit.entity.EntityType;
@@ -11,6 +12,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
+import java.util.function.Function;
 import java.util.function.ToIntFunction;
 
 /** 商人的八卦：全部來自原版統計資料，說的都是真的。 */
@@ -66,6 +68,39 @@ final class Gossip {
         List<Player> about = new ArrayList<>(Bukkit.getOnlinePlayers());
         // 有別人在線就講別人的，只有自己在線才講自己的
         if (about.size() > 1) about.removeIf(p -> p.getUniqueId().equals(listener.getUniqueId()));
+        speak(listener.getLocation(), about, merchant, house, true);
+    }
+
+    private long chatAt;
+
+    /** 商人彼此閒聊，附近有人才講。回傳有沒有真的開口。 */
+    boolean overheard(Location at, String merchant, int house) {
+        long now = System.currentTimeMillis();
+        int gap = plugin.getConfig().getInt("gossip-talk.chat-seconds", 40);
+        if (gap <= 0 || now < chatAt || !plugin.getConfig().getBoolean("gossip", true)) return false;
+        List<Player> about = new ArrayList<>(Bukkit.getOnlinePlayers());
+        if (about.isEmpty() || !speak(at, about, merchant, house, false)) return false;
+        chatAt = now + gap * 1000L;
+        return true;
+    }
+
+    /** 接一句話。 */
+    void reply(Location at, String merchant, int house) {
+        List<String> all = plugin.getConfig().getStringList("gossip-talk.replies");
+        if (all.isEmpty()) return;
+        String line = all.get(rng.nextInt(all.size()));
+        say(at, merchant, house, p -> line.startsWith("lang:") ? Lang.chat(p, line.substring(5)) : line);
+    }
+
+    private void say(Location at, String merchant, int house, Function<Player, String> words) {
+        for (Player p : at.getWorld().getPlayers()) {
+            if (p.getLocation().distanceSquared(at) > 16 * 16) continue;
+            String speaker = merchant == null ? Lang.chat(p, "leader_name", "@house." + house) : merchant.startsWith("lang:") ? Lang.chat(p, "speaker", "@" + merchant.substring(5)) : merchant;
+            p.sendMessage("§7<" + speaker + "> " + words.apply(p));
+        }
+    }
+
+    private boolean speak(Location at, List<Player> about, String merchant, int house, boolean always) {
         Player who = about.get(rng.nextInt(about.size()));
         List<Rumor> ready = new ArrayList<>();
         for (Rumor r : rumors) if (r.count.applyAsInt(who) >= r.min) ready.add(r);
@@ -76,11 +111,11 @@ final class Gossip {
             fresh = ready;
         }
         Rumor r = fresh.isEmpty() ? null : fresh.get(rng.nextInt(fresh.size()));
+        if (r == null && !always) return false;
         if (r != null) told.put(who.getUniqueId() + r.text, true);
-        for (Player p : listener.getWorld().getPlayers()) {
-            if (p.getLocation().distanceSquared(listener.getLocation()) > 16 * 16) continue;
-            String speaker = merchant == null ? Lang.chat(p, "leader_name", "@house." + house) : merchant.startsWith("lang:") ? Lang.chat(p, "speaker", "@" + merchant.substring(5)) : merchant;
-            p.sendMessage("§7<" + speaker + "> " + (r == null ? Lang.chat(p, "gossip.nothing", who.getName()) : r.text.startsWith("lang:") ? Lang.chat(p, r.text.substring(5), who.getName(), r.count.applyAsInt(who)) : String.format(Locale.ROOT, r.text, who.getName(), r.count.applyAsInt(who))));
-        }
+        say(at, merchant, house, p -> r == null ? Lang.chat(p, "gossip.nothing", who.getName())
+                : r.text.startsWith("lang:") ? Lang.chat(p, r.text.substring(5), who.getName(), r.count.applyAsInt(who))
+                : String.format(Locale.ROOT, r.text, who.getName(), r.count.applyAsInt(who)));
+        return true;
     }
 }

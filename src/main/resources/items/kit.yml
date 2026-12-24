@@ -1,0 +1,144 @@
+# 建材箱：木桶裡裝好一整組建材，放下就能打開｜Building crates: a barrel packed with materials. Place it to open
+# crate 填「物品 數量」，最多 27 格。price 不寫就照內容物自動算，乘上 discount
+# crate: item and count, up to 27 slots. Without a price it is worked out from the contents, times discount
+
+machiya:   # 和風町家建材箱 / Japanese Townhouse Crate
+  item: barrel
+  name: "lang:kit.machiya"
+  crate: [DARK_OAK_PLANKS 64, STRIPPED_DARK_OAK_LOG 48, WHITE_TERRACOTTA 64, DEEPSLATE_TILES 64, DEEPSLATE_TILE_STAIRS 64, DEEPSLATE_TILE_SLAB 48, BAMBOO_MOSAIC 32, SPRUCE_TRAPDOOR 32, LANTERN 8]
+  discount: 0.6
+  stock: 2
+
+shrine:   # 朱紅神社建材箱 / Vermilion Shrine Crate
+  item: barrel
+  name: "lang:kit.shrine"
+  crate: [RED_CONCRETE 64, STRIPPED_MANGROVE_LOG 48, BLACK_CONCRETE 32, WHITE_CONCRETE 48, OXIDIZED_CUT_COPPER 32, OXIDIZED_CUT_COPPER_STAIRS 32, POLISHED_ANDESITE 64, STONE_BRICK_STAIRS 48, LANTERN 8]
+  discount: 0.6
+  stock: 2
+
+sakura:   # 櫻花庭園造景箱 / Cherry Garden Crate
+  item: barrel
+  name: "lang:kit.sakura"
+  crate: [CHERRY_LOG 32, CHERRY_LEAVES 64, CHERRY_SAPLING 8, PINK_PETALS 64, MOSS_BLOCK 48, MOSS_CARPET 32, GRAVEL 32, MOSSY_COBBLESTONE_WALL 32, CHERRY_FENCE 32]
+  discount: 0.6
+  stock: 2
+
+manor:   # 歐式莊園建材箱 / European Manor Crate
+  item: barrel
+  name: "lang:kit.manor"
+  crate: [STONE_BRICKS 64, POLISHED_DIORITE 64, SMOOTH_QUARTZ 48, QUARTZ_PILLAR 24, DARK_PRISMARINE 48, DARK_PRISMARINE_STAIRS 48, SPRUCE_PLANKS 48, GLASS_PANE 48, IRON_BARS 32]
+  discount: 0.6
+  stock: 2
+
+castle:   # 中世紀城堡建材箱 / Medieval Castle Crate
+  item: barrel
+  name: "lang:kit.castle"
+  crate: [STONE_BRICKS 64, STONE_BRICKS 64, CRACKED_STONE_BRICKS 32, MOSSY_STONE_BRICKS 32, STONE_BRICK_STAIRS 64, STONE_BRICK_WALL 48, COBBLED_DEEPSLATE 48, SPRUCE_LOG 32, IRON_BARS 32]
+  discount: 0.6
+  stock: 2
+
+cottage:   # 田園小屋建材箱 / Country Cottage Crate
+  item: barrel
+  name: "lang:kit.cottage"
+  crate: [OAK_LOG 48, OAK_PLANKS 64, STRIPPED_OAK_LOG 32, COBBLESTONE 64, SPRUCE_STAIRS 64, SPRUCE_SLAB 32, HAY_BLOCK 16, OAK_TRAPDOOR 16, FLOWER_POT 6]
+  discount: 0.6
+  stock: 2
+
+elven:   # 精靈森林建材箱 / Elven Forest Crate
+  item: barrel
+  name: "lang:kit.elven"
+  crate: [STRIPPED_BIRCH_LOG 48, BIRCH_PLANKS 64, CALCITE 48, MOSS_BLOCK 48, FLOWERING_AZALEA_LEAVES 48, AMETHYST_BLOCK 16, END_ROD 12, VINE 32, GLOW_LICHEN 24]
+  discount: 0.6
+  stock: 2
+
+modern:   # 現代豪宅建材箱 / Modern Mansion Crate
+  item: barrel
+  name: "lang:kit.modern"
+  crate: [WHITE_CONCRETE 64, WHITE_CONCRETE 64, LIGHT_GRAY_CONCRETE 48, GRAY_CONCRETE 32, SMOOTH_QUARTZ_SLAB 48, BLACK_STAINED_GLASS_PANE 48, DARK_OAK_PLANKS 48, SEA_LANTERN 12]
+  discount: 0.6
+  stock: 2
+
+steam:   # 蒸汽工廠建材箱 / Steam Factory Crate
+  item: barrel
+  name: "lang:kit.steam"
+  crate: [BRICKS 64, CUT_COPPER 32, EXPOSED_CUT_COPPER 32, COPPER_GRATE 24, COPPER_BULB 8, IRON_BARS 32, CHISELED_COPPER 16, POLISHED_DEEPSLATE 48, SPRUCE_PLANKS 32]
+  discount: 0.6
+  stock: 2
+
+desert:   # 沙漠宮殿建材箱 / Desert Palace Crate
+  item: barrel
+  name: "lang:kit.desert"
+  crate: [SMOOTH_SANDSTONE 64, CUT_SANDSTONE 64, CHISELED_SANDSTONE 24, SMOOTH_SANDSTONE_STAIRS 48, ORANGE_TERRACOTTA 32, BLUE_GLAZED_TERRACOTTA 16, ACACIA_PLANKS 32, GOLD_BLOCK 2]
+  discount: 0.6
+  stock: 2
+
+nordic:   # 雪地木屋建材箱 / Snow Lodge Crate
+  item: barrel
+  name: "lang:kit.nordic"
+  crate: [SPRUCE_LOG 64, SPRUCE_PLANKS 64, STRIPPED_SPRUCE_LOG 32, COBBLED_DEEPSLATE 48, SNOW_BLOCK 48, SPRUCE_STAIRS 48, WHITE_WOOL 16, CAMPFIRE 4, LANTERN 6]
+  discount: 0.6
+  stock: 2
+
+nether:   # 地獄堡壘建材箱 / Nether Fortress Crate
+  item: barrel
+  name: "lang:kit.nether"
+  crate: [POLISHED_BLACKSTONE_BRICKS 64, POLISHED_BLACKSTONE_BRICK_STAIRS 48, RED_NETHER_BRICKS 48, NETHER_BRICKS 48, POLISHED_BASALT 32, CRIMSON_PLANKS 32, GILDED_BLACKSTONE 12, SHROOMLIGHT 12, IRON_CHAIN 12]
+  discount: 0.6
+  stock: 2
+
+ender:   # 終界神殿建材箱 / End Temple Crate
+  item: barrel
+  name: "lang:kit.ender"
+  crate: [END_STONE_BRICKS 64, PURPUR_BLOCK 48, PURPUR_PILLAR 24, PURPUR_STAIRS 32, OBSIDIAN 12, MAGENTA_STAINED_GLASS 24, END_ROD 12, BLACK_CONCRETE 32]
+  discount: 0.6
+  stock: 2
+
+sea:   # 海底宮殿建材箱 / Undersea Palace Crate
+  item: barrel
+  name: "lang:kit.sea"
+  crate: [PRISMARINE_BRICKS 48, DARK_PRISMARINE 48, PRISMARINE 32, SEA_LANTERN 12, CYAN_STAINED_GLASS 32, TUBE_CORAL_BLOCK 8, BRAIN_CORAL_BLOCK 8, SMOOTH_QUARTZ 32]
+  discount: 0.6
+  stock: 2
+
+ruins:   # 苔蘚遺跡建材箱 / Mossy Ruins Crate
+  item: barrel
+  name: "lang:kit.ruins"
+  crate: [MOSSY_COBBLESTONE 64, MOSSY_STONE_BRICKS 64, CRACKED_STONE_BRICKS 48, COBBLESTONE_STAIRS 32, MOSS_CARPET 48, VINE 48, HANGING_ROOTS 24, TUFF_BRICKS 32]
+  discount: 0.6
+  stock: 2
+
+street:   # 街道鋪路材料箱 / Street Paving Crate
+  item: barrel
+  name: "lang:kit.street"
+  crate: [STONE_BRICKS 64, ANDESITE 64, POLISHED_ANDESITE 48, GRAVEL 48, COBBLESTONE 48, STONE_BRICK_SLAB 48, STONE_BRICK_WALL 24, LANTERN 12, IRON_CHAIN 12]
+  discount: 0.6
+  stock: 2
+
+garden:   # 花園造景箱 / Garden Landscaping Crate
+  item: barrel
+  name: "lang:kit.garden"
+  crate: [OAK_LEAVES 64, FLOWERING_AZALEA 12, ROSE_BUSH 12, PEONY 12, LILAC 12, GRASS_BLOCK 32, ROOTED_DIRT 24, PODZOL 24, OAK_FENCE 32, LILY_PAD 12]
+  discount: 0.6
+  stock: 2
+
+interior:   # 室內裝潢箱 / Interior Decor Crate
+  item: barrel
+  name: "lang:kit.interior"
+  crate: [BOOKSHELF 12, CHISELED_BOOKSHELF 4, RED_CARPET 32, WHITE_CARPET 32, FLOWER_POT 8, ITEM_FRAME 8, PAINTING 8, CANDLE 12, DECORATED_POT 3, OAK_TRAPDOOR 16]
+  discount: 0.6
+  stock: 2
+
+lights:   # 燈光設計箱 / Lighting Crate
+  item: barrel
+  name: "lang:kit.lights"
+  crate: [LANTERN 16, SOUL_LANTERN 8, SEA_LANTERN 8, SHROOMLIGHT 8, GLOWSTONE 8, END_ROD 12, REDSTONE_LAMP 8, OCHRE_FROGLIGHT 3, CANDLE 16]
+  discount: 0.6
+  stock: 2
+
+harbor:   # 漁村碼頭建材箱 / Fishing Harbor Crate
+  item: barrel
+  name: "lang:kit.harbor"
+  crate: [STRIPPED_SPRUCE_LOG 48, SPRUCE_PLANKS 64, OAK_FENCE 48, SPRUCE_SLAB 48, BARREL 6, COBBLESTONE 48, LANTERN 8, IRON_CHAIN 12, WHITE_WOOL 32]
+  discount: 0.6
+  stock: 2
+

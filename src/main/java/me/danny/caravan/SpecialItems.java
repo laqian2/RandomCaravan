@@ -21,7 +21,7 @@ import java.util.TreeMap;
 
 /** 讀取 items 資料夾：每個檔案是一類商品，每個項目是一件商品。 */
 final class SpecialItems {
-    private static final String[] DEFAULTS = {"example", "hat", "food", "fake", "weapon", "charm", "sack", "decor", "sound", "baby", "banner", "head", "headset", "horse", "outfit", "box", "cocktail", "brew", "toss", "snack", "dive", "challenge", "pet", "potion"};
+    private static final String[] DEFAULTS = {"example", "hat", "food", "fake", "weapon", "charm", "sack", "decor", "sound", "baby", "banner", "head", "headset", "kit", "horse", "outfit", "box", "cocktail", "brew", "toss", "snack", "dive", "challenge", "pet", "potion"};
 
     static final String ADDED = "added";
 
@@ -138,10 +138,10 @@ final class SpecialItems {
     ItemFactory.Goods build(Entry e) {
         ConfigurationSection s = e.s;
         int amount = range(s, "amount", 1);
-        ItemStack item = s.contains("data") ? Server.unpack(s.getString("data")) : s.contains("mobs") ? sack(e) : s.contains("heads") ? headSet(e) : s.contains("box") ? box(e) : s.contains("squad") ? squad(e) : single(e);
+        ItemStack item = s.contains("data") ? Server.unpack(s.getString("data")) : s.contains("mobs") ? sack(e) : s.contains("heads") ? headSet(e) : s.contains("box") ? box(e) : s.contains("crate") ? crate(e) : s.contains("squad") ? squad(e) : single(e);
         if (amount > 1) item.setAmount(amount);
         String key = "ODD_" + e.file.toUpperCase(Locale.ROOT);
-        int price = plugin.priced(key, s.getDouble("price", 10) + s.getDouble("price-each", 0) * amount);
+        int price = plugin.priced(key, (s.contains("crate") && !s.contains("price") ? crateValue(s) : s.getDouble("price", 10)) + s.getDouble("price-each", 0) * amount);
         String needs = s.getString("needs");
         if (needs != null) {
             // 指定交換物：「物品 數量」
@@ -294,6 +294,35 @@ final class SpecialItems {
         List<String> lore = new ArrayList<>(List.of(Lang.gray("headset.count", Lang.plain(total))));
         lore.addAll(lore(e));
         return bundle(e, heads, lore, false);
+    }
+
+    /** 「物品 數量」拆成 ID 和數量。 */
+    private static Map<String, Integer> line(String text) {
+        String[] p = text.trim().split("\\s+");
+        org.bukkit.Material m = org.bukkit.Material.matchMaterial(p[0]);
+        if (m == null) throw new IllegalArgumentException("'crate' unknown item: " + p[0]);
+        return Map.of(m.name(), Math.max(1, Math.min(p.length > 1 ? Integer.parseInt(p[1]) : 1, m.getMaxStackSize())));
+    }
+
+    /** 建材箱：放下就能打開的木桶，用的是原版容器物品的資料。 */
+    private ItemStack crate(Entry e) {
+        List<String> lines = e.s.getStringList("crate"), slots = new ArrayList<>();
+        if (lines.isEmpty() || lines.size() > 27) throw new IllegalArgumentException("a crate holds 1 to 27 stacks, this one has " + lines.size());
+        for (String l : lines) line(l).forEach((id, n) -> slots.add("{slot:" + slots.size() + ",item:{id:\"minecraft:" + id.toLowerCase(Locale.ROOT) + "\",count:" + n + "}}"));
+        List<String> lore = new ArrayList<>(List.of(Lang.gray("kit.count", Lang.plain(slots.size()))));
+        lore.addAll(lore(e));
+        String box = e.s.getString("item");
+        return Oddities.give(box == null ? "barrel" : box.toLowerCase(Locale.ROOT), Lang.style(name(e), null), e.s.getString("rarity"), lore,
+                "max_stack_size=1", "container=[" + String.join(",", slots) + "]");
+    }
+
+    /** 照內容物算錢，量大打折，但不會低於村民收購價。 */
+    private double crateValue(ConfigurationSection s) {
+        double sum = 0, off = s.getDouble("discount", 0.6);
+        for (String l : s.getStringList("crate")) for (Map.Entry<String, Integer> x : line(l).entrySet()) {
+            sum += Math.max(plugin.items.prices.unitPrice(x.getKey()) * off, plugin.items.prices.floor(x.getKey())) * x.getValue();
+        }
+        return sum;
     }
 
     /** 挑戰怪物包：一群小兵加一名頭目，每組各有自己的裝備。 */

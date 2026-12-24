@@ -78,7 +78,7 @@ merchants:
     builder:   # 建築師｜Builder
       name: "lang:merchant.7"
       goods: '.*_HEAD|.*_SKULL|PAINTING|.*ITEM_FRAME|ARMOR_STAND|.*LANTERN|.*CANDLE|FLOWER_POT|DECORATED_POT|.*GLAZED_TERRACOTTA|.*_BANNER|CHISELED_.*|END_ROD|.*FROGLIGHT|SHROOMLIGHT|QUARTZ_BLOCK|.*_BRICKS|.*SHELF|IRON_CHAIN|BELL|MOSS.*|PALE_MOSS.*|.*CORAL_BLOCK|SCAFFOLDING|LIGHT_BLUE_CONCRETE|WHITE_CONCRETE|SMOOTH_.*|SPORE_BLOSSOM|LADDER|.*LEAVES'
-      specialty: [headset 2, head 4]
+      specialty: [kit 3, headset 2, head 4]
       oddities: [decor, banner, outfit, added]
       gear: false
     curio:   # 珍奇商｜Curio dealer
@@ -94,6 +94,7 @@ camp:
   tent-cloth: [green_terracotta, brown_terracotta, light_gray_terracotta]   # 帳篷顏色，方塊 ID｜Tent colors, block ids
   wagon: true                # 貨車｜Supply wagon
   walk-speed: 0.11           # 走動速度，每刻幾格｜Walking speed in blocks per tick
+  animals: 5                 # 最多牽出幾隻正在賣的動物，買走就消失。0＝不牽｜Animals for sale shown on a lead. Bought ones leave. 0 = none
   strollers: 2               # 同時最多幾位商人離開攤位｜Merchants away from their stalls at once
 
 
@@ -106,8 +107,8 @@ camp:
 # lines: statistic | minimum | divide by | text. %1$s is the player, %2$s the number
 # 統計項目用 Bukkit 的 Statistic 名稱，冒號後面是方塊、物品或生物｜Bukkit Statistic names, with :block, :item, or :mob
 gossip-talk:
-  chance: 60                 # 打開交易時開口的機率 (%)｜Chance to talk when a shop opens (%)
-  quiet-seconds: 45          # 講完要安靜多久｜Quiet time after each line
+  chance: 75                 # 打開交易時開口的機率 (%)｜Chance to talk when a shop opens (%)
+  quiet-seconds: 30          # 講完要安靜多久｜Quiet time after each line
   lines:
     - 'deaths | 3 | 1 | lang:gossip.deaths'
     - 'entity_killed_by:creeper | 1 | 1 | lang:gossip.creeper'
@@ -130,6 +131,45 @@ gossip-talk:
     - 'traded_with_villager | 50 | 1 | lang:gossip.trade'
     - 'bell_ring | 5 | 1 | lang:gossip.bell'
     - 'mine_block:diamond_ore+deepslate_diamond_ore | 10 | 1 | lang:gossip.diamond'
+    - 'kill_entity:zombie+husk+drowned+zombie_villager | 100 | 1 | lang:gossip.zombie'
+    - 'entity_killed_by:skeleton+stray+bogged | 1 | 1 | lang:gossip.skeleton'
+    - 'entity_killed_by:enderman | 1 | 1 | lang:gossip.enderman'
+    - 'kill_entity:bee | 1 | 1 | lang:gossip.bee'
+    - 'kill_entity:wolf+cat | 1 | 1 | lang:gossip.wolf'
+    - 'kill_entity:ender_dragon | 1 | 1 | lang:gossip.dragon'
+    - 'kill_entity:wither | 1 | 1 | lang:gossip.wither'
+    - 'entity_killed_by:warden | 1 | 1 | lang:gossip.warden'
+    - 'entity_killed_by:iron_golem | 1 | 1 | lang:gossip.golem'
+    - 'aviate_one_cm | 10 | 100000 | lang:gossip.fly'
+    - 'swim_one_cm | 1 | 100000 | lang:gossip.swim'
+    - 'boat_one_cm | 2 | 100000 | lang:gossip.boat'
+    - 'horse_one_cm | 2 | 100000 | lang:gossip.horse'
+    - 'strider_one_cm | 50 | 100 | lang:gossip.strider'
+    - 'climb_one_cm | 200 | 100 | lang:gossip.climb'
+    - 'sprint_one_cm | 10 | 100000 | lang:gossip.sprint'
+    - 'crafting_table_interaction | 200 | 1 | lang:gossip.workbench'
+    - 'furnace_interaction | 100 | 1 | lang:gossip.furnace'
+    - 'interact_with_anvil | 20 | 1 | lang:gossip.anvil'
+    - 'item_enchanted | 10 | 1 | lang:gossip.enchant'
+    - 'enderchest_opened | 50 | 1 | lang:gossip.ender'
+    - 'noteblock_played | 20 | 1 | lang:gossip.note'
+    - 'record_played | 5 | 1 | lang:gossip.record'
+    - 'animals_bred | 20 | 1 | lang:gossip.breed'
+    - 'raid_win | 1 | 1 | lang:gossip.raid'
+    - 'use_item:totem_of_undying | 1 | 1 | lang:gossip.totem'
+    - 'use_item:ender_pearl | 20 | 1 | lang:gossip.pearl'
+    - 'craft_item:tnt | 10 | 1 | lang:gossip.tnt'
+    - 'break_item:diamond_pickaxe+netherite_pickaxe | 1 | 1 | lang:gossip.pick'
+    - 'use_item:rotten_flesh | 5 | 1 | lang:gossip.potato'
+    - 'mine_block:ancient_debris | 4 | 1 | lang:gossip.debris'
+    - 'mine_block:spawner | 1 | 1 | lang:gossip.spawner'
+    - 'mine_block:oak_log+birch_log+spruce_log+jungle_log+acacia_log+dark_oak_log+cherry_log+mangrove_log | 300 | 1 | lang:gossip.wood'
+    - 'damage_blocked_by_shield | 500 | 10 | lang:gossip.shield'
+    - 'target_hit | 10 | 1 | lang:gossip.target'
+  # 商人聚在一起聊天時也會講，另一位會接話。0＝不講
+  # Merchants also gossip when they meet, and the other one answers. 0 = never
+  chat-seconds: 40           # 至少隔幾秒講一次｜Seconds between overheard chats
+  replies: ["lang:gossip.reply1", "lang:gossip.reply2", "lang:gossip.reply3", "lang:gossip.reply4", "lang:gossip.reply5", "lang:gossip.reply6", "lang:gossip.reply7", "lang:gossip.reply8"]
 
 # 藏寶圖｜Treasure maps
 # list 寫法：結構 | 地圖圖示 | 價格 | 名稱。資料包加的結構也可以，要寫完整 ID
@@ -539,6 +579,7 @@ oddities:
     box: 14                  # 唱片盲盒｜Mystery discs
     map: 5                   # 藏寶圖，每批最多一張｜Treasure maps, one per visit at most
     head: 0                  # 裝飾頭顱：由建築師專賣，不混進其他商人｜Decorative heads: the builder's specialty
+    kit: 0                   # 建材箱：建築師專賣｜Building crates, sold by the builder
     headset: 0               # 頭顱組合包：同上｜Head sets: same as above
     brew: 20                 # 特製藥水：飛天、石像……｜Special brews
     toss: 18                 # 丟丟樂：砸臉蛋糕、河豚手榴彈｜Throwables
@@ -825,6 +866,13 @@ weights:
   - 'NETHERITE_SCRAP|ANCIENT_DEBRIS = 4.6'
   - 'ANVIL = 5'
   - 'GOLDEN_APPLE = 7'
+  - 'ENDER_EYE|HOPPER_MINECART = 9'
+  - 'ENDER_PEARL|CLOCK = 10.5'         # 牧師一顆珍珠賣 5｜Clerics sell a pearl for 5
+  - 'END_CRYSTAL|CRAFTER|CAULDRON = 8'
+  - 'ENDER_CHEST = 5.4'
+  - 'BELL|NAME_TAG = 5'                # 村民賣 20 以上｜Villagers charge 20 or more
+  - 'MINECART|HOPPER|COMPASS = 11'
+  - 'BUCKET|TNT = 14'
   # --- 極稀有 (1~4)｜Epic (1-4) ---
   - 'DRAGON_EGG|ELYTRA|HEAVY_CORE|MACE|NETHERITE_BLOCK = 1'
   - 'NETHERITE_(SWORD|AXE|PICKAXE|SHOVEL|HOE|SPEAR|HELMET|CHESTPLATE|LEGGINGS|BOOTS|.*ARMOR)|ENCHANTED_GOLDEN_APPLE|BEACON|NETHER_STAR|TRIDENT|SILENCE_ARMOR_TRIM.* = 2'

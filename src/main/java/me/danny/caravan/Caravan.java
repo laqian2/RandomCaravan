@@ -11,6 +11,7 @@ import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.EntitySnapshot;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
@@ -22,6 +23,7 @@ import org.bukkit.entity.Vindicator;
 import org.bukkit.entity.WanderingTrader;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.MerchantRecipe;
+import org.bukkit.inventory.meta.SpawnEggMeta;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -34,7 +36,7 @@ import java.util.UUID;
 
 /** 一趟商團：生成、交易、反擊、離開。實體都設為不存檔，關服或當機後不會殘留。 */
 final class Caravan {
-    enum Role { MERCHANT, PACK, MELEE, ARCHER, CAPTAIN }
+    enum Role { MERCHANT, PACK, MELEE, ARCHER, CAPTAIN, SHOW }
 
     private static final int MEMORY_SECONDS = 10;
 
@@ -59,6 +61,10 @@ final class Caravan {
     private final Map<UUID, Role> roles = new HashMap<>();
     private final Map<UUID, Location> posts = new HashMap<>();
     private final Camp camp = new Camp();
+    /** 牽在商人身邊的動物，就是貨架上那隻。賣掉就不見。 */
+    record Pet(Mob mob, int merchant, int trade) {}
+
+    private final List<Pet> pets = new ArrayList<>();
     /** 營地裡的走動；關掉就是 null，大家站在原地。 */
     private CampLife life;
     private final List<WanderingTrader> merchants = new ArrayList<>();
@@ -97,7 +103,8 @@ final class Caravan {
             plugin.oddities.mapMade = false;
             plugin.oddities.mapFrom = center;
             spawnAll(rng);
-            if (plugin.getConfig().getBoolean("lively", true)) life = new CampLife(plugin, center, merchants, llamas, guards, this::role);
+            showAnimals();
+            if (plugin.getConfig().getBoolean("lively", true)) life = new CampLife(plugin, center, merchants, llamas, guards, pets, this::role);
             countTrades();
         } catch (RuntimeException | LinkageError e) {
             remove();
@@ -406,11 +413,97 @@ final class Caravan {
         }
     }
 
+    // ==================== 牽著賣的動物 ====================
+
+    private static final Set<String> ANIMALS = Set.of("PET", "ODD_BABY", "ODD_HORSE");
+
+    /** 把貨架上的動物牽出來給人看。用生怪蛋裡的資料生出來，所以體型和樣子跟買到的一樣。 */
+    private void showAnimals() {
+        int most = clamp(plugin.getConfig().getInt("camp.animals", 5), 0, 12);
+        for (int i = 0; i < merchants.size() && most > 0; i++) {
+            List<MerchantRecipe> trades = merchants.get(i).getRecipes();
+            List<String> keys = shelves.get(i).keys();
+            for (int j = 0, mine = 0; j < trades.size() && j < keys.size() && mine < 2 && pets.size() < most; j++) {
+                MerchantRecipe r = trades.get(j);
+                if (!ANIMALS.contains(keys.get(j)) || r.getUses() >= r.getMaxUses() || !(r.getResult().getItemMeta() instanceof SpawnEggMeta egg)) continue;
+                try {
+                    if (lead(egg, i, j, mine)) mine++;
+                } catch (RuntimeException | LinkageError e) {
+                    plugin.getLogger().log(java.util.logging.Level.WARNING, "有一隻動物牽不出來，照樣可以買｜One animal could not be shown, but it is still for sale", e);
+                }
+            }
+        }
+    }
+
+    private boolean lead(SpawnEggMeta egg, int merchant, int trade, int nth) {
+        EntitySnapshot look = egg.getSpawnedEntity();
+        if (look == null) return false;
+        Location by = posts.get(merchants.get(merchant).getUniqueId());
+        // 站在商人的外側後方，不擋客人
+        double side = by.getX() < center.getX() ? -1 : 1;
+        Location at = CaravanPlugin.surface(world, by.getX() + side * (1.3 + nth * 0.5), by.getZ() - 0.9 - nth * 0.9, by.getY());
+        if (at == null) at = by;
+        plugin.spawning = true;
+        org.bukkit.entity.Entity e;
+        try {
+            e = look.createEntity(at);
+        } finally {
+            plugin.spawning = false;
+        }
+        if (!(e instanceof Mob m)) {
+            if (e != null) e.remove();
+            return false;
+        }
+        roles.put(m.getUniqueId(), Role.SHOW);
+        m.setPersistent(false);
+        m.addScoreboardTag(Camp.TAG);
+        m.setRemoveWhenFarAway(false);
+        m.setCanPickupItems(false);
+        m.setAI(false);
+        // 太大隻會把攤位塞滿，營地裡先縮小一點
+        String kind = r(merchant, trade).getResult().getType().name().replace("_SPAWN_EGG", "");
+        double most = switch (kind) {
+            case "HAPPY_GHAST" -> 0.4;
+            case "SNIFFER" -> 0.9;
+            case "HORSE", "CAMEL", "POLAR_BEAR", "DONKEY", "MULE", "TURTLE", "PANDA" -> 1.2;
+            default -> 1.7;
+        };
+        AttributeInstance size = m.getAttribute(attribute("scale"));
+        if (size != null && size.getValue() > most) size.setBaseValue(most);
+        m.setLeashHolder(merchants.get(merchant));
+        pets.add(new Pet(m, merchant, trade));
+        return true;
+    }
+
+    private MerchantRecipe r(int merchant, int trade) { return merchants.get(merchant).getRecipes().get(trade); }
+
+    /** 被買走的就讓牠離開。 */
+    private void soldAnimals() {
+        for (Pet p : new ArrayList<>(pets)) {
+            MerchantRecipe r = r(p.merchant, p.trade);
+            if (r.getUses() < r.getMaxUses()) continue;
+            Location at = p.mob.getLocation();
+            world.spawnParticle(Particle.HEART, at.clone().add(0, 1, 0), 5, 0.4, 0.4, 0.4, 0);
+            world.spawnParticle(Particle.CLOUD, at.clone().add(0, 0.5, 0), 8, 0.3, 0.3, 0.3, 0.02);
+            world.playSound(at, "minecraft:entity.item.pickup", 0.8f, 0.8f);
+            release(p);
+            pets.remove(p);
+        }
+    }
+
+    /** 先解開牽繩再移除，才不會掉一條拴繩。 */
+    private void release(Pet p) {
+        roles.remove(p.mob.getUniqueId());
+        p.mob.setLeashHolder(null);
+        p.mob.remove();
+    }
+
     // ==================== 每秒更新 ====================
 
     /** 回傳 true 表示該離開了。 */
     boolean tick() {
         countTrades();
+        soldAnimals();
         if (hostile.isEmpty()) secondsLeft--;
         else fight();
         if (life == null) for (WanderingTrader t : merchants) face(t);
@@ -538,6 +631,8 @@ final class Caravan {
     }
 
     void remove() {
+        pets.forEach(this::release);
+        pets.clear();
         List<Mob> all = new ArrayList<>(merchants);
         all.addAll(llamas);
         all.addAll(guards);

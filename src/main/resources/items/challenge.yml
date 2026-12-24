@@ -1,4 +1,4 @@
-# 挑戰怪物包：分五級，給滿裝的人打。難度照全套獄髓加保護 4 設計
+# 挑戰怪物包：分五級，每級兩種，給滿裝的人打。難度照全套獄髓加保護 4 設計
 # Challenge sacks in five tiers, balanced for full netherite with Protection IV
 # 一次全放出來才有感覺。頭目會掉原版寶箱的戰利品，不會破壞地形
 # Release them all at once for the full experience. Bosses drop vanilla chest loot, and nothing breaks blocks
@@ -95,3 +95,96 @@ king:   # 沉睡的國王 / The Sleeping King
       title: "lang:challenge.king.boss"
       nbt: 'PersistenceRequired:1b,CanPickUpLoot:0b,Health:1000.0f,attributes:[{id:"minecraft:max_health",base:1000.0d},{id:"minecraft:attack_damage",base:30.0d},{id:"minecraft:movement_speed",base:0.38d},{id:"minecraft:scale",base:2.3d},{id:"minecraft:knockback_resistance",base:1.0d},{id:"minecraft:follow_range",base:40.0d},{id:"minecraft:armor",base:14.0d},{id:"minecraft:armor_toughness",base:10.0d},{id:"minecraft:step_height",base:2.0d}],equipment:{mainhand:{id:"minecraft:netherite_sword",count:1},head:{id:"minecraft:netherite_helmet",count:1,components:{"minecraft:trim":{pattern:"minecraft:silence",material:"minecraft:gold"}}},chest:{id:"minecraft:netherite_chestplate",count:1,components:{"minecraft:trim":{pattern:"minecraft:silence",material:"minecraft:gold"}}},legs:{id:"minecraft:netherite_leggings",count:1,components:{"minecraft:trim":{pattern:"minecraft:silence",material:"minecraft:gold"}}},feet:{id:"minecraft:netherite_boots",count:1,components:{"minecraft:trim":{pattern:"minecraft:silence",material:"minecraft:gold"}}}},drop_chances:{mainhand:0.0f,offhand:0.0f,head:0.0f,chest:0.0f,legs:0.0f,feet:0.0f},DeathLootTable:"minecraft:chests/trial_chambers/reward_ominous",active_effects:[{id:"minecraft:regeneration",amplifier:1,duration:-1,show_particles:0b}],CustomNameVisible:1b'
 
+sailors:   # 沉船水手隊 / Shipwrecked Crew
+  color: cyan
+  tier: fine
+  name: "lang:challenge.sailors"
+  lore: ["lang:challenge.sailors.lore"]
+  price: 24
+  squad:
+    men1:
+      mob: drowned
+      count: 5
+      nbt: 'PersistenceRequired:1b,CanPickUpLoot:0b,Health:40.0f,attributes:[{id:"minecraft:max_health",base:40.0d},{id:"minecraft:attack_damage",base:6.0d},{id:"minecraft:movement_speed",base:0.27d},{id:"minecraft:scale",base:1.05d},{id:"minecraft:knockback_resistance",base:0.2d},{id:"minecraft:follow_range",base:40.0d}],equipment:{mainhand:{id:"minecraft:trident",count:1},head:{id:"minecraft:copper_helmet",count:1},chest:{id:"minecraft:copper_chestplate",count:1},legs:{id:"minecraft:copper_leggings",count:1},feet:{id:"minecraft:copper_boots",count:1}},drop_chances:{mainhand:0.0f,offhand:0.0f,head:0.0f,chest:0.0f,legs:0.0f,feet:0.0f}'
+    boss:
+      mob: drowned
+      count: 1
+      title: "lang:challenge.sailors.boss"
+      nbt: 'PersistenceRequired:1b,CanPickUpLoot:0b,Health:150.0f,attributes:[{id:"minecraft:max_health",base:150.0d},{id:"minecraft:attack_damage",base:10.0d},{id:"minecraft:movement_speed",base:0.29d},{id:"minecraft:scale",base:1.4d},{id:"minecraft:knockback_resistance",base:0.6d},{id:"minecraft:follow_range",base:40.0d}],equipment:{mainhand:{id:"minecraft:trident",count:1},head:{id:"minecraft:diamond_helmet",count:1},chest:{id:"minecraft:diamond_chestplate",count:1},legs:{id:"minecraft:diamond_leggings",count:1},feet:{id:"minecraft:diamond_boots",count:1}},drop_chances:{mainhand:0.0f,offhand:0.0f,head:0.0f,chest:0.0f,legs:0.0f,feet:0.0f},DeathLootTable:"minecraft:chests/shipwreck_treasure",CustomNameVisible:1b'
+
+teaparty:   # 女巫茶會 / Witches’ Tea Party
+  color: magenta
+  tier: rare
+  name: "lang:challenge.teaparty"
+  lore: ["lang:challenge.teaparty.lore"]
+  price: 46
+  squad:
+    men1:
+      mob: witch
+      count: 5
+      nbt: 'PersistenceRequired:1b,CanPickUpLoot:0b,Health:70.0f,attributes:[{id:"minecraft:max_health",base:70.0d},{id:"minecraft:attack_damage",base:3.0d},{id:"minecraft:movement_speed",base:0.3d},{id:"minecraft:scale",base:1.0d},{id:"minecraft:knockback_resistance",base:0.3d},{id:"minecraft:follow_range",base:40.0d}]'
+    boss:
+      mob: witch
+      count: 1
+      title: "lang:challenge.teaparty.boss"
+      nbt: 'PersistenceRequired:1b,CanPickUpLoot:0b,Health:280.0f,attributes:[{id:"minecraft:max_health",base:280.0d},{id:"minecraft:attack_damage",base:4.0d},{id:"minecraft:movement_speed",base:0.32d},{id:"minecraft:scale",base:1.6d},{id:"minecraft:knockback_resistance",base:0.8d},{id:"minecraft:follow_range",base:40.0d},{id:"minecraft:armor",base:12.0d}],DeathLootTable:"minecraft:chests/jungle_temple",CustomNameVisible:1b'
+
+hunters:   # 冰原獵手 / Frostland Hunters
+  color: light_blue
+  tier: epic
+  name: "lang:challenge.hunters"
+  lore: ["lang:challenge.hunters.lore"]
+  price: 78
+  squad:
+    men1:
+      mob: stray
+      count: 7
+      nbt: 'PersistenceRequired:1b,CanPickUpLoot:0b,Health:80.0f,attributes:[{id:"minecraft:max_health",base:80.0d},{id:"minecraft:attack_damage",base:5.0d},{id:"minecraft:movement_speed",base:0.32d},{id:"minecraft:scale",base:1.05d},{id:"minecraft:knockback_resistance",base:0.4d},{id:"minecraft:follow_range",base:40.0d},{id:"minecraft:armor",base:6.0d}],equipment:{mainhand:{id:"minecraft:bow",count:1,components:{"minecraft:enchantments":{"minecraft:power":5}}},head:{id:"minecraft:chainmail_helmet",count:1},chest:{id:"minecraft:chainmail_chestplate",count:1},legs:{id:"minecraft:chainmail_leggings",count:1},feet:{id:"minecraft:chainmail_boots",count:1}},drop_chances:{mainhand:0.0f,offhand:0.0f,head:0.0f,chest:0.0f,legs:0.0f,feet:0.0f}'
+    boss:
+      mob: stray
+      count: 1
+      title: "lang:challenge.hunters.boss"
+      nbt: 'PersistenceRequired:1b,CanPickUpLoot:0b,Health:420.0f,attributes:[{id:"minecraft:max_health",base:420.0d},{id:"minecraft:attack_damage",base:8.0d},{id:"minecraft:movement_speed",base:0.36d},{id:"minecraft:scale",base:1.7d},{id:"minecraft:knockback_resistance",base:0.9d},{id:"minecraft:follow_range",base:40.0d},{id:"minecraft:armor",base:16.0d},{id:"minecraft:armor_toughness",base:6.0d}],equipment:{mainhand:{id:"minecraft:bow",count:1,components:{"minecraft:enchantments":{"minecraft:power":8,"minecraft:punch":2,"minecraft:flame":1}}},head:{id:"minecraft:diamond_helmet",count:1},chest:{id:"minecraft:diamond_chestplate",count:1},legs:{id:"minecraft:diamond_leggings",count:1},feet:{id:"minecraft:diamond_boots",count:1}},drop_chances:{mainhand:0.0f,offhand:0.0f,head:0.0f,chest:0.0f,legs:0.0f,feet:0.0f},DeathLootTable:"minecraft:chests/igloo_chest",CustomNameVisible:1b'
+
+storm:   # 試煉風暴 / Trial Storm
+  color: light_gray
+  tier: legendary
+  name: "lang:challenge.storm"
+  lore: ["lang:challenge.storm.lore"]
+  price: 124
+  squad:
+    men1:
+      mob: breeze
+      count: 4
+      nbt: 'PersistenceRequired:1b,CanPickUpLoot:0b,Health:120.0f,attributes:[{id:"minecraft:max_health",base:120.0d},{id:"minecraft:attack_damage",base:8.0d},{id:"minecraft:movement_speed",base:0.65d},{id:"minecraft:scale",base:1.1d},{id:"minecraft:knockback_resistance",base:0.6d},{id:"minecraft:follow_range",base:40.0d},{id:"minecraft:armor",base:8.0d}]'
+    men2:
+      mob: bogged
+      count: 5
+      nbt: 'PersistenceRequired:1b,CanPickUpLoot:0b,Health:130.0f,attributes:[{id:"minecraft:max_health",base:130.0d},{id:"minecraft:attack_damage",base:8.0d},{id:"minecraft:movement_speed",base:0.34d},{id:"minecraft:scale",base:1.1d},{id:"minecraft:knockback_resistance",base:0.5d},{id:"minecraft:follow_range",base:40.0d},{id:"minecraft:armor",base:10.0d}],equipment:{mainhand:{id:"minecraft:bow",count:1,components:{"minecraft:enchantments":{"minecraft:power":6}}},head:{id:"minecraft:chainmail_helmet",count:1},chest:{id:"minecraft:chainmail_chestplate",count:1},legs:{id:"minecraft:chainmail_leggings",count:1},feet:{id:"minecraft:chainmail_boots",count:1}},drop_chances:{mainhand:0.0f,offhand:0.0f,head:0.0f,chest:0.0f,legs:0.0f,feet:0.0f}'
+    boss:
+      mob: breeze
+      count: 1
+      title: "lang:challenge.storm.boss"
+      nbt: 'PersistenceRequired:1b,CanPickUpLoot:0b,Health:650.0f,attributes:[{id:"minecraft:max_health",base:650.0d},{id:"minecraft:attack_damage",base:16.0d},{id:"minecraft:movement_speed",base:0.7d},{id:"minecraft:scale",base:2.0d},{id:"minecraft:knockback_resistance",base:1.0d},{id:"minecraft:follow_range",base:40.0d},{id:"minecraft:armor",base:16.0d},{id:"minecraft:armor_toughness",base:8.0d}],DeathLootTable:"minecraft:chests/trial_chambers/reward_ominous",CustomNameVisible:1b'
+
+inferno:   # 煉獄君王 / The Infernal Monarch
+  color: orange
+  tier: mythic
+  name: "lang:challenge.inferno"
+  lore: ["lang:challenge.inferno.lore"]
+  price: 195
+  needs: nether_star 1
+  squad:
+    men1:
+      mob: blaze
+      count: 6
+      nbt: 'PersistenceRequired:1b,CanPickUpLoot:0b,Health:120.0f,attributes:[{id:"minecraft:max_health",base:120.0d},{id:"minecraft:attack_damage",base:12.0d},{id:"minecraft:movement_speed",base:0.3d},{id:"minecraft:scale",base:1.2d},{id:"minecraft:knockback_resistance",base:0.7d},{id:"minecraft:follow_range",base:40.0d},{id:"minecraft:armor",base:10.0d}]'
+    men2:
+      mob: piglin_brute
+      count: 6
+      nbt: 'PersistenceRequired:1b,CanPickUpLoot:0b,Health:190.0f,attributes:[{id:"minecraft:max_health",base:190.0d},{id:"minecraft:attack_damage",base:15.0d},{id:"minecraft:movement_speed",base:0.39d},{id:"minecraft:scale",base:1.15d},{id:"minecraft:knockback_resistance",base:0.7d},{id:"minecraft:follow_range",base:40.0d},{id:"minecraft:armor",base:12.0d}],IsImmuneToZombification:1b,equipment:{mainhand:{id:"minecraft:netherite_axe",count:1},head:{id:"minecraft:golden_helmet",count:1,components:{"minecraft:trim":{pattern:"minecraft:rib",material:"minecraft:netherite"}}},chest:{id:"minecraft:golden_chestplate",count:1,components:{"minecraft:trim":{pattern:"minecraft:rib",material:"minecraft:netherite"}}},legs:{id:"minecraft:golden_leggings",count:1,components:{"minecraft:trim":{pattern:"minecraft:rib",material:"minecraft:netherite"}}},feet:{id:"minecraft:golden_boots",count:1,components:{"minecraft:trim":{pattern:"minecraft:rib",material:"minecraft:netherite"}}}},drop_chances:{mainhand:0.0f,offhand:0.0f,head:0.0f,chest:0.0f,legs:0.0f,feet:0.0f}'
+    boss:
+      mob: piglin_brute
+      count: 1
+      title: "lang:challenge.inferno.boss"
+      nbt: 'PersistenceRequired:1b,CanPickUpLoot:0b,Health:1000.0f,attributes:[{id:"minecraft:max_health",base:1000.0d},{id:"minecraft:attack_damage",base:31.0d},{id:"minecraft:movement_speed",base:0.39d},{id:"minecraft:scale",base:2.2d},{id:"minecraft:knockback_resistance",base:1.0d},{id:"minecraft:follow_range",base:40.0d},{id:"minecraft:armor",base:18.0d},{id:"minecraft:armor_toughness",base:10.0d}],IsImmuneToZombification:1b,active_effects:[{id:"minecraft:fire_resistance",duration:-1,show_particles:0b},{id:"minecraft:regeneration",amplifier:1,duration:-1,show_particles:0b}],equipment:{mainhand:{id:"minecraft:netherite_axe",count:1},head:{id:"minecraft:netherite_helmet",count:1,components:{"minecraft:trim":{pattern:"minecraft:snout",material:"minecraft:gold"}}},chest:{id:"minecraft:netherite_chestplate",count:1,components:{"minecraft:trim":{pattern:"minecraft:snout",material:"minecraft:gold"}}},legs:{id:"minecraft:netherite_leggings",count:1,components:{"minecraft:trim":{pattern:"minecraft:snout",material:"minecraft:gold"}}},feet:{id:"minecraft:netherite_boots",count:1,components:{"minecraft:trim":{pattern:"minecraft:snout",material:"minecraft:gold"}}}},drop_chances:{mainhand:0.0f,offhand:0.0f,head:0.0f,chest:0.0f,legs:0.0f,feet:0.0f},DeathLootTable:"minecraft:chests/bastion_treasure",CustomNameVisible:1b'

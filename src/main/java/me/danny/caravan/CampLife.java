@@ -39,7 +39,7 @@ final class CampLife {
         double x, y, z, faceX, faceZ;
         float yaw, look;
         List<double[]> path = List.of();
-        int step, wait, round;
+        int step, wait, round, reply;
         boolean arrived = true;
         Doing doing = Doing.HOME;
         Walker friend;
@@ -58,6 +58,24 @@ final class CampLife {
         boolean merchant() { return role == Caravan.Role.MERCHANT; }
     }
 
+    /** 被牽著走的動物：照著主人走過的路跟在後面，所以一樣不會撞帳篷。 */
+    private final class Follower {
+        final Mob mob;
+        final Walker keeper;
+        final double gap;
+        final ArrayDeque<double[]> trail = new ArrayDeque<>();
+        float yaw;
+
+        Follower(Mob mob, Walker keeper, double gap) {
+            this.mob = mob;
+            this.keeper = keeper;
+            this.gap = gap;
+            yaw = keeper.yaw;
+            trail.add(new double[]{keeper.homeX, keeper.homeZ});
+        }
+    }
+
+    private final List<Follower> followers = new ArrayList<>();
     private final CaravanPlugin plugin;
     private final Location center;
     private final World world;
@@ -70,7 +88,7 @@ final class CampLife {
     private int age;
     private boolean fighting;
 
-    CampLife(CaravanPlugin plugin, Location center, List<? extends Mob> merchants, List<? extends Mob> llamas, List<Mob> guards, java.util.function.Function<UUID, Caravan.Role> roles) {
+    CampLife(CaravanPlugin plugin, Location center, List<? extends Mob> merchants, List<? extends Mob> llamas, List<Mob> guards, List<Caravan.Pet> pets, java.util.function.Function<UUID, Caravan.Role> roles) {
         this.plugin = plugin;
         this.center = center;
         this.world = center.getWorld();
@@ -81,6 +99,8 @@ final class CampLife {
         int i = 0;
         for (Mob m : merchants) walkers.add(new Walker(m, Caravan.Role.MERCHANT, i++));
         for (Mob m : guards) walkers.add(new Walker(m, roles.apply(m.getUniqueId()), i++));
+        int[] led = new int[merchants.size()];
+        for (Caravan.Pet p : pets) followers.add(new Follower(p.mob(), walkers.get(p.merchant()), 2.1 + 1.1 * led[p.merchant()]++));
         survey();
     }
 
@@ -108,6 +128,8 @@ final class CampLife {
             }
         }
         for (Walker w : walkers) if (w.mob.isValid() && (!fight || w.merchant())) step(w, near);
+        followers.removeIf(f -> !f.mob.isValid());
+        for (Follower f : followers) follow(f);
         if (age % 50 == 0) for (Mob l : llamas) if (l.isValid() && rng.nextInt(3) == 0) l.setRotation(rng.nextInt(360) - 180, 0);
     }
 
@@ -188,6 +210,38 @@ final class CampLife {
         w.mob.teleport(new Location(world, center.getX() + x, y, center.getZ() + z, w.yaw, 0));
     }
 
+    private void follow(Follower f) {
+        Location at = f.mob.getLocation(), lead = f.keeper.mob.getLocation();
+        double x = at.getX() - center.getX(), z = at.getZ() - center.getZ(), kx = lead.getX() - center.getX(), kz = lead.getZ() - center.getZ();
+        double[] last = f.trail.peekLast();
+        if (last == null || Math.hypot(last[0] - kx, last[1] - kz) > 0.3) f.trail.add(new double[]{kx, kz});
+        // 沿著腳印算離主人多遠
+        double far = 0, px = x, pz = z;
+        for (double[] t : f.trail) {
+            far += Math.hypot(t[0] - px, t[1] - pz);
+            px = t[0];
+            pz = t[1];
+        }
+        if (far <= f.gap || f.trail.size() < 2) {
+            if (age % 60 == 0 && rng.nextInt(3) == 0) f.mob.setRotation(f.yaw = f.yaw + rng.nextInt(121) - 60, 0);
+            return;
+        }
+        double[] to = f.trail.peekFirst();
+        double dx = to[0] - x, dz = to[1] - z, len = Math.hypot(dx, dz);
+        // 落後太多就加快，牽繩才不會繃斷
+        double speed = Math.min(far - f.gap, far > f.gap + 1.5 ? 0.3 : 0.13);
+        if (len <= speed || len < 0.05) {
+            f.trail.pollFirst();
+            speed = len;
+        }
+        if (len < 0.001) return;
+        f.yaw += Math.max(-25, Math.min(25, ((angle(0, 0, dx, dz) - f.yaw) % 360 + 540) % 360 - 180));
+        double nx = x + dx / len * speed, nz = z + dz / len * speed, floor = height(nx, nz);
+        if (Double.isNaN(floor)) floor = lead.getY();
+        double y = floor > at.getY() ? Math.min(floor, at.getY() + 0.34) : Math.max(floor, at.getY() - 0.34);
+        f.mob.teleport(new Location(world, center.getX() + nx, y, center.getZ() + nz, f.yaw, 0));
+    }
+
     /** 站著的時候也會東張西望。 */
     private void idle(Walker w) {
         if (w.doing == Doing.CHAT && w.friend != null) {
@@ -197,6 +251,15 @@ final class CampLife {
                 return;
             }
             w.look = angle(w.x, w.z, w.friend.x, w.friend.z);
+            Caravan c = plugin.active;
+            if (w.reply > 0 && --w.reply == 0 && c != null) {
+                plugin.gossip.reply(w.friend.mob.getLocation(), c.merchantName(w.friend.mob.getUniqueId()), c.house);
+                sound(w.friend, "entity.wandering_trader.yes", 0.5f);
+            } else if (w.reply == 0 && age % 30 == 0 && c != null && plugin.gossip.overheard(w.mob.getLocation(), c.merchantName(w.mob.getUniqueId()), c.house)) {
+                sound(w, "entity.wandering_trader.ambient", 0.6f);
+                w.reply = 45;
+                w.wait = Math.max(w.wait, 80);
+            }
             if (age % 45 == 0) {
                 boolean mine = rng.nextBoolean();
                 sound(mine ? w : w.friend, rng.nextInt(3) == 0 ? "entity.wandering_trader.no" : "entity.wandering_trader.yes", 0.4f);

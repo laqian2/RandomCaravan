@@ -72,3 +72,85 @@ boss:   # 魔王怪物包 / Boss Monster Sack
   price: 90
   barter: true
 
+sea:   # 海底怪物包 / Undersea Monster Sack
+  color: cyan
+  name: "lang:sack.sea"
+  lore: ["lang:sack.sea.lore"]
+  count: [5, 8]
+  mobs: [drowned, guardian]
+  price: 20
+
+raid:   # 路霸怪物包 / Highwayman Monster Sack
+  color: light_gray
+  name: "lang:sack.raid"
+  lore: ["lang:sack.raid.lore"]
+  count: [5, 8]
+  mobs: [pillager, vindicator, witch]
+  price: 24
+
+trial:   # 試煉怪物包 / Trial Monster Sack
+  color: light_blue
+  name: "lang:sack.trial"
+  lore: ["lang:sack.trial.lore"]
+  count: [4, 7]
+  mobs: [breeze, bogged, stray, slime]
+  price: 28
+
+slime:   # 黏糊糊怪物包 / Sticky Monster Sack
+  color: lime
+  name: "lang:sack.slime"
+  lore: ["lang:sack.slime.lore"]
+  count: [6, 10]
+  mobs: [slime, magma_cube]
+  price: 16
+
+night:   # 熬夜怪物包 / Up All Night Sack
+  color: purple
+  name: "lang:sack.night"
+  lore: ["lang:sack.night.lore"]
+  count: [6, 9]
+  mobs: [phantom, creeper, zombie, enderman]
+  price: 22
+
+desert:   # 沙漠怪物包 / Desert Monster Sack
+  color: yellow
+  name: "lang:sack.desert"
+  lore: ["lang:sack.desert.lore"]
+  count: [6, 9]
+  mobs: [husk, parched, spider]
+  price: 18
+
+speedy:   # 飆速怪物包 / Speeding Monster Sack
+  color: magenta
+  name: "lang:sack.speedy"
+  lore: ["lang:sack.speedy.lore"]
+  count: [5, 8]
+  mobs: [zombie, skeleton, spider, creeper]
+  nbt: 'attributes:[{id:"minecraft:movement_speed",base:0.46d}]'
+  price: 24
+
+invisible:   # 空的怪物包 / Empty Monster Sack
+  color: white
+  name: "lang:sack.invisible"
+  lore: ["lang:sack.invisible.lore"]
+  count: [4, 6]
+  mobs: [zombie, skeleton, spider]
+  nbt: 'active_effects:[{id:"minecraft:invisibility",duration:-1,show_particles:0b}]'
+  price: 26
+
+king_slime:   # 史萊姆王怪物包 / King Slime Sack
+  color: green
+  name: "lang:sack.king_slime"
+  lore: ["lang:sack.king_slime.lore"]
+  count: [1, 1]
+  mobs: [slime]
+  nbt: 'Size:9,Health:100.0f,attributes:[{id:"minecraft:max_health",base:100.0d}]'
+  price: 30
+
+surprise:   # 驚喜怪物包 / Surprise Monster Sack
+  color: blue
+  name: "lang:sack.surprise"
+  lore: ["lang:sack.surprise.lore"]
+  count: [5, 9]
+  mobs: [zombie, skeleton, creeper, spider, witch, enderman, blaze, husk, stray, drowned, vindicator, breeze, silverfish, ghast]
+  price: 24

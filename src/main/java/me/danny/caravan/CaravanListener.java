@@ -93,7 +93,7 @@ final class CaravanListener implements Listener {
         Player player = attacker instanceof Player p ? p
                 : attacker instanceof Tameable t && t.getOwner() instanceof Player o ? o : null;
         if (player != null) plugin.active.provoke(player);
-        boolean guard = victim != Caravan.Role.MERCHANT && victim != Caravan.Role.PACK;
+        boolean guard = victim != Caravan.Role.MERCHANT && victim != Caravan.Role.PACK && victim != Caravan.Role.SHOW;
         // 商人與羊駝打不死；護衛只會被玩家打傷。/kill 與虛空照常
         EntityDamageEvent.DamageCause cause = e.getCause();
         if (cause == EntityDamageEvent.DamageCause.KILL || cause == EntityDamageEvent.DamageCause.VOID) return;
@@ -128,7 +128,7 @@ final class CaravanListener implements Listener {
         if (role(e.getEntity()) == null) return;
         e.getDrops().clear();
         e.setDroppedExp(0);
-        if (e.getEntity() instanceof Mob m && role(m) != Caravan.Role.MERCHANT && role(m) != Caravan.Role.PACK
+        if (e.getEntity() instanceof Mob m && role(m) != Caravan.Role.MERCHANT && role(m) != Caravan.Role.PACK && role(m) != Caravan.Role.SHOW
                 && plugin.active.guardDied(m)) {
             // 護衛身上的裝備不掉，只掉商團的福袋當戰利品
             int bags = plugin.getConfig().getInt("guards.reward-bags", 1);

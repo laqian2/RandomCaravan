@@ -62,3 +62,38 @@ treasure:   # 藏寶室組 / Treasure Room Set
   heads: [treasure_chest 2, coin_bag 4, crate 2, crystal_ball 1, lantern 2]
   price: 55
 
+kids:   # 兒童房組 / Kids’ Room Set
+  color: light_blue
+  name: "lang:headset.kids"
+  heads: [teddy_bear 3, dice 2, snow_globe 1, radio 1, cookie_jar 1, book 2]
+  price: 55
+
+kitchen:   # 廚房組 / Kitchen Set
+  color: yellow
+  name: "lang:headset.kitchen"
+  heads: [bread 2, cheese 2, fruit_basket 1, apple_basket 1, teapot 1, cauldron 1, honey_jar 2]
+  price: 55
+
+balcony:   # 陽台組 / Balcony Set
+  color: green
+  name: "lang:headset.balcony"
+  heads: [potted_bush 3, tulips 2, bird_cage 1, coffee 2, cushion 2]
+  price: 50
+
+camping:   # 露營組 / Camping Set
+  color: brown
+  name: "lang:headset.camping"
+  heads: [firewood 4, lantern 2, coffee 2, bucket 1, crate 2]
+  price: 55
+
+tearoom:   # 茶道組 / Tearoom Set
+  color: lime
+  name: "lang:headset.tearoom"
+  heads: [green_tea 4, teapot 1, cushion 4, bouquet 1, paper_lantern 2]
+  price: 60
+
+post:   # 郵局組 / Post Office Set
+  color: light_gray
+  name: "lang:headset.post"
+  heads: [mailbox 3, crate 3, ink 1, clock 1, book 2]
+  price: 50
