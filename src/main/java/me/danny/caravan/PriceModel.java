@@ -137,11 +137,16 @@ public final class PriceModel {
     /** 挑出價值約佔總價 20%~90% 的稀有物：回傳 {索引, 數量}，沒有合適的回傳 null。 */
     public static int[] barter(double price, double[] share, int maxCount, double[] values, int[] maxStacks, int skip, Random rng) {
         List<int[]> ok = new ArrayList<>();
+        // 超過 700 的東西（龍蛋）剩下的要塞得進一組綠寶石磚，不然等於打折賣
+        boolean huge = price > 700;
         for (int i = 0; i < values.length; i++) {
             if (i == skip) continue;
-            for (int n = 1; n <= (values[i] >= 200 ? 1 : Math.min(maxCount, maxStacks[i])); n++) {
+            boolean big = values[i] >= 200;
+            int most = Math.min(maxStacks[i], big ? huge ? 2 : 1 : maxCount);
+            for (int n = 1; n <= most; n++) {
                 double part = values[i] * n / price;
-                if (part >= (values[i] >= 200 ? Math.min(0.2, share[0]) : share[0]) && part <= share[1]) { ok.add(new int[]{i, n}); break; }
+                if (huge && price - values[i] * n > 576) continue;
+                if (part >= (big ? Math.min(0.2, share[0]) : share[0]) && part <= share[1]) { ok.add(new int[]{i, n}); break; }
             }
         }
         return ok.isEmpty() ? null : ok.get(rng.nextInt(ok.size()));

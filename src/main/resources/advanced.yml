@@ -230,7 +230,7 @@ tier-chance:
 
 price:
   # 單價 = scale x (100 / 權重) ^ power，單位是綠寶石｜Unit price in emeralds = scale x (100 / weight) ^ power
-  # 權重｜weight  100=0.1  40=0.5  20=1.6  10=5.5  5=18  3=44  1=300
+  # 權重｜weight  100=0.1  40=0.5  20=1.6  10=5.5  5=18  3=44  1=300  0.5=1000
   scale: 0.1                 # 全部商品一起變貴或變便宜｜Makes everything pricier or cheaper
   power: 1.738               # 越高，稀有品越貴｜Higher = rare goods cost more
   random: [0.8, 1.3]         # 隨機波動｜Random swing
@@ -288,7 +288,7 @@ barter:
   # Format: ITEM = value in emeralds. Avoid anything that can be farmed
   items:
     # 打王、終界｜Bosses, the End
-    - 'DRAGON_EGG = 300'
+    - 'DRAGON_EGG = 800'
     - 'ELYTRA = 220'
     - 'NETHER_STAR = 88'
     - 'BEACON = 85'
@@ -297,15 +297,15 @@ barter:
     - 'HEAVY_CORE = 280'
     - 'OMINOUS_TRIAL_KEY = 16'
     # 地獄｜Nether
-    - 'NETHERITE_BLOCK = 290'
-    - 'NETHERITE_INGOT = 40'
-    - 'NETHERITE_SCRAP = 24'
+    - 'NETHERITE_BLOCK = 650'
+    - 'NETHERITE_INGOT = 80'
+    - 'NETHERITE_SCRAP = 19'
     # 寶箱、古城｜Chests, ancient cities
     - 'ENCHANTED_GOLDEN_APPLE = 85'
     - 'RECOVERY_COMPASS = 40'
     - 'ECHO_SHARD = 5'
     # 海洋｜Ocean
-    - 'CONDUIT = 40'
+    - 'CONDUIT = 62'
     - 'SPONGE = 36'
     - 'HEART_OF_THE_SEA = 25'
     # 只能從寶箱、考古或寶庫取得的唱片｜Discs only found in chests, archaeology, or vaults
@@ -816,6 +816,15 @@ weights:
   - 'FIREWORK_STAR|GOAT_HORN = 0'            # 空白的沒有用，會響的另外賣｜Blank ones are useless
   - 'COPPER_NUGGET = 113'
   - '(IRON|GOLD)_NUGGET = 90'          # 粒不能比錠還貴｜Nuggets must not cost more than ingots
+  # --- 照材料成本單獨訂價｜Priced by what they are made of ---
+  - 'DRAGON_EGG = 0.5'                 # 一個世界只有一顆｜Only one per world
+  - 'NETHERITE_(SWORD|AXE|PICKAXE|SHOVEL|HOE|SPEAR|HELMET|CHESTPLATE|LEGGINGS|BOOTS) = 1.4'
+  - 'NETHERITE_INGOT = 2'
+  - 'CONDUIT = 2.3'
+  - 'WITHER_SKELETON_SKULL = 3.7'
+  - 'NETHERITE_SCRAP|ANCIENT_DEBRIS = 4.6'
+  - 'ANVIL = 5'
+  - 'GOLDEN_APPLE = 7'
   # --- 極稀有 (1~4)｜Epic (1-4) ---
   - 'DRAGON_EGG|ELYTRA|HEAVY_CORE|MACE|NETHERITE_BLOCK = 1'
   - 'NETHERITE_(SWORD|AXE|PICKAXE|SHOVEL|HOE|SPEAR|HELMET|CHESTPLATE|LEGGINGS|BOOTS|.*ARMOR)|ENCHANTED_GOLDEN_APPLE|BEACON|NETHER_STAR|TRIDENT|SILENCE_ARMOR_TRIM.* = 2'
