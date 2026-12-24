@@ -93,6 +93,8 @@ camp:
   tents: 3                   # 帳篷數量 0~3｜Tents 0-3
   tent-cloth: [green_terracotta, brown_terracotta, light_gray_terracotta]   # 帳篷顏色，方塊 ID｜Tent colors, block ids
   wagon: true                # 貨車｜Supply wagon
+  walk-speed: 0.11           # 走動速度，每刻幾格｜Walking speed in blocks per tick
+  strollers: 2               # 同時最多幾位商人離開攤位｜Merchants away from their stalls at once
 
 
 # ==============================================================

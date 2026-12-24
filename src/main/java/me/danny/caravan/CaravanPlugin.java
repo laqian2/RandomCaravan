@@ -61,6 +61,7 @@ public final class CaravanPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new CaravanListener(this), this);
         Server.IT.listen(this);
         getServer().getScheduler().runTaskTimer(this, this::everySecond, 20L, 20L);
+        getServer().getScheduler().runTaskTimer(this, () -> { if (active != null) active.step(); }, 1L, 1L);
         getLogger().info("Ready. " + items.poolSize() + " items in the pool. Made by qian2");
     }
 

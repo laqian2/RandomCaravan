@@ -807,5 +807,6 @@
  "caravan.gear.trinket.top1": "Reversed Scale",
  "caravan.gear.trinket.top2": "Mandate of Heaven",
  "caravan.gear.trinket.top3": "Hard to Explain",
- "caravan.gear.grade": "%1$s · %2$s"
+ "caravan.gear.grade": "%1$s · %2$s",
+ "caravan.chat.set.lively": "Merchants and guards move around"
 }

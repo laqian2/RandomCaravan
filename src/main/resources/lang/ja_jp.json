@@ -807,5 +807,6 @@
  "caravan.gear.trinket.top1": "逆鱗",
  "caravan.gear.trinket.top2": "天命",
  "caravan.gear.trinket.top3": "言葉にできない逸品",
- "caravan.gear.grade": "%1$s・%2$s"
+ "caravan.gear.grade": "%1$s・%2$s",
+ "caravan.chat.set.lively": "商人と護衛が歩き回る"
 }

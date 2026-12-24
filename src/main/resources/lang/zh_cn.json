@@ -807,5 +807,6 @@
  "caravan.gear.trinket.top1": "逆鳞",
  "caravan.gear.trinket.top2": "天命",
  "caravan.gear.trinket.top3": "说不清的好东西",
- "caravan.gear.grade": "%1$s・%2$s"
+ "caravan.gear.grade": "%1$s・%2$s",
+ "caravan.chat.set.lively": "商人和护卫会走动"
 }

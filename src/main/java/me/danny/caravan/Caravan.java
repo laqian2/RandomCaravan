@@ -59,6 +59,8 @@ final class Caravan {
     private final Map<UUID, Role> roles = new HashMap<>();
     private final Map<UUID, Location> posts = new HashMap<>();
     private final Camp camp = new Camp();
+    /** 營地裡的走動；關掉就是 null，大家站在原地。 */
+    private CampLife life;
     private final List<WanderingTrader> merchants = new ArrayList<>();
     private final List<TraderLlama> llamas = new ArrayList<>();
     private final List<Mob> guards = new ArrayList<>();
@@ -95,6 +97,7 @@ final class Caravan {
             plugin.oddities.mapMade = false;
             plugin.oddities.mapFrom = center;
             spawnAll(rng);
+            if (plugin.getConfig().getBoolean("lively", true)) life = new CampLife(plugin, center, merchants, llamas, guards, this::role);
             countTrades();
         } catch (RuntimeException | LinkageError e) {
             remove();
@@ -410,11 +413,16 @@ final class Caravan {
         countTrades();
         if (hostile.isEmpty()) secondsLeft--;
         else fight();
-        for (WanderingTrader t : merchants) face(t);
+        if (life == null) for (WanderingTrader t : merchants) face(t);
         camp.tick();
         for (TraderLlama l : llamas) if (!l.isValid()) return true;
         for (WanderingTrader t : merchants) if (!t.isValid()) return true;
         return secondsLeft <= 0;
+    }
+
+    /** 每刻一次。 */
+    void step() {
+        if (life != null) life.tick(!hostile.isEmpty());
     }
 
     private void face(LivingEntity e) {
