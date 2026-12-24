@@ -134,6 +134,9 @@ final class Home {
 
     private File file() { return new File(plugin.getDataFolder(), "home.yml"); }
 
+    /** 存不起來的商品，每種只提醒一次。 */
+    private final java.util.Set<String> lost = new java.util.HashSet<>();
+
     void save() {
         if (!set()) return;
         if (plugin.active != null) shelves = plugin.active.shelves();
@@ -152,8 +155,20 @@ final class Home {
             List<String> lines = new ArrayList<>();
             for (int j = 0; j < s.trades.size(); j++) {
                 MerchantRecipe r = s.trades.get(j);
-                StringBuilder b = new StringBuilder(s.keys.get(j)).append(' ').append(r.getUses()).append(' ').append(r.getMaxUses()).append(' ').append(Server.IT.pack(r.getResult()));
-                for (ItemStack in : r.getIngredients()) b.append(' ').append(Server.IT.pack(in));
+                StringBuilder b = new StringBuilder(s.keys.get(j)).append(' ').append(r.getUses()).append(' ').append(r.getMaxUses());
+                List<ItemStack> all = new ArrayList<>(List.of(r.getResult()));
+                all.addAll(r.getIngredients());
+                boolean whole = true;
+                for (ItemStack in : all) {
+                    String one = Server.IT.pack(in);
+                    if (one == null) whole = false;
+                    else b.append(' ').append(one);
+                }
+                if (!whole) {
+                    // 現在照賣，只是重開伺服器後不會在架上
+                    if (lost.add(s.keys.get(j))) plugin.getLogger().warning("有一件商品存不起來，重開後不會在架上｜One item could not be saved and will be gone after a restart: " + s.keys.get(j));
+                    continue;
+                }
                 lines.add(b.toString());
             }
             y.set("shelves.s" + i + ".trades", lines);

@@ -1,7 +1,7 @@
 # 插件靠這個檔案知道有沒有新版｜The plugin reads this to find new versions
-version: '2.19.0'
+version: '2.19.1'
 needs: '26.3'
-sha256: 4d5bcddc934a262f8755a7ef5bd4a451b0bdd9c79740241017127e519b9cc689
+sha256: 6c7211cd886f052c40365d5e621cab6d679e95597f68a5b67cd5c3d1cf12d77e
 notes:
-  zh: [裝了隨機釣魚插件，商團會多一位魚販, 其他插件也能加自己的商人]
-  en: ["A fishmonger joins when RandomFishing is installed", Other plugins can add their own merchants]
+  zh: [修正 Spigot 上駐點時的錯誤, 重開伺服器後貨架保留得更完整]
+  en: [Fixed an error when settling in one spot on Spigot, Goods survive server restarts better]

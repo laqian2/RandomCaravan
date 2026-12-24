@@ -1248,5 +1248,6 @@
  "caravan.chat.update.server_old": "有新版，但需要 Minecraft %s 以上的伺服器。",
  "caravan.chat.update.failed": "沒辦法檢查或下載新版，現在的版本照常運作（%s）",
  "caravan.chat.help.update": "檢查並下載新版",
- "caravan.chat.set.updates": "有新版時怎麼辦"
+ "caravan.chat.set.updates": "有新版時怎麼辦",
+ "caravan.chat.set.guests": "其他插件的商人"
 }

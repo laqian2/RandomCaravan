@@ -1248,5 +1248,6 @@
  "caravan.chat.update.server_old": "There is a new version, but it needs a Minecraft %s server or later.",
  "caravan.chat.update.failed": "Could not check for or download a new version. The current one keeps working (%s)",
  "caravan.chat.help.update": "Check for and download a new version",
- "caravan.chat.set.updates": "When a new version comes out"
+ "caravan.chat.set.updates": "When a new version comes out",
+ "caravan.chat.set.guests": "Merchants from other plugins"
 }

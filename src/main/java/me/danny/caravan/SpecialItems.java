@@ -252,7 +252,9 @@ final class SpecialItems {
         String base = item.getType().name().toLowerCase(Locale.ROOT), id = base;
         for (int i = 2; y.contains(id); i++) id = base + "_" + i;
         y.set(id + ".price", price);
-        y.set(id + ".data", Server.IT.pack(item));
+        String data = Server.IT.pack(item);
+        if (data == null) throw new IOException("this item cannot be saved");
+        y.set(id + ".data", data);
         y.save(addedFile());
     }
 

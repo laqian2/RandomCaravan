@@ -1248,5 +1248,6 @@
  "caravan.chat.update.server_old": "新バージョンにはMinecraft %s以降のサーバーが必要です。",
  "caravan.chat.update.failed": "新バージョンを確認またはダウンロードできませんでした。今のバージョンはそのまま動きます（%s）",
  "caravan.chat.help.update": "新バージョンを確認してダウンロード",
- "caravan.chat.set.updates": "新バージョンが出た時"
+ "caravan.chat.set.updates": "新バージョンが出た時",
+ "caravan.chat.set.guests": "他のプラグインの商人"
 }
