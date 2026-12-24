@@ -8,7 +8,10 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BundleMeta;
 
 import java.io.File;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Base64;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -19,7 +22,9 @@ import java.util.TreeMap;
 
 /** 讀取 items 資料夾：每個檔案是一類商品，每個項目是一件商品。 */
 final class SpecialItems {
-    private static final String[] DEFAULTS = {"example", "hat", "food", "fake", "weapon", "charm", "sack", "pet", "potion"};
+    private static final String[] DEFAULTS = {"example", "hat", "food", "fake", "weapon", "charm", "sack", "decor", "sound", "baby", "banner", "pet", "potion"};
+
+    static final String ADDED = "added";
 
     record Entry(String file, String id, ConfigurationSection s, double weight) {}
 
@@ -123,7 +128,7 @@ final class SpecialItems {
     ItemFactory.Goods build(Entry e) {
         ConfigurationSection s = e.s;
         int amount = range(s, "amount", 1);
-        ItemStack item = s.contains("mobs") ? sack(e) : single(e);
+        ItemStack item = s.contains("data") ? ItemStack.deserializeBytes(Base64.getDecoder().decode(s.getString("data"))) : s.contains("mobs") ? sack(e) : single(e);
         if (amount > 1) item.setAmount(amount);
         String key = "ODD_" + e.file.toUpperCase(Locale.ROOT);
         int price = plugin.priced(key, s.getDouble("price", 10) + s.getDouble("price-each", 0) * amount);
@@ -178,9 +183,48 @@ final class SpecialItems {
 
         lore.addAll(lore(e));
         if (s.contains("food")) for (Fx f : fx) lore.add(f.line());
-        String base = s.getString("item");
+        String head = s.getString("head");
+        if (head != null) c.add("profile={properties:[{name:\"textures\",value:\"" + texture(head) + "\"}]}");
+        String base = head != null ? "player_head" : s.getString("item");
         if (base == null) throw new IllegalArgumentException("missing 'item'");
         return Oddities.give(id(base).replace("minecraft:", ""), Lang.style(name(e), null), s.getString("rarity"), lore, c.toArray(new String[0]));
+    }
+
+    /** 裝飾頭顱：可以貼 Value（很長的那串）、材質網址，或只貼網址最後的代碼。 */
+    private static String texture(String v) {
+        v = v.trim();
+        if (v.startsWith("ey")) return v;
+        String hash = v.substring(v.lastIndexOf('/') + 1);
+        if (!hash.matches("[0-9a-fA-F]{30,64}")) throw new IllegalArgumentException("'head' is not a head texture");
+        return Base64.getEncoder().encodeToString(("{\"textures\":{\"SKIN\":{\"url\":\"http://textures.minecraft.net/texture/" + hash + "\"}}}").getBytes(StandardCharsets.UTF_8));
+    }
+
+    // ==================== 遊戲內新增 ====================
+
+    private File addedFile() { return new File(new File(plugin.getDataFolder(), "items"), ADDED + ".yml"); }
+
+    /** 把整個物品原樣存下來，任何東西都能賣。 */
+    void add(ItemStack item, double price) throws IOException {
+        YamlConfiguration y = YamlConfiguration.loadConfiguration(addedFile());
+        String base = item.getType().name().toLowerCase(Locale.ROOT), id = base;
+        for (int i = 2; y.contains(id); i++) id = base + "_" + i;
+        y.set(id + ".price", price);
+        y.set(id + ".data", Base64.getEncoder().encodeToString(item.serializeAsBytes()));
+        y.save(addedFile());
+    }
+
+    boolean remove(ItemStack item) throws IOException {
+        YamlConfiguration y = YamlConfiguration.loadConfiguration(addedFile());
+        boolean any = false;
+        for (String id : new ArrayList<>(y.getKeys(false))) {
+            String data = y.getString(id + ".data");
+            if (data != null && ItemStack.deserializeBytes(Base64.getDecoder().decode(data)).isSimilar(item)) {
+                y.set(id, null);
+                any = true;
+            }
+        }
+        if (any) y.save(addedFile());
+        return any;
     }
 
     /** 束口袋裡裝一批生怪蛋，倒出來對地面使用。 */

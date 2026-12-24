@@ -171,3 +171,30 @@ hay_block:   # Hay Bale
   wear: head
   max-stack: 1
   price: 16
+
+peeping_scope:   # 偷窺望遠鏡 / Peeping Scope
+  item: paper
+  model: spyglass
+  name: "lang:hat.peeping_scope"
+  lore: ["lang:hat.lore", "lang:hat.view"]
+  max-stack: 1
+  price: 16
+  components: ['equippable={slot:"head",camera_overlay:"minecraft:misc/spyglass_scope"}']
+
+frosty_glasses:   # 結霜的眼鏡 / Frosty Glasses
+  item: paper
+  model: glass_pane
+  name: "lang:hat.frosty_glasses"
+  lore: ["lang:hat.lore", "lang:hat.view"]
+  max-stack: 1
+  price: 16
+  components: ['equippable={slot:"head",camera_overlay:"minecraft:misc/powder_snow_outline"}']
+
+carved_mask:   # 挖洞的南瓜 / Hollow Pumpkin
+  item: paper
+  model: carved_pumpkin
+  name: "lang:hat.carved_mask"
+  lore: ["lang:hat.lore", "lang:hat.view"]
+  max-stack: 1
+  price: 16
+  components: ['equippable={slot:"head",camera_overlay:"minecraft:misc/pumpkinblur"}']

@@ -56,7 +56,7 @@ merchants:
     antique:   # 古物商｜Antique dealer
       name: "lang:merchant.2"
       goods: '.*POTTERY_SHERD|DECORATED_POT|MUSIC_DISC_.*|DISC_FRAGMENT.*|JUKEBOX|PAINTING|.*ITEM_FRAME|CLOCK|.*COMPASS|SPYGLASS|BELL|GOAT_HORN|.*ARMOR_TRIM.*|NETHERITE_UPGRADE.*|BRUSH|.*BANNER_PATTERN|BOOK|ENCHANTED_BOOK|LECTERN|.*BOOKSHELF|LODESTONE|.*_HEAD|.*_SKULL|ENDER_CHEST|HEART_OF_THE_SEA|NAUTILUS_SHELL|CONDUIT|SPONGE|SNIFFER_EGG|TORCHFLOWER.*|PITCHER_.*|ECHO_SHARD'
-      oddities: [diary, fake, song]
+      oddities: [diary, fake, song, sound]
       gear: true
     leather:   # 皮貨商｜Leather trader
       name: "lang:merchant.3"
@@ -73,10 +73,15 @@ merchants:
       goods: 'SUGAR.*|COCOA_BEANS|.*DYE|HONEY.*|.*_BERRIES|.*_SEEDS|BREAD|CAKE|COOKIE|PUMPKIN_PIE|COOKED_.*|APPLE|GOLDEN_(APPLE|CARROT)|ENCHANTED_GOLDEN_APPLE|CARROT|POTATO|BAKED_POTATO|BEETROOT.*|MELON.*|DRIED_KELP.*|KELP|.*STEW|.*CHORUS_FRUIT|BLAZE_POWDER|.*CANDLE|NETHER_WART|SPORE_BLOSSOM|.*TULIP|LILAC|PEONY|ROSE_BUSH|SUNFLOWER|ALLIUM|WHEAT|TROPICAL_FISH'
       oddities: [food, potion]
       gear: false
+    builder:   # 建築師｜Builder
+      name: "lang:merchant.7"
+      goods: '.*_HEAD|.*_SKULL|PAINTING|.*ITEM_FRAME|ARMOR_STAND|.*LANTERN|.*CANDLE|FLOWER_POT|DECORATED_POT|.*GLAZED_TERRACOTTA|.*_BANNER|CHISELED_.*|END_ROD|.*FROGLIGHT|SHROOMLIGHT|QUARTZ_BLOCK|.*_BRICKS|.*SHELF|CHAIN|IRON_CHAIN|BELL|MOSS.*|PALE_MOSS.*|.*CORAL_BLOCK|SCAFFOLDING|LIGHT_BLUE_CONCRETE|WHITE_CONCRETE|SMOOTH_.*|SPORE_BLOSSOM|LADDER|.*LEAVES'
+      oddities: [decor, banner, friend, added]
+      gear: false
     curio:   # 珍奇商｜Curio dealer
       name: "lang:merchant.6"
       goods: 'TRIDENT|MACE|HEAVY_CORE|BEACON|NETHER_STAR|END_CRYSTAL|ENDER_(PEARL|EYE)|.*SHULKER_.*|TOTEM_OF_UNDYING|DRAGON_(HEAD|BREATH)|WITHER_ROSE|.*TRIAL_KEY|BREEZE_ROD|WIND_CHARGE|SCULK.*|CALIBRATED.*|.*FROGLIGHT|TURTLE_EGG|.*_BUCKET|SLIME_BLOCK|DRIED_GHAST|CREAKING_HEART|CHORUS_FLOWER|END_ROD|SEA_LANTERN|RESPAWN_ANCHOR|CONDUIT|ELYTRA|.*EYEBLOSSOM'
-      oddities: [weapon, sack, song, charm]
+      oddities: [weapon, sack, song, charm, sound, baby]
       gear: true
 
 # 營地布置，用不存檔的展示實體做成，離開就消失，不會改動地形
@@ -249,6 +254,12 @@ oddities:
   weights:
     hat: 20                  # 造型帽子｜Hats
     food: 25                 # 造型食物｜Novelty food
+    decor: 24                # 建築師小物：隱形展示框、盔甲座、絕版畫｜Builder trinkets
+    banner: 14               # 異國旗幟｜Foreign banners
+    friend: 8                # 線上玩家的頭顱｜Heads of players online
+    sound: 16                # 怪聲音樂器｜Silly instruments
+    baby: 12                 # 長不大的動物｜Forever babies
+    added: 20                # 用 /caravan add 加進來的東西｜Things added with /caravan add
     fake: 12                 # 假貨｜Fakes
     weapon: 20               # 搞怪武器｜Silly weapons
     sack: 18                 # 怪物包，苦力怕會炸壞建築｜Monster sacks. Creepers can wreck builds
@@ -264,6 +275,7 @@ oddities:
     firework: 14
     diary: 9
     souvenir: 10
+    friend: 26
   songs: [cat, blocks, chirp, far, mall, mellohi, stal, strad, ward, wait, pigstep, otherside, relic, creator, creator_music_box, precipice]
 
 pets:

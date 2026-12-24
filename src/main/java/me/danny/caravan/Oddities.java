@@ -2,6 +2,7 @@ package me.danny.caravan;
 
 import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 import java.time.LocalDate;
@@ -16,7 +17,7 @@ import java.util.logging.Level;
 /** 奇怪的商品。全部用 /give 的組件語法產生，是純原版物品。 */
 final class Oddities {
     /** 內容會隨機組合的種類；其餘種類來自 items 資料夾。 */
-    private static final List<String> BUILT_IN = List.of("song", "potion", "firework", "diary");
+    private static final List<String> BUILT_IN = List.of("song", "potion", "firework", "diary", "friend");
 
     private final CaravanPlugin plugin;
     private final Random rng;
@@ -43,6 +44,7 @@ final class Oddities {
         kinds.removeAll(used);
         if (!plugin.sells("fakes")) kinds.remove("fake");
         if (!plugin.sells("monster-sacks")) kinds.remove("sack");
+        if (!plugin.sells("pets")) kinds.remove("baby");
         if (!allowed.isEmpty()) kinds.retainAll(allowed);
         if (kinds.isEmpty()) return null;
         double[] w = kinds.stream().mapToDouble(k -> c.contains("oddities.weights." + k) ? c.getDouble("oddities.weights." + k) : 10).toArray();
@@ -62,6 +64,7 @@ final class Oddities {
                 case "potion" -> potion();
                 case "firework" -> firework();
                 case "diary" -> diary();
+                case "friend" -> friend();
                 default -> {
                     SpecialItems.Entry e = plugin.special.pick(kind);
                     yield e == null ? null : plugin.special.build(e);
@@ -100,6 +103,18 @@ final class Oddities {
     private ItemFactory.Goods song() {
         return goods("song", give("poisonous_potato", name("song"), null, List.of(Lang.gray("song.lore")),
                 "max_stack_size=1", "jukebox_playable=\"minecraft:" + one(plugin.getConfig().getStringList("oddities.songs")) + "\""), price("song"), 1);
+    }
+
+    // ==================== 朋友的頭顱 ====================
+
+    /** 線上某位玩家的頭，擺飾用。 */
+    private ItemFactory.Goods friend() {
+        List<String> names = new ArrayList<>();
+        for (Player p : Bukkit.getOnlinePlayers()) if (p.getName().matches("[A-Za-z0-9_]{1,16}")) names.add(p.getName());
+        if (names.isEmpty()) return null;
+        String who = one(names);
+        return goods("friend", give("player_head", Lang.style(Lang.vanilla("block.minecraft.player_head.named", Lang.plain(who)), null), null, List.of(),
+                "profile=\"" + who + "\""), price("friend"), 1);
     }
 
     // ==================== 怪味藥水 ====================

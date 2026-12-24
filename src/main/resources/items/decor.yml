@@ -1,0 +1,90 @@
+# 建築師小物｜Builder trinkets
+# 欄位說明請看 example.yml｜See example.yml for every field
+# 改完打 /caravan reload｜Run /caravan reload after editing
+
+invisible_frame:   # 隱形展示框 / Invisible Item Frame
+  item: item_frame
+  name: "lang:decor.invisible_frame"
+  lore: ["lang:decor.invisible_frame.lore", "lang:decor.once"]
+  amount: [2, 4]
+  price: 4
+  price-each: 4
+  stock: 3
+  components: ['entity_data={id:"minecraft:item_frame",Invisible:1b}']
+
+invisible_glow_frame:   # 隱形螢光展示框 / Invisible Glow Frame
+  item: glow_item_frame
+  name: "lang:decor.invisible_glow_frame"
+  lore: ["lang:decor.invisible_glow_frame.lore", "lang:decor.once"]
+  amount: [2, 4]
+  price: 8
+  price-each: 4
+  stock: 3
+  components: ['entity_data={id:"minecraft:glow_item_frame",Invisible:1b}']
+
+armed_stand:   # 有手臂的盔甲座 / Armor Stand with Arms
+  item: armor_stand
+  name: "lang:decor.armed_stand"
+  lore: ["lang:decor.armed_stand.lore", "lang:decor.once"]
+  amount: [1, 2]
+  price: 6
+  price-each: 4
+  stock: 3
+  components: ['entity_data={id:"minecraft:armor_stand",ShowArms:1b,NoBasePlate:1b}']
+
+mini_stand:   # 迷你盔甲座 / Mini Armor Stand
+  item: armor_stand
+  name: "lang:decor.mini_stand"
+  lore: ["lang:decor.mini_stand.lore", "lang:decor.once"]
+  amount: [1, 2]
+  price: 6
+  price-each: 4
+  stock: 3
+  components: ['entity_data={id:"minecraft:armor_stand",Small:1b,ShowArms:1b,NoBasePlate:1b}']
+
+invisible_stand:   # 隱形盔甲座 / Invisible Armor Stand
+  item: armor_stand
+  name: "lang:decor.invisible_stand"
+  lore: ["lang:decor.invisible_stand.lore", "lang:decor.once"]
+  amount: [1, 2]
+  price: 10
+  price-each: 4
+  stock: 3
+  components: ['entity_data={id:"minecraft:armor_stand",Invisible:1b,ShowArms:1b,NoBasePlate:1b}']
+
+painting_earth:   # 絕版畫作 earth / Rare painting
+  item: painting
+  name: "vanilla:item.minecraft.painting"
+  lore: ["lang:decor.painting.lore"]
+  rarity: rare
+  price: 24
+  stock: 1
+  components: ['painting/variant="minecraft:earth"']
+
+painting_wind:   # 絕版畫作 wind / Rare painting
+  item: painting
+  name: "vanilla:item.minecraft.painting"
+  lore: ["lang:decor.painting.lore"]
+  rarity: rare
+  price: 24
+  stock: 1
+  components: ['painting/variant="minecraft:wind"']
+
+painting_fire:   # 絕版畫作 fire / Rare painting
+  item: painting
+  name: "vanilla:item.minecraft.painting"
+  lore: ["lang:decor.painting.lore"]
+  rarity: rare
+  price: 24
+  stock: 1
+  components: ['painting/variant="minecraft:fire"']
+
+painting_water:   # 絕版畫作 water / Rare painting
+  item: painting
+  name: "vanilla:item.minecraft.painting"
+  lore: ["lang:decor.painting.lore"]
+  rarity: rare
+  price: 24
+  stock: 1
+  components: ['painting/variant="minecraft:water"']
+

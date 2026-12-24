@@ -66,8 +66,11 @@ sell:
   monster-sacks: true
 
 
-# 想自己做商品？看 items 資料夾的 example.yml
-# Want to add your own goods? See example.yml in the items folder
+# 想加自己的商品？在遊戲裡拿著東西打 /caravan add 20 就好（20 是價格）
+# Want to sell something of your own? Hold it and type /caravan add 20 (20 is the price)
+#
+# 想做更特別的？看 items 資料夾的 example.yml
+# Something fancier? See example.yml in the items folder
 #
 # 想調更細？看 advanced.yml（不看也沒關係）
 # Want finer control? See advanced.yml (totally optional)

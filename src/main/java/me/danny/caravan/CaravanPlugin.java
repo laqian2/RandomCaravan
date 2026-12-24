@@ -338,7 +338,7 @@ public final class CaravanPlugin extends JavaPlugin {
     /** 同一個指令的不同說法。 */
     private static final Map<String, String> SAME = Map.ofEntries(Map.entry("where", "info"), Map.entry("come", "spawn"), Map.entry("go", "leave"),
             Map.entry("get", "set"), Map.entry("settings", "set"), Map.entry("在哪", "info"), Map.entry("來", "spawn"), Map.entry("走", "leave"),
-            Map.entry("給", "give"), Map.entry("價格", "price"), Map.entry("設定", "set"), Map.entry("重載", "reload"), Map.entry("說明", "help"), Map.entry("?", "help"));
+            Map.entry("給", "give"), Map.entry("價格", "price"), Map.entry("加", "add"), Map.entry("移除", "remove"), Map.entry("設定", "set"), Map.entry("重載", "reload"), Map.entry("說明", "help"), Map.entry("?", "help"));
 
     private static boolean isOff(String text) { return List.of("false", "off", "no", "關").contains(text.toLowerCase(Locale.ROOT)); }
 
@@ -375,8 +375,8 @@ public final class CaravanPlugin extends JavaPlugin {
 
     /** 指令與參數；說明文字在語言檔的 chat.help.*。前兩個所有人都能用。 */
     private static final String[][] HELP = {{"where", ""}, {"help", ""}, {"come", ""}, {"go", ""}, {"give", "<item>"}, {"price", "<item> [emeralds]"},
-            {"set", "[setting] [value]"}, {"reload", ""}};
-    private static final String[][] MORE = {{"weight", "<item> [weight]"}, {"pack", ""}, {"cleanup", ""}};
+            {"add", "<emeralds>"}, {"set", "[setting] [value]"}, {"reload", ""}};
+    private static final String[][] MORE = {{"remove", ""}, {"weight", "<item> [weight]"}, {"pack", ""}, {"cleanup", ""}};
 
     private static void help(CommandSender s, boolean more) {
         boolean admin = s.hasPermission("caravan.admin");
@@ -565,6 +565,26 @@ public final class CaravanPlugin extends JavaPlugin {
                     else if (change(s, path, v, now)) say(s, "changed", args[1], show(s, v));
                 }
             }
+            case "add", "remove" -> {
+                if (!(s instanceof Player p)) { say(s, "player_only"); return true; }
+                ItemStack hand = p.getInventory().getItemInMainHand();
+                if (hand.getType().isAir()) { say(s, "hold"); return true; }
+                try {
+                    if (sub.equals("remove")) {
+                        boolean gone = special.remove(hand);
+                        if (gone) load();
+                        say(s, gone ? "removed" : "not_added");
+                        return true;
+                    }
+                    Object v = args.length > 1 ? parse(1.0, args[1]) : null;
+                    if (v == null || ((Number) v).doubleValue() <= 0) { say(s, "add_how"); return true; }
+                    special.add(hand, ((Number) v).doubleValue());
+                    load();
+                    say(s, "added", v);
+                } catch (IOException | RuntimeException e) {
+                    say(s, "bad_config", e.getMessage());
+                }
+            }
             case "weight" -> {
                 Material m = args.length > 1 ? Material.matchMaterial(args[1]) : null;
                 Object v = args.length > 2 ? parse(1.0, args[2]) : null;
@@ -590,7 +610,7 @@ public final class CaravanPlugin extends JavaPlugin {
         boolean admin = s.hasPermission("caravan.admin");
         String sub = SAME.getOrDefault(args[0].toLowerCase(Locale.ROOT), args[0].toLowerCase(Locale.ROOT));
         List<String> all = List.of();
-        if (args.length == 1) all = admin ? List.of("where", "come", "go", "give", "price", "set", "reload", "help") : List.of("where", "help");
+        if (args.length == 1) all = admin ? List.of("where", "come", "go", "give", "price", "add", "set", "reload", "help") : List.of("where", "help");
         else if (admin && sub.equals("give")) {
             if (args.length == 2) all = things();
             else if (args[1].equalsIgnoreCase("gear")) all = args.length == 3 ? List.of("junk", "fine", "rare", "epic", "legendary", "mythic") : ItemFactory.gearNames();

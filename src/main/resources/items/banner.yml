@@ -1,0 +1,61 @@
+# 異國旗幟：花紋層數比原版織布機的上限（6 層）多一點
+# Foreign banners: one more layer than the vanilla loom allows (6)
+# 欄位說明請看 example.yml｜See example.yml for every field
+# 改完打 /caravan reload｜Run /caravan reload after editing
+
+sunset:   # 落日旗 / Sunset Banner
+  item: orange_banner
+  name: "lang:banner.sunset"
+  lore: ["lang:banner.lore"]
+  price: 20
+  stock: 2
+  components: ['banner_patterns=[{pattern:"minecraft:gradient",color:"red"},{pattern:"minecraft:gradient",color:"purple"},{pattern:"minecraft:circle",color:"yellow"},{pattern:"minecraft:half_horizontal_bottom",color:"cyan"},{pattern:"minecraft:gradient_up",color:"blue"},{pattern:"minecraft:triangles_bottom",color:"blue"},{pattern:"minecraft:border",color:"black"}]', 'tooltip_display={hidden_components:["minecraft:banner_patterns"]}']
+
+starry:   # 星夜旗 / Starry Night Banner
+  item: blue_banner
+  name: "lang:banner.starry"
+  lore: ["lang:banner.lore"]
+  price: 20
+  stock: 2
+  components: ['banner_patterns=[{pattern:"minecraft:gradient",color:"black"},{pattern:"minecraft:flow",color:"light_blue"},{pattern:"minecraft:guster",color:"cyan"},{pattern:"minecraft:circle",color:"yellow"},{pattern:"minecraft:gradient_up",color:"black"},{pattern:"minecraft:triangles_bottom",color:"black"},{pattern:"minecraft:border",color:"black"}]', 'tooltip_display={hidden_components:["minecraft:banner_patterns"]}']
+
+cherry:   # 櫻花旗 / Cherry Banner
+  item: white_banner
+  name: "lang:banner.cherry"
+  lore: ["lang:banner.lore"]
+  price: 20
+  stock: 2
+  components: ['banner_patterns=[{pattern:"minecraft:gradient",color:"pink"},{pattern:"minecraft:curly_border",color:"pink"},{pattern:"minecraft:flower",color:"magenta"},{pattern:"minecraft:circle",color:"yellow"},{pattern:"minecraft:triangles_top",color:"pink"},{pattern:"minecraft:triangles_bottom",color:"pink"},{pattern:"minecraft:border",color:"white"}]', 'tooltip_display={hidden_components:["minecraft:banner_patterns"]}']
+
+mountain:   # 雪山旗 / Snowy Peak Banner
+  item: light_blue_banner
+  name: "lang:banner.mountain"
+  lore: ["lang:banner.lore"]
+  price: 20
+  stock: 2
+  components: ['banner_patterns=[{pattern:"minecraft:gradient",color:"blue"},{pattern:"minecraft:circle",color:"white"},{pattern:"minecraft:triangle_bottom",color:"gray"},{pattern:"minecraft:rhombus",color:"light_gray"},{pattern:"minecraft:triangles_bottom",color:"white"},{pattern:"minecraft:gradient_up",color:"white"},{pattern:"minecraft:border",color:"gray"}]', 'tooltip_display={hidden_components:["minecraft:banner_patterns"]}']
+
+wave:   # 海浪旗 / Ocean Wave Banner
+  item: cyan_banner
+  name: "lang:banner.wave"
+  lore: ["lang:banner.lore"]
+  price: 20
+  stock: 2
+  components: ['banner_patterns=[{pattern:"minecraft:gradient",color:"light_blue"},{pattern:"minecraft:flow",color:"white"},{pattern:"minecraft:gradient_up",color:"blue"},{pattern:"minecraft:triangles_bottom",color:"blue"},{pattern:"minecraft:stripe_bottom",color:"blue"},{pattern:"minecraft:curly_border",color:"white"},{pattern:"minecraft:border",color:"blue"}]', 'tooltip_display={hidden_components:["minecraft:banner_patterns"]}']
+
+royal:   # 王室旗 / Royal Banner
+  item: red_banner
+  name: "lang:banner.royal"
+  lore: ["lang:banner.lore"]
+  price: 20
+  stock: 2
+  components: ['banner_patterns=[{pattern:"minecraft:stripe_center",color:"yellow"},{pattern:"minecraft:rhombus",color:"red"},{pattern:"minecraft:flower",color:"yellow"},{pattern:"minecraft:curly_border",color:"yellow"},{pattern:"minecraft:gradient",color:"black"},{pattern:"minecraft:gradient_up",color:"black"},{pattern:"minecraft:border",color:"black"}]', 'tooltip_display={hidden_components:["minecraft:banner_patterns"]}']
+
+forest:   # 深林旗 / Deep Forest Banner
+  item: green_banner
+  name: "lang:banner.forest"
+  lore: ["lang:banner.lore"]
+  price: 20
+  stock: 2
+  components: ['banner_patterns=[{pattern:"minecraft:gradient",color:"black"},{pattern:"minecraft:triangles_top",color:"black"},{pattern:"minecraft:triangle_bottom",color:"lime"},{pattern:"minecraft:stripe_center",color:"brown"},{pattern:"minecraft:rhombus",color:"green"},{pattern:"minecraft:gradient_up",color:"black"},{pattern:"minecraft:curly_border",color:"lime"}]', 'tooltip_display={hidden_components:["minecraft:banner_patterns"]}']
+

@@ -82,3 +82,12 @@ slime_party:
   mobs: [slime]
   nbt: 'Size:2'                   # 原版生物資料，可省略｜Vanilla entity data, optional
   price: 12
+
+
+# 範例五：裝飾頭顱。到頭顱網站找喜歡的，把 Value 那串貼上來，網址或代碼也可以
+# Example 5: a decorative head. Paste its Value, texture URL, or hash
+my_head:
+  enabled: false
+  head: "貼在這裡｜paste here"
+  name: {zh_tw: "小燈籠", en_us: "Tiny Lantern"}
+  price: 12

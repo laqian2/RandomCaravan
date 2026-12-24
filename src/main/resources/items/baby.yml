@@ -1,0 +1,165 @@
+# 長不大的動物：左邊是原版生物 ID，price 是底價。餵食會讓牠長大
+# Forever babies: keys are vanilla mob ids. Feeding makes them grow up
+# 欄位說明請看 example.yml｜See example.yml for every field
+# 改完打 /caravan reload｜Run /caravan reload after editing
+
+cat:
+  item: cat_spawn_egg
+  name: "lang:baby"
+  name-args: ["vanilla:item.minecraft.cat_spawn_egg"]
+  lore: ["lang:baby.lore", "lang:baby.lore2"]
+  price: 40
+  components: ['entity_data={id:"minecraft:cat",Age:-2000000000,AgeLocked:1b,PersistenceRequired:1b}']
+
+wolf:
+  item: wolf_spawn_egg
+  name: "lang:baby"
+  name-args: ["vanilla:item.minecraft.wolf_spawn_egg"]
+  lore: ["lang:baby.lore", "lang:baby.lore2"]
+  price: 40
+  components: ['entity_data={id:"minecraft:wolf",Age:-2000000000,AgeLocked:1b,PersistenceRequired:1b}']
+
+fox:
+  item: fox_spawn_egg
+  name: "lang:baby"
+  name-args: ["vanilla:item.minecraft.fox_spawn_egg"]
+  lore: ["lang:baby.lore", "lang:baby.lore2"]
+  price: 48
+  components: ['entity_data={id:"minecraft:fox",Age:-2000000000,AgeLocked:1b,PersistenceRequired:1b}']
+
+panda:
+  item: panda_spawn_egg
+  name: "lang:baby"
+  name-args: ["vanilla:item.minecraft.panda_spawn_egg"]
+  lore: ["lang:baby.lore", "lang:baby.lore2"]
+  price: 60
+  components: ['entity_data={id:"minecraft:panda",Age:-2000000000,AgeLocked:1b,PersistenceRequired:1b}']
+
+rabbit:
+  item: rabbit_spawn_egg
+  name: "lang:baby"
+  name-args: ["vanilla:item.minecraft.rabbit_spawn_egg"]
+  lore: ["lang:baby.lore", "lang:baby.lore2"]
+  price: 32
+  components: ['entity_data={id:"minecraft:rabbit",Age:-2000000000,AgeLocked:1b,PersistenceRequired:1b}']
+
+axolotl:
+  item: axolotl_spawn_egg
+  name: "lang:baby"
+  name-args: ["vanilla:item.minecraft.axolotl_spawn_egg"]
+  lore: ["lang:baby.lore", "lang:baby.lore2"]
+  price: 48
+  components: ['entity_data={id:"minecraft:axolotl",Age:-2000000000,AgeLocked:1b,PersistenceRequired:1b}']
+
+happy_ghast:
+  item: happy_ghast_spawn_egg
+  name: "lang:baby"
+  name-args: ["vanilla:item.minecraft.happy_ghast_spawn_egg"]
+  lore: ["lang:baby.lore", "lang:baby.lore2"]
+  price: 90
+  components: ['entity_data={id:"minecraft:happy_ghast",Age:-2000000000,AgeLocked:1b,PersistenceRequired:1b}']
+
+turtle:
+  item: turtle_spawn_egg
+  name: "lang:baby"
+  name-args: ["vanilla:item.minecraft.turtle_spawn_egg"]
+  lore: ["lang:baby.lore", "lang:baby.lore2"]
+  price: 44
+  components: ['entity_data={id:"minecraft:turtle",Age:-2000000000,AgeLocked:1b,PersistenceRequired:1b}']
+
+goat:
+  item: goat_spawn_egg
+  name: "lang:baby"
+  name-args: ["vanilla:item.minecraft.goat_spawn_egg"]
+  lore: ["lang:baby.lore", "lang:baby.lore2"]
+  price: 36
+  components: ['entity_data={id:"minecraft:goat",Age:-2000000000,AgeLocked:1b,PersistenceRequired:1b}']
+
+camel:
+  item: camel_spawn_egg
+  name: "lang:baby"
+  name-args: ["vanilla:item.minecraft.camel_spawn_egg"]
+  lore: ["lang:baby.lore", "lang:baby.lore2"]
+  price: 52
+  components: ['entity_data={id:"minecraft:camel",Age:-2000000000,AgeLocked:1b,PersistenceRequired:1b}']
+
+sniffer:
+  item: sniffer_spawn_egg
+  name: "lang:baby"
+  name-args: ["vanilla:item.minecraft.sniffer_spawn_egg"]
+  lore: ["lang:baby.lore", "lang:baby.lore2"]
+  price: 80
+  components: ['entity_data={id:"minecraft:sniffer",Age:-2000000000,AgeLocked:1b,PersistenceRequired:1b}']
+
+polar_bear:
+  item: polar_bear_spawn_egg
+  name: "lang:baby"
+  name-args: ["vanilla:item.minecraft.polar_bear_spawn_egg"]
+  lore: ["lang:baby.lore", "lang:baby.lore2"]
+  price: 60
+  components: ['entity_data={id:"minecraft:polar_bear",Age:-2000000000,AgeLocked:1b,PersistenceRequired:1b}']
+
+armadillo:
+  item: armadillo_spawn_egg
+  name: "lang:baby"
+  name-args: ["vanilla:item.minecraft.armadillo_spawn_egg"]
+  lore: ["lang:baby.lore", "lang:baby.lore2"]
+  price: 40
+  components: ['entity_data={id:"minecraft:armadillo",Age:-2000000000,AgeLocked:1b,PersistenceRequired:1b}']
+
+chicken:
+  item: chicken_spawn_egg
+  name: "lang:baby"
+  name-args: ["vanilla:item.minecraft.chicken_spawn_egg"]
+  lore: ["lang:baby.lore", "lang:baby.lore2"]
+  price: 28
+  components: ['entity_data={id:"minecraft:chicken",Age:-2000000000,AgeLocked:1b,PersistenceRequired:1b}']
+
+pig:
+  item: pig_spawn_egg
+  name: "lang:baby"
+  name-args: ["vanilla:item.minecraft.pig_spawn_egg"]
+  lore: ["lang:baby.lore", "lang:baby.lore2"]
+  price: 28
+  components: ['entity_data={id:"minecraft:pig",Age:-2000000000,AgeLocked:1b,PersistenceRequired:1b}']
+
+sheep:
+  item: sheep_spawn_egg
+  name: "lang:baby"
+  name-args: ["vanilla:item.minecraft.sheep_spawn_egg"]
+  lore: ["lang:baby.lore", "lang:baby.lore2"]
+  price: 28
+  components: ['entity_data={id:"minecraft:sheep",Age:-2000000000,AgeLocked:1b,PersistenceRequired:1b}']
+
+cow:
+  item: cow_spawn_egg
+  name: "lang:baby"
+  name-args: ["vanilla:item.minecraft.cow_spawn_egg"]
+  lore: ["lang:baby.lore", "lang:baby.lore2"]
+  price: 28
+  components: ['entity_data={id:"minecraft:cow",Age:-2000000000,AgeLocked:1b,PersistenceRequired:1b}']
+
+horse:
+  item: horse_spawn_egg
+  name: "lang:baby"
+  name-args: ["vanilla:item.minecraft.horse_spawn_egg"]
+  lore: ["lang:baby.lore", "lang:baby.lore2"]
+  price: 44
+  components: ['entity_data={id:"minecraft:horse",Age:-2000000000,AgeLocked:1b,PersistenceRequired:1b}']
+
+llama:
+  item: llama_spawn_egg
+  name: "lang:baby"
+  name-args: ["vanilla:item.minecraft.llama_spawn_egg"]
+  lore: ["lang:baby.lore", "lang:baby.lore2"]
+  price: 40
+  components: ['entity_data={id:"minecraft:llama",Age:-2000000000,AgeLocked:1b,PersistenceRequired:1b}']
+
+mooshroom:
+  item: mooshroom_spawn_egg
+  name: "lang:baby"
+  name-args: ["vanilla:item.minecraft.mooshroom_spawn_egg"]
+  lore: ["lang:baby.lore", "lang:baby.lore2"]
+  price: 60
+  components: ['entity_data={id:"minecraft:mooshroom",Age:-2000000000,AgeLocked:1b,PersistenceRequired:1b}']
+
