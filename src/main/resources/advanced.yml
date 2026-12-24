@@ -170,9 +170,9 @@ gossip-talk:
   # Merchants also gossip when they meet, and the other one answers. 0 = never
   chat-seconds: 40           # 至少隔幾秒講一次｜Seconds between overheard chats
   replies: ["lang:gossip.reply1", "lang:gossip.reply2", "lang:gossip.reply3", "lang:gossip.reply4", "lang:gossip.reply5", "lang:gossip.reply6", "lang:gossip.reply7", "lang:gossip.reply8", "lang:gossip.reply9", "lang:gossip.reply10", "lang:gossip.reply11", "lang:gossip.reply12", "lang:gossip.reply13", "lang:gossip.reply14", "lang:gossip.reply15", "lang:gossip.reply16"]
-  # 各種話題多常出現，0＝不聊。players 統計、compare 互比、now 現況、sky 天氣、goods 貨架行情、trip 旅途、tales 怪談
+  # 各種話題多常出現，0＝不聊。players 統計、compare 互比、now 現況、sky 天氣、goods 貨架行情、trip 旅途、tales 怪談、raid 搶過商團的人（沒人搶過就不會聊）
   # How often each kind of talk comes up, 0 = never
-  kinds: {players: 30, compare: 12, now: 18, sky: 7, goods: 13, trip: 8, tales: 22}
+  kinds: {players: 30, compare: 12, now: 18, sky: 7, goods: 13, trip: 8, tales: 22, raid: 25}
   # 兩個在線玩家互比：統計項目 | 至少差多少 | 除以 | 內容（多的人、少的人、差多少）
   # Two players compared: statistic | smallest gap | divide by | text (higher, lower, gap)
   compare:
@@ -184,6 +184,10 @@ gossip-talk:
     - 'mine_block:diamond_ore+deepslate_diamond_ore | 5 | 1 | lang:gossip.vs.diamond'
     - 'traded_with_villager | 30 | 1 | lang:gossip.vs.trade'
     - 'sleep_in_bed | 5 | 1 | lang:gossip.vs.sleep'
+  # 誰搶過商團：名字、次數｜About raiders: name, times
+  raid: ["lang:gossip.raid.1", "lang:gossip.raid.2", "lang:gossip.raid.3", "lang:gossip.raid.4", "lang:gossip.raid.5", "lang:gossip.raid.6", "lang:gossip.raid.7", "lang:gossip.raid.8", "lang:gossip.raid.9", "lang:gossip.raid.10"]
+  # 被復仇隊教訓過的｜About raiders who paid for it
+  payback: ["lang:gossip.payback.1", "lang:gossip.payback.2", "lang:gossip.payback.3", "lang:gossip.payback.4"]
   # 怪談和商人日常，直接寫一句話就能加｜Tall tales and daily life. Add a plain sentence to add your own
   tales:
     - "lang:gossip.tale.llama"
@@ -306,6 +310,25 @@ guards:
   leash: 64                  # 逃出幾格後放棄追擊｜Guards give up beyond this distance
   reward-bags: 1             # 打贏所有護衛掉幾個福袋，裝備不掉｜Lucky bags dropped when every guard is beaten. Guard gear never drops
   ban-attackers: true        # 動過手的人這趟不能再交易｜Attackers cannot trade for the rest of the visit
+
+# 搶劫商團：打倒所有護衛就算得手｜Raiding the caravan: beat every guard
+raid:
+  loot: 20                   # 貨車掉多少貨，佔這批一般商品總價的百分比｜Share of the plain goods dropped (% of their value)
+  # 通緝：搶過的人買東西變貴，也會被懸賞。付贖金給商隊長（蹲下右鍵，或 /caravan pay）就全部勾銷
+  # Wanted: raiders pay more and have a bounty on them. Paying the leader clears everything (sneak and right-click the captain, or /caravan pay)
+  wanted-price: 50           # 貴幾 %。要用稀有物換的商品不變｜How much dearer (%). Goods that cost a rare item stay the same
+  wanted-visits: 3           # 持續幾趟｜For how many visits
+  ransom: 60                 # 贖金，佔搶到的貨的 %｜Ransom, as a share of the loot (%)
+  bounty: 50                 # 別的玩家打倒他能領贖金的 %｜Share of the ransom another player gets for beating the raider (%)
+  # 復仇隊：下一趟會多帶護衛來找他，先給時間付贖金，不付就打。每多搶一次更強，最高 3 級。輸給他們，復仇隊就不再追，通緝還在
+  # Avengers: extra guards come looking for the raider, give a moment to pay, then attack. Stronger each time, up to level 3.
+  # Losing to them ends the hunt but not the wanted notice
+  # 不想要就把 config.yml 的 bounty 或 revenge 關掉｜Turn either off with bounty or revenge in config.yml
+  warning-seconds: 15        # 被認出來後幾秒內可以付贖金｜Seconds to pay once spotted
+  loot-revenge: 5            # 打贏復仇隊，每級多掉幾 %｜Extra loot per avenger level (%)
+  revenge-health: 0.4        # 每級血量多幾成｜Extra health per level
+  revenge-damage: 0.1        # 每級傷害多幾成｜Extra damage per level
+  notice-distance: 20        # 離營地幾格內會被認出來｜How close before they spot a raider
 
 
 # ==============================================================

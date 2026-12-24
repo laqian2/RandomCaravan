@@ -36,7 +36,8 @@ public final class CaravanPlugin extends JavaPlugin {
     final Demand demand = new Demand();
     final Updates updates = new Updates(this);
     final Home home = new Home(this);
-    private final BossBars bars = new BossBars(this);
+    final BossBars bars = new BossBars(this);
+    final Grudges grudges = new Grudges(this);
     final Gossip gossip = new Gossip(this, rng);
     ItemFactory items;
     Extras extras;
@@ -58,6 +59,7 @@ public final class CaravanPlugin extends JavaPlugin {
         trips = data.getLong("trips", 0);
         for (String k : data.getKeys(false)) if (!k.equals("trips")) demand.set(k, data.getDouble(k, 1));
         sweep();
+        grudges.load();
         home.load();
         getServer().getPluginManager().registerEvents(new CaravanListener(this), this);
         Server.IT.listen(this);
@@ -348,7 +350,39 @@ public final class CaravanPlugin extends JavaPlugin {
         }
     }
 
+    /** 給綠寶石，背包滿了就掉在腳邊。 */
+    static void pay(Player p, int emeralds) {
+        for (int left = emeralds; left > 0; left -= 64)
+            for (ItemStack rest : p.getInventory().addItem(new ItemStack(Material.EMERALD, Math.min(64, left))).values()) p.getWorld().dropItem(p.getLocation(), rest);
+    }
+
+    /** 贖金：告訴他多少，或直接收。身上的綠寶石和綠寶石磚都算，磚會找零。 */
+    void ransom(Player p, boolean now) {
+        int debt = grudges.debt(p.getUniqueId());
+        if (debt <= 0) { say(p, "ransom_none"); return; }
+        if (active == null) { say(p, "ransom_away", debt); return; }
+        if (active.isHostile(p.getUniqueId())) { say(p, "ransom_fight"); return; }
+        if (!now) { say(p, "ransom_ask", debt); return; }
+        int have = 0, blocks = 0;
+        ItemStack one = new ItemStack(Material.EMERALD, 1), nine = new ItemStack(Material.EMERALD_BLOCK, 1);
+        for (ItemStack i : p.getInventory().getStorageContents()) {
+            if (i == null) continue;
+            if (i.isSimilar(one)) have += i.getAmount();
+            else if (i.isSimilar(nine)) blocks += i.getAmount();
+        }
+        if (have + blocks * 9 < debt) { say(p, "ransom_short", debt, have + blocks * 9); return; }
+        int loose = Math.min(have, debt), crack = (debt - loose + 8) / 9;
+        if (loose > 0) p.getInventory().removeItem(new ItemStack(Material.EMERALD, loose));
+        if (crack > 0) p.getInventory().removeItem(new ItemStack(Material.EMERALD_BLOCK, crack));
+        pay(p, loose + crack * 9 - debt);
+        grudges.clear(p.getUniqueId());
+        active.forgive(p);
+        say(p, "ransom_paid", debt);
+    }
+
     private void hints(Player p) {
+            for (Player x : Bukkit.getOnlinePlayers()) if (grudges.wanted(x.getUniqueId())) p.sendMessage("§e" + Lang.chat(p, "poster", x.getName(), grudges.debt(x.getUniqueId())));
+            if (active.revenge > 0) p.sendMessage("§c" + Lang.chat(p, "revenge", String.join(Lang.chat(p, "and"), grudges.owing().stream().map(Player::getName).toList())));
             if (active.wanted != null) say(p, "wanted", active.wanted.getType(), active.wanted.getAmount(), active.reward);
             if (getConfig().getBoolean("announce.hints", true)) {
                 if (active.region != null) p.sendMessage("§7" + Lang.chat(p, "specialty", active.region.title()));
@@ -364,6 +398,7 @@ public final class CaravanPlugin extends JavaPlugin {
         if (c == null) return;
         active = null;
         c.settleDemand();
+        if (key.equals("beaten")) c.robbed();
         c.remove();
         cooldown = (long) (getConfig().getLong("spawn.cooldown-minutes", 30) * 60 * visitsFactor());
         saveDemand();
@@ -442,7 +477,7 @@ public final class CaravanPlugin extends JavaPlugin {
     // ==================== 指令 ====================
 
     /** 同一個指令的不同說法。 */
-    private static final Map<String, String> SAME = Map.ofEntries(Map.entry("where", "info"), Map.entry("come", "spawn"), Map.entry("go", "leave"),
+    private static final Map<String, String> SAME = Map.ofEntries(Map.entry("where", "info"), Map.entry("付", "pay"), Map.entry("贖金", "pay"), Map.entry("come", "spawn"), Map.entry("go", "leave"),
             Map.entry("home", "stay"), Map.entry("駐點", "stay"), Map.entry("get", "set"), Map.entry("settings", "set"), Map.entry("在哪", "info"), Map.entry("來", "spawn"), Map.entry("走", "leave"),
             Map.entry("給", "give"), Map.entry("價格", "price"), Map.entry("加", "add"), Map.entry("移除", "remove"), Map.entry("設定", "set"), Map.entry("重載", "reload"), Map.entry("離開", "leave"), Map.entry("叫", "spawn"), Map.entry("召喚", "spawn"), Map.entry("拿", "give"), Map.entry("幫助", "help"), Map.entry("說明", "help"), Map.entry("?", "help"));
 
@@ -487,7 +522,7 @@ public final class CaravanPlugin extends JavaPlugin {
     }
 
     /** 指令與參數；說明文字在語言檔的 chat.help.*。前兩個所有人都能用。 */
-    private static final String[][] HELP = {{"where", ""}, {"help", ""}, {"come", ""}, {"stay", "[days]"}, {"go", ""}, {"give", "<item>"}, {"price", "<item> [emeralds]"},
+    private static final String[][] HELP = {{"where", ""}, {"help", ""}, {"pay", ""}, {"come", ""}, {"stay", "[days]"}, {"go", ""}, {"give", "<item>"}, {"price", "<item> [emeralds]"},
             {"add", "<emeralds>"}, {"set", "[setting] [value]"}, {"reload", ""}};
     private static final String[][] MORE = {{"remove", ""}, {"weight", "<item> [weight]"}, {"cleanup", ""}};
 
@@ -495,7 +530,7 @@ public final class CaravanPlugin extends JavaPlugin {
         boolean admin = s.hasPermission("caravan.admin");
         String[][] list = more && admin ? MORE : HELP;
         s.sendMessage("§e" + Lang.chat(s, "help.title"));
-        for (int i = 0; i < (admin ? list.length : 2); i++) {
+        for (int i = 0; i < (admin ? list.length : 3); i++) {
             s.sendMessage("§f/caravan " + list[i][0] + (list[i][1].isEmpty() ? "" : " " + list[i][1]) + " §7- " + Lang.chat(s, "help." + list[i][0]));
         }
         if (admin && !more) s.sendMessage("§8" + Lang.chat(s, "help.more"));
@@ -585,6 +620,11 @@ public final class CaravanPlugin extends JavaPlugin {
         }
         if (sub.equals("help")) {
             help(s, args.length > 1);
+            return true;
+        }
+        if (sub.equals("pay")) {
+            if (s instanceof Player p) ransom(p, true);
+            else say(s, "player_only");
             return true;
         }
         if (!KNOWN.contains(sub)) {
@@ -758,7 +798,7 @@ public final class CaravanPlugin extends JavaPlugin {
         boolean admin = s.hasPermission("caravan.admin");
         String sub = SAME.getOrDefault(args[0].toLowerCase(Locale.ROOT), args[0].toLowerCase(Locale.ROOT));
         List<String> all = List.of();
-        if (args.length == 1) all = admin ? List.of("where", "come", "stay", "go", "give", "price", "add", "set", "reload", "help") : List.of("where", "help");
+        if (args.length == 1) all = admin ? List.of("where", "pay", "come", "stay", "go", "give", "price", "add", "set", "reload", "help") : List.of("where", "pay", "help");
         else if (admin && sub.equals("give")) {
             if (args.length == 2) all = things();
             else if (args[1].equalsIgnoreCase("gear")) all = args.length == 3 ? List.of("junk", "fine", "rare", "epic", "legendary", "mythic") : ItemFactory.gearNames();

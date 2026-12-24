@@ -121,7 +121,7 @@ final class Gossip {
     private boolean speak(Location at, List<Player> about, String merchant, int house, boolean always) {
         Player who = about.get(rng.nextInt(about.size()));
         Map<String, List<Line>> all = new java.util.LinkedHashMap<>();
-        for (String kind : List.of("players", "compare", "now", "sky", "goods", "trip", "tales")) {
+        for (String kind : List.of("players", "compare", "now", "sky", "goods", "trip", "tales", "raid")) {
             if (plugin.getConfig().getDouble("gossip-talk.kinds." + kind, 10) <= 0) continue;
             List<Line> ready = switch (kind) {
                 case "players" -> players(who);
@@ -130,6 +130,7 @@ final class Gossip {
                 case "sky" -> sky(at);
                 case "goods" -> goods(merchant);
                 case "trip" -> trip();
+                case "raid" -> raid();
                 default -> tales();
             };
             if (!ready.isEmpty()) all.put(kind, ready);
@@ -257,6 +258,16 @@ final class Gossip {
         if (c == null || c.region == null) return List.of();
         List<Line> out = new ArrayList<>();
         for (String t : plugin.getConfig().getStringList("themes.list." + c.region.id() + ".talk")) out.add(new Line("trip" + t, words(t)));
+        return out;
+    }
+
+    /** 誰搶過我們，這種事會講一輩子。人不在線上也照講。 */
+    private List<Line> raid() {
+        List<Line> out = new ArrayList<>();
+        for (Grudges.Raider r : plugin.grudges.known()) {
+            for (String t : plugin.getConfig().getStringList("gossip-talk.raid")) out.add(new Line("raid" + r.name + t, words(t, r.name, r.raids)));
+            if (r.beaten > 0) for (String t : plugin.getConfig().getStringList("gossip-talk.payback")) out.add(new Line("raid" + r.name + t, words(t, r.name, r.beaten)));
+        }
         return out;
     }
 

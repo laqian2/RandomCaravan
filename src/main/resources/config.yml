@@ -53,6 +53,14 @@ show-message: true
 # 帳篷、營火、貨車  Tents, campfire and wagon
 show-camp: true
 
+# 通緝：搶過商團的人，接下來三趟買東西貴五成，還會被懸賞。付贖金就取消
+# Bounty: whoever robs the caravan pays 50% more for three visits and has a price on their head. A ransom clears it
+bounty: true
+
+# 復仇隊：搶過商團的人，下一趟會被更強的護衛追打，付贖金或被打倒一次就不追了
+# Avengers: whoever robs the caravan gets hunted by tougher guards next visit, until they pay or lose once
+revenge: true
+
 # 商人會走動、烤火、聊天，護衛會巡邏。關掉就站在原地
 # Merchants stroll, warm up by the fire and chat, and guards patrol. Turn off to keep them still
 lively: true

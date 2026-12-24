@@ -47,6 +47,8 @@ final class Caravan {
     Affix.Tier bestAffix;
     boolean dragonEgg, hasPet;
     Extras.Region region;
+    /** 復仇隊的等級，0 是平常的護衛。 */
+    int revenge;
     /** 這批貨高價收購的東西；沒有就是 null。 */
     ItemStack wanted;
     int reward;
@@ -104,6 +106,7 @@ final class Caravan {
             plugin.oddities.mapFrom = center;
             spawnAll(rng);
             showAnimals();
+            if (saved == null) plugin.grudges.visit();
             if (plugin.getConfig().getBoolean("lively", true)) life = new CampLife(plugin, center, merchants, llamas, guards, pets, this::role);
             countTrades();
         } catch (RuntimeException | LinkageError e) {
@@ -191,8 +194,20 @@ final class Caravan {
         int melee = clamp(c.getInt("guards.melee", 3), 0, 12), archers = clamp(c.getInt("guards.archers", 2), 0, 12);
         double strength = plugin.level("guard-strength", 10), health = c.getDouble("guards.health", 120) * strength;
         if (strength <= 0) return;
+        // 有人搶過商團而且還沒算帳：這趟帶更多、更硬的人來
+        revenge = plugin.grudges.worst();
+        if (revenge > 0) {
+            health *= 1 + c.getDouble("raid.revenge-health", 0.4) * revenge;
+            melee = clamp(melee + revenge, 0, 12);
+            archers = clamp(archers + revenge / 2, 0, 12);
+        }
         if (c.getBoolean("guards.captain", true)) {
-            guard(place(Vindicator.class, 3, 5, Role.CAPTAIN), "captain", health * c.getDouble("guards.captain-health", 2), Material.NETHERITE_AXE);
+            Mob boss = place(Vindicator.class, 3, 5, Role.CAPTAIN);
+            guard(boss, revenge > 0 ? "avenger" : "captain", health * c.getDouble("guards.captain-health", 2), Material.NETHERITE_AXE);
+            if (revenge > 0) {
+                attr(boss, "scale", 1.2 + 0.1 * revenge);
+                plugin.bars.add(boss, Lang.text("avenger"), org.bukkit.boss.BarColor.RED);
+            }
         }
         for (int i = 0; i < melee; i++) {
             // 站在兩側，不擋客人
@@ -439,7 +454,10 @@ final class Caravan {
         world.spawnParticle(Particle.HAPPY_VILLAGER, t.getLocation().add(0, 1.4, 0), 12, 0.5, 0.6, 0.5, 0);
         if (buyer == null) return;
         plugin.getServer().getScheduler().runTask(plugin, () -> {
-            if (plugin.active == this && t.isValid() && buyer.isOnline() && !isBanned(buyer.getUniqueId())) buyer.openMerchant(t, true);
+            if (plugin.active == this && t.isValid() && buyer.isOnline() && !isBanned(buyer.getUniqueId())) {
+                charge(buyer, t);
+                buyer.openMerchant(t, true);
+            }
         });
     }
 
@@ -638,6 +656,7 @@ final class Caravan {
     boolean tick() {
         countTrades();
         soldAnimals();
+        if (revenge > 0) hunt();
         if (hostile.isEmpty()) secondsLeft--;
         else fight();
         if (life == null) for (WanderingTrader t : merchants) face(t);
@@ -666,6 +685,105 @@ final class Caravan {
         e.setRotation((float) Math.toDegrees(Math.atan2(-dx, dz)), 0f);
     }
 
+    /** 被認出來的人還有幾秒可以付贖金。 */
+    private final Map<UUID, Integer> warned = new HashMap<>();
+
+    /** 復仇隊看到欠債的人：先給他時間付贖金，不付就打。 */
+    private void hunt() {
+        double see = plugin.getConfig().getDouble("raid.notice-distance", 20);
+        int wait = Math.max(0, plugin.getConfig().getInt("raid.warning-seconds", 15));
+        for (Player p : plugin.grudges.owing()) {
+            UUID id = p.getUniqueId();
+            if (hostile.containsKey(id) || !p.getWorld().equals(world) || p.isDead() || !fightable(p) || p.getLocation().distanceSquared(center) > see * see) continue;
+            Integer left = warned.get(id);
+            if (left == null) {
+                warned.put(id, left = wait);
+                p.sendMessage("§c" + Lang.chat(p, "spotted", "@house." + house, p.getName()));
+                if (wait > 0) p.sendMessage("§e" + Lang.chat(p, "ransom", plugin.grudges.debt(id), wait));
+                world.playSound(center, "minecraft:event.raid.horn", 8f, 1f);
+            }
+            if (left > 0) {
+                warned.put(id, left - 1);
+                continue;
+            }
+            // 已經喊過話了，不用再罵一次
+            banned.add(id);
+            provoke(p);
+        }
+    }
+
+    /** 贖金付清，或懸賞被領走：這趟也不再追究。 */
+    void forgive(Player p) {
+        warned.remove(p.getUniqueId());
+        banned.remove(p.getUniqueId());
+        if (hostile.remove(p.getUniqueId()) != null && hostile.isEmpty()) calm();
+    }
+
+    /** 通緝犯看到的價格比較貴。流浪商人一次只接一位客人，所以每次打開前改就好，用的是原版村民漲價的欄位。 */
+    void charge(Player p, Entity merchant) {
+        if (!(merchant instanceof WanderingTrader t)) return;
+        double more = plugin.grudges.wanted(p.getUniqueId()) ? plugin.getConfig().getDouble("raid.wanted-price", 50) / 100 : 0;
+        boolean told = false;
+        for (MerchantRecipe r : t.getRecipes()) {
+            ItemStack first = r.getIngredients().get(0);
+            boolean block = first.getType() == Material.EMERALD_BLOCK;
+            if (!block && first.getType() != Material.EMERALD) continue;
+            int extra = more <= 0 ? 0 : (int) Math.ceil(cost(r) * more / (block ? 9 : 1) - 0.0001);
+            r.setSpecialPrice(Math.min(64 - first.getAmount(), extra));
+            told |= extra > 0;
+        }
+        if (told) p.sendMessage("§e" + Lang.chat(p, "dearer", Math.round(more * 100), plugin.grudges.debt(p.getUniqueId())));
+    }
+
+    /** 護衛全滅：記下是誰幹的，貨車上掉一部分貨。 */
+    void robbed() {
+        loot = 0;
+        try {
+            ItemStack crate = plunder();
+            if (crate != null) world.dropItem(spot(3.6, 2.4).add(0, 0.6, 0), crate);
+        } catch (RuntimeException | LinkageError e) {
+            plugin.getLogger().log(java.util.logging.Level.WARNING, "戰利品做不出來，請把這段貼給作者｜Could not make the plunder", e);
+        }
+        List<Player> who = new ArrayList<>();
+        for (UUID id : banned) if (Bukkit.getPlayer(id) != null) who.add(Bukkit.getPlayer(id));
+        for (Player p : who) {
+            plugin.grudges.robbed(p, loot / who.size());
+            if (plugin.grudges.debt(p.getUniqueId()) > 0) p.sendMessage("§e" + Lang.chat(p, "outlaw", plugin.grudges.debt(p.getUniqueId())));
+        }
+    }
+
+    private double loot;
+
+    /** 沒賣完的一般貨抽一部分，每樣一份。要用稀有物換的和龍蛋，商人會先帶走。 */
+    private ItemStack plunder() {
+        ConfigurationSection c = plugin.getConfig();
+        List<MerchantRecipe> left = new ArrayList<>();
+        double worth = 0;
+        for (int i = 0; i < merchants.size(); i++) {
+            List<MerchantRecipe> now = merchants.get(i).getRecipes();
+            List<String> keys = shelves.get(i).keys();
+            for (int j = 0; j < now.size() && j < keys.size(); j++) {
+                MerchantRecipe r = now.get(j);
+                String k = keys.get(j);
+                if (k.equals(WANTED) || k.equals(BUY) || k.equals(REROLL) || r.getUses() >= r.getMaxUses() || r.getResult().getType() == Material.DRAGON_EGG
+                        || r.getIngredients().stream().anyMatch(x -> !x.getType().name().startsWith("EMERALD"))) continue;
+                left.add(r);
+                worth += cost(r);
+            }
+        }
+        double share = (c.getDouble("raid.loot", 20) + c.getDouble("raid.loot-revenge", 5) * revenge) / 100, room = worth * Math.max(0, Math.min(1, share));
+        java.util.Collections.shuffle(left);
+        List<ItemStack> take = new ArrayList<>();
+        for (MerchantRecipe r : left) {
+            if (take.size() >= 27) break;
+            if (cost(r) > room) continue;
+            room -= cost(r);
+            loot += cost(r);
+            take.add(r.getResult().clone());
+        }
+        return take.isEmpty() ? null : Oddities.crate(Lang.style(Lang.tr("plunder"), "gold"), List.of(Lang.gray("challenge.open"), Lang.gray("plunder.lore", Lang.tr("house." + house))), take);
+    }
+
     private void fight() {
         double leash = plugin.getConfig().getDouble("guards.leash", 64);
         List<Player> targets = new ArrayList<>();
@@ -676,7 +794,7 @@ final class Caravan {
             if (near) {
                 hostile.put(id, 0);
                 targets.add(p);
-            } else if ((p != null && p.isDead()) || hostile.merge(id, 1, Integer::sum) >= MEMORY_SECONDS) {
+            } else if ((p != null && p.isDead() && avenged(p)) || hostile.merge(id, 1, Integer::sum) >= MEMORY_SECONDS) {
                 hostile.remove(id);
                 if (p != null) p.sendMessage("§7" + Lang.chat(p, "calm"));
             }
@@ -695,6 +813,16 @@ final class Caravan {
             }
             if (near != null && !near.equals(g.getTarget())) g.setTarget(near);
         }
+    }
+
+    /** 被護衛打倒。復仇隊的話就算還清了，之後可以正常買東西。 */
+    private boolean avenged(Player p) {
+        if (revenge > 0 && plugin.grudges.grudge(p.getUniqueId()) > 0) {
+            plugin.grudges.settle(p);
+            banned.remove(p.getUniqueId());
+            p.sendMessage("§e" + Lang.chat(p, "settled"));
+        }
+        return true;
     }
 
     private void calm() {

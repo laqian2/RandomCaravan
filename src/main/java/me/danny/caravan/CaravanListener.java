@@ -15,6 +15,7 @@ import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
+import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.entity.EntityTargetEvent;
 import org.bukkit.event.entity.PotionSplashEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
@@ -74,7 +75,7 @@ final class CaravanListener implements Listener {
                 case ARCHER -> "guards.archer-damage";
                 default -> "guards.melee-damage";
             };
-            e.setDamage(plugin.getConfig().getDouble(key, 38) * plugin.level("guard-strength", 10));
+            e.setDamage(plugin.getConfig().getDouble(key, 38) * plugin.level("guard-strength", 10) * (1 + plugin.getConfig().getDouble("raid.revenge-damage", 0.1) * plugin.active.revenge));
             return;
         }
         Player player = attacker instanceof Player p ? p
@@ -118,13 +119,25 @@ final class CaravanListener implements Listener {
         if (e.getEntity() instanceof Mob m && role(m) != Caravan.Role.MERCHANT && role(m) != Caravan.Role.PACK && role(m) != Caravan.Role.SHOW
                 && plugin.active.guardDied(m)) {
             // 護衛身上的裝備不掉，只掉商團的福袋當戰利品
-            int bags = plugin.getConfig().getInt("guards.reward-bags", 1);
+            int bags = plugin.getConfig().getInt("guards.reward-bags", 1) + plugin.active.revenge;
             for (int i = 0; i < bags; i++) m.getWorld().dropItem(m.getLocation(), plugin.extras.luckyBag().item());
             Caravan beaten = plugin.active;
             plugin.getServer().getScheduler().runTask(plugin, () -> {
                 if (plugin.active == beaten) plugin.leave("§c", "beaten");
             });
         }
+    }
+
+    /** 別的玩家打倒通緝犯，領走懸賞。 */
+    @EventHandler
+    public void onBounty(PlayerDeathEvent e) {
+        Player dead = e.getEntity(), hunter = dead.getKiller();
+        if (hunter == null || hunter.equals(dead) || !plugin.grudges.wanted(dead.getUniqueId())) return;
+        int pay = (int) Math.round(plugin.grudges.debt(dead.getUniqueId()) * plugin.getConfig().getDouble("raid.bounty", 50) / 100);
+        plugin.grudges.clear(dead.getUniqueId());
+        if (plugin.active != null) plugin.active.forgive(dead);
+        CaravanPlugin.pay(hunter, pay);
+        for (Player p : org.bukkit.Bukkit.getOnlinePlayers()) p.sendMessage("§e" + Lang.chat(p, "hunted", hunter.getName(), dead.getName(), pay));
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -136,10 +149,13 @@ final class CaravanListener implements Listener {
         String held = hand == null ? "" : hand.getType().name();
         if (r != Caravan.Role.MERCHANT || held.equals("NAME_TAG") || held.equals("LEAD")) {
             e.setCancelled(true);
+            // 對隊長右鍵問贖金，蹲下右鍵就付
+            if (r == Caravan.Role.CAPTAIN && e.getHand() == org.bukkit.inventory.EquipmentSlot.HAND && plugin.grudges.debt(id) > 0) plugin.ransom(e.getPlayer(), e.getPlayer().isSneaking());
         } else if (plugin.active.isBanned(id)) {
             e.setCancelled(true);
             e.getPlayer().sendMessage("§c" + Lang.chat(e.getPlayer(), "banned"));
         } else if (e.getHand() == org.bukkit.inventory.EquipmentSlot.HAND) {
+            plugin.active.charge(e.getPlayer(), e.getRightClicked());
             plugin.gossip.maybe(e.getPlayer(), plugin.active.merchantName(e.getRightClicked().getUniqueId()), plugin.active.house);
         }
     }

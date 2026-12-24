@@ -64,6 +64,9 @@ final class BossBars implements Listener {
         }
     }
 
+    /** 復仇隊的隊長用，不靠標籤。 */
+    void add(LivingEntity mob, String name, BarColor color) { bosses.put(mob.getUniqueId(), new Boss(mob, Bukkit.createBossBar(name, color, BarStyle.SEGMENTED_10))); }
+
     /** 每 5 刻更新一次。 */
     void tick() {
         double see = plugin.getConfig().getDouble("boss-bar-distance", 48);

@@ -8,7 +8,9 @@ import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.entity.Player;
 import org.bukkit.generator.structure.Structure;
+import org.bukkit.block.Container;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.BlockStateMeta;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.map.MapCursor;
 
@@ -99,6 +101,17 @@ final class Oddities {
 
     /** 這些放下去會變成生物或實體，用 custom_name 的話商品名稱會跟著變成牠的名字。 */
     private static final java.util.regex.Pattern PLACED = java.util.regex.Pattern.compile(".*_spawn_egg|armor_stand|.*item_frame|painting");
+
+    /** 裝了東西的木桶，放下就能打開。用方塊資料存，附魔和自訂屬性都會留著。 */
+    static ItemStack crate(String name, List<String> lore, List<ItemStack> content) {
+        ItemStack box = give("barrel", name, null, lore, "max_stack_size=1");
+        BlockStateMeta meta = (BlockStateMeta) box.getItemMeta();
+        Container barrel = (Container) meta.getBlockState();
+        barrel.getInventory().addItem(content.toArray(new ItemStack[0]));
+        meta.setBlockState(barrel);
+        box.setItemMeta(meta);
+        return box;
+    }
 
     /** name 與 lore 都是組件語法。 */
     static ItemStack give(String id, String name, String rarity, List<String> lore, String... components) {
