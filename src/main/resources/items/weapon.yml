@@ -1,0 +1,143 @@
+# 搞怪武器｜Silly weapons
+# 欄位說明請看 example.yml｜See example.yml for every field
+# 改完打 /caravan reload｜Run /caravan reload after editing
+
+bat:   # 棒球棒 / Baseball Bat
+  item: stick
+  model: stick
+  name: "lang:weapon.bat"
+  lore: ["lang:weapon.bat.lore"]
+  attack: {damage: 3, speed: 1.2, reach: 0}
+  enchants: {knockback: 5}
+  max-stack: 1
+  price: 22
+
+pan:   # 平底鍋 / Frying Pan
+  item: stick
+  model: iron_shovel
+  name: "lang:weapon.pan"
+  lore: ["lang:weapon.pan.lore"]
+  attack: {damage: 6, speed: 0.9, reach: 0}
+  enchants: {knockback: 3, fire_aspect: 1}
+  max-stack: 1
+  price: 22
+
+duster:   # 雞毛撣子 / Feather Duster
+  item: stick
+  model: feather
+  name: "lang:weapon.duster"
+  lore: ["lang:weapon.duster.lore"]
+  attack: {damage: 1, speed: 8, reach: 0}
+  enchants: {knockback: 1}
+  max-stack: 1
+  price: 22
+
+slipper:   # 拖鞋 / Slipper
+  item: stick
+  model: leather_boots
+  name: "lang:weapon.slipper"
+  lore: ["lang:weapon.slipper.lore"]
+  attack: {damage: 2, speed: 1.6, reach: 3}
+  enchants: {knockback: 1}
+  max-stack: 1
+  price: 22
+
+salmon:   # 冷凍鮭魚 / Frozen Salmon
+  item: stick
+  model: salmon
+  name: "lang:weapon.salmon"
+  lore: ["lang:weapon.salmon.lore"]
+  attack: {damage: 7, speed: 0.8, reach: 0.5}
+  enchants: {knockback: 2}
+  max-stack: 1
+  price: 22
+
+baguette:   # 隔夜法國麵包 / Day-Old Baguette
+  item: stick
+  model: bread
+  name: "lang:weapon.baguette"
+  lore: ["lang:weapon.baguette.lore"]
+  attack: {damage: 6, speed: 1.2, reach: 0}
+  food: {nutrition: 6, saturation: 4, seconds: 6, label: false}
+  max-stack: 1
+  price: 22
+
+swatter:   # 蒼蠅拍 / Fly Swatter
+  item: stick
+  model: wooden_shovel
+  name: "lang:weapon.swatter"
+  lore: ["lang:weapon.swatter.lore"]
+  attack: {damage: 2, speed: 2, reach: 1}
+  enchants: {bane_of_arthropods: 6}
+  max-stack: 1
+  price: 22
+
+skewer:   # 烤肉叉 / BBQ Skewer
+  item: stick
+  model: blaze_rod
+  name: "lang:weapon.skewer"
+  lore: ["lang:weapon.skewer.lore"]
+  attack: {damage: 4, speed: 1.4, reach: 0.5}
+  enchants: {fire_aspect: 2, looting: 1}
+  max-stack: 1
+  price: 22
+
+glove:   # 彈簧拳套 / Spring Boxing Glove
+  item: stick
+  model: slime_ball
+  name: "lang:weapon.glove"
+  lore: ["lang:weapon.glove.lore"]
+  attack: {damage: 1, speed: 1.5, reach: 1}
+  enchants: {knockback: 6}
+  max-stack: 1
+  price: 22
+
+brick:   # 板磚 / Trusty Brick
+  item: stick
+  model: brick
+  name: "lang:weapon.brick"
+  lore: ["lang:weapon.brick.lore"]
+  attack: {damage: 10, speed: 0.4, reach: 0}
+  enchants: {knockback: 2}
+  max-stack: 1
+  price: 22
+
+hand:   # 愛的小手 / Hand of Discipline
+  item: stick
+  model: fishing_rod
+  name: "lang:weapon.hand"
+  lore: ["lang:weapon.hand.lore"]
+  attack: {damage: 0, speed: 4, reach: 1.5}
+  max-stack: 1
+  price: 22
+
+broom:   # 竹掃把 / Bamboo Broom
+  item: stick
+  model: bamboo
+  name: "lang:weapon.broom"
+  lore: ["lang:weapon.broom.lore"]
+  attack: {damage: 4, speed: 1, reach: 1}
+  enchants: {knockback: 2, sweeping_edge: 4}
+  max-stack: 1
+  price: 22
+
+cactus:   # 仙人掌手套 / Cactus Mitt
+  item: stick
+  model: cactus
+  name: "lang:weapon.cactus"
+  lore: ["lang:weapon.cactus.lore"]
+  attack: {damage: 5, speed: 1.6, reach: 0}
+  enchants: {thorns: 3}
+  max-stack: 1
+  price: 22
+
+bone:   # 狗狗的骨頭 / Good Boy's Bone
+  item: stick
+  model: bone
+  name: "lang:weapon.bone"
+  lore: ["lang:weapon.bone.lore"]
+  attack: {damage: 3, speed: 1.6, reach: 0}
+  enchants: {smite: 6}
+  max-stack: 1
+  price: 22
+

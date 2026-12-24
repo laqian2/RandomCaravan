@@ -1,0 +1,208 @@
+package me.danny.caravan;
+
+import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.MerchantRecipe;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.List;
+
+/** 長期駐點：商團固定待在一個地方，每過幾天換一批貨。貨架存在 home.yml，重開伺服器還是同一批。 */
+final class Home {
+    /** 一位商人的貨架。name 是設定檔裡的商人名稱，商隊長為 null。 */
+    record Shelf(String name, List<MerchantRecipe> trades, List<String> keys) {}
+
+    private static final int DAY = 1200;
+
+    private final CaravanPlugin plugin;
+    private String world;
+    private double x, y, z;
+    private long left;
+    private int wait, house;
+    private boolean beaten;
+    private List<Shelf> shelves;
+
+    Home(CaravanPlugin plugin) { this.plugin = plugin; }
+
+    boolean set() { return world != null; }
+
+    double days() { return Math.max(0.1, plugin.level("restock-days", 1000)); }
+
+    long minutesLeft() { return left / 60 + 1; }
+
+    boolean near(Location at) {
+        return set() && at.getWorld().getName().equals(world) && Math.hypot(at.getX() - x, at.getZ() - z) < 10;
+    }
+
+    /** 在這裡住下來，馬上開張。放不下就回傳 false。 */
+    boolean settle(Location at) {
+        world = at.getWorld().getName();
+        x = at.getX();
+        y = at.getY();
+        z = at.getZ();
+        shelves = null;
+        left = 0;
+        wait = 0;
+        beaten = false;
+        if (open(false)) return true;
+        clear();
+        return false;
+    }
+
+    /** 不駐點了，恢復隨機出現。 */
+    void clear() {
+        world = null;
+        shelves = null;
+        file().delete();
+    }
+
+    /** 立刻換貨；護衛被打倒而空著的駐點也會馬上回來。 */
+    boolean restock() {
+        if (plugin.active != null) {
+            plugin.active.settleDemand();
+            plugin.active.remove();
+            plugin.active = null;
+        }
+        shelves = null;
+        left = 0;
+        beaten = false;
+        return open(true);
+    }
+
+    /** 護衛全滅：商人逃走，下次換貨時才回來。 */
+    void fled() {
+        shelves = null;
+        beaten = true;
+        save();
+    }
+
+    void everySecond() {
+        left = Math.min(left, period());
+        if (left > 0) left--;
+        Caravan c = plugin.active;
+        if (c != null) {
+            if (c.tick()) {
+                // 有人用指令清掉了商人：先收起來，等一下原樣擺回去
+                shelves = c.shelves();
+                c.remove();
+                plugin.active = null;
+                wait = 30;
+            } else if (left <= 0 && !c.busy()) restock();
+            return;
+        }
+        if (beaten && left > 0) return;
+        if (wait > 0) { wait--; return; }
+        open(true);
+    }
+
+    private long period() { return Math.max(60, Math.round(days() * DAY)); }
+
+    private boolean open(boolean tell) {
+        World w = Bukkit.getWorld(world);
+        if (w == null) { wait = 60; return false; }
+        boolean fresh = left <= 0 || shelves == null || shelves.isEmpty();
+        try {
+            Caravan c = new Caravan(plugin, new Location(w, x, y, z), fresh ? -1 : house, fresh ? null : shelves, plugin.rng);
+            plugin.active = c;
+            house = c.house;
+        } catch (IllegalStateException e) {
+            if (tell) plugin.getLogger().warning("駐點被擋住了，擺不下商團，一分鐘後再試｜The caravan's spot is blocked. Trying again in a minute");
+            wait = 60;
+            return false;
+        }
+        beaten = false;
+        if (fresh) {
+            plugin.trips++;
+            left = period();
+            plugin.saveDemand();
+            if (tell) plugin.tell("restocked", "@house." + house);
+        }
+        save();
+        return true;
+    }
+
+    // ==================== 存檔 ====================
+
+    private File file() { return new File(plugin.getDataFolder(), "home.yml"); }
+
+    void save() {
+        if (!set()) return;
+        if (plugin.active != null) shelves = plugin.active.shelves();
+        YamlConfiguration y = new YamlConfiguration();
+        y.set("world", world);
+        y.set("x", x);
+        y.set("y", this.y);
+        y.set("z", z);
+        y.set("seconds-left", left);
+        y.set("house", house);
+        y.set("beaten", beaten);
+        for (int i = 0; shelves != null && i < shelves.size(); i++) {
+            Shelf s = shelves.get(i);
+            if (s.name != null) y.set("shelves.s" + i + ".name", s.name);
+            List<String> lines = new ArrayList<>();
+            for (int j = 0; j < s.trades.size(); j++) {
+                MerchantRecipe r = s.trades.get(j);
+                StringBuilder b = new StringBuilder(s.keys.get(j)).append(' ').append(r.getUses()).append(' ').append(r.getMaxUses()).append(' ').append(pack(r.getResult()));
+                for (ItemStack in : r.getIngredients()) b.append(' ').append(pack(in));
+                lines.add(b.toString());
+            }
+            y.set("shelves.s" + i + ".trades", lines);
+        }
+        try {
+            y.save(file());
+        } catch (IOException e) {
+            plugin.getLogger().warning("Could not save home.yml: " + e.getMessage());
+        }
+    }
+
+    void load() {
+        if (!file().exists()) return;
+        YamlConfiguration y = new YamlConfiguration();
+        try {
+            y.load(file());
+        } catch (IOException | org.bukkit.configuration.InvalidConfigurationException e) {
+            plugin.getLogger().warning("Could not read home.yml: " + e.getMessage());
+            return;
+        }
+        world = y.getString("world");
+        x = y.getDouble("x", 0);
+        this.y = y.getDouble("y", 64);
+        z = y.getDouble("z", 0);
+        left = y.getLong("seconds-left", 0);
+        house = y.getInt("house", 0);
+        beaten = y.getBoolean("beaten", false);
+        // 等世界都載好再開張
+        wait = 3;
+        ConfigurationSection all = y.getConfigurationSection("shelves");
+        if (all == null) return;
+        shelves = new ArrayList<>();
+        for (int i = 0; all.contains("s" + i); i++) {
+            List<MerchantRecipe> trades = new ArrayList<>();
+            List<String> keys = new ArrayList<>();
+            for (String line : all.getStringList("s" + i + ".trades")) {
+                try {
+                    String[] p = line.split(" ");
+                    MerchantRecipe r = new MerchantRecipe(unpack(p[3]), Integer.parseInt(p[1]), Integer.parseInt(p[2]), false, 0, 0f, true);
+                    for (int j = 4; j < p.length; j++) r.addIngredient(unpack(p[j]));
+                    trades.add(r);
+                    keys.add(p[0]);
+                } catch (RuntimeException e) {
+                    plugin.getLogger().warning("One saved trade could not be read: " + e.getMessage());
+                }
+            }
+            shelves.add(new Shelf(all.getString("s" + i + ".name"), trades, keys));
+        }
+    }
+
+    private static String pack(ItemStack i) { return Base64.getEncoder().encodeToString(i.serializeAsBytes()); }
+
+    private static ItemStack unpack(String s) { return ItemStack.deserializeBytes(Base64.getDecoder().decode(s)); }
+}

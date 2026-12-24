@@ -1,0 +1,64 @@
+# 頭顱組合包：束口袋裡裝好一整套，比單買便宜｜Head sets: a themed bundle, cheaper than buying singles
+# heads 填 head.yml 裡的名字加數量｜heads: a name from head.yml, then how many
+# 一包最多 64 顆｜Up to 64 heads per set
+
+tea:   # 下午茶組 / Tea Time Set
+  color: cyan
+  name: "lang:headset.tea"
+  heads: [teapot 1, teacup 4, cake 2, cookie_jar 1, cushion 2]
+  price: 50
+
+bakery:   # 麵包店組 / Bakery Set
+  color: orange
+  name: "lang:headset.bakery"
+  heads: [bread 4, croissant 3, cake 2, flour 2, cheese 1]
+  price: 60
+
+japanese:   # 和風組 / Japanese Set
+  color: pink
+  name: "lang:headset.japanese"
+  heads: [paper_lantern 3, japanese_lantern 2, sushi 2, green_tea 2, cushion 2, tanuki 1]
+  price: 60
+
+study:   # 書房組 / Study Set
+  color: brown
+  name: "lang:headset.study"
+  heads: [book 4, bookshelf 2, globe 1, ink 1, hourglass 1, lantern 1]
+  price: 50
+
+tavern:   # 酒館組 / Tavern Set
+  color: red
+  name: "lang:headset.tavern"
+  heads: [tavern_barrel 3, beer 4, lantern 2, cheese 1, dice 2]
+  price: 60
+
+garden:   # 花園組 / Garden Set
+  color: lime
+  name: "lang:headset.garden"
+  heads: [potted_bush 3, potted_cactus 2, tulips 2, bouquet 1, bird_house 1, beehive 1, bucket 1]
+  price: 55
+
+market:   # 市集組 / Market Set
+  color: yellow
+  name: "lang:headset.market"
+  heads: [crate 3, apple_basket 2, fruit_basket 2, flour 2, honey_jar 2, coin_bag 1]
+  price: 60
+
+bedroom:   # 臥室組 / Bedroom Set
+  color: light_blue
+  name: "lang:headset.bedroom"
+  heads: [teddy_bear 1, alarm_clock 1, radio 1, snow_globe 1, cushion 2, book 2, present 2]
+  price: 50
+
+witch:   # 女巫小屋組 / Witch Hut Set
+  color: purple
+  name: "lang:headset.witch"
+  heads: [cauldron 1, crystal_ball 1, mushroom 4, ink 2, hourglass 1, bird_cage 1]
+  price: 50
+
+treasure:   # 藏寶室組 / Treasure Room Set
+  color: black
+  name: "lang:headset.treasure"
+  heads: [treasure_chest 2, coin_bag 4, crate 2, crystal_ball 1, lantern 2]
+  price: 55
+

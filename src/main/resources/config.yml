@@ -1,0 +1,82 @@
+# ==========================================
+#   商團設定  Caravan settings
+# ==========================================
+# 改完存檔，在遊戲裡打 /caravan reload 就好
+# Save the file, then type /caravan reload in game
+#
+# 改壞了？刪掉這個檔案再 reload，就會變回預設
+# Broke something? Delete this file and reload
+
+
+# 語言  Language
+# zh_tw 繁中   zh_cn 简中   en_us English   ja_jp 日本語
+language: zh_tw
+
+# 多久來一次  How often they come
+# off 不會自己來   few 很少   normal 普通   many 常常
+visits: normal
+
+# 停留幾分鐘  How many minutes they stay
+stay-minutes: 12
+
+# 長期駐點時，幾天換一批貨（遊戲裡的天，1 天 = 20 分鐘）
+# 在遊戲裡打 /caravan stay 就會駐點，/caravan go 收攤
+# When they live in one spot, days between new stock (game days, 1 day = 20 minutes)
+# Type /caravan stay in game to settle them, /caravan go to end it
+restock-days: 3
+
+# 幾個商人 (1 到 5)  How many merchants (1 to 5)
+merchant-count: 4
+
+# 價格  Prices
+# 1 普通   2 變兩倍貴   0.5 變半價
+# 1 normal   2 twice the price   0.5 half price
+price-level: 1
+
+# 護衛多強  How strong the guards are
+# 0 沒有護衛   1 普通   2 兩倍強
+# 0 no guards   1 normal   2 twice as strong
+guard-strength: 1
+
+
+# ------------------------------------------
+#   開關  Switches
+#   true 開  on      false 關  off
+# ------------------------------------------
+
+# 來的時候在聊天室通知大家  Tell everyone when they arrive
+show-message: true
+
+# 帳篷、營火、貨車  Tents, campfire and wagon
+show-camp: true
+
+# 要賣哪些東西  What they sell
+sell:
+  # 福袋  Lucky bags
+  lucky-bags: true
+  # 當地特產  Local specialties
+  specialties: true
+  # 每趟編號的紀念品  Numbered souvenirs
+  souvenirs: true
+  # 隨機詞條裝備  Gear with random bonuses
+  affix-gear: true
+  # 迷你或巨大的寵物  Tiny and giant pets
+  pets: true
+  # 龍蛋（很少出現）  Dragon egg (very rare)
+  dragon-egg: true
+  # 奇怪的商品：帽子、食物、武器、藥水……  Odd goods: hats, food, weapons, potions...
+  odd-items: true
+  # 假貨（其實是木棒）  Fakes (really just sticks)
+  fakes: true
+  # 怪物包（苦力怕會炸壞建築）  Monster sacks (creepers can blow up builds)
+  monster-sacks: true
+
+
+# 想加自己的商品？在遊戲裡拿著東西打 /caravan add 20 就好（20 是價格）
+# Want to sell something of your own? Hold it and type /caravan add 20 (20 is the price)
+#
+# 想做更特別的？看 items 資料夾的 example.yml
+# Something fancier? See example.yml in the items folder
+#
+# 想調更細？看 advanced.yml（不看也沒關係）
+# Want finer control? See advanced.yml (totally optional)

@@ -1,0 +1,633 @@
+# 進階設定：不用動也能正常玩。常用的設定都在 config.yml
+# Advanced settings: you never have to touch this file. The common ones are in config.yml
+#
+# 改完打 /caravan reload｜Run /caravan reload after editing
+# 改壞了？刪掉這個檔案再 reload，就會恢復預設｜Broke something? Delete this file and reload to reset it
+
+# 選用：翻譯資源包的直接下載網址，填了會在玩家加入時詢問
+# Optional: direct download link of the language pack, offered to players on join
+# 用 /caravan pack 產生檔案和 SHA-1｜Create the file and its SHA-1 with /caravan pack
+resource-pack:
+  url: ""
+  sha1: ""
+
+# 禁止玩家用生怪蛋改變生怪磚｜Stop players from changing spawners with spawn eggs
+protect-spawners: true
+
+
+# ==============================================================
+# 出現｜Arrival
+# ==============================================================
+
+spawn:
+  worlds: []                 # 世界名稱，留空＝所有主世界｜World names. Empty = every overworld
+  check-minutes: 10          # 每隔幾分鐘判定一次｜Minutes between rolls
+  chance: 25                 # 每次成功機率 (%)｜Chance per roll (%)
+  cooldown-minutes: 30       # 離開後至少隔多久｜Minimum wait after leaving
+  distance: [24, 56]         # 離玩家幾格｜Distance from the chosen player
+  avoid-buildings: 8         # 離建築至少幾格，0＝不檢查｜Blocks to keep from builds, 0 = no check
+  avoid-villagers: 24        # 幾格內有村民就不紮營（村民會怕護衛），0＝不檢查｜Skip spots with villagers this close (guards scare them), 0 = no check
+  # 只在這些天然地面紮營，避免站到建築屋頂｜Only camps on natural ground, never on your roofs
+  ground: [GRASS_BLOCK, DIRT, COARSE_DIRT, PODZOL, MYCELIUM, SAND, RED_SAND, STONE, SNOW_BLOCK, MOSS_BLOCK, PALE_MOSS_BLOCK, GRAVEL, DIRT_PATH, TERRACOTTA]
+
+announce:
+  hints: true                # 順便提示特產、寵物、珍品｜Also hint at specialties, pets, and treasures
+  sound: "minecraft:block.bell.use"   # 留空＝沒有聲音｜Empty = silent
+
+merchants:
+  llamas: 2                  # 羊駝數量 0~4｜Llamas 0-4
+  goods: [5, 8]              # 每人賣幾樣一般商品｜Regular goods per merchant
+  leader-goods: [1, 3]       # 商隊長另外賣特產、福袋、紀念品、寵物｜The leader also sells specialties, bags, souvenirs, and pets
+  theme-share: 85            # 商品符合商人身分的比例 (%)｜How often goods match the merchant (%)
+  # 商人種類，每趟隨機挑，可以自己增加｜Merchant types, picked at random. Add your own
+  # name 名稱（lang:代號 或直接寫字）、goods 物品ID正則、oddities 會賣的奇怪商品（空＝全部）、gear 會不會賣詞條裝備
+  # specialty 招牌：固定多賣某一類幾件，例如 [head 5]｜specialty: always sells this many of one category
+  # name: lang:key or plain text. goods: item regex. oddities: categories sold (empty = all). gear: sells affix gear
+  types:
+    sundries:   # 雜貨郎：什麼都賣｜Sundries: anything
+      name: "lang:merchant.0"
+      goods: '.*'
+      oddities: []
+      gear: false
+    potion:   # 藥販｜Potion seller
+      name: "lang:merchant.1"
+      goods: '.*POTION|TIPPED_ARROW|BREWING_STAND|GLASS_BOTTLE|NETHER_WART|BLAZE_(POWDER|ROD)|GHAST_TEAR|MAGMA_CREAM|.*SPIDER_EYE|PHANTOM_MEMBRANE|RABBIT_FOOT|GLISTERING_MELON_SLICE|GOLDEN_(CARROT|APPLE)|ENCHANTED_GOLDEN_APPLE|SUGAR|REDSTONE|GLOWSTONE_DUST|GUNPOWDER|DRAGON_BREATH|TURTLE_(SCUTE|HELMET)|EXPERIENCE_BOTTLE|OMINOUS_BOTTLE|CAULDRON|HONEY_BOTTLE|MILK_BUCKET|(RED|BROWN)_MUSHROOM|TOTEM_OF_UNDYING'
+      oddities: [potion, food, charm, cocktail]
+      gear: false
+    antique:   # 古物商｜Antique dealer
+      name: "lang:merchant.2"
+      goods: '.*POTTERY_SHERD|DECORATED_POT|MUSIC_DISC_.*|DISC_FRAGMENT.*|JUKEBOX|PAINTING|.*ITEM_FRAME|CLOCK|.*COMPASS|SPYGLASS|BELL|GOAT_HORN|.*ARMOR_TRIM.*|NETHERITE_UPGRADE.*|BRUSH|.*BANNER_PATTERN|BOOK|ENCHANTED_BOOK|LECTERN|.*BOOKSHELF|LODESTONE|.*_HEAD|.*_SKULL|ENDER_CHEST|HEART_OF_THE_SEA|NAUTILUS_SHELL|CONDUIT|SPONGE|SNIFFER_EGG|TORCHFLOWER.*|PITCHER_.*|ECHO_SHARD'
+      oddities: [diary, fake, song, sound, friend]
+      gear: true
+    leather:   # 皮貨商｜Leather trader
+      name: "lang:merchant.3"
+      goods: 'LEATHER.*|SADDLE|LEAD|.*BUNDLE|RABBIT_HIDE|.*HARNESS|.*_HORSE_ARMOR|WOLF_ARMOR|ARMADILLO_SCUTE|NAME_TAG|.*WOOL|.*CARPET|.*_BED|STRING|FEATHER|ITEM_FRAME|CHAINMAIL.*|ELYTRA|PHANTOM_MEMBRANE|SHIELD|BOW|CROSSBOW|ARMOR_STAND'
+      oddities: [hat, weapon]
+      gear: true
+    ore:   # 礦石商｜Ore merchant
+      name: "lang:merchant.4"
+      goods: 'COAL.*|CHARCOAL|RAW_.*|(IRON|GOLD|COPPER)_(INGOT|NUGGET|BLOCK)|DIAMOND|DIAMOND_BLOCK|LAPIS.*|REDSTONE(_BLOCK)?|QUARTZ|QUARTZ_BLOCK|AMETHYST.*|.*_ORE|ANCIENT_DEBRIS|NETHERITE_(SCRAP|INGOT|BLOCK)|.*OBSIDIAN|FLINT|GLOWSTONE.*|.*_(PICKAXE|SHOVEL)|PRISMARINE_(SHARD|CRYSTALS)|CALCITE|RESIN_CLUMP|MINECART|TNT|LANTERN'
+      oddities: [firework, fake]
+      gear: false
+    spice:   # 香料商｜Spice merchant
+      name: "lang:merchant.5"
+      goods: 'SUGAR.*|COCOA_BEANS|.*DYE|HONEY.*|.*_BERRIES|.*_SEEDS|BREAD|CAKE|COOKIE|PUMPKIN_PIE|COOKED_.*|APPLE|GOLDEN_(APPLE|CARROT)|ENCHANTED_GOLDEN_APPLE|CARROT|POTATO|BAKED_POTATO|BEETROOT.*|MELON.*|DRIED_KELP.*|KELP|.*STEW|.*CHORUS_FRUIT|BLAZE_POWDER|.*CANDLE|NETHER_WART|SPORE_BLOSSOM|.*TULIP|LILAC|PEONY|ROSE_BUSH|SUNFLOWER|ALLIUM|WHEAT|TROPICAL_FISH'
+      oddities: [food, potion]
+      gear: false
+    builder:   # 建築師｜Builder
+      name: "lang:merchant.7"
+      goods: '.*_HEAD|.*_SKULL|PAINTING|.*ITEM_FRAME|ARMOR_STAND|.*LANTERN|.*CANDLE|FLOWER_POT|DECORATED_POT|.*GLAZED_TERRACOTTA|.*_BANNER|CHISELED_.*|END_ROD|.*FROGLIGHT|SHROOMLIGHT|QUARTZ_BLOCK|.*_BRICKS|.*SHELF|CHAIN|IRON_CHAIN|BELL|MOSS.*|PALE_MOSS.*|.*CORAL_BLOCK|SCAFFOLDING|LIGHT_BLUE_CONCRETE|WHITE_CONCRETE|SMOOTH_.*|SPORE_BLOSSOM|LADDER|.*LEAVES'
+      specialty: [headset 2, head 4]
+      oddities: [decor, banner, added]
+      gear: false
+    curio:   # 珍奇商｜Curio dealer
+      name: "lang:merchant.6"
+      goods: 'TRIDENT|MACE|HEAVY_CORE|BEACON|NETHER_STAR|END_CRYSTAL|ENDER_(PEARL|EYE)|.*SHULKER_.*|TOTEM_OF_UNDYING|DRAGON_(HEAD|BREATH)|WITHER_ROSE|.*TRIAL_KEY|BREEZE_ROD|WIND_CHARGE|SCULK.*|CALIBRATED.*|.*FROGLIGHT|TURTLE_EGG|.*_BUCKET|SLIME_BLOCK|DRIED_GHAST|CREAKING_HEART|CHORUS_FLOWER|END_ROD|SEA_LANTERN|RESPAWN_ANCHOR|CONDUIT|ELYTRA|.*EYEBLOSSOM'
+      oddities: [weapon, sack, song, charm, sound, baby, friend]
+      gear: true
+
+# 營地布置，用不存檔的展示實體做成，離開就消失，不會改動地形
+# Camp scenery made of unsaved display entities. Nothing is built, and it vanishes with the caravan
+camp:
+  tents: 3                   # 帳篷數量 0~3｜Tents 0-3
+  tent-cloth: [green_terracotta, brown_terracotta, light_gray_terracotta]   # 帳篷顏色，方塊 ID｜Tent colors, block ids
+  wagon: true                # 貨車｜Supply wagon
+
+
+# ==============================================================
+# 護衛｜Guards
+# ==============================================================
+
+# 攻擊商團任何成員，所有護衛會一起反擊｜Hurting anyone in the caravan provokes every guard
+guards:
+  melee: 3                   # 近戰人數｜Melee guards
+  archers: 2                 # 弩手人數｜Crossbow guards
+  captain: true              # 護衛隊長｜Guard captain
+  health: 120                # 血量｜Health
+  captain-health: 2          # 隊長血量倍率｜Captain health multiplier
+  armor: 12                  # 護甲｜Armor
+  toughness: 4               # 盔甲強度｜Armor toughness
+  speed: 0.42                # 近戰移動速度，衛道士原版 0.35｜Melee speed, vanilla vindicator is 0.35
+  # 減傷前的傷害，不受難度影響。全套獄髓＋保護 IV 估算：38→3.4 心、30→2.4 心、55→6.3 心
+  # Damage before armor, ignores difficulty. Versus full netherite + Prot IV (estimate): 38 = 3.4 hearts, 30 = 2.4, 55 = 6.3
+  melee-damage: 38
+  archer-damage: 30
+  captain-damage: 55
+  hit-interval-ms: 450       # 同一名玩家最快多久被打一次｜Minimum time between hits on one player
+  leash: 64                  # 逃出幾格後放棄追擊｜Guards give up beyond this distance
+  reward-bags: 1             # 打贏所有護衛掉幾個福袋，裝備不掉｜Lucky bags dropped when every guard is beaten. Guard gear never drops
+  ban-attackers: true        # 動過手的人這趟不能再交易｜Attackers cannot trade for the rest of the visit
+
+
+# ==============================================================
+# 一般商品與價格｜Regular goods and prices
+# ==============================================================
+
+# 每格先抽稀有度，再依權重抽物品｜Each slot rolls a rarity first, then an item by weight
+tier-chance:
+  common: 52                 # 權重 40 以上｜Weight 40+
+  uncommon: 30               # 權重 15~39｜Weight 15-39
+  rare: 14                   # 權重 5~14｜Weight 5-14
+  epic: 4                    # 權重 1~4｜Weight 1-4
+
+price:
+  # 單價 = scale x (100 / 權重) ^ power，單位是綠寶石｜Unit price in emeralds = scale x (100 / weight) ^ power
+  # 權重｜weight  100=0.1  40=0.5  20=1.6  10=5.5  5=18  3=44  1=300
+  scale: 0.1                 # 全部商品一起變貴或變便宜｜Makes everything pricier or cheaper
+  power: 1.738               # 越高，稀有品越貴｜Higher = rare goods cost more
+  random: [0.8, 1.3]         # 隨機波動｜Random swing
+  stock:                     # 庫存範圍｜Stock range
+    common: [4, 8]
+    uncommon: [2, 5]
+    rare: [1, 2]
+    epic: [1, 1]
+  enchanted-gear-chance: 35  # 一般裝備帶附魔的機率 (%)｜Chance that plain gear is enchanted (%)
+  over-enchant-chance: 20    # 其中有一條高出原版 1 級的機率 (%)｜...with one enchant a level above vanilla (%)
+  enchant-value: 14          # 一條滿級附魔值多少｜Value of one max-level enchantment
+  demand:                    # 供需｜Supply and demand
+    buy-raise: 0.10          # 每買一次漲多少｜Price rise per purchase
+    unsold-drop: 0.03        # 沒賣掉跌多少｜Price drop when nobody bought it
+    recover-per-hour: 0.08   # 每小時回到原價的比例｜Recovery toward normal per hour
+    min: 0.6                 # 最低倍率｜Lowest multiplier
+    max: 3.0                 # 最高倍率｜Highest multiplier
+
+
+# ==============================================================
+# 以物易物｜Bartering
+# ==============================================================
+
+# 極稀有商品和詞條裝備要用「稀有物＋綠寶石」換｜Epic goods and affix gear cost a rare item plus emeralds
+barter:
+  enabled: true
+  dragon-egg-chance: 3       # 每趟帶龍蛋的機率 (%)｜Chance of a dragon egg for sale per visit (%)
+  share: [0.3, 0.9]          # 稀有物佔總價的比例｜Share of the price paid with the rare item
+  max-count: 5               # 同一種最多收幾個｜Most of one item they will ask for
+  # 格式：物品ID = 折抵多少綠寶石。建議不要放能蓋農場刷的東西
+  # Format: ITEM = value in emeralds. Avoid anything that can be farmed
+  items:
+    # 打王、終界｜Bosses, the End
+    - 'DRAGON_EGG = 300'
+    - 'ELYTRA = 220'
+    - 'NETHER_STAR = 88'
+    - 'BEACON = 85'
+    - 'DRAGON_HEAD = 40'
+    # 試煉密室｜Trial chambers
+    - 'MACE = 285'
+    - 'HEAVY_CORE = 280'
+    - 'OMINOUS_TRIAL_KEY = 16'
+    # 地獄｜Nether
+    - 'NETHERITE_BLOCK = 290'
+    - 'NETHERITE_INGOT = 40'
+    - 'NETHERITE_SCRAP = 24'
+    # 寶箱、古城｜Chests, ancient cities
+    - 'ENCHANTED_GOLDEN_APPLE = 85'
+    - 'RECOVERY_COMPASS = 40'
+    - 'ECHO_SHARD = 5'
+    # 海洋｜Ocean
+    - 'CONDUIT = 40'
+    - 'SPONGE = 36'
+    - 'HEART_OF_THE_SEA = 25'
+    # 只能從寶箱、考古或寶庫取得的唱片｜Discs only found in chests, archaeology, or vaults
+    - 'MUSIC_DISC_PIGSTEP = 24'
+    - 'MUSIC_DISC_OTHERSIDE = 24'
+    - 'MUSIC_DISC_5 = 24'
+    - 'MUSIC_DISC_RELIC = 24'
+    - 'MUSIC_DISC_CREATOR = 24'
+    - 'MUSIC_DISC_PRECIPICE = 24'
+    # 要用閃電苦力怕炸出來的頭顱｜Heads dropped by charged creepers
+    - 'CREEPER_HEAD = 24'
+    - 'ZOMBIE_HEAD = 24'
+    - 'SKELETON_SKULL = 24'
+    - 'PIGLIN_HEAD = 24'
+
+
+# ==============================================================
+# 地區特產｜Regional specialties
+# ==============================================================
+
+specialty:
+  count: 4                   # 商隊長賣幾樣特產｜Specialties sold by the leader
+  discount: 0.6              # 價格倍率｜Price multiplier
+  # 格式：生態域正則 = 名稱代號 = 物品，第一個符合的生效。代號對應語言檔 region.*，也可以直接寫名稱
+  # Format: biome regex = name = items. First match wins. The name is a region.* key or plain text
+  regions:
+    - 'desert = desert = CACTUS SANDSTONE CUT_SANDSTONE SAND TERRACOTTA RABBIT_HIDE CHISELED_SANDSTONE ARCHER_POTTERY_SHERD DEAD_BUSH CACTUS_FLOWER'
+    - '.*badlands = badlands = RED_SAND RED_SANDSTONE ORANGE_TERRACOTTA YELLOW_TERRACOTTA RED_TERRACOTTA GOLD_INGOT RAIL POWERED_RAIL DEAD_BUSH'
+    - 'cherry_grove = cherry = CHERRY_LOG CHERRY_PLANKS CHERRY_LEAVES CHERRY_SAPLING PINK_PETALS CHERRY_DOOR CHERRY_HANGING_SIGN PINK_WOOL HONEY_BOTTLE BEEHIVE'
+    - 'pale_garden = pale = PALE_OAK_LOG PALE_OAK_SAPLING PALE_MOSS_BLOCK PALE_HANGING_MOSS RESIN_CLUMP RESIN_BRICKS OPEN_EYEBLOSSOM CREAKING_HEART'
+    - '(snowy|frozen|ice).*|grove|jagged_peaks|deep_frozen_ocean = snow = PACKED_ICE BLUE_ICE ICE SNOW_BLOCK SPRUCE_LOG SWEET_BERRIES POWDER_SNOW_BUCKET LEATHER_BOOTS SALMON LANTERN'
+    - '.*jungle = jungle = JUNGLE_LOG BAMBOO BAMBOO_BLOCK COCOA_BEANS MELON VINE JUNGLE_SAPLING MOSSY_COBBLESTONE SCAFFOLDING'
+    - 'mangrove_swamp|swamp = swamp = MANGROVE_LOG MANGROVE_PROPAGULE MUD PACKED_MUD MUD_BRICKS SLIME_BALL LILY_PAD OCHRE_FROGLIGHT VERDANT_FROGLIGHT PEARLESCENT_FROGLIGHT BLUE_ORCHID'
+    - '.*taiga|windswept_forest = taiga = SPRUCE_LOG PODZOL SWEET_BERRIES FERN LARGE_FERN MOSSY_COBBLESTONE CAMPFIRE LEATHER SPRUCE_SAPLING'
+    - 'dark_forest = dark_forest = DARK_OAK_LOG DARK_OAK_SAPLING RED_MUSHROOM_BLOCK BROWN_MUSHROOM_BLOCK MUSHROOM_STEM RED_MUSHROOM ROSE_BUSH'
+    - '.*savanna.* = savanna = ACACIA_LOG ACACIA_SAPLING ARMADILLO_SCUTE COARSE_DIRT HAY_BLOCK LEATHER SADDLE'
+    - 'mushroom_fields = mushroom = MYCELIUM RED_MUSHROOM_BLOCK BROWN_MUSHROOM_BLOCK MUSHROOM_STEM MUSHROOM_STEW'
+    - '.*ocean|beach|.*shore|river = coast = PRISMARINE SEA_LANTERN PRISMARINE_SHARD NAUTILUS_SHELL TROPICAL_FISH KELP SEA_PICKLE TUBE_CORAL_BLOCK FIRE_CORAL_BLOCK HORN_CORAL_BLOCK SAND'
+    - '.*(peaks|hills).* = mountain = STONE CALCITE GOAT_HORN COAL IRON_INGOT GRAVEL COPPER_INGOT POINTED_DRIPSTONE'
+    - 'meadow|flower_forest|sunflower_plains|.*birch_forest|dappled_forest = flowers = SUNFLOWER LILAC PEONY ROSE_BUSH ALLIUM AZURE_BLUET HONEYCOMB HONEY_BLOCK BIRCH_LOG BEE_NEST'
+    - 'plains|forest = plains = HAY_BLOCK BREAD CARROT POTATO PUMPKIN OAK_LOG WHITE_WOOL APPLE LEAD'
+
+
+# ==============================================================
+# 福袋｜Lucky bags
+# ==============================================================
+
+lucky-bag:
+  count: 3                   # 每趟幾個｜Bags per visit
+  price: 16
+  # 各類內容的權重｜Weights of what is inside
+  trash: 45                  # 泥土、腐肉……｜Dirt, rotten flesh...
+  normal: 30                 # 少見級｜Uncommon goods
+  rare: 15                   # 稀有級｜Rare goods
+  epic: 5                    # 極稀有級｜Epic goods
+  junk-gear: 4               # 廢品裝備｜Junk gear
+  affix-gear: 1              # 正常詞條裝備｜Proper affix gear
+  oddity: 10                 # 奇怪的商品｜Oddities
+
+
+# ==============================================================
+# 奇怪的商品｜Oddities
+# ==============================================================
+
+oddities:
+  per-merchant: 2            # 每個商人幾樣，不重複｜Per merchant, no repeats
+  # 類別權重，0＝不賣。名稱對應 items 資料夾的檔名，自己新增的檔案也寫在這裡
+  # Category weights, 0 = never. Names match files in the items folder, including your own
+  weights:
+    hat: 20                  # 造型帽子｜Hats
+    food: 25                 # 造型食物｜Novelty food
+    decor: 24                # 建築師小物：隱形展示框、盔甲座、絕版畫｜Builder trinkets
+    banner: 14               # 異國旗幟｜Foreign banners
+    friend: 16               # 線上玩家的頭顱，至少兩人在線才賣｜Heads of players online, needs two or more
+    sound: 16                # 怪聲音樂器｜Silly instruments
+    baby: 12                 # 長不大的動物｜Forever babies
+    added: 20                # 用 /caravan add 加進來的東西｜Things added with /caravan add
+    head: 0                  # 裝飾頭顱：由建築師專賣，不混進其他商人｜Decorative heads: the builder's specialty
+    headset: 0               # 頭顱組合包：同上｜Head sets: same as above
+    cocktail: 3              # 極致雞尾酒，很少見也很貴｜The furious cocktail, rare and pricey
+    fake: 12                 # 假貨｜Fakes
+    weapon: 20               # 搞怪武器｜Silly weapons
+    sack: 18                 # 怪物包，苦力怕會炸壞建築｜Monster sacks. Creepers can wreck builds
+    charm: 3                 # 鹹魚，免死一次｜Salted fish, cheats death once
+    song: 8                  # 會唱歌的馬鈴薯｜Singing potato
+    potion: 18               # 怪味藥水｜Odd potions
+    firework: 12             # 慶典煙火｜Festival fireworks
+    diary: 12                # 旅人日記｜Traveler's diary
+    example: 10              # example.yml 裡啟用的商品｜Anything enabled in example.yml
+  price:                     # 內容隨機組合的商品底價｜Base prices of generated goods
+    song: 24
+    potion: 17
+    firework: 14
+    diary: 9
+    souvenir: 10
+    friend: 26
+  songs: [cat, blocks, chirp, far, mall, mellohi, stal, strad, ward, wait, pigstep, otherside, relic, creator, creator_music_box, precipice]
+
+pets:
+  chance: 50                 # 每趟帶一隻的機率 (%)｜Chance of one per visit (%)
+  tiny-scale: [0.3, 0.6]     # 迷你體型，1 是正常｜Tiny size range, 1 is normal
+  giant-scale: [1.5, 3.0]    # 巨大體型｜Giant size range
+
+
+# ==============================================================
+# 詞條裝備｜Affix gear
+# ==============================================================
+
+affix:
+  chance: 25                 # 會賣裝備的商人帶一件的機率 (%)｜Chance per merchant whose type has gear: true (%)
+  tier-weight:               # 品質權重｜Quality weights
+    junk: 25                 # 廢品｜Junk
+    fine: 55                 # 精良｜Fine
+    rare: 28                 # 稀有｜Rare
+    epic: 12                 # 史詩｜Epic
+    legendary: 4             # 傳說｜Legendary
+    mythic: 1                # 神話｜Mythic
+  flaw-chance:               # 附帶一條負面詞條的機率 (%)｜Chance of one flaw (%)
+    fine: 50
+    rare: 40
+    epic: 30
+    legendary: 20
+    mythic: 10
+  flaw-discount: 0.8         # 有瑕疵的價格倍率｜Price multiplier for flawed gear
+  # affixes 詞條數、over-enchants 其中保底幾條附魔類、quality 數值落在範圍的哪一段（0~1）
+  # affixes: how many. over-enchants: guaranteed enchant affixes. quality: where values land in their range (0-1)
+  tiers:
+    junk:      {affixes: 1, over-enchants: 1, quality: [0.50, 1.00], price: 12,  color: "#8E8E8A"}
+    fine:      {affixes: 2, over-enchants: 1, quality: [0.00, 0.45], price: 90,  color: "#A3B899"}
+    rare:      {affixes: 3, over-enchants: 1, quality: [0.15, 0.65], price: 160, color: "#93AEC4"}
+    epic:      {affixes: 4, over-enchants: 2, quality: [0.30, 0.80], price: 320, color: "#AE9CC2"}
+    legendary: {affixes: 5, over-enchants: 2, quality: [0.50, 0.95], price: 600, color: "#CFB68A"}
+    mythic:    {affixes: 6, over-enchants: 3, quality: [0.75, 1.00], price: 900, color: "#CB9494"}
+  # 停用的詞條，寫代號｜Disabled affixes, by id. e.g. [tiny, titan]
+  disabled: []
+  # 覆蓋數值範圍，例如 builder: [1, 4]｜Override value ranges, e.g. builder: [1, 4]
+  values: {}
+  # 所有詞條：代號、原版屬性（@ 是附魔）、預設範圍、名稱
+  # Every affix: id, vanilla attribute (@ = enchantment), default range, name
+  #   damage     attack_damage                    [0.5, 2.5]   猛擊｜Mighty
+  #   haste      attack_speed                     [0.05, 0.25]   疾刃｜Swift-Striking
+  #   reach      entity_interaction_range         [0.2, 0.6]   長鋒｜Far-Reaching
+  #   knock      attack_knockback                 [0.2, 0.8]   震退｜Thunderous
+  #   swift      movement_speed                   [2, 6]   輕靈｜Nimble
+  #   luck       luck                             [0.5, 1]   天運｜Lucky
+  #   health     max_health                       [1, 3]   厚命｜Hearty
+  #   armor      armor                            [0.5, 1.5]   堅甲｜Hardened
+  #   tough      armor_toughness                  [0.5, 1.5]   鋼骨｜Steel-Boned
+  #   steady     knockback_resistance             [0.03, 0.08]   磐石｜Steadfast
+  #   fireproof  burning_time                     [-30, -10]   避火｜Flame-Shy
+  #   oxygen     oxygen_bonus                     [1, 2]   深息｜Deep-Breathing
+  #   sneak      sneaking_speed                   [0.05, 0.2]   潛影｜Sneaky
+  #   feather    safe_fall_distance               [1, 4]   輕羽｜Feathery
+  #   leap       jump_strength                    [0.02, 0.06]   騰躍｜Leaping
+  #   stride     step_height                      [0.4, 0.5]   跨步｜Long-Striding
+  #   dig        mining_efficiency                [3, 9]   破岩｜Rock-Breaking
+  #   break      block_break_speed                [4, 12]   迅掘｜Quick-Digging
+  #   arm        block_interaction_range          [0.3, 1]   探臂｜Long-Armed
+  #   builder    block_interaction_range          [1, 2.5]   巧匠｜Builder's
+  #   farhand    entity_interaction_range         [0.3, 0.8]   遙擊｜Far-Striking
+  #   glove      block_break_speed                [4, 12]   巧手｜Deft
+  #   tiny       scale                            [-30, -10]   迷你｜Tiny
+  #   titan      scale                            [10, 25]   巨化｜Titanic
+  #   moon       gravity                          [-30, -10]   月步｜Moonwalking
+  #   cushion    fall_damage_multiplier           [-60, -20]   貓足｜Cat-Footed
+  #   bounce     bounciness                       [0.2, 0.6]   彈簧｜Bouncy
+  #   glide      air_drag_modifier                [-40, -15]   御風｜Windriding
+  #   ghost      waypoint_transmit_range          [-100, -100]   匿蹤｜Untraceable
+  #   nameless   name_tag_distance                [-90, -50]   無名｜Nameless
+  #   swim       water_movement_efficiency        [0.1, 0.4]   游魚｜Fishlike
+  #   trail      movement_efficiency              [0.2, 0.6]   踏荒｜Trailblazing
+  #   diver      submerged_mining_speed           [0.2, 0.7]   海匠｜Diver's
+  #   blast      explosion_knockback_resistance   [0.2, 0.6]   鎮爆｜Blast-Braced
+  #   sweep      sweeping_damage_ratio            [0.1, 0.25]   橫掃｜Sweeping
+  #   camera     camera_distance                  [4, 16]   天眼｜All-Seeing
+  #   sharp      @sharpness                       [6, 6]   斬鐵｜Iron-Cutting
+  #   loot       @looting                         [4, 4]   劫掠｜Plundering
+  #   flame      @fire_aspect                     [3, 3]   焚身｜Blazing
+  #   breach     @breach                          [1, 2]   破甲｜Armor-Piercing
+  #   gust       @wind_burst                      [1, 1]   乘風｜Gusting
+  #   crush      @density                         [6, 6]   墜星｜Starfall
+  #   storm      @wind_burst                      [4, 4]   狂嵐｜Stormy
+  #   spearfish  @impaling                        [6, 6]   獵海｜Sea Hunter's
+  #   power      @power                           [6, 6]   穿雲｜Cloud-Piercing
+  #   punch      @punch                           [3, 3]   衝擊｜Punching
+  #   endless    @infinity                        [1, 1]   無盡｜Endless
+  #   quick      @quick_charge                    [4, 4]   連弩｜Rapid-Loading
+  #   pierce     @piercing                        [5, 5]   貫穿｜Piercing
+  #   multi      @multishot                       [1, 1]   三星｜Triple-Shot
+  #   efficient  @efficiency                      [6, 6]   神工｜Masterwork
+  #   fortune    @fortune                         [4, 4]   聚寶｜Bountiful
+  #   guard      @protection                      [5, 5]   金湯｜Fortified
+  #   thorns     @thorns                          [4, 4]   荊棘｜Thorny
+  #   fall       @feather_falling                 [5, 5]   無重｜Weightless
+  #   soul       @soul_speed                      [4, 4]   魂行｜Soul-Striding
+  #   shadow     @swift_sneak                     [4, 4]   影步｜Shadow-Stepping
+  #   breath     @respiration                     [4, 4]   龍息｜Dragon's-Breath
+  #   lasting    @unbreaking                      [4, 4]   恆久｜Everlasting
+  #   clumsy     attack_damage                    [-3, -0.5]   手殘｜Butterfingered
+  #   lazy       attack_speed                     [-0.3, -0.05]   懶散｜Lazy
+  #   short      block_interaction_range          [-1.5, -0.5]   手短｜Short-Armed
+  #   trex       entity_interaction_range         [-0.8, -0.3]   暴龍手｜T. Rex-Armed
+  #   slow       movement_speed                   [-8, -2]   腳麻｜Leg-Numbing
+  #   frail      max_health                       [-4, -1]   體虛｜Sickly
+  #   unlucky    luck                             [-2, -0.5]   衰神｜Jinxed
+  #   kite       knockback_resistance             [-0.6, -0.2]   紙片人｜Paper-Thin
+  #   fat        scale                            [5, 20]   發福｜Plump
+  #   heavy      gravity                          [4, 10]   沉重｜Heavy
+  #   glass      fall_damage_multiplier           [20, 100]   玻璃腿｜Glass-Legged
+  #   tinder     burning_time                     [30, 100]   易燃｜Flammable
+  #   weakleg    jump_strength                    [-0.02, -0.01]   腿軟｜Weak-Kneed
+  #   slippery   friction_modifier                [-70, -30]   溜冰｜Slippery
+  #   cramp      sneaking_speed                   [-0.2, -0.1]   抽筋｜Cramped
+  #   noticed    name_tag_distance                [100, 300]   顯眼包｜Attention-Seeking
+  #   stuck      @binding_curse                   [1, 1]   黏人｜Clingy
+  #   fickle     @vanishing_curse                 [1, 1]   負心｜Faithless
+
+# ==============================================================
+# 物品權重｜Item weights
+# ==============================================================
+# 格式：物品ID正則 = 權重，由上往下第一個符合的生效｜Format: item regex = weight. First match wins
+# 權重越低越難抽到、也越貴，0＝永遠不賣｜Lower = rarer and pricier. 0 = never sold
+# 想單獨調一樣東西，加在最上面，例如 - 'CHERRY_LOG = 20'｜To tune one item, add a line at the top
+# 最簡單的改法是在遊戲裡打 /caravan price 物品 價格｜Easiest way: /caravan price <item> <emeralds> in game
+weights:
+  # --- 不賣｜Never sold ---
+  - '.*AIR|EMERALD|EMERALD_BLOCK|.*EMERALD_ORE = 0'
+  - 'BARRIER|LIGHT|BEDROCK|.*COMMAND_BLOCK.*|STRUCTURE_.*|JIGSAW|DEBUG_STICK|KNOWLEDGE_BOOK|TEST_.* = 0'
+  - '.*SPAWNER|VAULT|END_PORTAL_FRAME|.*_SPAWN_EGG|INFESTED_.*|REINFORCED_DEEPSLATE|PETRIFIED_OAK_SLAB = 0'
+  - 'BUDDING_AMETHYST|FARMLAND|DIRT_PATH|CHORUS_PLANT|FROGSPAWN|PLAYER_HEAD|SUSPICIOUS_.*|WRITTEN_BOOK|FILLED_MAP = 0'
+  # --- 極稀有 (1~4)｜Epic (1-4) ---
+  - 'DRAGON_EGG|ELYTRA|HEAVY_CORE|MACE|NETHERITE_BLOCK = 1'
+  - 'NETHERITE_(SWORD|AXE|PICKAXE|SHOVEL|HOE|SPEAR|HELMET|CHESTPLATE|LEGGINGS|BOOTS|.*ARMOR)|ENCHANTED_GOLDEN_APPLE|BEACON|NETHER_STAR|TRIDENT|SILENCE_ARMOR_TRIM.* = 2'
+  - 'NETHERITE_INGOT|NETHERITE_UPGRADE.*|TOTEM_OF_UNDYING|DRAGON_HEAD|CONDUIT|SPONGE|WET_SPONGE|RECOVERY_COMPASS = 3'
+  - '.*SHULKER_BOX|NETHERITE_SCRAP|ANCIENT_DEBRIS|HEART_OF_THE_SEA|.*ARMOR_TRIM_SMITHING_TEMPLATE|DIAMOND_BLOCK|SNIFFER_EGG|MUSIC_DISC_(PIGSTEP|OTHERSIDE|5|RELIC|CREATOR|PRECIPICE)|CREEPER_HEAD|ZOMBIE_HEAD|SKELETON_SKULL|PIGLIN_HEAD = 4'
+  # --- 稀有 (5~14)｜Rare (5-14) ---
+  - 'DIAMOND_(HELMET|CHESTPLATE|LEGGINGS|BOOTS|SWORD|AXE|PICKAXE|SPEAR|.*ARMOR)|MUSIC_DISC_.*|WITHER_SKELETON_SKULL|ENCHANTING_TABLE|OMINOUS_TRIAL_KEY = 5'
+  - 'SHULKER_SHELL|DIAMOND_(SHOVEL|HOE)|JUKEBOX|LODESTONE|ENDER_CHEST|RESPAWN_ANCHOR|ENCHANTED_BOOK|DRIED_GHAST|.*HARNESS = 7'
+  - 'DIAMOND|.*DIAMOND_ORE|GOLDEN_APPLE|.*POTTERY_SHERD|TRIAL_KEY|DISC_FRAGMENT.*|.*BANNER_PATTERN|SADDLE|NAUTILUS_SHELL|ECHO_SHARD|GOAT_HORN|END_CRYSTAL|SCULK_(SENSOR|SHRIEKER|CATALYST)|CALIBRATED.* = 10'
+  - 'ANVIL|IRON_BLOCK|GOLD_BLOCK|RAW_GOLD_BLOCK|RAW_IRON_BLOCK|BELL|WITHER_ROSE|TURTLE_EGG|.*FROGLIGHT|CREAKING_HEART|BREEZE_ROD|EXPERIENCE_BOTTLE|TURTLE_SCUTE|TURTLE_HELMET|NAME_TAG|AXOLOTL_BUCKET|DRAGON_BREATH|IRON_(HELMET|CHESTPLATE|LEGGINGS|BOOTS|.*ARMOR)|GOLDEN_(HELMET|CHESTPLATE|LEGGINGS|BOOTS|.*ARMOR)|CHAINMAIL_.* = 12'
+  # --- 少見 (15~39)｜Uncommon (15-39) ---
+  - '.*POTION|TIPPED_ARROW|OMINOUS_BOTTLE|GHAST_TEAR|BLAZE_ROD|OBSERVER|PISTON|STICKY_PISTON|CRAFTER|HOPPER.*|LAPIS_BLOCK|REDSTONE_BLOCK|IRON_(SWORD|AXE|PICKAXE|SHOVEL|HOE|SPEAR)|GOLDEN_(SWORD|AXE|PICKAXE|SHOVEL|HOE|SPEAR)|.*GOLD_ORE|.*IRON_ORE|SPYGLASS|BREWING_STAND|LAVA_BUCKET|WATER_BUCKET|MILK_BUCKET|POWDER_SNOW_BUCKET|.*FISH_BUCKET|COD_BUCKET|SALMON_BUCKET|TADPOLE_BUCKET|PHANTOM_MEMBRANE|ENDER_EYE|ENDER_PEARL|GOLDEN_CARROT|CRYING_OBSIDIAN|SEA_LANTERN|PRISMARINE_CRYSTALS|CROSSBOW|BUCKET|CAULDRON|MINECART|.*_MINECART = 18'
+  - 'BOW|SHIELD|FISHING_ROD|.*_ON_A_STICK|SHEARS|FLINT_AND_STEEL|CLOCK|COMPASS|LEAD|IRON_INGOT|GOLD_INGOT|RAW_IRON|RAW_GOLD|COPPER_(SWORD|AXE|PICKAXE|SHOVEL|HOE|SPEAR|HELMET|CHESTPLATE|LEGGINGS|BOOTS|.*ARMOR)|LEATHER_.+|WOLF_ARMOR|ARMADILLO_SCUTE|ARMOR_STAND|OBSIDIAN|SLIME_BLOCK|HONEY_BLOCK|BOOKSHELF|CHISELED_BOOKSHELF|LECTERN|GLOWSTONE|SHROOMLIGHT|END_ROD|.*COPPER_BLOCK|.*CORAL.*|CAKE|TNT|.*BUNDLE|.*CANDLE.*|BLAZE_POWDER|MAGMA_CREAM|SLIME_BALL|.*REDSTONE_ORE|.*LAPIS_ORE|SPORE_BLOSSOM|TORCHFLOWER.*|PITCHER_.*|OPEN_EYEBLOSSOM|CLOSED_EYEBLOSSOM|CHORUS_FLOWER|WIND_CHARGE|AMETHYST_CLUSTER|FERMENTED_SPIDER_EYE = 24'
+  - '.*COPPER.*|.*RAIL|.*LANTERN|IRON_.*|CHAIN|REPEATER|COMPARATOR|DISPENSER|DROPPER|TARGET|DAYLIGHT_DETECTOR|LIGHTNING_ROD|.*SAPLING|MANGROVE_PROPAGULE|.*AMETHYST.*|.*QUARTZ.*|PRISMARINE.*|DARK_PRISMARINE.*|PURPUR.*|END_STONE.*|SEA_PICKLE|.*BANNER|PAINTING|.*ITEM_FRAME|DECORATED_POT|BEEHIVE|BEE_NEST|HONEY.*|LAPIS_LAZULI|REDSTONE.*|GUNPOWDER|FIREWORK.*|SPECTRAL_ARROW|BONE_BLOCK|HAY_BLOCK|COAL_BLOCK|.*COAL_ORE|RABBIT_FOOT|LILY_PAD|.*RESIN.*|SCULK.*|BLUE_ICE|PACKED_ICE|LOOM|SMOKER|BLAST_FURNACE|STONECUTTER|GRINDSTONE|SMITHING_TABLE|CARTOGRAPHY_TABLE|FLETCHING_TABLE|COOKED_.*|BAKED_POTATO|PUMPKIN_PIE|GLISTERING.*|RABBIT_STEW|.*_BED|BEDS?|.*SHELF = 32'
+  # --- 普通 (40~100)｜Common (40-100) ---
+  - '.*(CONCRETE|TERRACOTTA|WOOL|CARPET|GLASS|GLASS_PANE|CONCRETE_POWDER)|.*(LOG|WOOD|STEM|HYPHAE)|.*(CHERRY|PALE_OAK|MANGROVE|CRIMSON|WARPED|BAMBOO).*|.*BRICK.*|.*_TULIP|.*FLOWER|.*BOAT|.*RAFT|.*DYE|.*SIGN = 50'
+  - 'DIRT|COBBLESTONE|STONE|SAND|GRAVEL|NETHERRACK|COBBLED_DEEPSLATE|DEEPSLATE|TUFF|ANDESITE|DIORITE|GRANITE|.*_SEEDS|STICK|BREAD|SHORT_GRASS|FERN|DEAD_BUSH|KELP|ROTTEN_FLESH|BOWL|SNOWBALL|WHEAT = 100'
+
+# 只降低出現率、不影響價格，用來減少雜物｜Makes clutter show up less often without changing prices
+# 格式：物品ID正則 = 倍率，第一個符合的生效｜Format: item regex = multiplier. First match wins
+less-often:
+  - '.*_(STAIRS|SLAB|WALL|FENCE|FENCE_GATE|BUTTON|PRESSURE_PLATE|DOOR|TRAPDOOR|SIGN) = 0.08'
+  - '(WAXED|EXPOSED|WEATHERED|OXIDIZED|STRIPPED|CRACKED)_.* = 0.08'
+  - '.*_(GLASS_PANE|CARPET|BED|BANNER|CONCRETE_POWDER|CANDLE|HARNESS|BUNDLE|CONCRETE|TERRACOTTA|DYE|WOOL|STAINED_GLASS)|DEAD_.*CORAL.* = 0.2'
+  - 'DIRT|COARSE_DIRT|ROOTED_DIRT|GRAVEL|STICK|BOWL|DEAD_BUSH|SHORT_GRASS|FERN|ROTTEN_FLESH|NETHERRACK|WOODEN_.*|STONE_.*|POISONOUS_POTATO = 0.2'
+
+# 沒列到的物品（包含未來版本的新物品）｜Anything not listed, including items from future versions
+default-weight: 65
+
+
+# ==============================================================
+# 防刷綠寶石｜Anti-exploit price floors
+# ==============================================================
+# 單價下限，防止買來加工再賣給村民賺差價，不建議調低
+# Minimum unit prices so goods cannot be resold to villagers for profit. Lowering them is not recommended
+villager-floors:
+  - 'ACACIA_BOAT = 1.6'
+  - 'ACACIA_LOG = 1.28'
+  - 'ACACIA_PLANKS = 0.32'
+  - 'ALLIUM = 0.14'
+  - 'ANDESITE = 0.1'
+  - 'AZURE_BLUET = 0.14'
+  - 'BAKED_POTATO = 0.4'
+  - 'BAMBOO = 0.08'
+  - 'BAMBOO_BLOCK = 0.64'
+  - 'BAMBOO_PLANKS = 0.32'
+  - 'BAMBOO_RAFT = 1.6'
+  - 'BEEF = 0.16'
+  - 'BEETROOT = 0.14'
+  - 'BIRCH_BOAT = 1.6'
+  - 'BIRCH_LOG = 1.28'
+  - 'BIRCH_PLANKS = 0.32'
+  - 'BLACK_DYE = 0.14'
+  - 'BLACK_WOOL = 0.09'
+  - 'BLUE_DYE = 0.14'
+  - 'BLUE_ORCHID = 0.14'
+  - 'BLUE_WOOL = 0.09'
+  - 'BONE = 0.4'
+  - 'BONE_BLOCK = 1.2'
+  - 'BONE_MEAL = 0.14'
+  - 'BOOK = 0.4'
+  - 'BROWN_DYE = 0.14'
+  - 'BROWN_WOOL = 0.09'
+  - 'CACTUS_FLOWER = 0.14'
+  - 'CARROT = 0.08'
+  - 'CHERRY_BOAT = 1.6'
+  - 'CHERRY_LOG = 1.28'
+  - 'CHERRY_PLANKS = 0.32'
+  - 'CHICKEN = 0.12'
+  - 'CLAY = 0.64'
+  - 'CLAY_BALL = 0.16'
+  - 'CLOSED_EYEBLOSSOM = 0.14'
+  - 'COAL = 0.11'
+  - 'COAL_BLOCK = 0.96'
+  - 'COAL_ORE = 0.32'
+  - 'COBBLESTONE = 0.1'
+  - 'COCOA_BEANS = 0.14'
+  - 'COD = 0.11'
+  - 'COMPASS = 1.6'
+  - 'CORNFLOWER = 0.14'
+  - 'CRIMSON_PLANKS = 0.27'
+  - 'CRIMSON_STEM = 1.07'
+  - 'CYAN_DYE = 0.14'
+  - 'CYAN_WOOL = 0.09'
+  - 'DANDELION = 0.14'
+  - 'DARK_OAK_BOAT = 1.6'
+  - 'DARK_OAK_LOG = 1.28'
+  - 'DARK_OAK_PLANKS = 0.32'
+  - 'DEEPSLATE_COAL_ORE = 0.32'
+  - 'DEEPSLATE_DIAMOND_ORE = 4.8'
+  - 'DEEPSLATE_GOLD_ORE = 0.54'
+  - 'DEEPSLATE_IRON_ORE = 0.4'
+  - 'DIAMOND = 1.6'
+  - 'DIAMOND_BLOCK = 14.4'
+  - 'DIAMOND_ORE = 4.8'
+  - 'DIORITE = 0.1'
+  - 'DRIED_KELP = 0.02'
+  - 'DRIED_KELP_BLOCK = 0.16'
+  - 'FEATHER = 0.27'
+  - 'FERMENTED_SPIDER_EYE = 4.8'
+  - 'FLINT = 0.07'
+  - 'GLASS = 0.39'
+  - 'GLASS_BOTTLE = 0.18'
+  - 'GLASS_PANE = 0.15'
+  - 'GOLD_BLOCK = 4.8'
+  - 'GOLD_INGOT = 0.54'
+  - 'GOLD_NUGGET = 0.06'
+  - 'GOLD_ORE = 0.54'
+  - 'GOLDEN_DANDELION = 0.14'
+  - 'GRANITE = 0.1'
+  - 'GRAVEL = 0.07'
+  - 'GRAY_DYE = 0.14'
+  - 'GRAY_WOOL = 0.09'
+  - 'GREEN_DYE = 0.14'
+  - 'GREEN_WOOL = 0.09'
+  - 'HAY_BLOCK = 1.6'
+  - 'INK_SAC = 0.32'
+  - 'IRON_BLOCK = 3.6'
+  - 'IRON_INGOT = 0.4'
+  - 'IRON_NUGGET = 0.05'
+  - 'IRON_ORE = 0.4'
+  - 'JUNGLE_BOAT = 1.6'
+  - 'JUNGLE_LOG = 1.28'
+  - 'JUNGLE_PLANKS = 0.32'
+  - 'LAPIS_BLOCK = 1.2'
+  - 'LAPIS_LAZULI = 0.14'
+  - 'LAVA_BUCKET = 1.6'
+  - 'LEATHER = 0.27'
+  - 'LIGHT_BLUE_DYE = 0.14'
+  - 'LIGHT_BLUE_WOOL = 0.09'
+  - 'LIGHT_GRAY_DYE = 0.14'
+  - 'LIGHT_GRAY_WOOL = 0.09'
+  - 'LILAC = 0.27'
+  - 'LILY_OF_THE_VALLEY = 0.14'
+  - 'LIME_DYE = 0.14'
+  - 'LIME_WOOL = 0.09'
+  - 'MAGENTA_DYE = 0.14'
+  - 'MAGENTA_WOOL = 0.09'
+  - 'MANGROVE_BOAT = 1.6'
+  - 'MANGROVE_LOG = 1.28'
+  - 'MANGROVE_PLANKS = 0.32'
+  - 'MELON = 0.4'
+  - 'MELON_SLICE = 0.05'
+  - 'MILK_BUCKET = 3.2'
+  - 'MUTTON = 0.23'
+  - 'NETHER_GOLD_ORE = 0.54'
+  - 'NETHER_QUARTZ_ORE = 0.4'
+  - 'NETHER_WART = 0.08'
+  - 'OAK_BOAT = 1.6'
+  - 'OAK_LOG = 1.28'
+  - 'OAK_PLANKS = 0.32'
+  - 'OPEN_EYEBLOSSOM = 0.14'
+  - 'ORANGE_DYE = 0.14'
+  - 'ORANGE_TULIP = 0.14'
+  - 'ORANGE_WOOL = 0.09'
+  - 'OXEYE_DAISY = 0.14'
+  - 'PALE_OAK_BOAT = 1.6'
+  - 'PALE_OAK_LOG = 1.28'
+  - 'PALE_OAK_PLANKS = 0.32'
+  - 'PAPER = 0.1'
+  - 'PEONY = 0.27'
+  - 'PINK_DYE = 0.14'
+  - 'PINK_PETALS = 0.14'
+  - 'PINK_TULIP = 0.14'
+  - 'PINK_WOOL = 0.09'
+  - 'PITCHER_PLANT = 0.27'
+  - 'POPPY = 0.14'
+  - 'PORKCHOP = 0.23'
+  - 'POTATO = 0.07'
+  - 'PUFFERFISH = 0.4'
+  - 'PUMPKIN = 0.27'
+  - 'PURPLE_DYE = 0.14'
+  - 'PURPLE_WOOL = 0.09'
+  - 'QUARTZ = 0.14'
+  - 'RABBIT = 0.4'
+  - 'RABBIT_FOOT = 0.8'
+  - 'RABBIT_HIDE = 0.07'
+  - 'RAW_GOLD = 0.54'
+  - 'RAW_GOLD_BLOCK = 4.8'
+  - 'RAW_IRON = 0.4'
+  - 'RAW_IRON_BLOCK = 3.6'
+  - 'RED_DYE = 0.14'
+  - 'RED_SAND = 0.39'
+  - 'RED_TULIP = 0.14'
+  - 'RED_WOOL = 0.09'
+  - 'REDSTONE = 0.32'
+  - 'REDSTONE_BLOCK = 2.88'
+  - 'ROSE_BUSH = 0.27'
+  - 'ROTTEN_FLESH = 0.05'
+  - 'SALMON = 0.13'
+  - 'SAND = 0.39'
+  - 'SPRUCE_BOAT = 1.6'
+  - 'SPRUCE_LOG = 1.28'
+  - 'SPRUCE_PLANKS = 0.32'
+  - 'STICK = 0.14'
+  - 'STONE = 0.08'
+  - 'STRING = 0.12'
+  - 'SUGAR_CANE = 0.1'
+  - 'SUNFLOWER = 0.27'
+  - 'SWEET_BERRIES = 0.16'
+  - 'TORCHFLOWER = 0.14'
+  - 'TRIPWIRE_HOOK = 0.2'
+  - 'TROPICAL_FISH = 0.27'
+  - 'TURTLE_SCUTE = 0.4'
+  - 'WARPED_PLANKS = 0.27'
+  - 'WARPED_STEM = 1.07'
+  - 'WATER_BUCKET = 3.2'
+  - 'WHEAT = 0.08'
+  - 'WHITE_DYE = 0.14'
+  - 'WHITE_TULIP = 0.14'
+  - 'WHITE_WOOL = 0.09'
+  - 'WILDFLOWERS = 0.14'
+  - 'WITHER_ROSE = 0.14'
+  - 'WRITABLE_BOOK = 0.8'
+  - 'YELLOW_DYE = 0.14'
+  - 'YELLOW_WOOL = 0.09'

@@ -1,0 +1,14 @@
+# 免死道具：價格應高於不死圖騰｜Death-cheating charm. Keep it pricier than a totem
+# 欄位說明請看 example.yml｜See example.yml for every field
+# 改完打 /caravan reload｜Run /caravan reload after editing
+
+salted_fish:   # 鹹魚 / Salted Fish
+  item: cod
+  name: "lang:charm"
+  lore: ["lang:charm.lore", "lang:charm.lore2"]
+  rarity: uncommon
+  death-protection: true
+  components: ["!food", "!consumable"]
+  max-stack: 1
+  price: 72
+  barter: true

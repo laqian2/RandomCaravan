@@ -1,0 +1,27 @@
+# 怪味藥水的效果池，格式：效果ID 等級 秒數｜Effect pools for odd potions: id level seconds
+
+good:
+  - "speed 2 90"
+  - "strength 1 90"
+  - "haste 2 90"
+  - "jump_boost 3 60"
+  - "regeneration 1 30"
+  - "fire_resistance 1 180"
+  - "night_vision 1 180"
+  - "invisibility 1 120"
+  - "water_breathing 1 180"
+  - "resistance 1 60"
+  - "slow_falling 1 90"
+  - "luck 1 180"
+  - "dolphins_grace 1 60"
+bad:
+  - "nausea 1 15"
+  - "slowness 1 30"
+  - "mining_fatigue 1 30"
+  - "blindness 1 8"
+  - "hunger 2 30"
+  - "weakness 1 45"
+  - "levitation 1 4"
+  - "glowing 1 90"
+  - "poison 1 8"
+  - "darkness 1 10"

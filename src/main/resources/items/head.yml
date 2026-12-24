@@ -1,0 +1,406 @@
+# 裝飾頭顱：建築師專賣，可以放在地上或牆上，拆掉也不會變樣
+# Decorative heads sold by the builder. Place them on floors or walls
+# 材質來自 Minecraft-Heads.com｜Textures from Minecraft-Heads.com
+# 想加自己的：照格式貼上 Value、網址或代碼，或在遊戲裡拿著頭打 /caravan add 12
+# Add your own: paste a Value, URL or hash below, or hold a head and type /caravan add 12
+
+lantern:   # 燈籠 / Lantern
+  head: "3d25e46719f967b33c297ed14a51be94ed64bbed362aac91c79f3903e1ea491"
+  name: "lang:head.lantern"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+paper_lantern:   # 紙燈籠 / Paper Lantern
+  head: "f369656af6a8ca26eceb738837a1ba232327fe9a23df5019982651dcc37f"
+  name: "lang:head.paper_lantern"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+japanese_lantern:   # 日式燈籠 / Japanese Lantern
+  head: "a42fafc8fbdcfeef8cc93511f4eb21e8429acb92eff15ddebfabc300b50a7bf5"
+  name: "lang:head.japanese_lantern"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+book:   # 一本書 / Book
+  head: "bfa7dcc32a4332f048efec93ef5466f3440db49c2582f920e6284a54ace3dbe"
+  name: "lang:head.book"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+bookshelf:   # 小書櫃 / Little Bookshelf
+  head: "757d79c5cbaa5184aa2aba90ce98910652acd81ff1b298fa0eb96a601c135682"
+  name: "lang:head.bookshelf"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+globe:   # 地球儀 / Globe
+  head: "7a514bcca8a049aadecd148ae04357ad0d5335db30033a7b3ddb571fd60d1758"
+  name: "lang:head.globe"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+bread:   # 麵包 / Bread
+  head: "51997da64043b284822115643a654fdc4e8a7226664b48a4e1dbb557b5c0fe14"
+  name: "lang:head.bread"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+croissant:   # 可頌 / Croissant
+  head: "2faaae94779138d0e144f4fbfa6295e9e43d5054fa6eb0a64421b546c88c5b48"
+  name: "lang:head.croissant"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+apple_basket:   # 蘋果籃 / Apple Basket
+  head: "ce34c629a134b85dc695d4c508ff255e5e9e2d2dac43848b55ea224423eb8a0"
+  name: "lang:head.apple_basket"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+fruit_basket:   # 水果籃 / Fruit Basket
+  head: "aa4d995b7dc9dce514c6a9e9ffd73441505b2c5a82c974a2cf4a734f58b9f74a"
+  name: "lang:head.fruit_basket"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+cake:   # 小蛋糕 / Little Cake
+  head: "a3a8b50957389194e71f48d1e0a3b7fd091598eb43c59d43d6b0a3caea07195f"
+  name: "lang:head.cake"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+cheese:   # 起司 / Cheese
+  head: "36c01bffecfdab6d3c0f1a7c6df6aa1936f2aa7a51b54a4d323e1cacbc539"
+  name: "lang:head.cheese"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+sushi:   # 壽司 / Sushi
+  head: "e5347dadf68199fa7a1b66f0481ad8e9daee1510865add6f33d15fb378d13e91"
+  name: "lang:head.sushi"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+teapot:   # 茶壺 / Teapot
+  head: "e361e6c286e2f3fb387c01c6371dc0304d99cdb8956e8ac727616343b9dbdb63"
+  name: "lang:head.teapot"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+teacup:   # 茶杯 / Teacup
+  head: "3ad6d1a13fe29c566d507acc365c88daaaf3903d930182f12914580d9114f89f"
+  name: "lang:head.teacup"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+coffee:   # 咖啡 / Cup of Coffee
+  head: "e1cedd57ec1b3ac14544626cc6b4bcdbdc3513f39a91cc37a048a9fd244d4d"
+  name: "lang:head.coffee"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+green_tea:   # 熱茶 / Cup of Tea
+  head: "d8e94ddd769a5bea748376b4ec7383fd36d267894d7c3bee011e8e4f5fcd7"
+  name: "lang:head.green_tea"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+potted_bush:   # 盆栽 / Potted Bush
+  head: "1169b5368c8fb5980f67db596463ee4d7b3828545ab7158de2ac68e47d72d6e"
+  name: "lang:head.potted_bush"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+potted_cactus:   # 仙人掌盆栽 / Potted Cactus
+  head: "69e0d635bd8190a5f3d680cb5038260870905cc9a1a427674f4f99ab58632339"
+  name: "lang:head.potted_cactus"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+bouquet:   # 花束 / Bouquet
+  head: "bcb2f12cf4f34a8adfe3d75b7ff489b91aba3c8b1995213fa461d68490a51"
+  name: "lang:head.bouquet"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+tulips:   # 粉紅鬱金香 / Pink Tulips
+  head: "72a5f113001e9ec4fe105327ac635eddf29022d732f9b728660c4e3ba51c85dd"
+  name: "lang:head.tulips"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+tavern_barrel:   # 酒館木桶 / Tavern Barrel
+  head: "921c083ac852c02326781a08fc9542adfe57772100a354c3493e218cbbbe43f2"
+  name: "lang:head.tavern_barrel"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+crate:   # 木箱 / Crate
+  head: "8358fba2f1bdc519ba85e5366bab8def9bbe404ef639c2e3c654d10a1d8d3"
+  name: "lang:head.crate"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+flour:   # 麵粉袋 / Sack of Flour
+  head: "606be2df2122344bda479feece365ee0e9d5da276afa0e8ce8d848f373dd131"
+  name: "lang:head.flour"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+treasure_chest:   # 小寶箱 / Treasure Chest
+  head: "a0ac0560bd456a10b4bf81f52c8d820b8fda8a23d116dffda82d3aea26904267"
+  name: "lang:head.treasure_chest"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+radio:   # 收音機 / Radio
+  head: "e39343ece629fda4882079a467a5f4dc3b7cbcf6b8a2179bebf2494ee9991a60"
+  name: "lang:head.radio"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+clock:   # 時鐘 / Clock
+  head: "cbbc06a8d6b1492e40f0e7c3b632b6fd8e66dc45c15234990caa5410ac3ac3fd"
+  name: "lang:head.clock"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+alarm_clock:   # 鬧鐘 / Alarm Clock
+  head: "76c0d0459c67f2be82fbe5406ab8d1378da1f28f7a3f82f1dfc47615a955a7"
+  name: "lang:head.alarm_clock"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+teddy_bear:   # 玩具熊 / Teddy Bear
+  head: "6d6e284ba22ce92cd534739363de778b64833355b5a7bf6c3f54c5c8686a3db0"
+  name: "lang:head.teddy_bear"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+bird_house:   # 鳥屋 / Bird House
+  head: "ff0dbee370877feb4a62ac9f93e13fa5de04d313ef83feee815f6ed3a7abca5c"
+  name: "lang:head.bird_house"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+bird_cage:   # 鳥籠 / Birdcage
+  head: "b14697ee6fa322f61955fb8b7f6a3c8182dc92c04648df0851bc2b8cf2eaa94a"
+  name: "lang:head.bird_cage"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+beehive:   # 蜂窩 / Beehive
+  head: "1a1654ce1fd5deea16c151586f21c63d130f1a5a122eef098133b4f92f6f55"
+  name: "lang:head.beehive"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+present:   # 禮物盒 / Present
+  head: "18f34a5a6b6a94e72823d6ed4bfa0b2b32e83f87ecf862cd7fde18709fbaf774"
+  name: "lang:head.present"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+snow_globe:   # 雪花球 / Snow Globe
+  head: "46dae866b47968f48aca7c2550fd5cb3447cb582f6cb489b6a138c0bbd22920"
+  name: "lang:head.snow_globe"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+mushroom:   # 小蘑菇 / Little Mushroom
+  head: "6b8ce40c3a46dfc0485c123a993c701ba9f49bd2607fd8c32ab5b1e2461d3032"
+  name: "lang:head.mushroom"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+bush:   # 小樹叢 / Little Bush
+  head: "ac8744c2d2fe957f8078476ed809bafd8a546ea718d1044a099a814a2736950"
+  name: "lang:head.bush"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+firewood:   # 柴堆 / Stack of Logs
+  head: "31e3c6c8968e9aa2ded0217216c8c0f775487dd15a30de752b391b81068aa85f"
+  name: "lang:head.firewood"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+bucket:   # 小水桶 / Little Bucket
+  head: "8d96f147bb4c1cdbb4a3712aa9be9638c2daf58037bf09b5b5f38f2e0cee452d"
+  name: "lang:head.bucket"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+beer:   # 啤酒杯 / Beer Mug
+  head: "b2b0a1ca399f35dc54519c4c996f9629a510c49938151f759ec8f07041e78566"
+  name: "lang:head.beer"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+cookie_jar:   # 餅乾罐 / Cookie Jar
+  head: "a476695dfcc170bd74ead4cbaf175e13787cbdf7f32f08ffcaaff63858e3c120"
+  name: "lang:head.cookie_jar"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+honey_jar:   # 蜂蜜罐 / Honey Jar
+  head: "573cc968b52588a10db667ee2b43d69b521bc365b2435f2d8248fe428e1885"
+  name: "lang:head.honey_jar"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+ink:   # 墨水瓶 / Ink Bottle
+  head: "743dc91e8bcd9a450b73478a07719465c3c392aaec04cc1a953988d905f1e6e0"
+  name: "lang:head.ink"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+mailbox:   # 信箱 / Mailbox
+  head: "eb2815b99c13bfc55b4c5c2959d157a6233ab06186459233bc1e4d4f78792c69"
+  name: "lang:head.mailbox"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+crystal_ball:   # 水晶球 / Crystal Ball
+  head: "57bf1301dc997bad4fe54c38c6cc6ba41ddb8a5d4226fd1731cbc68645508b0e"
+  name: "lang:head.crystal_ball"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+cauldron:   # 小鍋釜 / Little Cauldron
+  head: "5a2c7af1b7862a3fedfbd9658201653e07d433a38233ab93cedd30f4913e4c4f"
+  name: "lang:head.cauldron"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+coin_bag:   # 錢袋 / Bag of Coins
+  head: "3d24dc58069c1212b529a4ae5d4e73be0990d46fe9371b1f79e8164b42859ac8"
+  name: "lang:head.coin_bag"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+cushion:   # 坐墊 / Cushion
+  head: "23b92dd31185c887b8832484fe6b4a0eb9c8ac1c61aba94cffe26c6ed6aee751"
+  name: "lang:head.cushion"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+hourglass:   # 沙漏 / Hourglass
+  head: "6fe7d46322477d61d41c18788f5c1afd24ed526eb3ed84127f212e2515b1883"
+  name: "lang:head.hourglass"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+dice:   # 骰子 / Dice
+  head: "f5892fb757766e328d89a2ef8592a924881bd07f23bda4cbbdcff79a8dbf9815"
+  name: "lang:head.dice"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+tanuki:   # 狸貓 / Tanuki
+  head: "2d5d9900b3abb6d1e045981c8075c35bf4659054e9bd7f39c6d4718a4b9d0bf2"
+  name: "lang:head.tanuki"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+

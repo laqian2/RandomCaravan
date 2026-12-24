@@ -1,0 +1,169 @@
+# 造型食物｜Novelty food
+# 欄位說明請看 example.yml｜See example.yml for every field
+# 改完打 /caravan reload｜Run /caravan reload after editing
+
+leather_boots:   # 皮靴造型蛋糕 / Leather Boots Cake
+  item: leather_boots
+  name: "lang:food.leather_boots"
+  lore: ["lang:food.leather_boots.lore"]
+  food: {nutrition: 6, saturation: 6}
+  effects: ["speed 2 45"]
+  amount: [1, 1]
+  price: 5
+  price-each: 4
+  stock: 3
+
+brick:   # 紅磚造型餅乾 / Brick Biscuit
+  item: brick
+  name: "lang:food.brick"
+  lore: ["lang:food.brick.lore"]
+  food: {nutrition: 4, saturation: 4}
+  effects: ["resistance 1 30", "-slowness 1 10"]
+  amount: [1, 4]
+  price: 5
+  price-each: 4
+  stock: 3
+
+gold_ingot:   # 金錠造型巧克力 / Gold Ingot Chocolate
+  item: gold_ingot
+  name: "lang:food.gold_ingot"
+  lore: ["lang:food.gold_ingot.lore"]
+  food: {nutrition: 5, saturation: 5}
+  effects: ["absorption 1 60"]
+  amount: [1, 4]
+  price: 5
+  price-each: 4
+  stock: 3
+
+slime_ball:   # 史萊姆球造型軟糖 / Slimeball Gummy
+  item: slime_ball
+  name: "lang:food.slime_ball"
+  lore: ["lang:food.slime_ball.lore"]
+  food: {nutrition: 3, saturation: 3}
+  effects: ["jump_boost 2 30"]
+  amount: [1, 4]
+  price: 5
+  price-each: 4
+  stock: 3
+
+magma_cream:   # 岩漿球造型辣糖 / Magma Cream Hot Candy
+  item: magma_cream
+  name: "lang:food.magma_cream"
+  lore: ["lang:food.magma_cream.lore"]
+  food: {nutrition: 3, saturation: 3}
+  effects: ["fire_resistance 1 45"]
+  amount: [1, 4]
+  price: 5
+  price-each: 4
+  stock: 3
+
+blaze_rod:   # 烈焰棒造型辣條 / Blaze Rod Spicy Stick
+  item: blaze_rod
+  name: "lang:food.blaze_rod"
+  lore: ["lang:food.blaze_rod.lore"]
+  food: {nutrition: 4, saturation: 4}
+  effects: ["strength 1 30"]
+  amount: [1, 4]
+  price: 5
+  price-each: 4
+  stock: 3
+
+feather:   # 羽毛造型棉花糖 / Feather Cotton Candy
+  item: feather
+  name: "lang:food.feather"
+  lore: ["lang:food.feather.lore"]
+  food: {nutrition: 2, saturation: 2}
+  effects: ["slow_falling 1 30"]
+  amount: [1, 4]
+  price: 5
+  price-each: 4
+  stock: 3
+
+phantom_membrane:   # 夜魅皮膜造型海苔 / Phantom Membrane Seaweed
+  item: phantom_membrane
+  name: "lang:food.phantom_membrane"
+  lore: ["lang:food.phantom_membrane.lore"]
+  food: {nutrition: 3, saturation: 3}
+  effects: ["night_vision 1 90"]
+  amount: [1, 4]
+  price: 5
+  price-each: 4
+  stock: 3
+
+prismarine_shard:   # 海磷碎片造型冰糖 / Prismarine Shard Rock Candy
+  item: prismarine_shard
+  name: "lang:food.prismarine_shard"
+  lore: ["lang:food.prismarine_shard.lore"]
+  food: {nutrition: 2, saturation: 2}
+  effects: ["water_breathing 1 90"]
+  amount: [1, 4]
+  price: 5
+  price-each: 4
+  stock: 3
+
+nautilus_shell:   # 鸚鵡螺殼造型可頌 / Nautilus Shell Croissant
+  item: nautilus_shell
+  name: "lang:food.nautilus_shell"
+  lore: ["lang:food.nautilus_shell.lore"]
+  food: {nutrition: 6, saturation: 6}
+  effects: ["dolphins_grace 1 30"]
+  amount: [1, 2]
+  price: 5
+  price-each: 4
+  stock: 3
+
+ink_sac:   # 墨囊造型湯圓 / Ink Sac Sesame Dumpling
+  item: ink_sac
+  name: "lang:food.ink_sac"
+  lore: ["lang:food.ink_sac.lore"]
+  food: {nutrition: 4, saturation: 4}
+  effects: ["invisibility 1 30", "-blindness 1 5"]
+  amount: [1, 4]
+  price: 5
+  price-each: 4
+  stock: 3
+
+glowstone_dust:   # 螢石粉造型糖粉 / Glowstone Dust Sugar
+  item: glowstone_dust
+  name: "lang:food.glowstone_dust"
+  lore: ["lang:food.glowstone_dust.lore"]
+  food: {nutrition: 1, saturation: 1}
+  effects: ["-glowing 1 60"]
+  amount: [1, 4]
+  price: 5
+  price-each: 4
+  stock: 3
+
+gunpowder:   # 火藥造型跳跳糖 / Gunpowder Popping Candy
+  item: gunpowder
+  name: "lang:food.gunpowder"
+  lore: ["lang:food.gunpowder.lore"]
+  food: {nutrition: 1, saturation: 1}
+  effects: ["jump_boost 3 10", "-nausea 1 8"]
+  amount: [1, 4]
+  price: 5
+  price-each: 4
+  stock: 3
+
+flint:   # 燧石造型芝麻糖 / Flint Sesame Brittle
+  item: flint
+  name: "lang:food.flint"
+  lore: ["lang:food.flint.lore"]
+  food: {nutrition: 3, saturation: 3}
+  effects: ["haste 1 45"]
+  amount: [1, 4]
+  price: 5
+  price-each: 4
+  stock: 3
+
+popped_chorus_fruit:   # 爆紫頌果造型泡芙 / Popped Chorus Cream Puff
+  item: popped_chorus_fruit
+  name: "lang:food.popped_chorus_fruit"
+  lore: ["lang:food.popped_chorus_fruit.lore"]
+  food: {nutrition: 4, saturation: 4}
+  teleport: 16
+  amount: [1, 4]
+  price: 5
+  price-each: 4
+  stock: 3
+

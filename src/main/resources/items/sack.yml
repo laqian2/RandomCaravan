@@ -1,0 +1,74 @@
+# 怪物包：束口袋裡裝生怪蛋｜Monster sacks: bundles full of spawn eggs
+# count 隻數範圍、mobs 隨機挑的怪、nbt 套用到每隻的原版生物資料
+# count: how many. mobs: picked at random. nbt: vanilla entity data for every mob
+# 欄位說明請看 example.yml｜See example.yml for every field
+# 改完打 /caravan reload｜Run /caravan reload after editing
+
+novice:   # 新手怪物包 / Novice Monster Sack
+  color: lime
+  name: "lang:sack.novice"
+  lore: ["lang:sack.novice.lore"]
+  count: [5, 8]
+  mobs: [zombie, skeleton, spider, slime]
+  price: 10
+
+creeper:   # 苦力怕怪物包 / Creeper Monster Sack
+  color: green
+  name: "lang:sack.creeper"
+  lore: ["lang:sack.creeper.lore"]
+  count: [4, 7]
+  mobs: [creeper]
+  price: 16
+
+undead:   # 不死族怪物包 / Undead Monster Sack
+  color: gray
+  name: "lang:sack.undead"
+  lore: ["lang:sack.undead.lore"]
+  count: [6, 10]
+  mobs: [husk, stray, bogged, drowned, zombie_villager]
+  price: 18
+
+nether:   # 地獄怪物包 / Nether Monster Sack
+  color: red
+  name: "lang:sack.nether"
+  lore: ["lang:sack.nether.lore"]
+  count: [5, 8]
+  mobs: [blaze, magma_cube, wither_skeleton, hoglin]
+  price: 26
+
+bug:   # 蟲蟲怪物包 / Creepy-Crawly Sack
+  color: brown
+  name: "lang:sack.bug"
+  lore: ["lang:sack.bug.lore"]
+  count: [8, 12]
+  mobs: [spider, cave_spider, silverfish, endermite]
+  price: 14
+
+mini:   # 迷你怪物包 / Mini Monster Sack
+  color: pink
+  name: "lang:sack.mini"
+  lore: ["lang:sack.mini.lore"]
+  count: [8, 12]
+  mobs: [zombie, skeleton, creeper, spider, witch]
+  nbt: 'attributes:[{id:"minecraft:scale",base:0.4d},{id:"minecraft:movement_speed",base:0.35d}]'
+  price: 20
+
+giant:   # 巨大怪物包 / Giant Monster Sack
+  color: orange
+  name: "lang:sack.giant"
+  lore: ["lang:sack.giant.lore"]
+  count: [3, 5]
+  mobs: [zombie, husk, spider, skeleton]
+  nbt: 'Health:100.0f,attributes:[{id:"minecraft:scale",base:2.5d},{id:"minecraft:max_health",base:100.0d},{id:"minecraft:attack_damage",base:14.0d},{id:"minecraft:knockback_resistance",base:0.7d}]'
+  price: 34
+
+boss:   # 魔王怪物包 / Boss Monster Sack
+  color: black
+  name: "lang:sack.boss"
+  lore: ["lang:sack.boss.lore"]
+  count: [1, 1]
+  mobs: [zombie, husk, wither_skeleton, vindicator]
+  nbt: 'PersistenceRequired:1b,Health:400.0f,DeathLootTable:"minecraft:chests/end_city_treasure",attributes:[{id:"minecraft:scale",base:3.0d},{id:"minecraft:max_health",base:400.0d},{id:"minecraft:attack_damage",base:36.0d},{id:"minecraft:armor",base:14.0d},{id:"minecraft:movement_speed",base:0.32d},{id:"minecraft:knockback_resistance",base:1.0d},{id:"minecraft:follow_range",base:48.0d},{id:"minecraft:step_height",base:2.0d}]'
+  price: 90
+  barter: true
+

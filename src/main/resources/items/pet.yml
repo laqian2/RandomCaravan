@@ -1,0 +1,27 @@
+# 怪寵物：左邊是原版生物 ID｜Odd-sized pets. Keys are vanilla mob ids
+# tiny 可出現迷你版、giant 可出現巨大版、price 綠寶石底價｜tiny / giant: allowed sizes. price: base emeralds
+# 體型範圍在 advanced.yml 的 pets｜Size ranges are under pets in advanced.yml
+
+horse: {tiny: true, giant: true, price: 40}
+cat: {tiny: true, giant: true, price: 36}
+wolf: {tiny: true, giant: true, price: 36}
+chicken: {tiny: true, giant: true, price: 24}
+cow: {tiny: true, giant: true, price: 24}
+pig: {tiny: true, giant: true, price: 24}
+sheep: {tiny: true, giant: true, price: 24}
+rabbit: {tiny: true, giant: true, price: 28}
+fox: {tiny: true, giant: true, price: 44}
+parrot: {tiny: true, giant: true, price: 44}
+axolotl: {tiny: false, giant: true, price: 48}
+frog: {tiny: true, giant: true, price: 36}
+goat: {tiny: true, giant: true, price: 32}
+bee: {tiny: false, giant: true, price: 32}
+llama: {tiny: true, giant: true, price: 36}
+camel: {tiny: true, giant: false, price: 52}
+armadillo: {tiny: true, giant: true, price: 36}
+turtle: {tiny: true, giant: true, price: 44}
+panda: {tiny: true, giant: true, price: 56}
+mooshroom: {tiny: true, giant: true, price: 60}
+allay: {tiny: false, giant: true, price: 72}
+sniffer: {tiny: true, giant: false, price: 80}
+happy_ghast: {tiny: true, giant: false, price: 96}

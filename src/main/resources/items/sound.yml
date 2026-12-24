@@ -1,0 +1,415 @@
+# 怪聲音樂器：分稀有度，要用相關的東西加綠寶石換（needs）。
+# Instruments come in rarities and cost a related item plus emeralds (needs).
+# 吹了附近的人都聽得到。sound_event 可換成任何原版音效
+# Silly instruments heard by everyone nearby. sound_event can be any vanilla sound
+# 欄位說明請看 example.yml｜See example.yml for every field
+# 改完打 /caravan reload｜Run /caravan reload after editing
+
+chicken:   # 尖叫雞 / Screaming Chicken
+  item: goat_horn
+  model: egg
+  name: "lang:sound.chicken"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: common
+  weight: 4
+  needs: egg 16
+  price: 8
+  components: ['instrument={sound_event:"minecraft:entity.chicken.hurt",use_duration:1.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+burp:   # 打嗝號角 / Burp Horn
+  item: goat_horn
+  model: cooked_beef
+  name: "lang:sound.burp"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: common
+  weight: 4
+  needs: cooked_beef 16
+  price: 8
+  components: ['instrument={sound_event:"minecraft:entity.player.burp",use_duration:1.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+villager:   # 村民喇叭 / Villager Horn
+  item: goat_horn
+  model: emerald
+  name: "lang:sound.villager"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: uncommon
+  weight: 3
+  needs: bread 32
+  price: 14
+  components: ['instrument={sound_event:"minecraft:entity.villager.no",use_duration:1.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+creeper:   # 假警報 / False Alarm
+  item: goat_horn
+  model: gunpowder
+  name: "lang:sound.creeper"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: uncommon
+  weight: 3
+  needs: gunpowder 16
+  price: 14
+  components: ['instrument={sound_event:"minecraft:entity.creeper.primed",use_duration:2.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+donkey:   # 驢子小號 / Donkey Trumpet
+  item: goat_horn
+  model: carrot
+  name: "lang:sound.donkey"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: common
+  weight: 4
+  needs: hay_block 4
+  price: 8
+  components: ['instrument={sound_event:"minecraft:entity.donkey.ambient",use_duration:2.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+ghast:   # 幽靈哭聲 / Ghast Wail
+  item: goat_horn
+  model: ghast_tear
+  name: "lang:sound.ghast"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: rare
+  weight: 2
+  needs: ghast_tear 4
+  price: 28
+  components: ['instrument={sound_event:"minecraft:entity.ghast.scream",use_duration:2.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+anvil:   # 鐵砧落地聲 / Falling Anvil
+  item: goat_horn
+  model: anvil
+  name: "lang:sound.anvil"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: uncommon
+  weight: 3
+  needs: anvil 1
+  price: 14
+  components: ['instrument={sound_event:"minecraft:block.anvil.land",use_duration:1.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+witch:   # 女巫笑聲 / Witch Cackle
+  item: goat_horn
+  model: glass_bottle
+  name: "lang:sound.witch"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: uncommon
+  weight: 3
+  needs: glowstone_dust 32
+  price: 14
+  components: ['instrument={sound_event:"minecraft:entity.witch.celebrate",use_duration:2.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+cat:   # 貓叫器 / Cat Caller
+  item: goat_horn
+  model: string
+  name: "lang:sound.cat"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: common
+  weight: 4
+  needs: cod 8
+  price: 8
+  components: ['instrument={sound_event:"minecraft:entity.cat.ambient",use_duration:1.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+knock:   # 敲門聲 / Knock Knock
+  item: goat_horn
+  model: oak_door
+  name: "lang:sound.knock"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: common
+  weight: 4
+  needs: oak_door 8
+  price: 8
+  components: ['instrument={sound_event:"minecraft:entity.zombie.attack_wooden_door",use_duration:1.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+achievement:   # 假成就 / Fake Achievement
+  item: goat_horn
+  model: nether_star
+  name: "lang:sound.achievement"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: rare
+  weight: 2
+  needs: diamond 4
+  price: 28
+  components: ['instrument={sound_event:"minecraft:ui.toast.challenge_complete",use_duration:3.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+levelup:   # 假升級 / Fake Level-Up
+  item: goat_horn
+  model: experience_bottle
+  name: "lang:sound.levelup"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: uncommon
+  weight: 3
+  needs: experience_bottle 16
+  price: 14
+  components: ['instrument={sound_event:"minecraft:entity.player.levelup",use_duration:1.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+broken:   # 工具壞掉聲 / Broken Tool
+  item: goat_horn
+  model: iron_pickaxe
+  name: "lang:sound.broken"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: uncommon
+  weight: 3
+  needs: iron_pickaxe 1
+  price: 14
+  components: ['instrument={sound_event:"minecraft:entity.item.break",use_duration:1.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+tnt:   # TNT 引信 / TNT Fuse
+  item: goat_horn
+  model: tnt
+  name: "lang:sound.tnt"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: uncommon
+  weight: 3
+  needs: tnt 8
+  price: 14
+  components: ['instrument={sound_event:"minecraft:entity.tnt.primed",use_duration:3.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+door:   # 鐵門聲 / Iron Door
+  item: goat_horn
+  model: iron_door
+  name: "lang:sound.door"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: common
+  weight: 4
+  needs: iron_door 4
+  price: 8
+  components: ['instrument={sound_event:"minecraft:block.iron_door.open",use_duration:1.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+chest:   # 偷開箱子聲 / Sneaky Chest
+  item: goat_horn
+  model: chest
+  name: "lang:sound.chest"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: common
+  weight: 4
+  needs: chest 8
+  price: 8
+  components: ['instrument={sound_event:"minecraft:block.chest.open",use_duration:1.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+cave:   # 洞穴怪聲 / Cave Noise
+  item: goat_horn
+  model: cobblestone
+  name: "lang:sound.cave"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: rare
+  weight: 2
+  needs: music_disc_13 1
+  price: 28
+  components: ['instrument={sound_event:"minecraft:ambient.cave",use_duration:4.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+warden:   # 伏守者怒吼 / Warden Roar
+  item: goat_horn
+  model: echo_shard
+  name: "lang:sound.warden"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: epic
+  weight: 1.5
+  needs: sculk_catalyst 1
+  price: 60
+  components: ['instrument={sound_event:"minecraft:entity.warden.roar",use_duration:4.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+enderman:   # 末影人瞪視 / Enderman Stare
+  item: goat_horn
+  model: ender_pearl
+  name: "lang:sound.enderman"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: rare
+  weight: 2
+  needs: ender_pearl 16
+  price: 28
+  components: ['instrument={sound_event:"minecraft:entity.enderman.stare",use_duration:4.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+dragon:   # 龍吼 / Dragon Growl
+  item: goat_horn
+  model: dragon_breath
+  name: "lang:sound.dragon"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: epic
+  weight: 1
+  needs: dragon_head 1
+  price: 90
+  components: ['instrument={sound_event:"minecraft:entity.ender_dragon.growl",use_duration:4.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+curse:   # 遠古深海守衛的詛咒 / Elder Guardian Curse
+  item: goat_horn
+  model: prismarine_shard
+  name: "lang:sound.curse"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: epic
+  weight: 1.5
+  needs: wet_sponge 2
+  price: 60
+  components: ['instrument={sound_event:"minecraft:entity.elder_guardian.curse",use_duration:3.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+thunder:   # 打雷 / Thunderclap
+  item: goat_horn
+  model: lightning_rod
+  name: "lang:sound.thunder"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: rare
+  weight: 2
+  needs: lightning_rod 16
+  price: 28
+  components: ['instrument={sound_event:"minecraft:entity.lightning_bolt.thunder",use_duration:3.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+goat:   # 尖叫山羊 / Screaming Goat
+  item: goat_horn
+  model: goat_horn
+  name: "lang:sound.goat"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: rare
+  weight: 2
+  needs: goat_horn 1
+  price: 28
+  components: ['instrument={sound_event:"minecraft:entity.goat.screaming.ambient",use_duration:2.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+panda:   # 熊貓噴嚏 / Panda Sneeze
+  item: goat_horn
+  model: bamboo
+  name: "lang:sound.panda"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: uncommon
+  weight: 3
+  needs: bamboo 64
+  price: 14
+  components: ['instrument={sound_event:"minecraft:entity.panda.sneeze",use_duration:1.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+fox:   # 狐狸尖嘯 / Fox Screech
+  item: goat_horn
+  model: sweet_berries
+  name: "lang:sound.fox"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: uncommon
+  weight: 3
+  needs: sweet_berries 32
+  price: 14
+  components: ['instrument={sound_event:"minecraft:entity.fox.screech",use_duration:2.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+pig:   # 豬叫 / Oink
+  item: goat_horn
+  model: porkchop
+  name: "lang:sound.pig"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: common
+  weight: 4
+  needs: porkchop 8
+  price: 8
+  components: ['instrument={sound_event:"minecraft:entity.pig.ambient",use_duration:1.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+cow:   # 牛叫 / Moo
+  item: goat_horn
+  model: leather
+  name: "lang:sound.cow"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: common
+  weight: 4
+  needs: leather 8
+  price: 8
+  components: ['instrument={sound_event:"minecraft:entity.cow.ambient",use_duration:2.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+sheep:   # 咩咩叫 / Baa
+  item: goat_horn
+  model: white_wool
+  name: "lang:sound.sheep"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: common
+  weight: 4
+  needs: white_wool 16
+  price: 8
+  components: ['instrument={sound_event:"minecraft:entity.sheep.ambient",use_duration:1.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+dolphin:   # 海豚笑 / Dolphin Giggle
+  item: goat_horn
+  model: cod
+  name: "lang:sound.dolphin"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: uncommon
+  weight: 3
+  needs: cod 32
+  price: 14
+  components: ['instrument={sound_event:"minecraft:entity.dolphin.play",use_duration:2.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+piglin:   # 豬布林的讚嘆 / Admiring Piglin
+  item: goat_horn
+  model: gold_ingot
+  name: "lang:sound.piglin"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: uncommon
+  weight: 3
+  needs: gold_ingot 16
+  price: 14
+  components: ['instrument={sound_event:"minecraft:entity.piglin.admiring_item",use_duration:2.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+villager_party:   # 村民歡呼 / Villager Cheer
+  item: goat_horn
+  model: emerald_block
+  name: "lang:sound.villager_party"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: uncommon
+  weight: 3
+  needs: cake 1
+  price: 14
+  components: ['instrument={sound_event:"minecraft:entity.villager.celebrate",use_duration:2.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+slime:   # 黏呼呼的聲音 / Squish
+  item: goat_horn
+  model: slime_ball
+  name: "lang:sound.slime"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: common
+  weight: 4
+  needs: slime_ball 8
+  price: 8
+  components: ['instrument={sound_event:"minecraft:entity.slime.squish",use_duration:1.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+glass:   # 玻璃破掉聲 / Breaking Glass
+  item: goat_horn
+  model: glass
+  name: "lang:sound.glass"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: common
+  weight: 4
+  needs: glass 16
+  price: 8
+  components: ['instrument={sound_event:"minecraft:block.glass.break",use_duration:1.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
+totem:   # 假復活 / Fake Revival
+  item: goat_horn
+  model: totem_of_undying
+  name: "lang:sound.totem"
+  lore: ["lang:sound.lore"]
+  max-stack: 1
+  rarity: rare
+  weight: 2
+  needs: totem_of_undying 1
+  price: 28
+  components: ['instrument={sound_event:"minecraft:item.totem.use",use_duration:3.0f,range:48.0f,description:{text:""}}', 'tooltip_display={hidden_components:["minecraft:instrument"]}']
+
