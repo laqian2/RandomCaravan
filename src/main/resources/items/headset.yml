@@ -97,3 +97,87 @@ post:   # 郵局組 / Post Office Set
   name: "lang:headset.post"
   heads: [mailbox 3, crate 3, ink 1, clock 1, book 2]
   price: 50
+
+ramen:   # 拉麵店組 / Ramen Shop Set
+  color: red
+  name: "lang:headset.ramen"
+  heads: [ramen 4, onigiri 2, sake_barrel 1, paper_lantern 2, cushion 2]
+  price: 60
+
+fastfood:   # 速食店組 / Fast Food Set
+  color: yellow
+  name: "lang:headset.fastfood"
+  heads: [burger 3, fries 3, pizza 2, donut 2, popcorn 1]
+  price: 60
+
+gaming:   # 電玩房組 / Gaming Room Set
+  color: purple
+  name: "lang:headset.gaming"
+  heads: [computer 2, retro_tv 1, speaker 2, popcorn 2, pizza 1, cushion 2]
+  price: 50
+
+bathroom:   # 浴室組 / Bathroom Set
+  color: light_blue
+  name: "lang:headset.bathroom"
+  heads: [toilet 1, washing_machine 1, rubber_duck 3, bubble 3, bucket 2]
+  price: 50
+
+workshop:   # 工地組 / Workshop Set
+  color: orange
+  name: "lang:headset.workshop"
+  heads: [traffic_cone 4, toolbox 2, paint_bucket 2, crate 2]
+  price: 55
+
+beach:   # 海灘組 / Beach Set
+  color: cyan
+  name: "lang:headset.beach"
+  heads: [sandcastle 2, coconut 2, pineapple 2, beach_ball 2, seashell 3]
+  price: 60
+
+sports:   # 球場組 / Sports Set
+  color: green
+  name: "lang:headset.sports"
+  heads: [soccer_ball 2, basketball 2, baseball 2, trophy 3, bucket 1]
+  price: 50
+
+wagashi:   # 和菓子店組 / Japanese Sweets Set
+  color: pink
+  name: "lang:headset.wagashi"
+  heads: [dango 3, mochi 3, green_tea 2, daruma 1, japanese_lantern 2]
+  price: 60
+
+aquarium:   # 水族館組 / Aquarium Set
+  color: blue
+  name: "lang:headset.aquarium"
+  heads: [aquarium 3, fish_bowl 3, seashell 3, bubble 2]
+  price: 60
+
+graveyard:   # 墓園組 / Graveyard Set
+  color: black
+  name: "lang:headset.graveyard"
+  heads: [tombstone 4, skull_candle 4, potted_bush 1, mushroom 2]
+  price: 60
+
+cafe:   # 咖啡廳組 / Café Set
+  color: brown
+  name: "lang:headset.cafe"
+  heads: [coffee_machine 1, coffee 4, toaster 1, donut 2, cake 2, bouquet 1]
+  price: 60
+
+stage:   # 舞台組 / Stage Set
+  color: magenta
+  name: "lang:headset.stage"
+  heads: [drum 2, speaker 4, radio 1, lantern 3]
+  price: 55
+
+travel:   # 旅行組 / Traveler’s Set
+  color: lime
+  name: "lang:headset.travel"
+  heads: [backpack 2, camera 1, globe 1, bento 2, firewood 3, clock 1]
+  price: 50
+
+matsuri:   # 祭典組 / Festival Set
+  color: white
+  name: "lang:headset.matsuri"
+  heads: [japanese_lantern 4, sake_barrel 2, drum 1, dango 2, daruma 2, tanuki 1]
+  price: 65

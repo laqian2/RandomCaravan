@@ -34,9 +34,9 @@ merchants:
   leader-goods: [3, 6]       # 商隊長另外賣特產、福袋、紀念品、寵物｜The leader also sells specialties, bags, souvenirs, and pets
   theme-share: 85            # 商品符合商人身分的比例 (%)｜How often goods match the merchant (%)
   # 商人種類，每趟隨機挑，可以自己增加｜Merchant types, picked at random. Add your own
-  # name 名稱（lang:代號 或直接寫字）、goods 物品ID正則、oddities 會賣的奇怪商品（空＝全部）、gear 會不會賣詞條裝備
+  # name 名稱、goods 物品ID正則、oddities 會賣的奇怪商品（空＝全部）、gear 會不會賣詞條裝備
   # specialty 招牌：固定多賣某一類幾件，例如 [head 5]｜specialty: always sells this many of one category
-  # name: lang:key or plain text. goods: item regex. oddities: categories sold (empty = all). gear: sells affix gear
+  # name: what players see. goods: item regex. oddities: categories sold (empty = all). gear: sells affix gear
   types:
     sundries:   # 雜貨郎：什麼都賣｜Sundries: anything
       name: "lang:merchant.0"
@@ -51,7 +51,7 @@ merchants:
     antique:   # 古物商｜Antique dealer
       name: "lang:merchant.2"
       goods: '.*POTTERY_SHERD|DECORATED_POT|MUSIC_DISC_.*|DISC_FRAGMENT.*|JUKEBOX|PAINTING|.*ITEM_FRAME|CLOCK|.*COMPASS|SPYGLASS|BELL|GOAT_HORN|.*ARMOR_TRIM.*|NETHERITE_UPGRADE.*|BRUSH|.*BANNER_PATTERN|BOOK|ENCHANTED_BOOK|LECTERN|.*BOOKSHELF|LODESTONE|.*_HEAD|.*_SKULL|ENDER_CHEST|HEART_OF_THE_SEA|NAUTILUS_SHELL|CONDUIT|SPONGE|SNIFFER_EGG|TORCHFLOWER.*|PITCHER_.*|ECHO_SHARD'
-      oddities: [diary, fake, song, sound, friend, box, map]
+      oddities: [diary, fake, song, sound, friend, box, map, charm]
       gear: true
     armorer:   # 裝備商，專賣詞條裝備｜Armorer, sells gear with bonuses
       name: "lang:merchant.11"
@@ -355,6 +355,7 @@ price:
     epic: [1, 1]
   enchanted-gear-chance: 35  # 一般裝備帶附魔的機率 (%)｜Chance that plain gear is enchanted (%)
   over-enchant-chance: 20    # 其中有一條高出原版 1 級的機率 (%)｜...with one enchant a level above vanilla (%)
+  two-over-chance: 25        # 高出 1 級時，再多 1 級的機率 (%)｜When that happens, chance of a second extra level (%)
   enchant-value: 14          # 一條滿級附魔值多少｜Value of one max-level enchantment
   # 特別值錢或不值錢的附魔，沒寫的是 1 倍｜Enchantments worth more or less. Unlisted = 1
   enchant-worth: {mending: 4, swift_sneak: 2.5, wind_burst: 2.5, soul_speed: 2.5, binding_curse: 0, vanishing_curse: 0}
@@ -446,10 +447,10 @@ themes:
   # 特產不賣這些零件，物品ID正則｜Never sold as specialties, item regex
   skip: '.*_(BUTTON|PRESSURE_PLATE|SLAB|STAIRS|WALL|FENCE|FENCE_GATE|DOOR|TRAPDOOR|SIGN)|(STRIPPED|CRACKED|WAXED|EXPOSED|WEATHERED|OXIDIZED)_.*'
   # 想刪主題就整段刪掉，想加就照抄一段｜Delete a block to remove a theme, copy one to add your own
-  # name 名稱（lang:代號 或直接寫字）、tents 帳篷顏色、goods 特產（物品ID，可用正則，空格隔開）
+  # name 名稱、tents 帳篷顏色、goods 特產（物品ID，可用正則，空格隔開）
   # talk 商人聊這趟旅途時會說的話｜talk = what merchants say about the trip
   # weight 出現權重（沒寫是 10）、also 商隊長一定會賣的特殊商品類別
-  # name (lang:key or plain text), tents = tent blocks, goods = item ids or regex, split by spaces
+  # name = what players see, tents = tent blocks, goods = item ids or regex, split by spaces
   # weight = how often (10 if missing), also = special goods the leader always sells
   list:
     plains:   # 平原｜Plains
@@ -688,9 +689,9 @@ oddities:
     sound: 16                # 怪聲音樂器｜Silly instruments
     baby: 12                 # 長不大的動物｜Forever babies
     added: 20                # 用 /caravan add 加進來的東西｜Things added with /caravan add
-    horse: 14                # 千里馬、千里驢｜Fast horses, slow donkeys
+    horse: 16                # 坐騎：千里馬、空中巴士……｜Mounts: fast horses, a flying bus...
     outfit: 18               # 造型盔甲座｜Dressed armor stands
-    box: 14                  # 唱片盲盒｜Mystery discs
+    box: 18                  # 盲盒：唱片、寶石、神秘蛋、便當……｜Blind boxes: discs, gems, eggs, lunch...
     map: 5                   # 藏寶圖，每批最多一張｜Treasure maps, one per visit at most
     head: 0                  # 裝飾頭顱：由建築師專賣，不混進其他商人｜Decorative heads: the builder's specialty
     kit: 0                   # 建材箱：建築師專賣｜Building crates, sold by the builder
@@ -704,7 +705,7 @@ oddities:
     fake: 12                 # 假貨｜Fakes
     weapon: 20               # 搞怪武器｜Silly weapons
     sack: 18                 # 怪物包，苦力怕會炸壞建築｜Monster sacks. Creepers can wreck builds
-    charm: 3                 # 鹹魚，免死一次｜Salted fish, cheats death once
+    charm: 16                # 護身符：免死一次，或拿在副手有用｜Charms: save you once, or help from the off hand
     song: 8                  # 會唱歌的馬鈴薯｜Singing potato
     potion: 18               # 怪味藥水｜Odd potions
     firework: 12             # 慶典煙火｜Festival fireworks
@@ -729,8 +730,10 @@ oddities:
 
 pets:
   chance: 50                 # 每趟帶一隻的機率 (%)｜Chance of one per visit (%)
-  tiny-scale: [0.3, 0.6]     # 迷你體型，1 是正常｜Tiny size range, 1 is normal
-  giant-scale: [1.5, 3.0]    # 巨大體型｜Giant size range
+  # 體型倍率，1 是正常，5 是五倍大。越極端越少見。原版最多 0.06～16
+  # Size, 1 is normal, 5 is five times as big. Extremes are rarer. Vanilla allows 0.06 to 16
+  tiny-scale: [0.1, 0.6]     # 迷你｜Tiny
+  giant-scale: [1.5, 5.0]    # 巨大｜Giant
 
 
 # ==============================================================
@@ -762,73 +765,76 @@ affix:
     epic:      {affixes: 4, over-enchants: 2, quality: [0.30, 0.80], price: 320, color: "#AE9CC2"}
     legendary: {affixes: 5, over-enchants: 2, quality: [0.50, 0.95], price: 600, color: "#CFB68A"}
     mythic:    {affixes: 6, over-enchants: 3, quality: [0.75, 1.00], price: 900, color: "#CB9494"}
-  # 裝備的名字，直接寫字或用 lang:代號。junk 廢品、good 精良和稀有、top 史詩以上
-  # Gear names, plain text or lang:key. junk = junk, good = fine and rare, top = epic and above
+  # 附魔突破上限時，再多 1 級的機率 (%)，例如鋒利 7。快速上弦除外，再高弩會拉不開
+  # When an enchantment breaks its limit, chance of a second extra level (%), e.g. Sharpness 7. Not quick charge, crossbows stop working
+  two-over-chance: {rare: 10, epic: 20, legendary: 35, mythic: 50}
+  # 裝備的名字，想加就直接寫。junk 廢品、good 精良和稀有、top 史詩以上
+  # Gear names, add your own freely. junk = junk, good = fine and rare, top = epic and above
   names:
     sword:
-      junk: ["lang:gear.sword.junk1", "lang:gear.sword.junk2"]   # 切不動豆腐、開信刀
-      good: ["lang:gear.sword.good1", "lang:gear.sword.good2", "lang:gear.sword.good3", "lang:gear.sword.good4"]   # 青鋒、斷水、夜雨、見血封喉
-      top: ["lang:gear.sword.top1", "lang:gear.sword.top2", "lang:gear.sword.top3"]   # 斬月、一刀兩斷、天下第一劍
+      junk: ["lang:gear.sword.junk1", "lang:gear.sword.junk2"]
+      good: ["lang:gear.sword.good1", "lang:gear.sword.good2", "lang:gear.sword.good3", "lang:gear.sword.good4"]
+      top: ["lang:gear.sword.top1", "lang:gear.sword.top2", "lang:gear.sword.top3"]
     axe:
-      junk: ["lang:gear.axe.junk1", "lang:gear.axe.junk2"]   # 劈柴都嫌鈍、借來沒還的斧頭
-      good: ["lang:gear.axe.good1", "lang:gear.axe.good2", "lang:gear.axe.good3", "lang:gear.axe.good4"]   # 開山、裂骨、伐木累、虎嘯
-      top: ["lang:gear.axe.top1", "lang:gear.axe.top2", "lang:gear.axe.top3"]   # 開天、問斬、盾牌看了會怕
+      junk: ["lang:gear.axe.junk1", "lang:gear.axe.junk2"]
+      good: ["lang:gear.axe.good1", "lang:gear.axe.good2", "lang:gear.axe.good3", "lang:gear.axe.good4"]
+      top: ["lang:gear.axe.top1", "lang:gear.axe.top2", "lang:gear.axe.top3"]
     mace:
-      junk: ["lang:gear.mace.junk1", "lang:gear.mace.junk2"]   # 搗蒜用的、健身房啞鈴
-      good: ["lang:gear.mace.good1", "lang:gear.mace.good2", "lang:gear.mace.good3", "lang:gear.mace.good4"]   # 震山、鎮魂、沉默的道理、鐵頭功
-      top: ["lang:gear.mace.top1", "lang:gear.mace.top2", "lang:gear.mace.top3"]   # 隕星、從天而降的一掌、不服來戰
+      junk: ["lang:gear.mace.junk1", "lang:gear.mace.junk2"]
+      good: ["lang:gear.mace.good1", "lang:gear.mace.good2", "lang:gear.mace.good3", "lang:gear.mace.good4"]
+      top: ["lang:gear.mace.top1", "lang:gear.mace.top2", "lang:gear.mace.top3"]
     trident:
-      junk: ["lang:gear.trident.junk1", "lang:gear.trident.junk2"]   # 叉燒專用、曬衣竿
-      good: ["lang:gear.trident.good1", "lang:gear.trident.good2", "lang:gear.trident.good3", "lang:gear.trident.good4"]   # 逐浪、寒潮、驚濤、漁夫的驕傲
-      top: ["lang:gear.trident.top1", "lang:gear.trident.top2", "lang:gear.trident.top3"]   # 定海、翻江倒海、龍王的牙籤
+      junk: ["lang:gear.trident.junk1", "lang:gear.trident.junk2"]
+      good: ["lang:gear.trident.good1", "lang:gear.trident.good2", "lang:gear.trident.good3", "lang:gear.trident.good4"]
+      top: ["lang:gear.trident.top1", "lang:gear.trident.top2", "lang:gear.trident.top3"]
     bow:
-      junk: ["lang:gear.bow.junk1", "lang:gear.bow.junk2"]   # 彈棉花、射了個寂寞
-      good: ["lang:gear.bow.good1", "lang:gear.bow.good2", "lang:gear.bow.good3", "lang:gear.bow.good4"]   # 追風、流螢、百步穿楊、遠遠地討厭你
-      top: ["lang:gear.bow.top1", "lang:gear.bow.top2", "lang:gear.bow.top3"]   # 落日、射日、你跑得掉嗎
+      junk: ["lang:gear.bow.junk1", "lang:gear.bow.junk2"]
+      good: ["lang:gear.bow.good1", "lang:gear.bow.good2", "lang:gear.bow.good3", "lang:gear.bow.good4"]
+      top: ["lang:gear.bow.top1", "lang:gear.bow.top2", "lang:gear.bow.top3"]
     crossbow:
-      junk: ["lang:gear.crossbow.junk1", "lang:gear.crossbow.junk2"]   # 卡彈王、夜市打氣球
-      good: ["lang:gear.crossbow.good1", "lang:gear.crossbow.good2", "lang:gear.crossbow.good3", "lang:gear.crossbow.good4"]   # 連珠、破陣、驚雷、先射再說
-      top: ["lang:gear.crossbow.top1", "lang:gear.crossbow.top2", "lang:gear.crossbow.top3"]   # 滅影、萬箭齊發、諸葛先生托夢
+      junk: ["lang:gear.crossbow.junk1", "lang:gear.crossbow.junk2"]
+      good: ["lang:gear.crossbow.good1", "lang:gear.crossbow.good2", "lang:gear.crossbow.good3", "lang:gear.crossbow.good4"]
+      top: ["lang:gear.crossbow.top1", "lang:gear.crossbow.top2", "lang:gear.crossbow.top3"]
     pickaxe:
-      junk: ["lang:gear.pickaxe.junk1", "lang:gear.pickaxe.junk2"]   # 挖鼻孔專用、挖到手痠
-      good: ["lang:gear.pickaxe.good1", "lang:gear.pickaxe.good2", "lang:gear.pickaxe.good3", "lang:gear.pickaxe.good4"]   # 穿石、地鳴、礦工的浪漫、天生打工人
-      top: ["lang:gear.pickaxe.top1", "lang:gear.pickaxe.top2", "lang:gear.pickaxe.top3"]   # 愚公、掏空地心、基岩看了會抖
+      junk: ["lang:gear.pickaxe.junk1", "lang:gear.pickaxe.junk2"]
+      good: ["lang:gear.pickaxe.good1", "lang:gear.pickaxe.good2", "lang:gear.pickaxe.good3", "lang:gear.pickaxe.good4"]
+      top: ["lang:gear.pickaxe.top1", "lang:gear.pickaxe.top2", "lang:gear.pickaxe.top3"]
     shovel:
-      junk: ["lang:gear.shovel.junk1", "lang:gear.shovel.junk2"]   # 冰淇淋勺、挖坑給自己跳
-      good: ["lang:gear.shovel.good1", "lang:gear.shovel.good2", "lang:gear.shovel.good3", "lang:gear.shovel.good4"]   # 移土、鏟平不平、沙場老將、盜洞
-      top: ["lang:gear.shovel.top1", "lang:gear.shovel.top2", "lang:gear.shovel.top3"]   # 滄海桑田、填海、一鏟定江山
+      junk: ["lang:gear.shovel.junk1", "lang:gear.shovel.junk2"]
+      good: ["lang:gear.shovel.good1", "lang:gear.shovel.good2", "lang:gear.shovel.good3", "lang:gear.shovel.good4"]
+      top: ["lang:gear.shovel.top1", "lang:gear.shovel.top2", "lang:gear.shovel.top3"]
     helmet:
-      junk: ["lang:gear.helmet.junk1", "lang:gear.helmet.junk2"]   # 隔壁家的鍋子、安全帽沒扣
-      good: ["lang:gear.helmet.good1", "lang:gear.helmet.good2", "lang:gear.helmet.good3", "lang:gear.helmet.good4"]   # 凝神、鷹眼、星冠、頭鐵
-      top: ["lang:gear.helmet.top1", "lang:gear.helmet.top2", "lang:gear.helmet.top3"]   # 天靈、萬古長夜、想太多的王冠
+      junk: ["lang:gear.helmet.junk1", "lang:gear.helmet.junk2"]
+      good: ["lang:gear.helmet.good1", "lang:gear.helmet.good2", "lang:gear.helmet.good3", "lang:gear.helmet.good4"]
+      top: ["lang:gear.helmet.top1", "lang:gear.helmet.top2", "lang:gear.helmet.top3"]
     chestplate:
-      junk: ["lang:gear.chestplate.junk1", "lang:gear.chestplate.junk2"]   # 露背裝、洗到縮水
-      good: ["lang:gear.chestplate.good1", "lang:gear.chestplate.good2", "lang:gear.chestplate.good3", "lang:gear.chestplate.good4"]   # 玄甲、護心、不動如山、皮厚
-      top: ["lang:gear.chestplate.top1", "lang:gear.chestplate.top2", "lang:gear.chestplate.top3"]   # 龍鱗、金身、打我啊笨蛋
+      junk: ["lang:gear.chestplate.junk1", "lang:gear.chestplate.junk2"]
+      good: ["lang:gear.chestplate.good1", "lang:gear.chestplate.good2", "lang:gear.chestplate.good3", "lang:gear.chestplate.good4"]
+      top: ["lang:gear.chestplate.top1", "lang:gear.chestplate.top2", "lang:gear.chestplate.top3"]
     leggings:
-      junk: ["lang:gear.leggings.junk1", "lang:gear.leggings.junk2"]   # 破洞牛仔褲、睡褲出門
-      good: ["lang:gear.leggings.good1", "lang:gear.leggings.good2", "lang:gear.leggings.good3", "lang:gear.leggings.good4"]   # 踏雲、磐根、夜行、站得住腳
-      top: ["lang:gear.leggings.top1", "lang:gear.leggings.top2", "lang:gear.leggings.top3"]   # 撼地、乾坤、大腿給你抱
+      junk: ["lang:gear.leggings.junk1", "lang:gear.leggings.junk2"]
+      good: ["lang:gear.leggings.good1", "lang:gear.leggings.good2", "lang:gear.leggings.good3", "lang:gear.leggings.good4"]
+      top: ["lang:gear.leggings.top1", "lang:gear.leggings.top2", "lang:gear.leggings.top3"]
     boots:
-      junk: ["lang:gear.boots.junk1", "lang:gear.boots.junk2"]   # 開口笑、左右都是左腳
-      good: ["lang:gear.boots.good1", "lang:gear.boots.good2", "lang:gear.boots.good3", "lang:gear.boots.good4"]   # 追月、輕塵、踏雪無痕、溜了溜了
-      top: ["lang:gear.boots.top1", "lang:gear.boots.top2", "lang:gear.boots.top3"]   # 縮地、凌波、千里之外
+      junk: ["lang:gear.boots.junk1", "lang:gear.boots.junk2"]
+      good: ["lang:gear.boots.good1", "lang:gear.boots.good2", "lang:gear.boots.good3", "lang:gear.boots.good4"]
+      top: ["lang:gear.boots.top1", "lang:gear.boots.top2", "lang:gear.boots.top3"]
     spear:
-      junk: ["lang:gear.spear.junk1", "lang:gear.spear.junk2"]   # 烤魚串、撐蚊帳的
-      good: ["lang:gear.spear.good1", "lang:gear.spear.good2", "lang:gear.spear.good3", "lang:gear.spear.good4"]   # 破風、游龍、長虹、別靠近我
-      top: ["lang:gear.spear.top1", "lang:gear.spear.top2", "lang:gear.spear.top3"]   # 燎原、龍膽、一寸長一寸強
+      junk: ["lang:gear.spear.junk1", "lang:gear.spear.junk2"]
+      good: ["lang:gear.spear.good1", "lang:gear.spear.good2", "lang:gear.spear.good3", "lang:gear.spear.good4"]
+      top: ["lang:gear.spear.top1", "lang:gear.spear.top2", "lang:gear.spear.top3"]
     totem_of_undying:
-      junk: ["lang:gear.totem_of_undying.junk1", "lang:gear.totem_of_undying.junk2"]   # 保固已過期、盜版小金人
-      good: ["lang:gear.totem_of_undying.good1", "lang:gear.totem_of_undying.good2", "lang:gear.totem_of_undying.good3", "lang:gear.totem_of_undying.good4"]   # 還魂、九命、閻王再等等、再來一局
-      top: ["lang:gear.totem_of_undying.top1", "lang:gear.totem_of_undying.top2", "lang:gear.totem_of_undying.top3"]   # 不滅、鳳凰、生死簿查無此人
+      junk: ["lang:gear.totem_of_undying.junk1", "lang:gear.totem_of_undying.junk2"]
+      good: ["lang:gear.totem_of_undying.good1", "lang:gear.totem_of_undying.good2", "lang:gear.totem_of_undying.good3", "lang:gear.totem_of_undying.good4"]
+      top: ["lang:gear.totem_of_undying.top1", "lang:gear.totem_of_undying.top2", "lang:gear.totem_of_undying.top3"]
     shield:
-      junk: ["lang:gear.shield.junk1", "lang:gear.shield.junk2"]   # 鍋蓋、披薩盒
-      good: ["lang:gear.shield.good1", "lang:gear.shield.good2", "lang:gear.shield.good3", "lang:gear.shield.good4"]   # 磐石、鐵壁、吃閉門羹、已讀不回
-      top: ["lang:gear.shield.top1", "lang:gear.shield.top2", "lang:gear.shield.top3"]   # 不周、嘆息之壁、此路不通
+      junk: ["lang:gear.shield.junk1", "lang:gear.shield.junk2"]
+      good: ["lang:gear.shield.good1", "lang:gear.shield.good2", "lang:gear.shield.good3", "lang:gear.shield.good4"]
+      top: ["lang:gear.shield.top1", "lang:gear.shield.top2", "lang:gear.shield.top3"]
     trinket:
-      junk: ["lang:gear.trinket.junk1", "lang:gear.trinket.junk2"]   # 過期優惠券、路邊撿的
-      good: ["lang:gear.trinket.good1", "lang:gear.trinket.good2", "lang:gear.trinket.good3", "lang:gear.trinket.good4"]   # 錦囊、小確幸、隨身靈物、祖傳的
-      top: ["lang:gear.trinket.top1", "lang:gear.trinket.top2", "lang:gear.trinket.top3"]   # 逆鱗、天命、說不清的好東西
+      junk: ["lang:gear.trinket.junk1", "lang:gear.trinket.junk2"]
+      good: ["lang:gear.trinket.good1", "lang:gear.trinket.good2", "lang:gear.trinket.good3", "lang:gear.trinket.good4"]
+      top: ["lang:gear.trinket.top1", "lang:gear.trinket.top2", "lang:gear.trinket.top3"]
   # 材質：mixed 是照下面的機率抽，也可以固定一種，例如 netherite
   # Material: mixed rolls from the table below. Or fix one, e.g. netherite
   material: mixed

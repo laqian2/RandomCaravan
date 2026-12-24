@@ -158,7 +158,13 @@ final class Gossip {
     }
 
     private static String words(String text, Object... args) {
-        return text.startsWith("lang:") ? Lang.chat(null, text.substring(5), args) : String.format(Locale.ROOT, text, args);
+        if (text.startsWith("lang:")) return Lang.chat(null, text.substring(5), args);
+        try {
+            return String.format(Locale.ROOT, text, args);
+        } catch (java.util.IllegalFormatException e) {
+            // 自己寫的句子裡有單獨的 %，照原文講就好
+            return text;
+        }
     }
 
     private static String item(Material m) { return "\u0001" + Server.IT.nameKey(m) + "\u0001"; }

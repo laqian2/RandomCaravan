@@ -1,5 +1,6 @@
 # 盲盒：從 box 隨機抽一樣，買之前看不到。後面的數字越大越常抽到
 # Blind boxes: one random thing from the list, hidden until bought. Bigger number = more common
+# 第三個數字是幾個，沒寫就是一個｜A third number is how many. Leave it out for one
 # 欄位說明請看 example.yml｜See example.yml for every field
 
 disc:   # 唱片盲盒 / Mystery Disc
@@ -30,3 +31,213 @@ disc:   # 唱片盲盒 / Mystery Disc
     - music_disc_relic 1
     - music_disc_creator 1
     - music_disc_pigstep 1
+
+gem:   # 寶石盲盒 / Mystery Gem
+  color: cyan
+  name: "lang:box.gem"
+  lore: ["lang:box.gem.lore"]
+  stock: 3
+  price: 14
+  box:
+    - coal 14 16
+    - amethyst_shard 14 8
+    - quartz 12 12
+    - lapis_lazuli 12 12
+    - redstone 10 16
+    - gold_ingot 10 4
+    - emerald 10 10
+    - diamond 9 2
+    - diamond 3 5
+    - netherite_scrap 2
+    - emerald_block 1 6
+    - nether_star 0.2
+
+sherd:   # 陶片盲盒 / Mystery Sherd
+  color: brown
+  name: "lang:box.sherd"
+  lore: ["lang:box.sherd.lore"]
+  stock: 3
+  price: 9
+  box:
+    - angler_pottery_sherd 5
+    - archer_pottery_sherd 5
+    - arms_up_pottery_sherd 5
+    - blade_pottery_sherd 5
+    - brewer_pottery_sherd 5
+    - burn_pottery_sherd 5
+    - danger_pottery_sherd 5
+    - explorer_pottery_sherd 5
+    - flow_pottery_sherd 5
+    - friend_pottery_sherd 5
+    - guster_pottery_sherd 5
+    - heart_pottery_sherd 5
+    - heartbreak_pottery_sherd 5
+    - howl_pottery_sherd 5
+    - miner_pottery_sherd 5
+    - mourner_pottery_sherd 5
+    - plenty_pottery_sherd 5
+    - prize_pottery_sherd 5
+    - scrape_pottery_sherd 5
+    - sheaf_pottery_sherd 5
+    - shelter_pottery_sherd 5
+    - skull_pottery_sherd 5
+    - snort_pottery_sherd 5
+
+trim:   # 紋飾盲盒 / Mystery Trim
+  color: gray
+  name: "lang:box.trim"
+  lore: ["lang:box.trim.lore"]
+  stock: 2
+  price: 34
+  box:
+    - bolt_armor_trim_smithing_template 8
+    - coast_armor_trim_smithing_template 8
+    - dune_armor_trim_smithing_template 8
+    - eye_armor_trim_smithing_template 3
+    - flow_armor_trim_smithing_template 8
+    - host_armor_trim_smithing_template 8
+    - raiser_armor_trim_smithing_template 8
+    - rib_armor_trim_smithing_template 8
+    - sentry_armor_trim_smithing_template 8
+    - shaper_armor_trim_smithing_template 8
+    - snout_armor_trim_smithing_template 8
+    - spire_armor_trim_smithing_template 3
+    - tide_armor_trim_smithing_template 8
+    - vex_armor_trim_smithing_template 3
+    - ward_armor_trim_smithing_template 3
+    - wayfinder_armor_trim_smithing_template 8
+    - wild_armor_trim_smithing_template 8
+    - netherite_upgrade_smithing_template 4
+    - silence_armor_trim_smithing_template 1
+
+egg:   # 神秘蛋 / Mystery Egg
+  color: lime
+  name: "lang:box.egg"
+  lore: ["lang:box.egg.lore"]
+  stock: 2
+  price: 32
+  box:
+    - chicken_spawn_egg 10
+    - pig_spawn_egg 10
+    - sheep_spawn_egg 10
+    - cow_spawn_egg 10
+    - rabbit_spawn_egg 8
+    - goat_spawn_egg 7
+    - frog_spawn_egg 7
+    - cat_spawn_egg 6
+    - wolf_spawn_egg 6
+    - bee_spawn_egg 6
+    - armadillo_spawn_egg 6
+    - fox_spawn_egg 5
+    - parrot_spawn_egg 5
+    - turtle_spawn_egg 5
+    - axolotl_spawn_egg 4
+    - mooshroom_spawn_egg 3
+    - panda_spawn_egg 3
+    - polar_bear_spawn_egg 3
+    - sniffer_spawn_egg 1
+    - allay_spawn_egg 1
+
+pattern:   # 旗幟圖案盲盒 / Mystery Banner Pattern
+  color: white
+  name: "lang:box.pattern"
+  lore: ["lang:box.pattern.lore"]
+  stock: 2
+  price: 8
+  box:
+    - flower_banner_pattern 12
+    - field_masoned_banner_pattern 12
+    - bordure_indented_banner_pattern 12
+    - globe_banner_pattern 9
+    - creeper_banner_pattern 6
+    - piglin_banner_pattern 5
+    - flow_banner_pattern 4
+    - guster_banner_pattern 4
+    - skull_banner_pattern 2
+    - mojang_banner_pattern 2
+
+skull:   # 怪物頭盲盒 / Mystery Mob Head
+  color: light_gray
+  name: "lang:box.skull"
+  lore: ["lang:box.skull.lore"]
+  stock: 2
+  price: 36
+  box:
+    - skeleton_skull 12
+    - zombie_head 12
+    - creeper_head 10
+    - piglin_head 8
+    - wither_skeleton_skull 2
+    - dragon_head 1
+
+lunch:   # 神秘便當 / Mystery Lunch
+  color: orange
+  name: "lang:box.lunch"
+  lore: ["lang:box.lunch.lore"]
+  stock: 4
+  price: 5
+  box:
+    - bread 12 6
+    - baked_potato 12 8
+    - cooked_chicken 10 6
+    - cooked_beef 10 6
+    - pumpkin_pie 8 6
+    - sweet_berries 8 16
+    - mushroom_stew 6
+    - poisonous_potato 8 2
+    - rotten_flesh 6 4
+    - cake 5
+    - golden_carrot 5 6
+    - golden_apple 2
+    - enchanted_golden_apple 0.1
+
+garden:   # 神秘花苗 / Mystery Plant
+  color: green
+  name: "lang:box.garden"
+  lore: ["lang:box.garden.lore"]
+  stock: 3
+  price: 5
+  box:
+    - dandelion 10 8
+    - poppy 10 8
+    - cornflower 9 8
+    - blue_orchid 8 6
+    - allium 8 6
+    - lily_of_the_valley 8 6
+    - sunflower 7 4
+    - peony 7 4
+    - bamboo 7 12
+    - cherry_sapling 7 3
+    - pale_oak_sapling 5 2
+    - spore_blossom 4
+    - torchflower_seeds 3 2
+    - pitcher_pod 3 2
+    - open_eyeblossom 5 4
+    - wither_rose 1
+    - cactus_flower 6 4
+
+trash:   # 垃圾桶 / Trash Bag
+  color: black
+  name: "lang:box.trash"
+  lore: ["lang:box.trash.lore"]
+  stock: 5
+  price: 3
+  box:
+    - rotten_flesh 14 8
+    - stick 14 16
+    - dead_bush 12 4
+    - poisonous_potato 10 3
+    - gravel 10 16
+    - bone 10 8
+    - string 9 8
+    - bowl 8 4
+    - leather_boots 8
+    - flint 8 6
+    - ink_sac 8 4
+    - fishing_rod 7
+    - iron_nugget 7 9
+    - name_tag 1.5
+    - saddle 1.5
+    - emerald 3 12
+    - diamond 0.6 2
+    - elytra 0.03

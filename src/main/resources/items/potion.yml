@@ -28,22 +28,22 @@ bad:
 
 # 有名字的好組合，沒有負面效果。隨機抽到同樣兩種效果時也會叫這個名字
 # Good pairs with a name of their own and no bad effects. A random mix of the same two gets the name too
-# 寫法：代號 = 效果, 效果。代號不在語言檔裡就直接當名字｜id = effect, effect. An unknown id is shown as the name
+# 寫法：藥水名字 = 效果 等級 秒數, 效果 等級 秒數｜potion name = effect level seconds, effect level seconds
 combo-chance: 30             # 抽到組合的機率 (%)｜Chance of a named combo (%)
 combos:
-  - "hunter = speed 2 120, strength 2 120"   # 獵人本能藥水 / Hunter’s Instinct Potion
-  - "rabbit = speed 3 90, jump_boost 4 90"   # 兔子腿藥水 / Rabbit Legs Potion
-  - "overtime = haste 3 180, night_vision 1 180"   # 礦工加班藥水 / Miner Overtime Potion
-  - "dolphin = water_breathing 1 240, dolphins_grace 1 240"   # 海豚好朋友藥水 / Friend of Dolphins Potion
-  - "burglar = invisibility 1 180, speed 2 180"   # 小偷必備藥水 / Burglar Essentials Potion
-  - "lava_bath = fire_resistance 1 240, resistance 2 120"   # 岩漿泡澡藥水 / Lava Bath Potion
-  - "roach = regeneration 2 60, resistance 2 60"   # 打不死的小強藥水 / Unkillable Roach Potion
-  - "moonwalk = jump_boost 5 90, slow_falling 1 90"   # 月球漫步藥水 / Moonwalk Potion
-  - "deep_sea = water_breathing 1 300, night_vision 1 300"   # 深海探險藥水 / Deep Sea Explorer Potion
-  - "jackpot = haste 2 180, luck 3 180"   # 挖到寶藥水 / Jackpot Potion
-  - "ghost = invisibility 1 180, slow_falling 1 180"   # 阿飄藥水 / Drifting Ghost Potion
-  - "berserker = strength 3 60, regeneration 2 60"   # 狂戰士藥水 / Berserker Potion
-  - "night_run = night_vision 1 180, speed 2 180"   # 夜跑藥水 / Night Run Potion
+  - "lang:potion.combo.hunter = speed 2 120, strength 2 120"
+  - "lang:potion.combo.rabbit = speed 3 90, jump_boost 4 90"
+  - "lang:potion.combo.overtime = haste 3 180, night_vision 1 180"
+  - "lang:potion.combo.dolphin = water_breathing 1 240, dolphins_grace 1 240"
+  - "lang:potion.combo.burglar = invisibility 1 180, speed 2 180"
+  - "lang:potion.combo.lava_bath = fire_resistance 1 240, resistance 2 120"
+  - "lang:potion.combo.roach = regeneration 2 60, resistance 2 60"
+  - "lang:potion.combo.moonwalk = jump_boost 5 90, slow_falling 1 90"
+  - "lang:potion.combo.deep_sea = water_breathing 1 300, night_vision 1 300"
+  - "lang:potion.combo.jackpot = haste 2 180, luck 3 180"
+  - "lang:potion.combo.ghost = invisibility 1 180, slow_falling 1 180"
+  - "lang:potion.combo.berserker = strength 3 60, regeneration 2 60"
+  - "lang:potion.combo.night_run = night_vision 1 180, speed 2 180"
 
 # 超等級：其中一個好效果的等級再往上加，時間減半
 # Overcharged: one good effect gains extra levels for half the time

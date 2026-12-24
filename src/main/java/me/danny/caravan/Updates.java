@@ -16,6 +16,8 @@ import java.util.HexFormat;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * 更新插件時自動換新設定檔。.defaults 資料夾存著上次放出去的原廠檔，用來分辨使用者改了什麼：
@@ -41,7 +43,7 @@ final class Updates {
             String fresh;
             try (InputStream in = plugin.getResource(name)) {
                 if (in == null) return;
-                fresh = new String(in.readAllBytes(), StandardCharsets.UTF_8);
+                fresh = fill(new String(in.readAllBytes(), StandardCharsets.UTF_8));
             }
             if (!file.exists()) {
                 write(file, fresh);
@@ -77,6 +79,47 @@ final class Updates {
         } catch (IOException | InvalidConfigurationException | RuntimeException e) {
             plugin.getLogger().warning(name + " 沒有更新，先用你原本的檔案｜not updated, keeping your file: " + e.getMessage());
         }
+    }
+
+    private static final Pattern KEY = Pattern.compile("lang:([a-z0-9_]+(?:\\.[a-z0-9_]+)*)");
+
+    /**
+     * 內建檔裡的 lang:代號 換成目前語言的文字，這樣使用者打開設定檔看到的就是名字本身。
+     * 換語言時內容會跟著變，沒改過的部分就由 sync 自動更新。
+     */
+    static String fill(String yaml) {
+        StringBuilder out = new StringBuilder(yaml.length() * 2);
+        for (String line : yaml.split("\n", -1)) {
+            Matcher m = KEY.matcher(line);
+            int from = 0;
+            while (m.find()) {
+                char quote = quote(line, m.start());
+                if (quote == '#') break;
+                // 八卦存在聊天那一組裡
+                String key = Lang.has(m.group(1)) ? m.group(1) : "chat." + m.group(1);
+                if (!Lang.has(key)) continue;
+                String t = Lang.text(key);
+                t = quote == '\'' ? t.replace("'", "''") : t.replace("\\", "\\\\").replace("\"", "\\\"");
+                out.append(line, from, m.start()).append(quote == 0 ? "\"" + t + "\"" : t);
+                from = m.end();
+            }
+            out.append(line, from, line.length()).append('\n');
+        }
+        out.setLength(out.length() - 1);
+        return out.toString();
+    }
+
+    /** 這個位置在哪種引號裡：單引號、雙引號、0 沒有、# 是註解。 */
+    private static char quote(String line, int at) {
+        char in = 0;
+        for (int i = 0; i < at; i++) {
+            char c = line.charAt(i);
+            if (in == '"' && c == '\\') i++;
+            else if (in == c) in = 0;
+            else if (in == 0 && (c == '"' || c == '\'')) in = c;
+            else if (in == 0 && c == '#' && (i == 0 || line.charAt(i - 1) == ' ')) return '#';
+        }
+        return in;
     }
 
     /** 分不出有沒有改過的檔案，最後一次講完。 */

@@ -50,7 +50,8 @@ magic_carrot:
   enchants: {knockback: 2}        # 原版附魔 ID: 等級｜Vanilla enchantment id: level
 
   # wear: head                    # 可穿戴：head chest legs feet｜Wearable slot
-  # death-protection: true        # 像不死圖騰一樣免死一次｜Saves you once, like a totem
+  # death-protection: true        # 像不死圖騰一樣免死一次，效果用 effects、teleport 改｜Saves you once, like a totem. effects and teleport change it
+  # offhand: {luck: 2, movement_speed: "10%"}   # 拿在副手才有的能力，用原版屬性名稱｜Bonuses in the off hand, by vanilla attribute
 
 
 # 範例二：只寫必要欄位｜Example 2: the bare minimum

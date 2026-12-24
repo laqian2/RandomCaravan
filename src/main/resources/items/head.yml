@@ -404,3 +404,322 @@ tanuki:   # 狸貓 / Tanuki
   price-each: 6
   stock: 3
 
+ramen:   # 拉麵 / Ramen
+  head: "78e47ee452ecee5da9a408f6ab6169869b3736d45fa30b3773d62fee4a8b87df"
+  name: "lang:head.ramen"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+bento:   # 便當盒 / Bento Box
+  head: "316b1207b973197bb5a50e6ba9b3613238b8741396560de7f900b39072c905dd"
+  name: "lang:head.bento"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+onigiri:   # 飯糰 / Rice Ball
+  head: "69c2ddf2bd74a4655e8f0153a7453e67db2a21dbfac6756789481adbec483a"
+  name: "lang:head.onigiri"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+sake_barrel:   # 清酒桶 / Sake Barrel
+  head: "ee57a078aa4c94a009155b5dd3a3f8809f8dcf8e2b132c1196e93c05293d7088"
+  name: "lang:head.sake_barrel"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+burger:   # 漢堡 / Burger
+  head: "950391b1383d9ef9e6e7bf5f82d1cf882d81e2b004de369f729eda04b2ea63d3"
+  name: "lang:head.burger"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+pizza:   # 披薩 / Pizza
+  head: "6bc1d8d518b2afb23df6d629c33a71f80d0c5c3ce9dba29a5f8de918e8d47cf0"
+  name: "lang:head.pizza"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+fries:   # 薯條 / Fries
+  head: "505826b37a7f7b23c3ac9dda97f4744d120340d6fa44f937e2b79f8d395f"
+  name: "lang:head.fries"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+donut:   # 甜甜圈 / Donut
+  head: "1d0402e08316d9a06bbc495b1c148947caa5b6348f1e8d13e253a81b033453fe"
+  name: "lang:head.donut"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+popcorn:   # 爆米花 / Popcorn
+  head: "1497b147cfae52205597f72e3c4ef52512e9677020e4b4fa7512c3c6acdd8c1"
+  name: "lang:head.popcorn"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+computer:   # 電腦 / Computer
+  head: "c8fc17dd0a7f4b9f6c88748ef9ed11bd2cc489b89678f3bbcafcc145af0d16ce"
+  name: "lang:head.computer"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+retro_tv:   # 老電視 / Retro TV
+  head: "9149f9788ec60768ff13fe95c8a18cb117ed42340db69e08561469f8a9ae6d5c"
+  name: "lang:head.retro_tv"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+speaker:   # 音響 / Speaker
+  head: "b4890fd9509bd0c51aa4989c3746accd3fb36fc18d5a01f63647b00e295ca85a"
+  name: "lang:head.speaker"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+toolbox:   # 工具箱 / Toolbox
+  head: "8362438ff4ecf8f4a2caa1277561c9513c9a986dbe38a80b9bafcbfed8b2a9c8"
+  name: "lang:head.toolbox"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+traffic_cone:   # 三角錐 / Traffic Cone
+  head: "ca26616c15da8b4428c4f6e342901ad3c1c97d737cca666b766bd537478f92"
+  name: "lang:head.traffic_cone"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+paint_bucket:   # 油漆桶 / Paint Bucket
+  head: "9bb7f27db0ea8dac4585b69f8cb139ba2cb59ce4061756cc32ab8aa6e6467e"
+  name: "lang:head.paint_bucket"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+sandcastle:   # 沙堡 / Sandcastle
+  head: "db6f9e9967c1baf841341c8e694b6387ddf5de6821ccceb1ab3c96a1247df"
+  name: "lang:head.sandcastle"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+coconut:   # 椰子 / Coconut
+  head: "69139a5b1f91693835e34903ce34be86c926e9a1dffcb377cc5ed8f33d99821"
+  name: "lang:head.coconut"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+pineapple:   # 鳳梨 / Pineapple
+  head: "2b207b0b6093cc49a0c00a61040572de3d16c312b5c1a2eb17bf7f160a1b4887"
+  name: "lang:head.pineapple"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+beach_ball:   # 海灘球 / Beach Ball
+  head: "daaa6eeda98427bf41b2a1d78d9b15d01b5c79a4edbb5efb1048f5c567944f"
+  name: "lang:head.beach_ball"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+soccer_ball:   # 足球 / Soccer Ball
+  head: "ab275472c70c6971fc33bbb95d7a7157a3548b565c85cc0140e7e55a88fb3999"
+  name: "lang:head.soccer_ball"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+basketball:   # 籃球 / Basketball
+  head: "4df55c24fe821b70e6050cfed6817ded5bef37f4f5daccb87d9008cdaf83bdf0"
+  name: "lang:head.basketball"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+baseball:   # 棒球 / Baseball
+  head: "7902a503f9c37cc6c5b17317588d03e1c83a665132583ed9c67154d16b7885"
+  name: "lang:head.baseball"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+trophy:   # 獎盃 / Trophy
+  head: "f97e2c8b8276276e38deca8850872d59ecc9c1f38f2adce40858edb9e634d7ba"
+  name: "lang:head.trophy"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+rubber_duck:   # 黃色小鴨 / Rubber Duck
+  head: "57ecbd424779b86b6cf7bc72460467281783295785fb32e8491e1472c38c7"
+  name: "lang:head.rubber_duck"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+washing_machine:   # 洗衣機 / Washing Machine
+  head: "c7de63d401f85eed8a5e08cfa6cb290c40b11a7c72b579b2f06e8bb4a8a7c099"
+  name: "lang:head.washing_machine"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+toilet:   # 馬桶 / Toilet
+  head: "f56e23e275903deade1dd3010a8f2bd6f5654131c472874b0b6299062c20b85d"
+  name: "lang:head.toilet"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+bubble:   # 肥皂泡 / Soap Bubble
+  head: "c245208d4f43de1367f728e4b91586626d95710ceed74a51a4cda1ac7ca2fb6"
+  name: "lang:head.bubble"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+dango:   # 糰子 / Dango
+  head: "3c196111fc74c66216b1a1963e7735a3872541b3f80d21c62d3dd1fdf1a3a08"
+  name: "lang:head.dango"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+mochi:   # 麻糬 / Mochi
+  head: "2f7918f5f4829af9dda67a8f4e5aa1f68eda57fede664b6797b989727c5378c9"
+  name: "lang:head.mochi"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+daruma:   # 不倒翁 / Daruma
+  head: "228a3a083398a66cfb3409fd8d32826ec189368cc3308686da226f2621f1ed"
+  name: "lang:head.daruma"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+fish_bowl:   # 金魚缸 / Fish Bowl
+  head: "b87b35d19e7123a333384bcf2f64fa136e64d168b04a9bddffee8f3b354972b1"
+  name: "lang:head.fish_bowl"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+aquarium:   # 水族箱 / Aquarium
+  head: "2de9162f630eec3ec2d5c1a69f9a79c1a511b27a36efa9866c2c0b8ab6bafa13"
+  name: "lang:head.aquarium"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+seashell:   # 貝殼 / Seashell
+  head: "b38d490b6bf083168308a1466c9a13aaeeb0edcdad3dd3fafdf2bfd94677801c"
+  name: "lang:head.seashell"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+tombstone:   # 墓碑 / Tombstone
+  head: "b7cab56c82cb81bdb9979a464bc9d3ba3e6722ba122cf6c52873010a2b59aefe"
+  name: "lang:head.tombstone"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+skull_candle:   # 骷髏蠟燭 / Skull Candle
+  head: "c2b2813f3dc933a0f7e3ab88482addec9898eb52a8935866d52c5694c56ffaf9"
+  name: "lang:head.skull_candle"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+coffee_machine:   # 咖啡機 / Coffee Machine
+  head: "4552f7375672a5737f2ab766e5d1bcbfe8e12913cc9f044b43a2123a35185665"
+  name: "lang:head.coffee_machine"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+toaster:   # 烤麵包機 / Toaster
+  head: "50ff451b523129d60fda693ec3cc8334bb207188bf6163cdc64f8146a6382766"
+  name: "lang:head.toaster"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+drum:   # 鼓 / Drum
+  head: "5a266180e30f9ce28146f35c129dd445a651f3c823cc56a81455c4bed0b271"
+  name: "lang:head.drum"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+backpack:   # 背包 / Backpack
+  head: "bdfcee8306e0434a747710e2bdc2558c5a222e9b693477909f10d6cc220f6764"
+  name: "lang:head.backpack"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3
+
+camera:   # 相機 / Camera
+  head: "e5d31ec587fe5a08443785a4dc53dfeaf95ad966532680b5841fdbd62a250c83"
+  name: "lang:head.camera"
+  amount: [1, 3]
+  price: 4
+  price-each: 6
+  stock: 3

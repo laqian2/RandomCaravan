@@ -22,8 +22,11 @@ Edit, then run `/caravan reload`. No restart and no code needed.
 | 生態域主題 Biome themes | `advanced.yml` → `themes` |
 | 裝備名字 Gear names | `advanced.yml` → `affix.names` |
 | 隨機藥水的效果、組合、名字 Random potion effects, combos, names | `items/potion.yml` |
+| 盲盒內容 Blind box contents | `items/box.yml` |
+| 護身符能力 Charm powers | `items/charm.yml` 的 `offhand` |
+| 動物大小 Animal sizes | `advanced.yml` → `pets` |
 | 任何特殊商品 Any special item | `items/` 裡同名的檔案 |
-| 所有文字、新語言 Any text, or a new language | `lang/xx_xx.json`，只寫要改的那幾行 only the lines you change |
+| 聊天訊息、新語言 Chat messages, or a new language | `lang/xx_xx.json`，只寫要改的那幾行 only the lines you change |
 
 ## 加自己的商品 Adding goods
 
@@ -40,7 +43,7 @@ A broken item is skipped, and the console says which one and why.
 merchants:
   types:
     fisher:
-      name: "漁夫"                 # 也可以寫 lang:代號 or lang:your.key
+      name: "漁夫"
       goods: '.*FISH|COD|SALMON|FISHING_ROD|KELP'
       oddities: [food, toss]
       gear: false
@@ -50,10 +53,14 @@ merchants:
 
 ## 改名字 Renaming things
 
-建立 `plugins/RandomCaravan/lang/zh_tw.json`：
+商品的名字和說明直接寫在 `items/` 的檔案裡，八卦、裝備名字、商人名字在 `advanced.yml`，改字就好。
+Item names and descriptions are right there in `items/`. Gossip, gear names and merchant names are in `advanced.yml`. Just edit the words.
+
+聊天訊息和詞條名稱要另外放 `plugins/RandomCaravan/lang/zh_tw.json`：
+Chat messages and affix names go in a language file instead, e.g. `lang/en_us.json`:
 
 ```json
-{ "caravan.merchant.7": "木匠", "caravan.house.0": "我的商會" }
+{ "caravan.house.0": "我的商會" }
 ```
 
 代號可以在原始碼的 `src/main/resources/lang` 找到。改完打 `/caravan reload`，之後進的貨就會用新文字。

@@ -1,5 +1,5 @@
-# 坐騎：速度和跳躍都在原版範圍內，還是要自己馴服
-# Mounts: speed and jump stay within vanilla limits. You still have to tame them
+# 坐騎：馬和驢還是要自己馴服，寫明已馴服或附鞍的除外
+# Mounts: horses and donkeys still need taming, unless the text says otherwise
 # 欄位說明請看 example.yml｜See example.yml for every field
 
 swift_horse:   # 千里馬 / Thousand-Mile Horse
@@ -34,3 +34,66 @@ sturdy_mule:   # 耐操騾子 / Hard-Working Mule
   price: 48
   components: ['entity_data={id:"minecraft:mule",PersistenceRequired:1b,Health:30.0f,attributes:[{id:"minecraft:movement_speed",base:0.17d},{id:"minecraft:jump_strength",base:0.6d},{id:"minecraft:max_health",base:30.0d}]}']
 
+mini_horse:   # 口袋馬 / Pocket Horse
+  item: horse_spawn_egg
+  name: "lang:horse.mini_horse"
+  lore: ["lang:horse.mini_horse.lore"]
+  weight: 2
+  price: 58
+  components: ['entity_data={id:"minecraft:horse",PersistenceRequired:1b,Health:16.0f,attributes:[{id:"minecraft:movement_speed",base:0.28d},{id:"minecraft:jump_strength",base:0.6d},{id:"minecraft:scale",base:0.55d},{id:"minecraft:max_health",base:16.0d}]}']
+
+giant_horse:   # 巨人馬 / Giant Horse
+  item: horse_spawn_egg
+  name: "lang:horse.giant_horse"
+  lore: ["lang:horse.giant_horse.lore"]
+  weight: 2
+  price: 92
+  components: ['entity_data={id:"minecraft:horse",PersistenceRequired:1b,Health:30.0f,attributes:[{id:"minecraft:movement_speed",base:0.24d},{id:"minecraft:jump_strength",base:0.9d},{id:"minecraft:scale",base:1.7d},{id:"minecraft:step_height",base:2.0d},{id:"minecraft:max_health",base:30.0d}]}']
+
+sand_express:   # 沙漠特快車 / Desert Express
+  item: camel_spawn_egg
+  name: "lang:horse.sand_express"
+  lore: ["lang:horse.sand_express.lore"]
+  weight: 2
+  price: 70
+  components: ['entity_data={id:"minecraft:camel",PersistenceRequired:1b,Health:40.0f,equipment:{saddle:{id:"minecraft:saddle",count:1}},attributes:[{id:"minecraft:movement_speed",base:0.16d},{id:"minecraft:max_health",base:40.0d}]}']
+
+night_rider:   # 夜行馬 / Night Rider
+  item: skeleton_horse_spawn_egg
+  name: "lang:horse.night_rider"
+  lore: ["lang:horse.night_rider.lore"]
+  weight: 2
+  price: 96
+  components: ['entity_data={id:"minecraft:skeleton_horse",PersistenceRequired:1b,Health:20.0f,Tame:1b,equipment:{saddle:{id:"minecraft:saddle",count:1}},attributes:[{id:"minecraft:movement_speed",base:0.26d},{id:"minecraft:jump_strength",base:0.8d},{id:"minecraft:max_health",base:20.0d}]}']
+
+racing_pig:   # 賽車豬 / Racing Pig
+  item: pig_spawn_egg
+  name: "lang:horse.racing_pig"
+  lore: ["lang:horse.racing_pig.lore"]
+  weight: 2
+  price: 44
+  components: ['entity_data={id:"minecraft:pig",PersistenceRequired:1b,Health:16.0f,equipment:{saddle:{id:"minecraft:saddle",count:1}},attributes:[{id:"minecraft:movement_speed",base:0.5d},{id:"minecraft:max_health",base:16.0d}]}']
+
+lava_taxi:   # 熔岩計程車 / Lava Taxi
+  item: strider_spawn_egg
+  name: "lang:horse.lava_taxi"
+  lore: ["lang:horse.lava_taxi.lore"]
+  weight: 2
+  price: 62
+  components: ['entity_data={id:"minecraft:strider",PersistenceRequired:1b,Health:24.0f,equipment:{saddle:{id:"minecraft:saddle",count:1}},attributes:[{id:"minecraft:movement_speed",base:0.3d},{id:"minecraft:max_health",base:24.0d}]}']
+
+sky_bus:   # 空中巴士 / Sky Bus
+  item: happy_ghast_spawn_egg
+  name: "lang:horse.sky_bus"
+  lore: ["lang:horse.sky_bus.lore"]
+  weight: 1
+  price: 150
+  components: ['entity_data={id:"minecraft:happy_ghast",PersistenceRequired:1b,Health:30.0f,equipment:{body:{id:"minecraft:light_blue_harness",count:1}},attributes:[{id:"minecraft:flying_speed",base:0.1d},{id:"minecraft:max_health",base:30.0d}]}']
+
+big_nautilus:   # 深海房車 / Deep Sea Camper
+  item: nautilus_spawn_egg
+  name: "lang:horse.big_nautilus"
+  lore: ["lang:horse.big_nautilus.lore"]
+  weight: 2
+  price: 84
+  components: ['entity_data={id:"minecraft:nautilus",PersistenceRequired:1b,Health:30.0f,attributes:[{id:"minecraft:scale",base:1.4d},{id:"minecraft:max_health",base:30.0d}]}']

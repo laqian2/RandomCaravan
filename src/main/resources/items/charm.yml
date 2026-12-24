@@ -1,4 +1,7 @@
-# 免死道具：價格應高於不死圖騰｜Death-cheating charm. Keep it pricier than a totem
+# 護身符：前半是免死一次的消耗品，後半是拿在副手才有用的，不會消耗
+# Charms: the first few save you once and are used up. The rest work while held in the off hand and last forever
+# 免死的可以用 effects 和 teleport 換成別的效果，沒寫就跟不死圖騰一樣｜effects and teleport change what a save does
+# offhand 寫原版屬性，數字是直接加，加 % 是倍率｜offhand takes vanilla attributes. Numbers add, % multiplies
 # 欄位說明請看 example.yml｜See example.yml for every field
 # 改完打 /caravan reload｜Run /caravan reload after editing
 
@@ -12,3 +15,138 @@ salted_fish:   # 鹹魚 / Salted Fish
   max-stack: 1
   price: 72
   barter: true
+
+paper_doll:   # 替身紙人 / Paper Double
+  item: paper
+  name: "lang:charm.paper_doll"
+  lore: ["lang:charm.paper_doll.lore"]
+  rarity: uncommon
+  death-protection: true
+  effects: ["invisibility 1 15", "regeneration 2 20"]
+  teleport: 48
+  max-stack: 1
+  price: 70
+
+phoenix:   # 鳳凰羽毛 / Phoenix Feather
+  item: feather
+  model: blaze_powder
+  name: "lang:charm.phoenix"
+  lore: ["lang:charm.phoenix.lore"]
+  rarity: uncommon
+  death-protection: true
+  effects: ["fire_resistance 1 90", "strength 2 25", "regeneration 3 10"]
+  glint: true
+  max-stack: 1
+  price: 82
+
+insurance:   # 意外險保單 / Accident Insurance
+  item: paper
+  model: filled_map
+  name: "lang:charm.insurance"
+  lore: ["lang:charm.insurance.lore"]
+  rarity: uncommon
+  death-protection: true
+  effects: ["absorption 5 40", "resistance 2 15"]
+  max-stack: 1
+  price: 86
+
+ninth_life:   # 貓的第九條命 / A Cat’s Ninth Life
+  item: string
+  model: cat_spawn_egg
+  name: "lang:charm.ninth_life"
+  lore: ["lang:charm.ninth_life.lore"]
+  rarity: uncommon
+  death-protection: true
+  effects: ["speed 3 20", "jump_boost 3 20", "slow_falling 1 20", "night_vision 1 60"]
+  max-stack: 1
+  price: 74
+
+clover:   # 四葉幸運草 / Four-Leaf Clover
+  item: popped_chorus_fruit
+  model: fern
+  name: "lang:charm.clover"
+  lore: ["lang:charm.clover.lore"]
+  rarity: uncommon
+  offhand: {luck: 3}
+  max-stack: 1
+  price: 42
+
+step_stone:   # 隨身墊腳石 / Pocket Stepping Stone
+  item: popped_chorus_fruit
+  model: stone_button
+  name: "lang:charm.step_stone"
+  lore: ["lang:charm.step_stone.lore"]
+  rarity: uncommon
+  offhand: {step_height: 0.5}
+  max-stack: 1
+  price: 78
+
+long_arm:   # 伸縮手 / Extendable Arm
+  item: popped_chorus_fruit
+  model: lever
+  name: "lang:charm.long_arm"
+  lore: ["lang:charm.long_arm.lore"]
+  rarity: uncommon
+  offhand: {block_interaction_range: 2}
+  max-stack: 1
+  price: 90
+
+ballast:   # 鐵秤砣 / Iron Ballast
+  item: popped_chorus_fruit
+  model: heavy_core
+  name: "lang:charm.ballast"
+  lore: ["lang:charm.ballast.lore"]
+  rarity: uncommon
+  offhand: {knockback_resistance: 0.6, movement_speed: "-8%"}
+  max-stack: 1
+  price: 58
+
+spring:   # 鞋底彈簧 / Shoe Spring
+  item: popped_chorus_fruit
+  model: breeze_rod
+  name: "lang:charm.spring"
+  lore: ["lang:charm.spring.lore"]
+  rarity: uncommon
+  offhand: {jump_strength: 0.13, safe_fall_distance: 4}
+  max-stack: 1
+  price: 74
+
+gills:   # 借來的魚鰓 / Borrowed Gills
+  item: popped_chorus_fruit
+  model: nautilus_shell
+  name: "lang:charm.gills"
+  lore: ["lang:charm.gills.lore"]
+  rarity: uncommon
+  offhand: {oxygen_bonus: 4, submerged_mining_speed: 0.6}
+  max-stack: 1
+  price: 64
+
+soft_paws:   # 貓步肉球 / Soft Paws
+  item: popped_chorus_fruit
+  model: rabbit_foot
+  name: "lang:charm.soft_paws"
+  lore: ["lang:charm.soft_paws.lore"]
+  rarity: uncommon
+  offhand: {sneaking_speed: 0.4}
+  max-stack: 1
+  price: 46
+
+shrink:   # 縮小鏡 / Shrinking Glass
+  item: popped_chorus_fruit
+  model: spyglass
+  name: "lang:charm.shrink"
+  lore: ["lang:charm.shrink.lore"]
+  rarity: uncommon
+  offhand: {scale: -0.55}
+  max-stack: 1
+  price: 88
+
+grow:   # 放大鏡 / Growing Glass
+  item: popped_chorus_fruit
+  model: ender_eye
+  name: "lang:charm.grow"
+  lore: ["lang:charm.grow.lore"]
+  rarity: uncommon
+  offhand: {scale: 1, step_height: 0.4}
+  max-stack: 1
+  price: 66

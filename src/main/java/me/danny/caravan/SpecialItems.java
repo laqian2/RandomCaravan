@@ -163,7 +163,7 @@ final class SpecialItems {
 
     private ItemStack single(Entry e) {
         ConfigurationSection s = e.s;
-        List<String> c = new ArrayList<>(), lore = new ArrayList<>();
+        List<String> c = new ArrayList<>(), lore = new ArrayList<>(), saved = new ArrayList<>();
         List<Fx> fx = new ArrayList<>();
         for (String l : s.getStringList("effects")) fx.add(Fx.parse(l, false));
 
@@ -188,6 +188,18 @@ final class SpecialItems {
             if (reach != 0) m.add(modifier("entity_interaction_range", "caravan:reach", reach));
             c.add("attribute_modifiers=[" + String.join(",", m) + "]");
         }
+        ConfigurationSection off = s.getConfigurationSection("offhand");
+        if (off != null) {
+            // 拿在副手才有的能力，原版會自己把數值寫在說明裡
+            List<String> m = new ArrayList<>();
+            for (String k : off.getKeys(false)) {
+                String v = off.getString(k).trim();
+                boolean part = v.endsWith("%");
+                double x = Double.parseDouble(part ? v.substring(0, v.length() - 1) : v) / (part ? 100 : 1);
+                m.add(String.format(Locale.ROOT, "{type:\"%s\",id:\"caravan:offhand_%s\",amount:%.3fd,operation:\"%s\",slot:\"offhand\"}", id(k), k, x, part ? "add_multiplied_base" : "add_value"));
+            }
+            c.add("attribute_modifiers=[" + String.join(",", m) + "]");
+        }
         ConfigurationSection en = s.getConfigurationSection("enchants");
         if (en != null) {
             List<String> l = new ArrayList<>();
@@ -195,8 +207,11 @@ final class SpecialItems {
             c.add("enchantments={" + String.join(",", l) + "}");
         }
         if (s.getBoolean("death-protection", false)) {
-            c.add("death_protection={death_effects:[{type:\"minecraft:clear_all_effects\"},{type:\"minecraft:apply_effects\",effects:"
-                    + Fx.list(List.of(new Fx("regeneration", 2, 45, false), new Fx("absorption", 2, 5, false), new Fx("fire_resistance", 1, 40, false))) + "}]}");
+            // 沒寫 effects 就跟不死圖騰一樣
+            List<Fx> save = !fx.isEmpty() && !s.contains("food") ? fx : List.of(new Fx("regeneration", 2, 45, false), new Fx("absorption", 2, 5, false), new Fx("fire_resistance", 1, 40, false));
+            c.add("death_protection={death_effects:[{type:\"minecraft:clear_all_effects\"},{type:\"minecraft:apply_effects\",effects:" + Fx.list(save) + "}"
+                    + (s.contains("teleport") ? String.format(Locale.ROOT, ",{type:\"minecraft:teleport_randomly\",diameter:%.1ff}", s.getDouble("teleport", 16)) : "") + "]}");
+            if (save == fx) for (Fx f : fx) saved.add(f.line());
         }
         List<Fx> brew = s.getStringList("brew").stream().map(l -> Fx.parse(l, false)).toList();
         if (!brew.isEmpty()) {
@@ -208,6 +223,7 @@ final class SpecialItems {
         c.addAll(s.getStringList("components"));
 
         lore.addAll(lore(e));
+        lore.addAll(saved);
         if (s.contains("food")) for (Fx f : fx) lore.add(f.line());
         for (Fx f : brew) lore.add(f.line());
         String head = s.getString("head");
@@ -445,10 +461,11 @@ final class SpecialItems {
     private ItemStack box(Entry e) {
         List<String> lines = e.s.getStringList("box");
         double[] w = lines.stream().mapToDouble(l -> l.trim().contains(" ") ? Double.parseDouble(l.trim().split("\\s+")[1]) : 1).toArray();
-        String id = lines.get(PriceModel.pick(w, rng)).trim().split("\\s+")[0];
+        String[] got = lines.get(PriceModel.pick(w, rng)).trim().split("\\s+");
+        String id = got[0];
         org.bukkit.Material m = org.bukkit.Material.matchMaterial(id);
         if (m == null) throw new IllegalArgumentException("'box' unknown item: " + id);
-        return bundle(e, List.of(new ItemStack(m, 1)), new ArrayList<>(lore(e)), true);
+        return bundle(e, List.of(new ItemStack(m, got.length > 2 ? Math.max(1, Math.min(m.getMaxStackSize(), Integer.parseInt(got[2]))) : 1)), new ArrayList<>(lore(e)), true);
     }
 
     private static ItemStack bundle(Entry e, List<ItemStack> content, List<String> lore, boolean secret) {

@@ -218,7 +218,7 @@ final class Oddities {
             }
         }
         String id = rng.nextInt(4) == 0 ? "splash_potion" : "potion";
-        String title = combo == null ? potionName(c) : Lang.has("potion.combo." + combo) ? Lang.tr("potion.combo." + combo) : Lang.plain(combo);
+        String title = combo == null ? potionName(c) : combo.startsWith("lang:") ? Lang.tr(combo.substring(5)) : Lang.has("potion.combo." + combo) ? Lang.tr("potion.combo." + combo) : Lang.plain(combo);
         if (over) title = Lang.tr("potion.over", title);
         if (id.equals("splash_potion")) title = Lang.tr("potion.splash", title);
         List<String> lore = new ArrayList<>();

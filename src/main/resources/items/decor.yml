@@ -54,7 +54,7 @@ invisible_stand:   # 隱形盔甲座 / Invisible Armor Stand
 
 painting_earth:   # 絕版畫作 earth / Rare painting
   item: painting
-  name: "vanilla:item.minecraft.painting"
+  name: "lang:thing.painting"
   lore: ["lang:decor.painting.lore"]
   rarity: rare
   price: 24
@@ -63,7 +63,7 @@ painting_earth:   # 絕版畫作 earth / Rare painting
 
 painting_wind:   # 絕版畫作 wind / Rare painting
   item: painting
-  name: "vanilla:item.minecraft.painting"
+  name: "lang:thing.painting"
   lore: ["lang:decor.painting.lore"]
   rarity: rare
   price: 24
@@ -72,7 +72,7 @@ painting_wind:   # 絕版畫作 wind / Rare painting
 
 painting_fire:   # 絕版畫作 fire / Rare painting
   item: painting
-  name: "vanilla:item.minecraft.painting"
+  name: "lang:thing.painting"
   lore: ["lang:decor.painting.lore"]
   rarity: rare
   price: 24
@@ -81,7 +81,7 @@ painting_fire:   # 絕版畫作 fire / Rare painting
 
 painting_water:   # 絕版畫作 water / Rare painting
   item: painting
-  name: "vanilla:item.minecraft.painting"
+  name: "lang:thing.painting"
   lore: ["lang:decor.painting.lore"]
   rarity: rare
   price: 24

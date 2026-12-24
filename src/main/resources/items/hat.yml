@@ -5,8 +5,7 @@
 cake:   # Cake
   item: paper
   model: cake
-  name: "lang:hat"
-  name-args: ["vanilla:block.minecraft.cake"]
+  name: "lang:hat.cake"
   lore: ["lang:hat.lore"]
   wear: head
   max-stack: 1
@@ -15,8 +14,7 @@ cake:   # Cake
 anvil:   # Anvil
   item: paper
   model: anvil
-  name: "lang:hat"
-  name-args: ["vanilla:block.minecraft.anvil"]
+  name: "lang:hat.anvil"
   lore: ["lang:hat.lore"]
   wear: head
   max-stack: 1
@@ -25,8 +23,7 @@ anvil:   # Anvil
 pufferfish:   # Pufferfish
   item: paper
   model: pufferfish
-  name: "lang:hat"
-  name-args: ["vanilla:item.minecraft.pufferfish"]
+  name: "lang:hat.pufferfish"
   lore: ["lang:hat.lore"]
   wear: head
   max-stack: 1
@@ -35,8 +32,7 @@ pufferfish:   # Pufferfish
 cactus:   # Cactus
   item: paper
   model: cactus
-  name: "lang:hat"
-  name-args: ["vanilla:block.minecraft.cactus"]
+  name: "lang:hat.cactus"
   lore: ["lang:hat.lore"]
   wear: head
   max-stack: 1
@@ -45,8 +41,7 @@ cactus:   # Cactus
 melon:   # Melon
   item: paper
   model: melon
-  name: "lang:hat"
-  name-args: ["vanilla:block.minecraft.melon"]
+  name: "lang:hat.melon"
   lore: ["lang:hat.lore"]
   wear: head
   max-stack: 1
@@ -55,8 +50,7 @@ melon:   # Melon
 tnt:   # TNT
   item: paper
   model: tnt
-  name: "lang:hat"
-  name-args: ["vanilla:block.minecraft.tnt"]
+  name: "lang:hat.tnt"
   lore: ["lang:hat.lore"]
   wear: head
   max-stack: 1
@@ -65,8 +59,7 @@ tnt:   # TNT
 honey_block:   # Honey Block
   item: paper
   model: honey_block
-  name: "lang:hat"
-  name-args: ["vanilla:block.minecraft.honey_block"]
+  name: "lang:hat.honey_block"
   lore: ["lang:hat.lore"]
   wear: head
   max-stack: 1
@@ -75,8 +68,7 @@ honey_block:   # Honey Block
 slime_block:   # Slime Block
   item: paper
   model: slime_block
-  name: "lang:hat"
-  name-args: ["vanilla:block.minecraft.slime_block"]
+  name: "lang:hat.slime_block"
   lore: ["lang:hat.lore"]
   wear: head
   max-stack: 1
@@ -85,8 +77,7 @@ slime_block:   # Slime Block
 jack_o_lantern:   # Jack o'Lantern
   item: paper
   model: jack_o_lantern
-  name: "lang:hat"
-  name-args: ["vanilla:block.minecraft.jack_o_lantern"]
+  name: "lang:hat.jack_o_lantern"
   lore: ["lang:hat.lore"]
   wear: head
   max-stack: 1
@@ -95,8 +86,7 @@ jack_o_lantern:   # Jack o'Lantern
 chest:   # Chest
   item: paper
   model: chest
-  name: "lang:hat"
-  name-args: ["vanilla:block.minecraft.chest"]
+  name: "lang:hat.chest"
   lore: ["lang:hat.lore"]
   wear: head
   max-stack: 1
@@ -105,8 +95,7 @@ chest:   # Chest
 decorated_pot:   # Decorated Pot
   item: paper
   model: decorated_pot
-  name: "lang:hat"
-  name-args: ["vanilla:block.minecraft.decorated_pot"]
+  name: "lang:hat.decorated_pot"
   lore: ["lang:hat.lore"]
   wear: head
   max-stack: 1
@@ -115,8 +104,7 @@ decorated_pot:   # Decorated Pot
 spore_blossom:   # Spore Blossom
   item: paper
   model: spore_blossom
-  name: "lang:hat"
-  name-args: ["vanilla:block.minecraft.spore_blossom"]
+  name: "lang:hat.spore_blossom"
   lore: ["lang:hat.lore"]
   wear: head
   max-stack: 1
@@ -125,8 +113,7 @@ spore_blossom:   # Spore Blossom
 amethyst_cluster:   # Amethyst Cluster
   item: paper
   model: amethyst_cluster
-  name: "lang:hat"
-  name-args: ["vanilla:block.minecraft.amethyst_cluster"]
+  name: "lang:hat.amethyst_cluster"
   lore: ["lang:hat.lore"]
   wear: head
   max-stack: 1
@@ -135,8 +122,7 @@ amethyst_cluster:   # Amethyst Cluster
 red_mushroom_block:   # Red Mushroom Block
   item: paper
   model: red_mushroom_block
-  name: "lang:hat"
-  name-args: ["vanilla:block.minecraft.red_mushroom_block"]
+  name: "lang:hat.red_mushroom_block"
   lore: ["lang:hat.lore"]
   wear: head
   max-stack: 1
@@ -145,8 +131,7 @@ red_mushroom_block:   # Red Mushroom Block
 dragon_egg:   # Dragon Egg
   item: paper
   model: dragon_egg
-  name: "lang:hat"
-  name-args: ["vanilla:block.minecraft.dragon_egg"]
+  name: "lang:hat.dragon_egg"
   lore: ["lang:hat.lore"]
   wear: head
   max-stack: 1
@@ -155,8 +140,7 @@ dragon_egg:   # Dragon Egg
 diamond_block:   # Block of Diamond
   item: paper
   model: diamond_block
-  name: "lang:hat"
-  name-args: ["vanilla:block.minecraft.diamond_block"]
+  name: "lang:hat.diamond_block"
   lore: ["lang:hat.lore"]
   wear: head
   max-stack: 1
@@ -165,8 +149,7 @@ diamond_block:   # Block of Diamond
 hay_block:   # Hay Bale
   item: paper
   model: hay_block
-  name: "lang:hat"
-  name-args: ["vanilla:block.minecraft.hay_block"]
+  name: "lang:hat.hay_block"
   lore: ["lang:hat.lore"]
   wear: head
   max-stack: 1

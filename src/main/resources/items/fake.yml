@@ -5,7 +5,7 @@
 diamond_sword:   # Diamond Sword
   item: stick
   model: diamond_sword
-  name: "vanilla:item.minecraft.diamond_sword"
+  name: "lang:thing.diamond_sword"
   lore: ["lang:fake.lore"]
   rarity: common
   glint: false
@@ -15,7 +15,7 @@ diamond_sword:   # Diamond Sword
 netherite_sword:   # Netherite Sword
   item: stick
   model: netherite_sword
-  name: "vanilla:item.minecraft.netherite_sword"
+  name: "lang:thing.netherite_sword"
   lore: ["lang:fake.lore"]
   rarity: common
   glint: false
@@ -25,7 +25,7 @@ netherite_sword:   # Netherite Sword
 elytra:   # Elytra
   item: stick
   model: elytra
-  name: "vanilla:item.minecraft.elytra"
+  name: "lang:thing.elytra"
   lore: ["lang:fake.lore"]
   rarity: epic
   glint: false
@@ -35,7 +35,7 @@ elytra:   # Elytra
 netherite_ingot:   # Netherite Ingot
   item: stick
   model: netherite_ingot
-  name: "vanilla:item.minecraft.netherite_ingot"
+  name: "lang:thing.netherite_ingot"
   lore: ["lang:fake.lore"]
   rarity: common
   glint: false
@@ -45,7 +45,7 @@ netherite_ingot:   # Netherite Ingot
 totem_of_undying:   # Totem of Undying
   item: stick
   model: totem_of_undying
-  name: "vanilla:item.minecraft.totem_of_undying"
+  name: "lang:thing.totem_of_undying"
   lore: ["lang:fake.lore"]
   rarity: uncommon
   glint: false
@@ -55,7 +55,7 @@ totem_of_undying:   # Totem of Undying
 nether_star:   # Nether Star
   item: stick
   model: nether_star
-  name: "vanilla:item.minecraft.nether_star"
+  name: "lang:thing.nether_star"
   lore: ["lang:fake.lore"]
   rarity: rare
   glint: true
@@ -65,7 +65,7 @@ nether_star:   # Nether Star
 enchanted_golden_apple:   # Enchanted Golden Apple
   item: stick
   model: enchanted_golden_apple
-  name: "vanilla:item.minecraft.enchanted_golden_apple"
+  name: "lang:thing.enchanted_golden_apple"
   lore: ["lang:fake.lore"]
   rarity: rare
   glint: true
@@ -75,7 +75,7 @@ enchanted_golden_apple:   # Enchanted Golden Apple
 trident:   # Trident
   item: stick
   model: trident
-  name: "vanilla:item.minecraft.trident"
+  name: "lang:thing.trident"
   lore: ["lang:fake.lore"]
   rarity: rare
   glint: false
@@ -85,7 +85,7 @@ trident:   # Trident
 mace:   # Mace
   item: stick
   model: mace
-  name: "vanilla:item.minecraft.mace"
+  name: "lang:thing.mace"
   lore: ["lang:fake.lore"]
   rarity: epic
   glint: false
@@ -95,7 +95,7 @@ mace:   # Mace
 dragon_egg:   # Dragon Egg
   item: stick
   model: dragon_egg
-  name: "vanilla:block.minecraft.dragon_egg"
+  name: "lang:thing.dragon_egg"
   lore: ["lang:fake.lore"]
   rarity: epic
   glint: false
@@ -105,7 +105,7 @@ dragon_egg:   # Dragon Egg
 diamond:   # Diamond
   item: stick
   model: diamond
-  name: "vanilla:item.minecraft.diamond"
+  name: "lang:thing.diamond"
   lore: ["lang:fake.lore"]
   rarity: common
   glint: false

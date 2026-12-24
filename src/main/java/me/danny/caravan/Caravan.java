@@ -589,7 +589,8 @@ final class Caravan {
 
     private boolean lead(SpawnEggMeta egg, int merchant, int trade, int nth) {
         EntitySnapshot look = egg.getSpawnedEntity();
-        if (look == null) return false;
+        // 水裡的動物離開水會死，就不牽出來
+        if (look == null || r(merchant, trade).getResult().getType().name().contains("NAUTILUS")) return false;
         Location by = merchants.get(merchant).getLocation();
         // 站在商人的外側後方，不擋客人
         double side = by.getX() < center.getX() ? -1 : 1;
@@ -617,7 +618,7 @@ final class Caravan {
         double most = switch (kind) {
             case "HAPPY_GHAST" -> 0.4;
             case "SNIFFER" -> 0.9;
-            case "HORSE", "CAMEL", "POLAR_BEAR", "DONKEY", "MULE", "TURTLE", "PANDA" -> 1.2;
+            case "HORSE", "CAMEL", "POLAR_BEAR", "DONKEY", "MULE", "TURTLE", "PANDA", "SKELETON_HORSE" -> 1.2;
             default -> 1.7;
         };
         AttributeInstance size = m.getAttribute(attribute("scale"));

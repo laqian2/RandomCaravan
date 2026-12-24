@@ -20,6 +20,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -82,11 +83,6 @@ public final class CaravanPlugin extends JavaPlugin {
 
     private void load() {
         readSettings();
-        try {
-            Lang.load(this, getConfig().getString("language"));
-        } catch (IOException | RuntimeException e) {
-            throw new IllegalStateException("lang: " + e.getMessage(), e);
-        }
         items.reload(getConfig());
         special.load();
         gossip.load();
@@ -112,13 +108,35 @@ public final class CaravanPlugin extends JavaPlugin {
         return settings;
     }
 
+    private YamlConfiguration builtIn(String name) {
+        try (InputStream in = getResource(name)) {
+            return YamlConfiguration.loadConfiguration(new java.io.StringReader(Updates.fill(new String(in.readAllBytes(), StandardCharsets.UTF_8))));
+        } catch (IOException e) {
+            throw new IllegalStateException(name + ": " + e.getMessage(), e);
+        }
+    }
+
     private void readSettings() {
         YamlConfiguration merged = new YamlConfiguration();
+        // 其他設定檔的內容會寫成這個語言，所以要最先知道
+        File basic = new File(getDataFolder(), "config.yml");
+        if (basic.exists()) retireOld(basic);
+        updates.sync("config.yml");
+        String language = null;
+        try {
+            language = read(basic).getString("language");
+        } catch (IOException | InvalidConfigurationException e) {
+            // 下面會再讀一次並說明哪裡錯
+        }
+        try {
+            Lang.load(this, language == null ? "zh_tw" : language);
+        } catch (IOException | RuntimeException e) {
+            throw new IllegalStateException("lang: " + e.getMessage(), e);
+        }
         for (String name : new String[]{"advanced.yml", "config.yml"}) {
-            YamlConfiguration builtIn = YamlConfiguration.loadConfiguration(new InputStreamReader(getResource(name), StandardCharsets.UTF_8));
+            YamlConfiguration builtIn = builtIn(name);
             overlay(merged, builtIn);
             File f = new File(getDataFolder(), name);
-            if (name.equals("config.yml") && f.exists()) retireOld(f);
             updates.sync(name);
             try {
                 overlay(merged, read(f));

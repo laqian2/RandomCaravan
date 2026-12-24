@@ -17,7 +17,7 @@ starry:   # 星夜旗 / Starry Night Banner
   lore: ["lang:banner.lore"]
   price: 20
   stock: 2
-  components: ['banner_patterns=[{pattern:"minecraft:gradient",color:"black"},{pattern:"minecraft:flow",color:"light_blue"},{pattern:"minecraft:guster",color:"cyan"},{pattern:"minecraft:circle",color:"yellow"},{pattern:"minecraft:gradient_up",color:"black"},{pattern:"minecraft:triangles_bottom",color:"black"},{pattern:"minecraft:border",color:"black"}]', 'tooltip_display={hidden_components:["minecraft:banner_patterns"]}']
+  components: ['banner_patterns=[{pattern:"minecraft:gradient",color:"black"},{pattern:"minecraft:gradient_up",color:"purple"},{pattern:"minecraft:guster",color:"light_blue"},{pattern:"minecraft:circle",color:"yellow"},{pattern:"minecraft:triangles_bottom",color:"black"},{pattern:"minecraft:triangle_bottom",color:"black"},{pattern:"minecraft:border",color:"black"}]', 'tooltip_display={hidden_components:["minecraft:banner_patterns"]}']
 
 cherry:   # 櫻花旗 / Cherry Banner
   item: white_banner
@@ -49,13 +49,84 @@ royal:   # 王室旗 / Royal Banner
   lore: ["lang:banner.lore"]
   price: 20
   stock: 2
-  components: ['banner_patterns=[{pattern:"minecraft:stripe_center",color:"yellow"},{pattern:"minecraft:rhombus",color:"red"},{pattern:"minecraft:flower",color:"yellow"},{pattern:"minecraft:curly_border",color:"yellow"},{pattern:"minecraft:gradient",color:"black"},{pattern:"minecraft:gradient_up",color:"black"},{pattern:"minecraft:border",color:"black"}]', 'tooltip_display={hidden_components:["minecraft:banner_patterns"]}']
+  components: ['banner_patterns=[{pattern:"minecraft:gradient_up",color:"black"},{pattern:"minecraft:rhombus",color:"yellow"},{pattern:"minecraft:flower",color:"red"},{pattern:"minecraft:circle",color:"yellow"},{pattern:"minecraft:triangles_top",color:"yellow"},{pattern:"minecraft:triangles_bottom",color:"yellow"},{pattern:"minecraft:border",color:"yellow"}]', 'tooltip_display={hidden_components:["minecraft:banner_patterns"]}']
 
 forest:   # 深林旗 / Deep Forest Banner
-  item: green_banner
+  item: light_blue_banner
   name: "lang:banner.forest"
   lore: ["lang:banner.lore"]
   price: 20
   stock: 2
-  components: ['banner_patterns=[{pattern:"minecraft:gradient",color:"black"},{pattern:"minecraft:triangles_top",color:"black"},{pattern:"minecraft:triangle_bottom",color:"lime"},{pattern:"minecraft:stripe_center",color:"brown"},{pattern:"minecraft:rhombus",color:"green"},{pattern:"minecraft:gradient_up",color:"black"},{pattern:"minecraft:curly_border",color:"lime"}]', 'tooltip_display={hidden_components:["minecraft:banner_patterns"]}']
+  components: ['banner_patterns=[{pattern:"minecraft:gradient_up",color:"lime"},{pattern:"minecraft:triangle_bottom",color:"green"},{pattern:"minecraft:rhombus",color:"green"},{pattern:"minecraft:stripe_bottom",color:"brown"},{pattern:"minecraft:triangles_bottom",color:"green"},{pattern:"minecraft:gradient_up",color:"green"},{pattern:"minecraft:border",color:"brown"}]', 'tooltip_display={hidden_components:["minecraft:banner_patterns"]}']
 
+pirate:   # 海盜旗 / Pirate Banner
+  item: black_banner
+  name: "lang:banner.pirate"
+  lore: ["lang:banner.lore"]
+  price: 20
+  stock: 2
+  components: ['banner_patterns=[{pattern:"minecraft:gradient_up",color:"gray"},{pattern:"minecraft:skull",color:"white"},{pattern:"minecraft:curly_border",color:"light_gray"},{pattern:"minecraft:stripe_top",color:"black"},{pattern:"minecraft:stripe_bottom",color:"red"},{pattern:"minecraft:triangles_bottom",color:"black"},{pattern:"minecraft:border",color:"black"}]', 'tooltip_display={hidden_components:["minecraft:banner_patterns"]}']
+
+planet:   # 星球旗 / Planet Banner
+  item: black_banner
+  name: "lang:banner.planet"
+  lore: ["lang:banner.lore"]
+  price: 20
+  stock: 2
+  components: ['banner_patterns=[{pattern:"minecraft:gradient_up",color:"purple"},{pattern:"minecraft:circle",color:"blue"},{pattern:"minecraft:globe",color:"lime"},{pattern:"minecraft:triangles_top",color:"black"},{pattern:"minecraft:triangles_bottom",color:"black"},{pattern:"minecraft:curly_border",color:"black"},{pattern:"minecraft:border",color:"black"}]', 'tooltip_display={hidden_components:["minecraft:banner_patterns"]}']
+
+flame:   # 火焰旗 / Flame Banner
+  item: black_banner
+  name: "lang:banner.flame"
+  lore: ["lang:banner.lore"]
+  price: 20
+  stock: 2
+  components: ['banner_patterns=[{pattern:"minecraft:gradient_up",color:"red"},{pattern:"minecraft:gradient_up",color:"orange"},{pattern:"minecraft:triangle_bottom",color:"red"},{pattern:"minecraft:rhombus",color:"orange"},{pattern:"minecraft:circle",color:"yellow"},{pattern:"minecraft:triangles_bottom",color:"yellow"},{pattern:"minecraft:border",color:"black"}]', 'tooltip_display={hidden_components:["minecraft:banner_patterns"]}']
+
+honey:   # 蜂巢旗 / Honeycomb Banner
+  item: yellow_banner
+  name: "lang:banner.honey"
+  lore: ["lang:banner.lore"]
+  price: 20
+  stock: 2
+  components: ['banner_patterns=[{pattern:"minecraft:bricks",color:"orange"},{pattern:"minecraft:gradient_up",color:"orange"},{pattern:"minecraft:rhombus",color:"yellow"},{pattern:"minecraft:flower",color:"brown"},{pattern:"minecraft:triangles_top",color:"orange"},{pattern:"minecraft:triangles_bottom",color:"brown"},{pattern:"minecraft:border",color:"brown"}]', 'tooltip_display={hidden_components:["minecraft:banner_patterns"]}']
+
+aurora:   # 極光旗 / Aurora Banner
+  item: black_banner
+  name: "lang:banner.aurora"
+  lore: ["lang:banner.lore"]
+  price: 20
+  stock: 2
+  components: ['banner_patterns=[{pattern:"minecraft:gradient",color:"purple"},{pattern:"minecraft:gradient",color:"lime"},{pattern:"minecraft:triangles_top",color:"cyan"},{pattern:"minecraft:gradient_up",color:"blue"},{pattern:"minecraft:triangle_bottom",color:"white"},{pattern:"minecraft:triangles_bottom",color:"white"},{pattern:"minecraft:border",color:"black"}]', 'tooltip_display={hidden_components:["minecraft:banner_patterns"]}']
+
+crimson:   # 豬布林旗 / Piglin Banner
+  item: red_banner
+  name: "lang:banner.crimson"
+  lore: ["lang:banner.lore"]
+  price: 20
+  stock: 2
+  components: ['banner_patterns=[{pattern:"minecraft:gradient",color:"black"},{pattern:"minecraft:gradient_up",color:"orange"},{pattern:"minecraft:piglin",color:"yellow"},{pattern:"minecraft:triangles_top",color:"black"},{pattern:"minecraft:triangles_bottom",color:"black"},{pattern:"minecraft:border",color:"black"}]', 'tooltip_display={hidden_components:["minecraft:banner_patterns"]}']
+
+ender:   # 終界旗 / End Banner
+  item: black_banner
+  name: "lang:banner.ender"
+  lore: ["lang:banner.lore"]
+  price: 20
+  stock: 2
+  components: ['banner_patterns=[{pattern:"minecraft:gradient_up",color:"purple"},{pattern:"minecraft:gradient_up",color:"magenta"},{pattern:"minecraft:rhombus",color:"black"},{pattern:"minecraft:circle",color:"lime"},{pattern:"minecraft:stripe_center",color:"black"},{pattern:"minecraft:triangles_bottom",color:"black"},{pattern:"minecraft:border",color:"black"}]', 'tooltip_display={hidden_components:["minecraft:banner_patterns"]}']
+
+snowfield:   # 雪花旗 / Snowflake Banner
+  item: light_blue_banner
+  name: "lang:banner.snowfield"
+  lore: ["lang:banner.lore"]
+  price: 20
+  stock: 2
+  components: ['banner_patterns=[{pattern:"minecraft:gradient",color:"blue"},{pattern:"minecraft:gradient_up",color:"white"},{pattern:"minecraft:straight_cross",color:"white"},{pattern:"minecraft:cross",color:"white"},{pattern:"minecraft:rhombus",color:"light_blue"},{pattern:"minecraft:flower",color:"white"},{pattern:"minecraft:border",color:"white"}]', 'tooltip_display={hidden_components:["minecraft:banner_patterns"]}']
+
+koi:   # 錦鯉池旗 / Koi Pond Banner
+  item: light_blue_banner
+  name: "lang:banner.koi"
+  lore: ["lang:banner.lore"]
+  price: 20
+  stock: 2
+  components: ['banner_patterns=[{pattern:"minecraft:gradient",color:"blue"},{pattern:"minecraft:circle",color:"white"},{pattern:"minecraft:flow",color:"red"},{pattern:"minecraft:triangles_bottom",color:"cyan"},{pattern:"minecraft:triangles_top",color:"white"},{pattern:"minecraft:curly_border",color:"white"},{pattern:"minecraft:border",color:"blue"}]', 'tooltip_display={hidden_components:["minecraft:banner_patterns"]}']

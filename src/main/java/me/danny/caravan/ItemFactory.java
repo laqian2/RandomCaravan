@@ -207,9 +207,10 @@ final class ItemFactory {
                 if (left == 0) break;
                 if (e.isCursed() || !e.canEnchantItem(item) || added.stream().anyMatch(e::conflictsWith)) continue;
                 int level = 1 + rng.nextInt(e.getMaxLevel());
-                // 超限附魔：只比原版上限多 1 級，每件最多一條
+                // 超限附魔：比原版上限多 1 級，運氣好多 2 級，每件最多一條
                 if (over && e.getMaxLevel() > 1 && !((Keyed) e).getKey().getKey().equals("depth_strider")) {
                     level = e.getMaxLevel() + 1;
+                    if (twice(e, c.getDouble("price.two-over-chance", 25))) level++;
                     extra += enchantValue(e, level);
                     over = false;
                 }
@@ -347,9 +348,17 @@ final class ItemFactory {
                         a.percent ? AttributeModifier.Operation.ADD_SCALAR : AttributeModifier.Operation.ADD_NUMBER, gear.group));
             }
         }
+        int twice = 0;
         for (Map.Entry<String, Integer> e : ench.entrySet()) {
             Enchantment en = Registry.ENCHANTMENT.get(NamespacedKey.minecraft(e.getKey()));
-            if (en != null) meta.addEnchant(en, e.getValue(), true);
+            if (en == null) continue;
+            int level = e.getValue();
+            // 突破一級的詞條，有機會再多一級
+            if (level == en.getMaxLevel() + 1 && twice(en, plugin.getConfig().getDouble("affix.two-over-chance." + tier.name().toLowerCase(Locale.ROOT), 0))) {
+                level++;
+                twice++;
+            }
+            meta.addEnchant(en, level, true);
         }
 
         if (!stats.isEmpty()) meta.setAttributeModifiers(stats);
@@ -359,9 +368,15 @@ final class ItemFactory {
         String key = "AFFIX_" + tier.name();
         // 本身就很難拿的東西，以普通版的價格起跳
         boolean spent = plugin.getConfig().getStringList("affix.emeralds-only").contains(m.name());
-        int price = PriceModel.clamp(((!junk && plugin.getConfig().getStringList("affix.plus-plain-price").contains(m.name()) ? prices.unitPrice(m.name()) * priceLevel : 0) + tier.price * priceLevel * (junk ? 1 : (0.65 + 0.35 * start) * materialPrice(m)) * (0.7 + 0.6 * quality) * (junk ? 1 : Math.pow(plugin.getConfig().getDouble("affix.flaw-discount", 0.8), flaws.size()))) * plugin.demand.get(key)
+        int price = PriceModel.clamp(((!junk && plugin.getConfig().getStringList("affix.plus-plain-price").contains(m.name()) ? prices.unitPrice(m.name()) * priceLevel : 0) + tier.price * priceLevel * (junk ? 1 : (0.65 + 0.35 * start) * materialPrice(m)) * (0.7 + 0.6 * quality) * Math.pow(1.12, twice) * (junk ? 1 : Math.pow(plugin.getConfig().getDouble("affix.flaw-discount", 0.8), flaws.size()))) * plugin.demand.get(key)
                 * (noise[0] + rng.nextDouble() * (noise[1] - noise[0])));
         return goods(item, price, 1, key, tier, !junk && !spent && price >= plugin.getConfig().getInt("barter.gear-from", 45));
+    }
+
+    /** 能不能超過上限 2 級。快速上弦再高，弩會拉不開；深海漫遊沒有差別。 */
+    private boolean twice(Enchantment e, double chance) {
+        String id = ((Keyed) e).getKey().getKey();
+        return e.getMaxLevel() > 1 && !id.equals("quick_charge") && !id.equals("depth_strider") && rng.nextDouble() * 100 < chance;
     }
 
     /** 依品質抽材質；沒有這種裝備的材質（例如鎖鏈劍）會跳過。 */

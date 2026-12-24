@@ -135,8 +135,9 @@ final class Extras {
         String mob = e.id().toLowerCase(Locale.ROOT);
         boolean mayGiant = e.s().getBoolean("giant", true), mayTiny = e.s().getBoolean("tiny", true);
         boolean giant = mayGiant && (!mayTiny || rng.nextBoolean());
-        double[] r = giant ? plugin.range("pets.giant-scale", 1.5, 3) : plugin.range("pets.tiny-scale", 0.3, 0.6);
-        double at = rng.nextDouble(), scale = Math.round((r[0] + at * (r[1] - r[0])) * 100) / 100.0;
+        double[] r = giant ? plugin.range("pets.giant-scale", 1.5, 5) : plugin.range("pets.tiny-scale", 0.1, 0.6);
+        // 越極端越少見
+        double at = giant ? Math.pow(rng.nextDouble(), 1.6) : 1 - Math.pow(rng.nextDouble(), 1.6), scale = Math.round((r[0] + at * (r[1] - r[0])) * 100) / 100.0;
         // 最極端的三分之一算「超」，貴一半
         boolean extreme = giant ? at > 2 / 3.0 : at < 1 / 3.0;
         String size = giant ? extreme ? "huge" : "giant" : extreme ? "micro" : "mini";
