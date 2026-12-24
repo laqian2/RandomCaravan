@@ -1,0 +1,428 @@
+package me.danny.caravan;
+
+import net.kyori.adventure.text.Component;
+import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.Particle;
+import org.bukkit.Registry;
+import org.bukkit.World;
+import org.bukkit.attribute.Attribute;
+import org.bukkit.attribute.AttributeInstance;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mob;
+import org.bukkit.entity.Pillager;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Raider;
+import org.bukkit.entity.TraderLlama;
+import org.bukkit.entity.Vindicator;
+import org.bukkit.entity.WanderingTrader;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.MerchantRecipe;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import java.util.Set;
+import java.util.UUID;
+
+/** 一趟商團：生成、交易、反擊、離開。實體都設為不存檔，關服或當機後不會殘留。 */
+final class Caravan {
+    enum Role { MERCHANT, PACK, MELEE, ARCHER, CAPTAIN }
+
+    private static final int MEMORY_SECONDS = 10;
+
+    /** 商會編號，對應 lang 的 house.*。 */
+    final int house;
+    final Location center;
+    long secondsLeft;
+    Affix.Tier bestAffix;
+    boolean dragonEgg, hasPet;
+    Extras.Region region;
+
+    private final CaravanPlugin plugin;
+    private final World world;
+    private final Map<UUID, Role> roles = new HashMap<>();
+    private final Map<UUID, Location> posts = new HashMap<>();
+    private final Camp camp = new Camp();
+    private final List<WanderingTrader> merchants = new ArrayList<>();
+    private final List<TraderLlama> llamas = new ArrayList<>();
+    private final List<Mob> guards = new ArrayList<>();
+    private final List<ItemFactory.Goods> offered = new ArrayList<>();
+    private final Set<String> goodsKeys = new HashSet<>();
+    private final Set<String> soldKeys = new HashSet<>();
+    private final Set<Long> chunks = new HashSet<>();
+    /** 仇恨名單 → 已脫離範圍幾秒 */
+    private final Map<UUID, Integer> hostile = new HashMap<>();
+    private final Map<UUID, Long> lastHit = new HashMap<>();
+    /** 這趟動過手的人，之後不能再交易 */
+    private final Set<UUID> banned = new HashSet<>();
+
+    Caravan(CaravanPlugin plugin, Location center, int minutes, Random rng) {
+        this.plugin = plugin;
+        this.center = center;
+        this.world = center.getWorld();
+        this.secondsLeft = minutes * 60L;
+        this.house = rng.nextInt(8);
+        try {
+            spawnAll(rng);
+        } catch (RuntimeException | LinkageError e) {
+            remove();
+            throw e;
+        }
+    }
+
+    // ==================== 生成 ====================
+
+    private void spawnAll(Random rng) {
+        ConfigurationSection c = plugin.getConfig();
+        region = plugin.sells("specialties") ? plugin.extras.region(center) : null;
+        int n = clamp(c.getInt("merchant-count", 4), 1, 5);
+        boolean decorate = c.getBoolean("show-camp", true);
+        List<String> types = new ArrayList<>();
+        ConfigurationSection all = c.getConfigurationSection("merchants.types");
+        if (all != null) types.addAll(all.getKeys(false));
+        java.util.Collections.shuffle(types, rng);
+        for (int i = 0, next = 0; i < n; i++) {
+            boolean leader = i == n / 2;
+            ConfigurationSection type = leader || types.isEmpty() ? null : all.getConfigurationSection(types.get(next++ % types.size()));
+            // 圍著營火站成半圈，正面留給客人
+            double a = Math.toRadians(n == 1 ? 90 : 165 - 150.0 * i / (n - 1));
+            WanderingTrader t = place(WanderingTrader.class, Math.cos(a) * 3.4, 1 - Math.sin(a) * 2.4, Role.MERCHANT);
+            t.setAI(false);
+            t.setDespawnDelay(0);
+            if (leader) label(t, "leader", "house." + house);
+            else name(t, type == null ? null : type.getString("name"));
+            t.setCustomNameVisible(true);
+            stock(t, rng, leader, type);
+            merchants.add(t);
+        }
+        if (decorate) {
+            camp.fireside(spot(0, 1));
+            List<String> cloth = c.getStringList("camp.tent-cloth");
+            double[][] tents = {{0, -5, 0}, {-5, -3, -42}, {5, -3, 42}};
+            int count = clamp(c.getInt("camp.tents", 3), 0, tents.length);
+            for (int i = 0; i < count; i++) {
+                camp.tent(turned(spot(tents[i][0], tents[i][1]), tents[i][2]), cloth.isEmpty() ? "brown_terracotta" : cloth.get(i % cloth.size()));
+            }
+            if (c.getBoolean("camp.wagon", true)) camp.wagon(turned(spot(6, 4), 105));
+        }
+        TraderLlama.Color[] colors = TraderLlama.Color.values();
+        int animals = clamp(c.getInt("merchants.llamas", 2), 0, 4);
+        for (int i = 0; i < animals; i++) {
+            TraderLlama l = place(TraderLlama.class, -6 + i / 2 * 2, 3 + i % 2 * 2, Role.PACK);
+            l.setAI(false);
+            l.setAdult();
+            l.setColor(colors[rng.nextInt(colors.length)]);
+            l.setCarryingChest(true);
+            llamas.add(l);
+        }
+        int melee = clamp(c.getInt("guards.melee", 3), 0, 12), archers = clamp(c.getInt("guards.archers", 2), 0, 12);
+        double strength = plugin.level("guard-strength", 10), health = c.getDouble("guards.health", 120) * strength;
+        if (strength <= 0) return;
+        if (c.getBoolean("guards.captain", true)) {
+            guard(place(Vindicator.class, 3, 5, Role.CAPTAIN), "captain", health * c.getDouble("guards.captain-health", 2), Material.NETHERITE_AXE);
+        }
+        for (int i = 0; i < melee; i++) {
+            // 站在兩側，不擋客人
+            guard(place(Vindicator.class, (i % 2 == 0 ? -1 : 1) * 8, 1 - i / 2 * 2, Role.MELEE), "guard", health, Material.IRON_AXE);
+        }
+        for (int i = 0; i < archers; i++) {
+            guard(place(Pillager.class, i * 5 - (archers - 1) * 2.5, -6, Role.ARCHER), "archer", health, Material.CROSSBOW);
+        }
+    }
+
+    private static Location turned(Location at, double yaw) {
+        Location l = at.clone();
+        l.setYaw((float) yaw);
+        return l;
+    }
+
+    private static int clamp(int v, int lo, int hi) { return Math.max(lo, Math.min(hi, v)); }
+
+    /** 營地裡某個位置的地面，並在停留期間保持該區塊載入（票據不會寫進存檔）。 */
+    private Location spot(double dx, double dz) {
+        Location at = CaravanPlugin.surface(world, center.getX() + dx, center.getZ() + dz, center.getY());
+        if (at == null) at = CaravanPlugin.surface(world, center.getX(), center.getZ(), center.getY());
+        if (at == null) throw new IllegalStateException("no_ground");
+        int cx = at.getBlockX() >> 4, cz = at.getBlockZ() >> 4;
+        if (chunks.add(((long) cx << 32) | (cz & 0xffffffffL))) world.addPluginChunkTicket(cx, cz, plugin);
+        return at;
+    }
+
+    /** 設定檔裡的商人名稱：lang:代號 或直接寫文字。 */
+    private static void name(Mob e, String name) {
+        if (name == null) label(e, "merchant.0", null);
+        else if (name.startsWith("lang:")) label(e, name.substring(5), null);
+        else e.setCustomName(name);
+    }
+
+    private <T extends Mob> T place(Class<T> type, double dx, double dz, Role role) {
+        Location at = spot(dx, dz);
+        plugin.spawning = true;
+        T e;
+        try {
+            e = world.spawn(at, type);
+        } finally {
+            plugin.spawning = false;
+        }
+        roles.put(e.getUniqueId(), role);
+        posts.put(e.getUniqueId(), at);
+        e.setPersistent(false);
+        e.addScoreboardTag(Camp.TAG);
+        e.setRemoveWhenFarAway(false);
+        e.setCanPickupItems(false);
+        return e;
+    }
+
+    private void guard(Mob g, String title, double health, Material weapon) {
+        ConfigurationSection c = plugin.getConfig();
+        guards.add(g);
+        label(g, title, null);
+        g.setCustomNameVisible(true);
+        attr(g, "max_health", Math.min(1024, health));
+        AttributeInstance max = g.getAttribute(attribute("max_health"));
+        g.setHealth(max == null ? 20 : max.getValue());
+        attr(g, "armor", c.getDouble("guards.armor", 12));
+        attr(g, "armor_toughness", c.getDouble("guards.toughness", 4));
+        attr(g, "knockback_resistance", 0.6);
+        attr(g, "follow_range", c.getDouble("guards.leash", 64));
+        if (!(g instanceof Pillager)) attr(g, "movement_speed", c.getDouble("guards.speed", 0.42));
+        if (g instanceof Raider r) {
+            r.setCanJoinRaid(false);
+            r.setPatrolLeader(false);
+        }
+        g.getEquipment().setItemInMainHand(new ItemStack(weapon, 1));
+        g.getEquipment().setItemInMainHandDropChance(0f);
+        g.setAware(false);
+    }
+
+    /** 名牌：有資源包會依玩家語言顯示，沒有就用預設語言。 */
+    private static void label(Mob e, String key, String arg) {
+        String text = arg == null ? Lang.text(key) : String.format(Lang.text(key), Lang.text(arg));
+        try {
+            e.customName(arg == null ? Component.translatable("caravan." + key, Lang.text(key))
+                    : Component.translatable("caravan." + key, Lang.text(key), Component.translatable("caravan." + arg, Lang.text(arg))));
+        } catch (LinkageError old) {
+            e.setCustomName(text);
+        }
+    }
+
+    private static Attribute attribute(String key) {
+        return Registry.ATTRIBUTE.get(NamespacedKey.minecraft(key));
+    }
+
+    private static void attr(LivingEntity e, String key, double value) {
+        Attribute a = attribute(key);
+        AttributeInstance i = a == null ? null : e.getAttribute(a);
+        if (i != null) i.setBaseValue(value);
+    }
+
+    /** type 為 null 代表商隊長：賣特產、福袋、紀念品、寵物和龍蛋。 */
+    private void stock(WanderingTrader t, Random rng, boolean leader, ConfigurationSection type) {
+        ConfigurationSection c = plugin.getConfig();
+        List<MerchantRecipe> recipes = new ArrayList<>();
+        Set<String> used = new HashSet<>();
+        if (leader) {
+            int special = region == null || !plugin.sells("specialties") ? 0 : c.getInt("specialty.count", 4);
+            for (int i = 0; i < special; i++) add(recipes, plugin.extras.specialty(region, used));
+        }
+        int[] range = leader ? plugin.intRange("merchants.leader-goods", 1, 3) : plugin.intRange("merchants.goods", 5, 8);
+        int count = range[0] + rng.nextInt(Math.max(1, range[1] - range[0] + 1));
+        String theme = type == null ? null : type.getString("goods");
+        double loyal = c.getDouble("merchants.theme-share", 85);
+        for (int i = 0; i < count; i++) add(recipes, plugin.items.random(used, rng.nextDouble() * 100 < loyal ? theme : null));
+        if (plugin.sells("affix-gear") && type != null && type.getBoolean("gear", false) && rng.nextDouble() * 100 < c.getDouble("affix.chance", 25)) {
+            ItemFactory.Goods g = plugin.items.affixed(plugin.items.randomTier());
+            if (bestAffix == null || g.tier().ordinal() > bestAffix.ordinal()) bestAffix = g.tier();
+            add(recipes, g);
+        }
+        Set<String> kinds = new HashSet<>();
+        int odd = c.getInt("oddities.per-merchant", 2);
+        for (int i = 0; i < odd; i++) add(recipes, plugin.oddities.random(kinds, type == null ? List.of() : type.getStringList("oddities")));
+        if (leader) {
+            if (plugin.sells("pets") && rng.nextDouble() * 100 < c.getDouble("pets.chance", 50)) hasPet = add(recipes, plugin.extras.pet());
+            if (plugin.sells("souvenirs")) add(recipes, plugin.oddities.souvenir(house, plugin.trips + 1));
+            int bags = plugin.sells("lucky-bags") ? c.getInt("lucky-bag.count", 3) : 0;
+            for (int i = 0; i < bags; i++) add(recipes, plugin.extras.luckyBag());
+            if (plugin.sells("dragon-egg") && rng.nextDouble() * 100 < c.getDouble("barter.dragon-egg-chance", 3)) dragonEgg = add(recipes, plugin.items.treasure(Material.DRAGON_EGG));
+        }
+        t.setRecipes(recipes);
+    }
+
+    private boolean add(List<MerchantRecipe> recipes, ItemFactory.Goods g) {
+        if (g == null) return false;
+        recipes.add(recipe(g));
+        return true;
+    }
+
+    private MerchantRecipe recipe(ItemFactory.Goods g) {
+        MerchantRecipe r = new MerchantRecipe(g.item(), 0, g.stock(), false, 0, 0f, true);
+        goodsKeys.add(g.key());
+        offered.add(g);
+        if (g.barter() != null) {
+            int[] one = PriceModel.single(g.price());
+            r.addIngredient(g.barter());
+            r.addIngredient(new ItemStack(one[0] == 1 ? Material.EMERALD_BLOCK : Material.EMERALD, one[1]));
+            return r;
+        }
+        int[] p = PriceModel.payment(g.price());
+        r.addIngredient(new ItemStack(p[0] == 1 ? Material.EMERALD_BLOCK : Material.EMERALD, p[1]));
+        if (p[3] > 0) r.addIngredient(new ItemStack(p[2] == 1 ? Material.EMERALD_BLOCK : Material.EMERALD, p[3]));
+        return r;
+    }
+
+    /** 成交的是哪一種商品（供需用）。 */
+    String keyOf(ItemStack result) {
+        for (ItemFactory.Goods g : offered) if (g.item().isSimilar(result)) return g.key();
+        return result.getType().name();
+    }
+
+    void sold(String key) { soldKeys.add(key); }
+
+    // ==================== 每秒更新 ====================
+
+    /** 回傳 true 表示該離開了。 */
+    boolean tick() {
+        if (hostile.isEmpty()) secondsLeft--;
+        else fight();
+        for (WanderingTrader t : merchants) face(t);
+        camp.tick();
+        for (TraderLlama l : llamas) if (!l.isValid()) return true;
+        for (WanderingTrader t : merchants) if (!t.isValid()) return true;
+        return secondsLeft <= 0;
+    }
+
+    private void face(LivingEntity e) {
+        Player best = null;
+        double dist = 100;
+        Location at = e.getLocation();
+        for (Player p : world.getPlayers()) {
+            double d = p.getLocation().distanceSquared(at);
+            if (d < dist) { dist = d; best = p; }
+        }
+        if (best == null) return;
+        double dx = best.getLocation().getX() - at.getX(), dz = best.getLocation().getZ() - at.getZ();
+        e.setRotation((float) Math.toDegrees(Math.atan2(-dx, dz)), 0f);
+    }
+
+    private void fight() {
+        double leash = plugin.getConfig().getDouble("guards.leash", 64);
+        List<Player> targets = new ArrayList<>();
+        for (UUID id : new ArrayList<>(hostile.keySet())) {
+            Player p = Bukkit.getPlayer(id);
+            boolean near = p != null && !p.isDead() && p.getWorld().equals(world)
+                    && p.getLocation().distanceSquared(center) < leash * leash && fightable(p);
+            if (near) {
+                hostile.put(id, 0);
+                targets.add(p);
+            } else if ((p != null && p.isDead()) || hostile.merge(id, 1, Integer::sum) >= MEMORY_SECONDS) {
+                hostile.remove(id);
+                if (p != null) p.sendMessage("§7" + Lang.chat(p, "calm"));
+            }
+        }
+        guards.removeIf(g -> !g.isValid());
+        if (hostile.isEmpty()) {
+            calm();
+            return;
+        }
+        for (Mob g : guards) {
+            Player near = null;
+            double dist = Double.MAX_VALUE;
+            for (Player p : targets) {
+                double d = p.getLocation().distanceSquared(g.getLocation());
+                if (d < dist) { dist = d; near = p; }
+            }
+            if (near != null && !near.equals(g.getTarget())) g.setTarget(near);
+        }
+    }
+
+    private void calm() {
+        for (Mob g : guards) {
+            g.setTarget(null);
+            g.setAware(false);
+            Location post = posts.get(g.getUniqueId());
+            if (post != null) g.teleport(post);
+            AttributeInstance max = g.getAttribute(attribute("max_health"));
+            if (max != null) g.setHealth(max.getValue());
+        }
+    }
+
+    // ==================== 反擊 ====================
+
+    static boolean fightable(Player p) {
+        return p.getGameMode() == GameMode.SURVIVAL || p.getGameMode() == GameMode.ADVENTURE;
+    }
+
+    void provoke(Player p) {
+        if (!fightable(p)) return;
+        boolean first = banned.add(p.getUniqueId());
+        boolean fresh = hostile.put(p.getUniqueId(), 0) == null;
+        if (first) {
+            p.closeInventory();
+            p.sendMessage("§c" + Lang.chat(p, "provoke", "@house." + house));
+        }
+        if (!fresh) return;
+        world.playSound(center, "minecraft:event.raid.horn", 8f, 1f);
+        for (Mob g : guards) {
+            if (!g.isValid()) continue;
+            g.setAware(true);
+            g.setTarget(p);
+        }
+    }
+
+    /** 護衛全滅：商人帶著貨逃走，避免變成免費搶貨。 */
+    boolean guardDied(Mob g) {
+        guards.remove(g);
+        return guards.isEmpty();
+    }
+
+    boolean landHit(UUID id) {
+        long now = System.nanoTime();
+        Long last = lastHit.get(id);
+        if (last != null && now - last < plugin.getConfig().getLong("guards.hit-interval-ms", 450) * 1_000_000L) return false;
+        lastHit.put(id, now);
+        return true;
+    }
+
+    Role role(UUID id) { return roles.get(id); }
+    boolean isHostile(UUID id) { return hostile.containsKey(id); }
+    boolean isBanned(UUID id) { return banned.contains(id) && plugin.getConfig().getBoolean("guards.ban-attackers", true); }
+
+    /** 這個實體是不是目前商團的一份子。 */
+    boolean owns(Entity e) { return roles.containsKey(e.getUniqueId()) || camp.contains(e); }
+
+    // ==================== 離開 ====================
+
+    void settleDemand() {
+        for (String k : goodsKeys) if (!soldKeys.contains(k)) plugin.demand.unsold(k);
+    }
+
+    void remove() {
+        List<Mob> all = new ArrayList<>(merchants);
+        all.addAll(llamas);
+        all.addAll(guards);
+        for (Mob m : all) {
+            if (m.isValid()) world.spawnParticle(Particle.CLOUD, m.getLocation().add(0, 1, 0), 12, 0.3, 0.6, 0.3, 0.02);
+            m.remove();
+        }
+        // 生成中途失敗時，連還沒歸類的也一起清掉
+        for (UUID id : roles.keySet()) {
+            org.bukkit.entity.Entity e = Bukkit.getEntity(id);
+            if (e != null) e.remove();
+        }
+        camp.remove();
+        for (long k : chunks) world.removePluginChunkTicket((int) (k >> 32), (int) k, plugin);
+        chunks.clear();
+        merchants.clear();
+        llamas.clear();
+        guards.clear();
+    }
+}

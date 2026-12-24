@@ -1,0 +1,614 @@
+package me.danny.caravan;
+
+import org.bukkit.Bukkit;
+import org.bukkit.HeightMap;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.command.Command;
+import org.bukkit.command.CommandSender;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.InvalidConfigurationException;
+import org.bukkit.configuration.file.FileConfiguration;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Player;
+import org.bukkit.entity.Villager;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.plugin.java.JavaPlugin;
+
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Random;
+import java.util.regex.Pattern;
+
+public final class CaravanPlugin extends JavaPlugin {
+    final Random rng = new Random();
+    final Demand demand = new Demand();
+    ItemFactory items;
+    Extras extras;
+    Oddities oddities;
+    SpecialItems special;
+    long trips;
+    Caravan active;
+    boolean spawning;
+    private long cooldown, nextCheck, seconds;
+
+    @Override
+    public void onEnable() {
+        items = new ItemFactory(this, rng);
+        extras = new Extras(this, rng);
+        oddities = new Oddities(this, rng);
+        special = new SpecialItems(this, rng);
+        load();
+        YamlConfiguration data = YamlConfiguration.loadConfiguration(dataFile());
+        trips = data.getLong("trips", 0);
+        for (String k : data.getKeys(false)) if (!k.equals("trips")) demand.set(k, data.getDouble(k, 1));
+        sweep();
+        getServer().getPluginManager().registerEvents(new CaravanListener(this), this);
+        getServer().getScheduler().runTaskTimer(this, this::everySecond, 20L, 20L);
+        getLogger().info("Ready. " + items.poolSize() + " items in the pool.");
+    }
+
+    @Override
+    public void onDisable() {
+        if (active != null) active.remove();
+        active = null;
+        saveDemand();
+    }
+
+    private void load() {
+        readSettings();
+        try {
+            Lang.load(this, getConfig().getString("language"));
+        } catch (IOException | RuntimeException e) {
+            throw new IllegalStateException("lang: " + e.getMessage(), e);
+        }
+        items.reload(getConfig());
+        special.load();
+        demand.configure(getConfig().getDouble("price.demand.buy-raise", 0.1), getConfig().getDouble("price.demand.unsold-drop", 0.03),
+                getConfig().getDouble("price.demand.recover-per-hour", 0.08), getConfig().getDouble("price.demand.min", 0.6),
+                getConfig().getDouble("price.demand.max", 3));
+        int[] checked = special.validate();
+        getLogger().info("Special items: " + checked[0] + " loaded, " + checked[1] + " skipped.");
+        nextCheck = Math.max(1, getConfig().getLong("spawn.check-minutes", 10)) * 60;
+    }
+
+    // ==================== 設定檔 ====================
+
+    /** 這幾區若使用者有寫，就整段以他的為準，刪掉的項目不會從預設值跑回來。 */
+    private static final String[] WHOLE = {"merchants.types", "oddities.weights", "affix.values"};
+    private YamlConfiguration settings;
+
+    /** 程式各處讀到的都是「預設值 + advanced.yml + config.yml」合併後的結果。 */
+    @Override
+    public FileConfiguration getConfig() {
+        if (settings == null) readSettings();
+        return settings;
+    }
+
+    private void readSettings() {
+        YamlConfiguration merged = new YamlConfiguration();
+        for (String name : new String[]{"advanced.yml", "config.yml"}) {
+            YamlConfiguration builtIn = YamlConfiguration.loadConfiguration(new InputStreamReader(getResource(name), StandardCharsets.UTF_8));
+            overlay(merged, builtIn);
+            File f = new File(getDataFolder(), name);
+            if (name.equals("config.yml") && f.exists()) retireOld(f);
+            if (!f.exists()) saveResource(name, false);
+            try {
+                overlay(merged, read(f));
+            } catch (IOException | InvalidConfigurationException e) {
+                getLogger().warning(name + " 格式有錯，先用預設值。常見原因：少了空格、少了引號、用了全形冒號。");
+                getLogger().warning(name + " is not valid, using defaults. Check spaces, quotes, and colons. " + e.getMessage());
+            }
+        }
+        settings = merged;
+    }
+
+    private static YamlConfiguration read(File f) throws IOException, InvalidConfigurationException {
+        YamlConfiguration y = new YamlConfiguration();
+        y.load(f);
+        return y;
+    }
+
+    private static void overlay(YamlConfiguration into, YamlConfiguration from) {
+        for (String w : WHOLE) if (from.isConfigurationSection(w)) into.set(w, null);
+        for (String k : from.getKeys(true)) if (!from.isConfigurationSection(k)) into.set(k, from.get(k));
+    }
+
+    /** 1.8 以前的長版 config.yml：改名保留，換成新的簡單版。 */
+    private void retireOld(File f) {
+        try {
+            if (!read(f).isConfigurationSection("spawn")) return;
+            File old = new File(getDataFolder(), "config-old.yml");
+            Files.move(f.toPath(), old.toPath(), StandardCopyOption.REPLACE_EXISTING);
+            getLogger().warning("設定檔改成簡單版了，舊的存成 config-old.yml｜Config was simplified. The old one is now config-old.yml");
+        } catch (IOException | InvalidConfigurationException ignored) {
+            // 讀不了就留著，後面會提示格式錯誤
+        }
+    }
+
+    boolean sells(String what) { return getConfig().getBoolean("sell." + what, true); }
+
+    /** 限制在合理範圍，填錯也不會壞。 */
+    double level(String path, double max) { return Math.max(0, Math.min(max, getConfig().getDouble(path, 1))); }
+
+    private double visitsFactor() {
+        return switch (String.valueOf(getConfig().get("visits")).toLowerCase(Locale.ROOT)) {
+            case "few" -> 3;
+            case "many" -> 1 / 3.0;
+            case "off", "false" -> 0;
+            default -> 1;
+        };
+    }
+
+    private File dataFile() { return new File(getDataFolder(), "demand.yml"); }
+
+    void saveDemand() {
+        YamlConfiguration data = new YamlConfiguration();
+        for (Map.Entry<String, Double> e : demand.all().entrySet()) data.set(e.getKey(), e.getValue());
+        data.set("trips", trips);
+        try {
+            data.save(dataFile());
+        } catch (IOException e) {
+            getLogger().warning("Could not save demand data: " + e.getMessage());
+        }
+    }
+
+    double[] range(String path, double a, double b) {
+        List<Double> l = getConfig().getDoubleList(path);
+        return l.size() < 2 ? new double[]{a, b} : new double[]{l.get(0), l.get(1)};
+    }
+
+    /** 固定底價 × 供需 × 隨機波動。 */
+    int priced(String key, double base) {
+        double[] noise = range("price.random", 0.8, 1.3);
+        return PriceModel.clamp(base * Math.max(0.1, level("price-level", 100)) * demand.get(key) * (noise[0] + rng.nextDouble() * (noise[1] - noise[0])));
+    }
+
+    int[] intRange(String path, int a, int b) {
+        double[] r = range(path, a, b);
+        return new int[]{(int) r[0], (int) r[1]};
+    }
+
+    // ==================== 排程 ====================
+
+    private void everySecond() {
+        if (++seconds % 600 == 0) {
+            demand.recover(1 / 6.0);
+            saveDemand();
+        }
+        if (active != null) {
+            if (active.tick()) leave("§7", "depart");
+            return;
+        }
+        if (visitsFactor() == 0) return;
+        if (cooldown > 0) { cooldown--; return; }
+        if (--nextCheck > 0) return;
+        nextCheck = Math.max(1, getConfig().getLong("spawn.check-minutes", 10)) * 60;
+        if (rng.nextDouble() * 100 >= getConfig().getDouble("spawn.chance", 25)) return;
+        List<String> worlds = getConfig().getStringList("spawn.worlds");
+        List<Player> players = new ArrayList<>();
+        for (Player p : Bukkit.getOnlinePlayers()) if (worlds.isEmpty() ? p.getWorld().getEnvironment() == World.Environment.NORMAL
+                : worlds.contains(p.getWorld().getName())) players.add(p);
+        if (players.isEmpty()) return;
+        int[] dist = intRange("spawn.distance", 24, 56);
+        Location at = findCamp(players.get(rng.nextInt(players.size())).getLocation(), dist[0], dist[1]);
+        if (at == null) return;
+        try {
+            arrive(at);
+        } catch (IllegalStateException e) {
+            getLogger().info("No suitable camp site this time.");
+        }
+    }
+
+    private Location findCamp(Location near, double min, double max) {
+        for (int i = 0; i < 150; i++) {
+            double a = rng.nextDouble() * Math.PI * 2, d = min + rng.nextDouble() * (max - min);
+            Location at = campAt(near.getWorld(), (int) Math.floor(near.getX() + Math.cos(a) * d), (int) Math.floor(near.getZ() + Math.sin(a) * d), true);
+            if (at != null && !villagersNear(at)) return at;
+        }
+        return null;
+    }
+
+    private boolean villagersNear(Location at) {
+        double r = getConfig().getDouble("spawn.avoid-villagers", 24);
+        if (r > 0) for (Entity e : at.getWorld().getNearbyEntities(at, r, 16, r)) if (e instanceof Villager) return true;
+        return false;
+    }
+
+    /**
+     * 這裡放不放得下整個營地。放得下就回傳中心點，否則 null。
+     * natural：地面必須是天然方塊，而且附近不能有建築；手動召喚時不要求，但仍然必須平坦、露天。
+     */
+    private Location campAt(World w, int x, int z, boolean natural) {
+        if (!w.isChunkLoaded(x >> 4, z >> 4)) return null;
+        List<String> ground = getConfig().getStringList("spawn.ground");
+        int y = w.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING);
+        for (int dx = -9; dx <= 9; dx++) for (int dz = -7; dz <= 7; dz++) {
+            if (!w.isChunkLoaded((x + dx) >> 4, (z + dz) >> 4)) return null;
+            // 最高的方塊就是地面，代表頭上沒有屋頂、樹葉或屋簷
+            int h = w.getHighestBlockYAt(x + dx, z + dz, HeightMap.MOTION_BLOCKING);
+            if (Math.abs(h - y) > (dz >= -1 && dz <= 2 ? 1 : 2)) return null;
+            Material top = w.getBlockAt(x + dx, h, z + dz).getType();
+            if (natural ? !ground.contains(top.name()) : !top.isSolid()) return null;
+            // 草皮屋頂：往下幾格是空的，或是人造方塊
+            if (natural && dx % 3 == 0 && dz % 3 == 0) {
+                for (int down = 1; down <= 4; down++) if (!earthy(w.getBlockAt(x + dx, h - down, z + dz).getType(), ground)) return null;
+            }
+        }
+        int margin = natural ? getConfig().getInt("spawn.avoid-buildings", 8) : 0;
+        if (margin > 0) for (int dx = -9 - margin; dx <= 9 + margin; dx += 2) for (int dz = -7 - margin; dz <= 7 + margin; dz += 2) {
+            if (Math.abs(dx) <= 9 && Math.abs(dz) <= 7) continue;
+            if (!w.isChunkLoaded((x + dx) >> 4, (z + dz) >> 4)) continue;
+            Material top = w.getBlockAt(x + dx, w.getHighestBlockYAt(x + dx, z + dz, HeightMap.MOTION_BLOCKING), z + dz).getType();
+            if (!earthy(top, ground) && !WILD.matcher(top.name()).matches()) return null;
+        }
+        return new Location(w, x + 0.5, y + 1, z + 0.5);
+    }
+
+    /** 野外地表會出現、但不是地面的東西。 */
+    private static final Pattern WILD = Pattern.compile("WATER|LAVA|.*_LEAVES|.*_LOG|.*_WOOD|.*ICE|SNOW|.*MUSHROOM.*|CACTUS|BAMBOO.*|MANGROVE_ROOTS|MUDDY_MANGROVE_ROOTS|VINE|BEE_NEST|PUMPKIN|MELON|LILY_PAD|.*LEAF.*|SUGAR_CANE");
+    private static final Pattern EARTH = Pattern.compile(".*(DIRT|STONE|DEEPSLATE|TUFF|CLAY|MUD|SAND|GRAVEL|TERRACOTTA|GRANITE|DIORITE|ANDESITE|CALCITE|BASALT|_ORE|ROOTS)");
+
+    private static boolean earthy(Material m, List<String> ground) {
+        String n = m.name();
+        return ground.contains(n) || EARTH.matcher(n).matches() && !n.startsWith("POLISHED") && !n.startsWith("SMOOTH") && !n.startsWith("CUT_")
+                && !n.startsWith("CHISELED") && !n.contains("COBBLE") && !n.contains("GLAZED") && !n.contains("GLOWSTONE") && !n.contains("REDSTONE_LAMP");
+    }
+
+    // ==================== 殘留清理 ====================
+
+    boolean stray(Entity e) {
+        return e.getScoreboardTags().contains(Camp.TAG) && !spawning && (active == null || !active.owns(e));
+    }
+
+    private int sweep() {
+        int n = 0;
+        for (World w : Bukkit.getWorlds()) for (Entity e : w.getEntities()) if (stray(e)) {
+            e.remove();
+            n++;
+        }
+        return n;
+    }
+
+    /** 找指定高度附近的可站立位置（室內手動召喚也適用）。 */
+    static Location surface(World w, double x, double z, double y) {
+        int bx = (int) Math.floor(x), bz = (int) Math.floor(z), by = (int) Math.floor(y);
+        for (int off : new int[]{0, 1, -1, 2, -2, 3, -3, 4, -4}) {
+            Block feet = w.getBlockAt(bx, by + off, bz);
+            if (feet.isPassable() && !feet.isLiquid() && w.getBlockAt(bx, by + off + 1, bz).isPassable()
+                    && w.getBlockAt(bx, by + off - 1, bz).getType().isSolid()) {
+                return new Location(w, bx + 0.5, by + off, bz + 0.5);
+            }
+        }
+        return null;
+    }
+
+    void arrive(Location at) {
+        int minutes = Math.max(1, getConfig().getInt("stay-minutes", 12) - 2 + rng.nextInt(5));
+        active = new Caravan(this, at, minutes, rng);
+        trips++;
+        saveDemand();
+        for (Player p : Bukkit.getOnlinePlayers()) {
+            if (!getConfig().getBoolean("show-message", true) || !p.getWorld().equals(at.getWorld())) continue;
+            p.sendMessage("§e" + Lang.chat(p, "arrive", "@house." + active.house, where(p, at), minutes));
+            if (getConfig().getBoolean("announce.hints", true)) {
+                if (active.region != null) p.sendMessage("§7" + Lang.chat(p, "specialty", "@region." + active.region.id()));
+                if (active.hasPet) p.sendMessage("§7" + Lang.chat(p, "pet"));
+                if (active.bestAffix == Affix.Tier.JUNK) p.sendMessage("§7" + Lang.chat(p, "junk"));
+                else if (active.bestAffix != null) p.sendMessage("§7" + Lang.chat(p, "gear", "@tier." + active.bestAffix.name().toLowerCase(Locale.ROOT)));
+                if (active.dragonEgg) p.sendMessage("§7" + Lang.chat(p, "egg"));
+            }
+            String sound = getConfig().getString("announce.sound");
+            if (sound != null && !sound.isBlank()) p.playSound(p.getLocation(), sound, 1f, 1f);
+        }
+    }
+
+    void leave(String color, String key) {
+        Caravan c = active;
+        if (c == null) return;
+        active = null;
+        c.settleDemand();
+        c.remove();
+        cooldown = (long) (getConfig().getLong("spawn.cooldown-minutes", 30) * 60 * visitsFactor());
+        saveDemand();
+        for (Player p : Bukkit.getOnlinePlayers()) if (p.getWorld().equals(c.center.getWorld())) p.sendMessage(color + Lang.chat(p, key, "@house." + c.house));
+    }
+
+    static String where(Player p, Location at) {
+        double dx = at.getX() - p.getLocation().getX(), dz = at.getZ() - p.getLocation().getZ();
+        int i = (int) Math.round(Math.toDegrees(Math.atan2(-dx, dz)) / 45) & 7;
+        return Lang.chat(p, "where", "@dir." + i, Math.round(Math.hypot(dx, dz)), at.getBlockX() + ", " + at.getBlockY() + ", " + at.getBlockZ());
+    }
+
+    private static void say(CommandSender to, String key, Object... args) { to.sendMessage("§7" + Lang.chat(to, key, args)); }
+
+    // ==================== 指令 ====================
+
+    /** 同一個指令的不同說法。 */
+    private static final Map<String, String> SAME = Map.ofEntries(Map.entry("where", "info"), Map.entry("come", "spawn"), Map.entry("go", "leave"),
+            Map.entry("get", "set"), Map.entry("settings", "set"), Map.entry("在哪", "info"), Map.entry("來", "spawn"), Map.entry("走", "leave"),
+            Map.entry("給", "give"), Map.entry("價格", "price"), Map.entry("設定", "set"), Map.entry("重載", "reload"), Map.entry("說明", "help"), Map.entry("?", "help"));
+
+    private static boolean isOff(String text) { return List.of("false", "off", "no", "關").contains(text.toLowerCase(Locale.ROOT)); }
+
+    private static Object show(CommandSender s, Object value) { return value instanceof Boolean b ? Lang.chat(s, b ? "on" : "off") : value; }
+
+    private List<String> things() {
+        List<String> out = new ArrayList<>(List.of("bag", "gear", "pet"));
+        out.addAll(oddities.kinds());
+        return out;
+    }
+
+    /** config.yml 裡的基礎設定，照檔案順序。 */
+    private List<String> basics() {
+        YamlConfiguration y = YamlConfiguration.loadConfiguration(new InputStreamReader(getResource("config.yml"), StandardCharsets.UTF_8));
+        return y.getKeys(true).stream().filter(k -> !y.isConfigurationSection(k)).toList();
+    }
+
+    private void setWeight(CommandSender s, Material m, double weight) {
+        List<String> old = getConfig().getStringList("weights"), lines = new ArrayList<>(old);
+        lines.removeIf(l -> l.startsWith(m.name() + " ="));
+        lines.add(0, m.name() + " = " + Math.round(weight * 100) / 100.0);
+        change(s, "weights", lines, old);
+    }
+
+    private void showPrice(CommandSender s, Material m) {
+        double w = items.prices.weight(m.name());
+        if (w <= 0) say(s, "not_sold", m.name());
+        else say(s, "price", m.name(), String.format(Locale.ROOT, "%.1f", items.prices.unitPrice(m.name()) * Math.max(0.1, level("price-level", 100))),
+                "@chat.often." + PriceModel.tier(w));
+        // 供需另外講，才不會讓人以為改價沒生效
+        double d = demand.get(m.name());
+        if (w > 0 && Math.abs(d - 1) >= 0.05) say(s, "demand", String.format(Locale.ROOT, "%.1f", d));
+    }
+
+    /** 指令與參數；說明文字在語言檔的 chat.help.*。前兩個所有人都能用。 */
+    private static final String[][] HELP = {{"where", ""}, {"help", ""}, {"come", ""}, {"go", ""}, {"give", "<item>"}, {"price", "<item> [emeralds]"},
+            {"set", "[setting] [value]"}, {"reload", ""}};
+    private static final String[][] MORE = {{"weight", "<item> [weight]"}, {"pack", ""}, {"cleanup", ""}};
+
+    private static void help(CommandSender s, boolean more) {
+        boolean admin = s.hasPermission("caravan.admin");
+        String[][] list = more && admin ? MORE : HELP;
+        s.sendMessage("§e" + Lang.chat(s, "help.title"));
+        for (int i = 0; i < (admin ? list.length : 2); i++) {
+            s.sendMessage("§f/caravan " + list[i][0] + (list[i][1].isEmpty() ? "" : " " + list[i][1]) + " §7- " + Lang.chat(s, "help." + list[i][0]));
+        }
+        if (admin && !more) s.sendMessage("§8" + Lang.chat(s, "help.more"));
+    }
+
+    /** 依照原本的型別解讀輸入；看不懂回傳 null。清單用逗號分隔。 */
+    static Object parse(Object now, String text) {
+        try {
+            if (now instanceof Boolean) return List.of("true", "on", "yes", "開").contains(text.toLowerCase(Locale.ROOT)) ? Boolean.TRUE : isOff(text) ? Boolean.FALSE : null;
+            if (now instanceof Number) return number(text);
+            if (now instanceof List<?> l) {
+                // 帶等號的規則清單請改檔案，避免逗號把正則切壞
+                if (!l.isEmpty() && String.valueOf(l.get(0)).contains("=")) return null;
+                boolean numbers = !l.isEmpty() && l.get(0) instanceof Number;
+                List<Object> out = new ArrayList<>();
+                for (String p : text.replaceAll("[\\[\\]]", "").split(",")) if (!p.isBlank()) out.add(numbers ? number(p.trim()) : p.trim());
+                return numbers && out.size() != l.size() ? null : out;
+            }
+            return text;
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private static Number number(String text) {
+        double d = Double.parseDouble(text);
+        if (!(d >= 0 && d <= 1_000_000)) throw new NumberFormatException(text);
+        return d == Math.rint(d) && !text.contains(".") ? (Number) (int) d : (Number) d;
+    }
+
+    /** 只改使用者檔案裡的那一項並存檔；新設定若載入失敗就還原。 */
+    private boolean change(CommandSender s, String path, Object value, Object old) {
+        try {
+            boolean basic = YamlConfiguration.loadConfiguration(new InputStreamReader(getResource("config.yml"), StandardCharsets.UTF_8)).contains(path);
+            File f = new File(getDataFolder(), basic ? "config.yml" : "advanced.yml");
+            YamlConfiguration y = read(f);
+            y.set(path, value);
+            y.save(f);
+            try {
+                load();
+                return true;
+            } catch (RuntimeException e) {
+                y.set(path, old);
+                y.save(f);
+                load();
+                say(s, "bad_config", e.getMessage());
+            }
+        } catch (IOException | InvalidConfigurationException e) {
+            say(s, "bad_config", e.getMessage());
+        }
+        return false;
+    }
+
+    @Override
+    public boolean onCommand(CommandSender s, Command cmd, String label, String[] args) {
+        String typed = args.length == 0 ? "where" : args[0].toLowerCase(Locale.ROOT), sub = SAME.getOrDefault(typed, typed);
+        // give <東西> 是統一入口：give bag、give gear mythic helmet、give hat
+        if (sub.equals("give")) {
+            if (args.length < 2) {
+                say(s, "give_list", String.join(" ", things()));
+                return true;
+            }
+            String thing = args[1].toLowerCase(Locale.ROOT);
+            sub = switch (thing) {
+                case "bag", "pet" -> thing;
+                case "gear" -> "affix";
+                default -> "odd";
+            };
+            args = sub.equals("odd") ? new String[]{"odd", thing} : java.util.Arrays.copyOfRange(args, 1, args.length);
+        }
+        if (sub.equals("info")) {
+            if (active == null) say(s, "none");
+            else if (s instanceof Player p && p.getWorld().equals(active.center.getWorld())) {
+                say(s, "info", "@house." + active.house, where(p, active.center), active.secondsLeft / 60 + 1);
+            } else say(s, "info_far", "@house." + active.house, active.center.getWorld().getName(), active.secondsLeft / 60 + 1);
+            if (args.length == 0) say(s, "hint");
+            return true;
+        }
+        if (sub.equals("help")) {
+            help(s, args.length > 1);
+            return true;
+        }
+        if (!s.hasPermission("caravan.admin")) {
+            say(s, "no_permission");
+            return true;
+        }
+        switch (sub) {
+            case "spawn" -> {
+                if (!(s instanceof Player p)) say(s, "player_only");
+                else if (active != null) say(s, "exists");
+                else {
+                    // 腳下放得下就在這裡，否則找附近最近的空地，不會硬塞進建築
+                    Location here = campAt(p.getWorld(), p.getLocation().getBlockX(), p.getLocation().getBlockZ(), false);
+                    if (here != null && Math.abs(here.getY() - p.getLocation().getY()) > 3) here = null;
+                    for (int far = 24; here == null && far <= 64; far += 20) here = findCamp(p.getLocation(), 6, far);
+                    if (here == null) { say(s, "no_ground"); return true; }
+                    try {
+                        arrive(here);
+                    } catch (IllegalStateException e) {
+                        say(s, "no_ground");
+                    }
+                }
+            }
+            case "leave" -> {
+                if (active == null) say(s, "none");
+                else leave("§7", "depart_early");
+            }
+            case "price" -> {
+                Material m = args.length > 1 ? Material.matchMaterial(args[1]) : s instanceof Player p ? p.getInventory().getItemInMainHand().getType() : null;
+                if (m == null || m.isAir()) { say(s, "no_item", args.length > 1 ? args[1] : "?"); return true; }
+                if (args.length > 2) {
+                    // 直接輸入想要的價格，換算回權重：越貴自然越少見
+                    boolean never = isOff(args[2]);
+                    Object v = never ? (Object) 0 : parse(1.0, args[2]);
+                    if (v == null || !never && ((Number) v).doubleValue() <= 0) { say(s, "bad_value", "0.1 ~ 1152, off"); return true; }
+                    setWeight(s, m, never ? 0 : items.prices.weightFor(((Number) v).doubleValue() / Math.max(0.1, level("price-level", 100))));
+                }
+                showPrice(s, m);
+            }
+            case "affix" -> {
+                if (!(s instanceof Player p)) { say(s, "player_only"); return true; }
+                Affix.Tier tier = items.randomTier();
+                if (args.length > 1) {
+                    try {
+                        tier = Affix.Tier.valueOf(args[1].toUpperCase(Locale.ROOT));
+                    } catch (IllegalArgumentException e) {
+                        say(s, "bad_tier", "junk fine rare epic legendary mythic");
+                        return true;
+                    }
+                }
+                int gear = args.length > 2 ? ItemFactory.gearNames().indexOf(args[2].toLowerCase(Locale.ROOT)) : -1;
+                ItemFactory.Goods g = gear < 0 ? items.affixed(tier) : items.affixed(tier, gear);
+                for (ItemStack left : p.getInventory().addItem(g.item()).values()) p.getWorld().dropItem(p.getLocation(), left);
+                if (g.barter() == null) say(s, "cost", g.price());
+                else say(s, "cost_barter", g.price(), g.barter().getType().name(), g.barter().getAmount());
+            }
+            case "bag", "pet" -> {
+                if (!(s instanceof Player p)) { say(s, "player_only"); return true; }
+                ItemFactory.Goods g = sub.equals("bag") ? extras.luckyBag() : extras.pet();
+                for (ItemStack left : p.getInventory().addItem(g.item()).values()) p.getWorld().dropItem(p.getLocation(), left);
+                say(s, "cost", g.price());
+            }
+            case "odd" -> {
+                if (!(s instanceof Player p)) { say(s, "player_only"); return true; }
+                List<String> want = args.length > 1 ? List.of(args[1].toLowerCase(Locale.ROOT)) : oddities.kinds();
+                for (String kind : want) {
+                    ItemFactory.Goods g = oddities.make(kind);
+                    if (g == null) { say(s, "give_list", String.join(" ", things())); continue; }
+                    if (want.size() == 1) say(s, "cost", g.price());
+                    for (ItemStack left : p.getInventory().addItem(g.item()).values()) p.getWorld().dropItem(p.getLocation(), left);
+                }
+            }
+            case "pack" -> {
+                File out = new File(getDataFolder(), "RandomCaravan-Lang.zip");
+                try {
+                    String sha = Lang.writePack(out);
+                    say(s, "packed", out.getPath(), sha);
+                    getLogger().info("Language pack: " + out.getPath() + "  sha1: " + sha);
+                } catch (IOException e) {
+                    say(s, "bad_config", e.getMessage());
+                }
+            }
+            case "cleanup" -> say(s, "cleaned", sweep());
+            case "set" -> {
+                if (args.length < 2) {
+                    say(s, "set_list");
+                    for (String k : basics()) s.sendMessage("§f" + k.replace("sell.", "") + " §7" + show(s, getConfig().get(k)));
+                    return true;
+                }
+                // sell.pets 可以只打 pets
+                String path = getConfig().get("sell." + args[1]) != null ? "sell." + args[1] : args[1];
+                Object now = getConfig().get(path);
+                if (now == null || now instanceof ConfigurationSection) say(s, "bad_path", args[1]);
+                else if (args.length < 3) say(s, "setting", args[1], show(s, now));
+                else {
+                    Object v = parse(now, String.join(" ", List.of(args).subList(2, args.length)));
+                    if (path.equals("visits") && !List.of("off", "few", "normal", "many").contains(String.valueOf(v))) say(s, "bad_value", "off few normal many");
+                    else if (v == null && now instanceof List<?> l && !l.isEmpty() && String.valueOf(l.get(0)).contains("=")) say(s, "file_only", path);
+                    else if (v == null) say(s, "bad_value", now instanceof Boolean ? "on off" : now);
+                    else if (change(s, path, v, now)) say(s, "changed", args[1], show(s, v));
+                }
+            }
+            case "weight" -> {
+                Material m = args.length > 1 ? Material.matchMaterial(args[1]) : null;
+                Object v = args.length > 2 ? parse(1.0, args[2]) : null;
+                if (m == null) { say(s, "no_item", args.length > 1 ? args[1] : "?"); return true; }
+                if (v != null) setWeight(s, m, ((Number) v).doubleValue());
+                showPrice(s, m);
+            }
+            case "reload" -> {
+                try {
+                    load();
+                    say(s, "reloaded", items.poolSize());
+                } catch (RuntimeException e) {
+                    say(s, "bad_config", e.getMessage());
+                }
+            }
+            default -> help(s, false);
+        }
+        return true;
+    }
+
+    @Override
+    public List<String> onTabComplete(CommandSender s, Command cmd, String alias, String[] args) {
+        boolean admin = s.hasPermission("caravan.admin");
+        String sub = SAME.getOrDefault(args[0].toLowerCase(Locale.ROOT), args[0].toLowerCase(Locale.ROOT));
+        List<String> all = List.of();
+        if (args.length == 1) all = admin ? List.of("where", "come", "go", "give", "price", "set", "reload", "help") : List.of("where", "help");
+        else if (admin && sub.equals("give")) {
+            if (args.length == 2) all = things();
+            else if (args[1].equalsIgnoreCase("gear")) all = args.length == 3 ? List.of("junk", "fine", "rare", "epic", "legendary", "mythic") : ItemFactory.gearNames();
+        } else if (admin && sub.equals("set")) {
+            if (args.length == 2) all = args[1].contains(".") ? getConfig().getKeys(true).stream().filter(k -> !getConfig().isConfigurationSection(k)).toList()
+                    : basics().stream().map(k -> k.replace("sell.", "")).toList();
+            else if (args[1].equals("visits")) all = List.of("off", "few", "normal", "many");
+            else if (args[1].equals("language")) all = List.of("zh_tw", "zh_cn", "en_us", "ja_jp");
+            else {
+                Object now = getConfig().get("sell." + args[1], getConfig().get(args[1]));
+                if (now instanceof Boolean) all = List.of("on", "off");
+                else if (now != null && !(now instanceof ConfigurationSection)) all = List.of(String.valueOf(now).replaceAll("[\\[\\] ]", ""));
+            }
+        } else if (admin && (sub.equals("price") || sub.equals("weight")) && args.length == 2 && args[1].length() > 1) {
+            all = java.util.Arrays.stream(Material.values()).filter(m -> !m.isLegacy() && m.isItem()).map(m -> m.name().toLowerCase(Locale.ROOT)).toList();
+        }
+        List<String> out = new ArrayList<>();
+        for (String a : all) if (a.startsWith(args[args.length - 1].toLowerCase(Locale.ROOT))) out.add(a);
+        return out;
+    }
+}

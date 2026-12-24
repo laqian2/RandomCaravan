@@ -1,0 +1,84 @@
+# ============================================================
+# 自訂商品範例｜Custom item examples
+# ============================================================
+# 這個資料夾的每個 .yml 都是一類商品，檔名就是類別名稱。
+# Every .yml in this folder is one category. The file name is the category name.
+#
+# 新增商品：複製這個檔案改名（例如 myitems.yml），把 enabled 改成 true。
+# To add your own: copy this file (e.g. myitems.yml) and set enabled to true.
+#
+# 出現機率：advanced.yml 的 oddities.weights，沒寫的類別算 10。
+# Chance: oddities.weights in advanced.yml. Categories not listed count as 10.
+#
+# 測試：/caravan reload，然後 /caravan give 檔名　做不出來的商品會在後台說明原因。
+# Test: /caravan reload, then /caravan give <file>. Broken items are reported in the console.
+
+# 範例一：把所有常用欄位列出來｜Example 1: every common field
+magic_carrot:
+  enabled: false                  # 是否販售｜Sell this item?
+  weight: 1                       # 同檔案內的相對機率｜Relative chance within this file
+
+  item: carrot_on_a_stick         # 物品本體（原版 ID）｜The real item (vanilla id)
+  model: golden_carrot            # 外觀，可省略｜Appearance, optional
+  # 名稱：可以只寫一行字，也可以分語言寫｜Name: one string, or one per language
+  name:
+    zh_tw: "會發光的胡蘿蔔"
+    en_us: "Glowing Carrot"
+  # 說明：一行一句，同樣可以分語言｜Lore: one line each, per language if you like
+  lore:
+    zh_tw: ["兔子都說讚"]
+    en_us: ["Rabbits approve"]
+  rarity: uncommon                # 名稱顏色：common uncommon rare epic｜Name color
+  glint: true                     # 附魔光澤｜Enchantment glint
+  max-stack: 1                    # 最大堆疊 1~99｜Max stack size
+
+  price: 20                       # 綠寶石底價｜Base price in emeralds
+  price-each: 0                   # 每多一個再加多少｜Added per item in the stack
+  amount: [1, 1]                  # 一份幾個，隨機範圍｜Items per trade, random range
+  stock: 1                        # 庫存｜How many times it can be bought
+  barter: false                   # true＝要搭配稀有物交換｜true = also costs a rare item
+
+  # 吃下去｜When eaten
+  food: {nutrition: 4, saturation: 4, seconds: 1.6}
+  # 效果 ID 等級 秒數，開頭加 - 代表負面（紅字）｜effect level seconds; a leading - marks it as bad (red)
+  effects: ["night_vision 1 60", "-nausea 1 5"]
+  # teleport: 16                  # 吃完隨機傳送，數字是範圍｜Random teleport after eating
+
+  # 握在手上的攻擊數值，reach 是額外距離｜Attack values in hand. reach is extra distance
+  attack: {damage: 4, speed: 1.6, reach: 0.5}
+  enchants: {knockback: 2}        # 原版附魔 ID: 等級｜Vanilla enchantment id: level
+
+  # wear: head                    # 可穿戴：head chest legs feet｜Wearable slot
+  # death-protection: true        # 像不死圖騰一樣免死一次｜Saves you once, like a totem
+
+
+# 範例二：只寫必要欄位｜Example 2: the bare minimum
+simple_coin:
+  enabled: false
+  item: gold_nugget
+  name: "幸運硬幣 Lucky Coin"
+  price: 8
+
+
+# 範例三：直接寫原版組件，能做到 /give 能做的所有事
+# Example 3: raw vanilla components. Anything /give can do
+unbreakable_shears:
+  enabled: false
+  item: shears
+  name: {zh_tw: "祖傳剪刀", en_us: "Heirloom Shears"}
+  components:
+    - 'unbreakable={}'
+    - 'enchantments={"minecraft:efficiency":5}'
+  price: 40
+
+
+# 範例四：怪物包，有 mobs 就會變成一袋生怪蛋｜Example 4: a monster sack. Adding mobs makes it a bag of eggs
+slime_party:
+  enabled: false
+  color: lime                     # 束口袋顏色｜Bundle color
+  name: {zh_tw: "史萊姆派對包", en_us: "Slime Party Sack"}
+  lore: {zh_tw: ["會很彈"], en_us: ["Bouncy"]}
+  count: [6, 10]
+  mobs: [slime]
+  nbt: 'Size:2'                   # 原版生物資料，可省略｜Vanilla entity data, optional
+  price: 12

@@ -1,0 +1,114 @@
+# 假貨：本體是木棒，騙得了人，騙不了合成台｜Fakes: really sticks. They fool people, not crafting tables
+# 欄位說明請看 example.yml｜See example.yml for every field
+# 改完打 /caravan reload｜Run /caravan reload after editing
+
+diamond_sword:   # Diamond Sword
+  item: stick
+  model: diamond_sword
+  name: "vanilla:item.minecraft.diamond_sword"
+  lore: ["lang:fake.lore"]
+  rarity: common
+  glint: false
+  max-stack: 1
+  price: 5
+
+netherite_sword:   # Netherite Sword
+  item: stick
+  model: netherite_sword
+  name: "vanilla:item.minecraft.netherite_sword"
+  lore: ["lang:fake.lore"]
+  rarity: common
+  glint: false
+  max-stack: 1
+  price: 5
+
+elytra:   # Elytra
+  item: stick
+  model: elytra
+  name: "vanilla:item.minecraft.elytra"
+  lore: ["lang:fake.lore"]
+  rarity: epic
+  glint: false
+  max-stack: 1
+  price: 5
+
+netherite_ingot:   # Netherite Ingot
+  item: stick
+  model: netherite_ingot
+  name: "vanilla:item.minecraft.netherite_ingot"
+  lore: ["lang:fake.lore"]
+  rarity: common
+  glint: false
+  max-stack: 1
+  price: 5
+
+totem_of_undying:   # Totem of Undying
+  item: stick
+  model: totem_of_undying
+  name: "vanilla:item.minecraft.totem_of_undying"
+  lore: ["lang:fake.lore"]
+  rarity: uncommon
+  glint: false
+  max-stack: 1
+  price: 5
+
+nether_star:   # Nether Star
+  item: stick
+  model: nether_star
+  name: "vanilla:item.minecraft.nether_star"
+  lore: ["lang:fake.lore"]
+  rarity: rare
+  glint: true
+  max-stack: 1
+  price: 5
+
+enchanted_golden_apple:   # Enchanted Golden Apple
+  item: stick
+  model: enchanted_golden_apple
+  name: "vanilla:item.minecraft.enchanted_golden_apple"
+  lore: ["lang:fake.lore"]
+  rarity: rare
+  glint: true
+  max-stack: 1
+  price: 5
+
+trident:   # Trident
+  item: stick
+  model: trident
+  name: "vanilla:item.minecraft.trident"
+  lore: ["lang:fake.lore"]
+  rarity: rare
+  glint: false
+  max-stack: 1
+  price: 5
+
+mace:   # Mace
+  item: stick
+  model: mace
+  name: "vanilla:item.minecraft.mace"
+  lore: ["lang:fake.lore"]
+  rarity: epic
+  glint: false
+  max-stack: 1
+  price: 5
+
+dragon_egg:   # Dragon Egg
+  item: stick
+  model: dragon_egg
+  name: "vanilla:block.minecraft.dragon_egg"
+  lore: ["lang:fake.lore"]
+  rarity: epic
+  glint: false
+  max-stack: 1
+  price: 5
+
+diamond:   # Diamond
+  item: stick
+  model: diamond
+  name: "vanilla:item.minecraft.diamond"
+  lore: ["lang:fake.lore"]
+  rarity: common
+  glint: false
+  max-stack: 1
+  price: 5
+

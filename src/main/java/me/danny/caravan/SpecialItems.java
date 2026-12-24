@@ -1,0 +1,255 @@
+package me.danny.caravan;
+
+import org.bukkit.Bukkit;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.inventory.ItemFlag;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.BundleMeta;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Random;
+import java.util.TreeMap;
+
+/** 讀取 items 資料夾：每個檔案是一類商品，每個項目是一件商品。 */
+final class SpecialItems {
+    private static final String[] DEFAULTS = {"example", "hat", "food", "fake", "weapon", "charm", "sack", "pet", "potion"};
+
+    record Entry(String file, String id, ConfigurationSection s, double weight) {}
+
+    /** 效果：開頭加 - 代表負面。 */
+    record Fx(String id, int level, int seconds, boolean bad) {
+        static Fx parse(String line, boolean bad) {
+            String[] p = line.trim().split("\\s+");
+            boolean minus = p[0].startsWith("-");
+            return new Fx(minus ? p[0].substring(1) : p[0], p.length > 1 ? Integer.parseInt(p[1]) : 1,
+                    p.length > 2 ? Integer.parseInt(p[2]) : 30, bad || minus);
+        }
+
+        String nbt() {
+            return "{id:\"minecraft:" + id + "\",amplifier:" + (level - 1) + ",duration:" + seconds * 20 + "}";
+        }
+
+        /** 和原版藥水說明相同的寫法。 */
+        String line() {
+            String n = Lang.vanilla("effect.minecraft." + id);
+            if (level > 1) n = Lang.vanilla("potion.withAmplifier", n, Lang.vanilla("potion.potency." + (level - 1)));
+            return Lang.style(Lang.vanilla("potion.withDuration", n, Lang.plain(String.format(Locale.ROOT, "%02d:%02d", seconds / 60, seconds % 60))),
+                    bad ? "red" : "blue");
+        }
+
+        static String list(List<Fx> fx) { return "[" + String.join(",", fx.stream().map(Fx::nbt).toList()) + "]"; }
+    }
+
+    private final CaravanPlugin plugin;
+    private final Random rng;
+    private final Map<String, List<Entry>> files = new LinkedHashMap<>();
+    private final Map<String, YamlConfiguration> raw = new HashMap<>();
+
+    SpecialItems(CaravanPlugin plugin, Random rng) {
+        this.plugin = plugin;
+        this.rng = rng;
+    }
+
+    void load() {
+        files.clear();
+        raw.clear();
+        File dir = new File(plugin.getDataFolder(), "items");
+        for (String d : DEFAULTS) {
+            if (!new File(dir, d + ".yml").exists()) plugin.saveResource("items/" + d + ".yml", false);
+        }
+        File[] found = dir.listFiles((d, n) -> n.endsWith(".yml"));
+        if (found == null) return;
+        java.util.Arrays.sort(found);
+        for (File f : found) {
+            String name = f.getName().substring(0, f.getName().length() - 4).toLowerCase(Locale.ROOT);
+            YamlConfiguration y = YamlConfiguration.loadConfiguration(f);
+            raw.put(name, y);
+            if (name.equals("potion")) continue;
+            List<Entry> list = new ArrayList<>();
+            for (String id : y.getKeys(false)) {
+                ConfigurationSection s = y.getConfigurationSection(id);
+                if (s != null && s.getBoolean("enabled", true)) list.add(new Entry(name, id, s, s.getDouble("weight", 1)));
+            }
+            if (!list.isEmpty()) files.put(name, list);
+        }
+    }
+
+    /** 每件都實際做一次，把做不出來的移除並說明原因。 */
+    int[] validate() {
+        int good = 0, bad = 0;
+        for (List<Entry> list : files.values()) {
+            for (Entry e : new ArrayList<>(list)) {
+                try {
+                    if (e.file.equals("pet")) plugin.extras.pet(e);
+                    else build(e);
+                    good++;
+                } catch (RuntimeException | LinkageError x) {
+                    bad++;
+                    list.remove(e);
+                    plugin.getLogger().warning("items/" + e.file + ".yml > " + e.id + ": " + x.getMessage());
+                }
+            }
+        }
+        files.values().removeIf(List::isEmpty);
+        return new int[]{good, bad};
+    }
+
+    List<String> categories() { return files.keySet().stream().filter(f -> !f.equals("pet")).toList(); }
+
+    boolean has(String file) { return files.containsKey(file); }
+
+    Entry pick(String file) {
+        List<Entry> list = files.get(file);
+        if (list == null) return null;
+        return list.get(PriceModel.pick(list.stream().mapToDouble(Entry::weight).toArray(), rng));
+    }
+
+    List<Fx> pool(String key, boolean bad) {
+        List<Fx> out = new ArrayList<>();
+        YamlConfiguration y = raw.get("potion");
+        if (y != null) for (String l : y.getStringList(key)) out.add(Fx.parse(l, bad));
+        return out;
+    }
+
+    // ==================== 產生 ====================
+
+    ItemFactory.Goods build(Entry e) {
+        ConfigurationSection s = e.s;
+        int amount = range(s, "amount", 1);
+        ItemStack item = s.contains("mobs") ? sack(e) : single(e);
+        if (amount > 1) item.setAmount(amount);
+        String key = "ODD_" + e.file.toUpperCase(Locale.ROOT);
+        int price = plugin.priced(key, s.getDouble("price", 10) + s.getDouble("price-each", 0) * amount);
+        return plugin.items.goods(item, price, Math.max(1, s.getInt("stock", 1)), key, null, s.getBoolean("barter", false));
+    }
+
+    private int range(ConfigurationSection s, String path, int def) {
+        List<Double> r = s.getDoubleList(path);
+        if (r.size() < 2) return s.getInt(path, def);
+        int a = r.get(0).intValue(), b = r.get(1).intValue();
+        return a + rng.nextInt(Math.max(1, b - a + 1));
+    }
+
+    private ItemStack single(Entry e) {
+        ConfigurationSection s = e.s;
+        List<String> c = new ArrayList<>(), lore = new ArrayList<>();
+        List<Fx> fx = new ArrayList<>();
+        for (String l : s.getStringList("effects")) fx.add(Fx.parse(l, false));
+
+        if (s.contains("model")) c.add("item_model=\"" + id(s.getString("model")) + "\"");
+        if (s.contains("max-stack")) c.add("max_stack_size=" + s.getInt("max-stack", 64));
+        if (s.contains("glint")) c.add("enchantment_glint_override=" + s.getBoolean("glint", false));
+        if (s.contains("wear")) c.add("equippable={slot:\"" + s.getString("wear") + "\"}");
+        if (s.contains("food")) {
+            if (s.getBoolean("food.label", true)) lore.add(Lang.gray("edible"));
+            c.add(String.format(Locale.ROOT, "food={nutrition:%d,saturation:%.1ff,can_always_eat:true}", s.getInt("food.nutrition", 1), s.getDouble("food.saturation", 1)));
+            List<String> on = new ArrayList<>();
+            if (!fx.isEmpty()) on.add("{type:\"minecraft:apply_effects\",effects:" + Fx.list(fx) + "}");
+            if (s.contains("teleport")) on.add(String.format(Locale.ROOT, "{type:\"minecraft:teleport_randomly\",diameter:%.1ff}", s.getDouble("teleport", 16)));
+            c.add(String.format(Locale.ROOT, "consumable={consume_seconds:%.1ff", s.getDouble("food.seconds", 1.6))
+                    + (on.isEmpty() ? "" : ",on_consume_effects:[" + String.join(",", on) + "]") + "}");
+        }
+        if (s.contains("attack")) {
+            // 空手原本是 1 攻擊、4 攻速，所以要扣掉
+            List<String> m = new ArrayList<>(List.of(modifier("attack_damage", "minecraft:base_attack_damage", s.getDouble("attack.damage", 1) - 1),
+                    modifier("attack_speed", "minecraft:base_attack_speed", s.getDouble("attack.speed", 4) - 4)));
+            double reach = s.getDouble("attack.reach", 0);
+            if (reach != 0) m.add(modifier("entity_interaction_range", "caravan:reach", reach));
+            c.add("attribute_modifiers=[" + String.join(",", m) + "]");
+        }
+        ConfigurationSection en = s.getConfigurationSection("enchants");
+        if (en != null) {
+            List<String> l = new ArrayList<>();
+            for (String k : en.getKeys(false)) l.add("\"" + id(k) + "\":" + en.getInt(k, 1));
+            c.add("enchantments={" + String.join(",", l) + "}");
+        }
+        if (s.getBoolean("death-protection", false)) {
+            c.add("death_protection={death_effects:[{type:\"minecraft:clear_all_effects\"},{type:\"minecraft:apply_effects\",effects:"
+                    + Fx.list(List.of(new Fx("regeneration", 2, 45, false), new Fx("absorption", 2, 5, false), new Fx("fire_resistance", 1, 40, false))) + "}]}");
+        }
+        c.addAll(s.getStringList("components"));
+
+        lore.addAll(lore(e));
+        if (s.contains("food")) for (Fx f : fx) lore.add(f.line());
+        String base = s.getString("item");
+        if (base == null) throw new IllegalArgumentException("missing 'item'");
+        return Oddities.give(id(base).replace("minecraft:", ""), Lang.style(name(e), null), s.getString("rarity"), lore, c.toArray(new String[0]));
+    }
+
+    /** 束口袋裡裝一批生怪蛋，倒出來對地面使用。 */
+    private ItemStack sack(Entry e) {
+        ConfigurationSection s = e.s;
+        List<String> mobs = s.getStringList("mobs");
+        if (mobs.isEmpty()) throw new IllegalArgumentException("'mobs' is empty");
+        int n = Math.max(1, range(s, "count", 5));
+        Map<String, Integer> count = new TreeMap<>();
+        for (int i = 0; i < n; i++) count.merge(id(mobs.get(rng.nextInt(mobs.size()))).replace("minecraft:", ""), 1, Integer::sum);
+        String nbt = s.getString("nbt");
+        List<ItemStack> eggs = new ArrayList<>();
+        for (Map.Entry<String, Integer> m : count.entrySet()) {
+            ItemStack egg = Bukkit.getItemFactory().createItemStack("minecraft:" + m.getKey() + "_spawn_egg"
+                    + (nbt == null ? "" : "[entity_data={id:\"minecraft:" + m.getKey() + "\"," + nbt + "}]"));
+            egg.setAmount(m.getValue());
+            eggs.add(egg);
+        }
+        List<String> lore = new ArrayList<>(List.of(Lang.gray("sack.count", Lang.plain(n))));
+        lore.addAll(lore(e));
+        String color = s.getString("color");
+        ItemStack bag = Oddities.give(color == null ? "bundle" : color.toLowerCase(Locale.ROOT) + "_bundle", Lang.style(name(e), null), s.getString("rarity"), lore);
+        BundleMeta meta = (BundleMeta) bag.getItemMeta();
+        meta.setItems(eggs);
+        meta.addItemFlags(ItemFlag.HIDE_ADDITIONAL_TOOLTIP);
+        bag.setItemMeta(meta);
+        return bag;
+    }
+
+    private static String modifier(String type, String id, double amount) {
+        return String.format(Locale.ROOT, "{type:\"minecraft:%s\",id:\"%s\",amount:%.2fd,operation:\"add_value\",slot:\"mainhand\"}", type, id, amount);
+    }
+
+    private static String id(String s) { return s.contains(":") ? s : "minecraft:" + s.toLowerCase(Locale.ROOT); }
+
+    // ==================== 文字 ====================
+
+    /** lang:代號 用語言檔；vanilla:代號 用原版翻譯；其他就是直接顯示的文字。 */
+    private static String text(String v, String... args) {
+        if (v.startsWith("lang:")) return Lang.tr(v.substring(5), args);
+        if (v.startsWith("vanilla:")) return Lang.vanilla(v.substring(8), args);
+        return Lang.plain(v);
+    }
+
+    private static String name(Entry e) {
+        ConfigurationSection per = e.s.getConfigurationSection("name");
+        if (per != null) {
+            String key = "item." + e.file + "." + e.id;
+            for (String l : per.getKeys(false)) Lang.put(l, key, per.getString(l));
+            return Lang.tr(key);
+        }
+        String v = e.s.getString("name");
+        return text(v == null ? e.id : v, e.s.getStringList("name-args").stream().map(a -> text(a)).toArray(String[]::new));
+    }
+
+    private static List<String> lore(Entry e) {
+        List<String> out = new ArrayList<>();
+        ConfigurationSection per = e.s.getConfigurationSection("lore");
+        if (per == null) {
+            for (String l : e.s.getStringList("lore")) out.add(Lang.style(text(l), "gray"));
+            return out;
+        }
+        int lines = 0;
+        for (String l : per.getKeys(false)) {
+            List<String> t = per.getStringList(l);
+            for (int i = 0; i < t.size(); i++) Lang.put(l, "item." + e.file + "." + e.id + ".lore" + i, t.get(i));
+            lines = Math.max(lines, t.size());
+        }
+        for (int i = 0; i < lines; i++) out.add(Lang.gray("item." + e.file + "." + e.id + ".lore" + i));
+        return out;
+    }
+}
