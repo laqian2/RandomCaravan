@@ -912,5 +912,10 @@
  "caravan.challenge.inferno.lore": "Drink a fire resistance potion. Then drink another",
  "caravan.challenge.inferno.boss": "The Infernal Monarch",
  "caravan.gear.name": "%1$s %2$s",
- "caravan.gear.flawed": "%1$s, %2$s %3$s"
+ "caravan.gear.flawed": "%1$s, %2$s %3$s",
+ "caravan.challenge.prize": "The boss may carry:",
+ "caravan.challenge.loot": "Loot Crate",
+ "caravan.challenge.loot_of": "Loot of %s",
+ "caravan.challenge.chest": "Unopened Treasure Chest",
+ "caravan.challenge.open": "Place it to open"
 }

@@ -912,5 +912,10 @@
  "caravan.challenge.inferno.lore": "耐火のポーションを飲もう。もう一本飲もう",
  "caravan.challenge.inferno.boss": "煉獄の君主",
  "caravan.gear.name": "%1$s・%2$s",
- "caravan.gear.flawed": "%1$s・%2$s・%3$s"
+ "caravan.gear.flawed": "%1$s・%2$s・%3$s",
+ "caravan.challenge.prize": "ボスが持っているかも：",
+ "caravan.challenge.loot": "戦利品の樽",
+ "caravan.challenge.loot_of": "%sの戦利品",
+ "caravan.challenge.chest": "まだ開けていない宝箱",
+ "caravan.challenge.open": "置くと開けられる"
 }

@@ -912,5 +912,10 @@
  "caravan.challenge.inferno.lore": "建議先喝抗火藥水，再喝一瓶",
  "caravan.challenge.inferno.boss": "煉獄君王",
  "caravan.gear.name": "%1$s・%2$s",
- "caravan.gear.flawed": "%1$s・%2$s・%3$s"
+ "caravan.gear.flawed": "%1$s・%2$s・%3$s",
+ "caravan.challenge.prize": "頭目可能帶著：",
+ "caravan.challenge.loot": "戰利品箱",
+ "caravan.challenge.loot_of": "%s的戰利品箱",
+ "caravan.challenge.chest": "還沒打開的寶箱",
+ "caravan.challenge.open": "放下就能打開"
 }

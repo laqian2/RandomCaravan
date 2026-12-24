@@ -330,9 +330,13 @@ final class SpecialItems {
         ConfigurationSection all = e.s.getConfigurationSection("squad");
         List<ItemStack> eggs = new ArrayList<>();
         int men = 0;
+        java.util.Set<org.bukkit.Material> prizes = new java.util.LinkedHashSet<>();
         for (String k : all.getKeys(false)) {
             ConfigurationSection q = all.getConfigurationSection(k);
             String mob = id(q.getString("mob")).replace("minecraft:", ""), title = q.getString("title"), nbt = q.getString("nbt");
+            if (!q.getStringList("drops").isEmpty() || !q.getStringList("chests").isEmpty()) {
+                nbt = carry(nbt == null ? "" : nbt, lootCrate(q, title, prizes));
+            }
             // 生怪蛋的自訂名稱會變成怪物的名字
             ItemStack egg = Bukkit.getItemFactory().createItemStack("minecraft:" + mob + "_spawn_egg[" + (title == null ? "" : "custom_name=" + Lang.style(text(title), null) + ",")
                     + "entity_data={id:\"minecraft:" + mob + "\"" + (nbt == null ? "" : "," + nbt) + "}]");
@@ -345,8 +349,58 @@ final class SpecialItems {
         String tier = e.s.getString("tier");
         if (tier != null) lore.add(Lang.style(Lang.tr("tier." + tier), Affix.Tier.valueOf(tier.toUpperCase(Locale.ROOT)).color));
         lore.add(Lang.gray("challenge.count", Lang.plain(men)));
+        // 買之前就看得到划不划算
+        if (!prizes.isEmpty()) lore.add(Lang.gray("challenge.prize"));
+        prizes.stream().limit(4).forEach(m -> lore.add(Lang.style("{text:\"  \",extra:[" + Lang.vanilla(Server.IT.nameKey(m)) + "]}", "gold")));
         lore.addAll(lore(e));
         return bundle(e, eggs, lore, true);
+    }
+
+    /** 頭目身上帶的戰利品箱，寫成原版物品資料。內容在這裡就抽好。 */
+    private String lootCrate(ConfigurationSection q, String title, java.util.Set<org.bukkit.Material> prizes) {
+        List<String> slots = new ArrayList<>();
+        for (String line : q.getStringList("drops")) {
+            String[] p = line.trim().split("\\s+");
+            boolean book = p[0].startsWith("book:");
+            org.bukkit.Material m = org.bukkit.Material.matchMaterial(book ? "ENCHANTED_BOOK" : p[0]);
+            if (m == null) throw new IllegalArgumentException("'drops' unknown item: " + p[0]);
+            int low = 1, high = 1;
+            double chance = 100;
+            for (int i = 1; i < p.length; i++) {
+                if (p[i].endsWith("%")) chance = Double.parseDouble(p[i].substring(0, p[i].length() - 1));
+                else {
+                    String[] n = p[i].split("-");
+                    low = Integer.parseInt(n[0]);
+                    high = Integer.parseInt(n[n.length - 1]);
+                }
+            }
+            prizes.add(m);
+            if (rng.nextDouble() * 100 >= chance) continue;
+            int n = low + rng.nextInt(Math.max(1, high - low + 1));
+            if (book) {
+                slot(slots, "minecraft:enchanted_book", 1, "\"minecraft:stored_enchantments\":{\"" + id(p[0].substring(5)) + "\":" + n + "}");
+                continue;
+            }
+            for (; n > 0; n -= m.getMaxStackSize()) slot(slots, "minecraft:" + m.name().toLowerCase(Locale.ROOT), Math.min(n, m.getMaxStackSize()), null);
+        }
+        for (String line : q.getStringList("chests")) {
+            String[] p = line.trim().split("\\s+");
+            String table = p[0].contains(":") ? p[0] : "minecraft:chests/" + p[0];
+            slot(slots, "minecraft:chest", p.length > 1 ? Integer.parseInt(p[1]) : 1, "\"minecraft:container_loot\":{loot_table:\"" + table + "\"},\"minecraft:custom_name\":" + Lang.style(Lang.tr("challenge.chest"), "gold"));
+        }
+        if (slots.size() > 27) throw new IllegalArgumentException("a loot crate holds 27 stacks, this one has " + slots.size());
+        String name = title == null ? Lang.tr("challenge.loot") : Lang.tr("challenge.loot_of", text(title));
+        return "{id:\"minecraft:barrel\",count:1,components:{\"minecraft:custom_name\":" + Lang.style(name, "gold") + ",\"minecraft:lore\":[" + Lang.gray("challenge.open") + "],\"minecraft:container\":[" + String.join(",", slots) + "]}}";
+    }
+
+    private static void slot(List<String> slots, String id, int count, String components) {
+        slots.add("{slot:" + slots.size() + ",item:{id:\"" + id + "\",count:" + count + (components == null ? "" : ",components:{" + components + "}") + "}}");
+    }
+
+    /** 放在怪物身上看不到的裝備格，死掉一定會掉（機率大於 1 代表必掉）。 */
+    private static String carry(String nbt, String item) {
+        String out = nbt.contains("equipment:{") ? nbt.replace("equipment:{", "equipment:{body:" + item + ",") : nbt + (nbt.isEmpty() ? "" : ",") + "equipment:{body:" + item + "}";
+        return out.contains("drop_chances:{") ? out.replace("drop_chances:{", "drop_chances:{body:2.0f,") : out + ",drop_chances:{body:2.0f}";
     }
 
     /** 盲盒：依權重抽一樣，藏在束口袋裡。 */

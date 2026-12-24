@@ -357,7 +357,7 @@
  "caravan.sound.chest": "偷开箱子声",
  "caravan.sound.cave": "洞穴怪声",
  "caravan.sound.warden": "监守者怒吼",
- "caravan.sound.enderman": "终界使者瞪视",
+ "caravan.sound.enderman": "末影人瞪视",
  "caravan.sound.dragon": "龙吼",
  "caravan.sound.curse": "远古守卫者的诅咒",
  "caravan.sound.thunder": "打雷",
@@ -835,7 +835,7 @@
  "caravan.headset.post": "邮局组",
  "caravan.chat.gossip.zombie": "%1$s打倒过%2$s只僵尸，现在僵尸看到他会先绕路。",
  "caravan.chat.gossip.skeleton": "%1$s被骷髅射死过%2$s次，盾牌是买来挂墙上的吗？",
- "caravan.chat.gossip.enderman": "%1$s被终界使者打死过%2$s次。说好的不要对眼睛呢？",
+ "caravan.chat.gossip.enderman": "%1$s被末影人打死过%2$s次。说好的不要对眼睛呢？",
  "caravan.chat.gossip.bee": "%1$s打死过%2$s只蜜蜂，我们的蜂蜜涨价都怪他。",
  "caravan.chat.gossip.wolf": "%1$s对%2$s只猫狗动过手，我不想跟他说话。",
  "caravan.chat.gossip.dragon": "%1$s屠过%2$s次龙，怎么还在路边跟我讨价还价？",
@@ -912,5 +912,10 @@
  "caravan.challenge.inferno.lore": "建议先喝抗火药水，再喝一瓶",
  "caravan.challenge.inferno.boss": "炼狱君王",
  "caravan.gear.name": "%1$s・%2$s",
- "caravan.gear.flawed": "%1$s・%2$s・%3$s"
+ "caravan.gear.flawed": "%1$s・%2$s・%3$s",
+ "caravan.challenge.prize": "头目可能带着：",
+ "caravan.challenge.loot": "战利品箱",
+ "caravan.challenge.loot_of": "%s的战利品箱",
+ "caravan.challenge.chest": "还没打开的宝箱",
+ "caravan.challenge.open": "放下就能打开"
 }

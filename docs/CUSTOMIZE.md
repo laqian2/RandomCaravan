@@ -16,6 +16,7 @@ Edit, then run `/caravan reload`. No restart and no code needed.
 | 藏寶圖地點，含資料包結構 Treasure maps, datapack structures too | `advanced.yml` → `treasure-map.list` |
 | 詞條裝備的材質、附魔、品質 Gear material, enchantments, quality | `advanced.yml` → `affix` |
 | 福袋、紀念品 Lucky bags, souvenirs | `advanced.yml` → `lucky-bag`、`oddities.souvenirs` |
+| 挑戰包頭目掉落 Boss drops | `items/challenge.yml` 裡 `boss` 的 `drops` 和 `chests` |
 | 建材箱 Building crates | `items/kit.yml`，寫「物品 數量」就好，價格會自動算 |
 | 生態域主題 Biome themes | `advanced.yml` → `themes` |
 | 裝備名字 Gear names | `advanced.yml` → `affix.names` |
