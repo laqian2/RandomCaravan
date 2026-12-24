@@ -356,6 +356,11 @@ public final class CaravanPlugin extends JavaPlugin {
         return y.getKeys(true).stream().filter(k -> !y.isConfigurationSection(k)).toList();
     }
 
+    private static void cost(CommandSender s, ItemFactory.Goods g) {
+        if (g.barter() == null) say(s, "cost", g.price());
+        else say(s, "cost_barter", g.price(), g.barter().getType().name(), g.barter().getAmount());
+    }
+
     private void setWeight(CommandSender s, Material m, double weight) {
         List<String> old = getConfig().getStringList("weights"), lines = new ArrayList<>(old);
         lines.removeIf(l -> l.startsWith(m.name() + " ="));
@@ -516,8 +521,7 @@ public final class CaravanPlugin extends JavaPlugin {
                 int gear = args.length > 2 ? ItemFactory.gearNames().indexOf(args[2].toLowerCase(Locale.ROOT)) : -1;
                 ItemFactory.Goods g = gear < 0 ? items.affixed(tier) : items.affixed(tier, gear);
                 for (ItemStack left : p.getInventory().addItem(g.item()).values()) p.getWorld().dropItem(p.getLocation(), left);
-                if (g.barter() == null) say(s, "cost", g.price());
-                else say(s, "cost_barter", g.price(), g.barter().getType().name(), g.barter().getAmount());
+                cost(s, g);
             }
             case "bag", "pet" -> {
                 if (!(s instanceof Player p)) { say(s, "player_only"); return true; }
@@ -531,7 +535,7 @@ public final class CaravanPlugin extends JavaPlugin {
                 for (String kind : want) {
                     ItemFactory.Goods g = oddities.make(kind);
                     if (g == null) { say(s, "give_list", String.join(" ", things())); continue; }
-                    if (want.size() == 1) say(s, "cost", g.price());
+                    if (want.size() == 1) cost(s, g);
                     for (ItemStack left : p.getInventory().addItem(g.item()).values()) p.getWorld().dropItem(p.getLocation(), left);
                 }
             }

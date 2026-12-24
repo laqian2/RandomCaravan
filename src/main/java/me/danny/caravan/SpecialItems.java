@@ -132,6 +132,15 @@ final class SpecialItems {
         if (amount > 1) item.setAmount(amount);
         String key = "ODD_" + e.file.toUpperCase(Locale.ROOT);
         int price = plugin.priced(key, s.getDouble("price", 10) + s.getDouble("price-each", 0) * amount);
+        String needs = s.getString("needs");
+        if (needs != null) {
+            // 指定交換物：「物品 數量」
+            String[] n = needs.trim().split("\\s+");
+            org.bukkit.Material m = org.bukkit.Material.matchMaterial(n[0]);
+            if (m == null) throw new IllegalArgumentException("'needs' unknown item: " + n[0]);
+            int count = n.length > 1 ? Integer.parseInt(n[1]) : 1;
+            return new ItemFactory.Goods(item, price, new ItemStack(m, Math.max(1, Math.min(count, m.getMaxStackSize()))), Math.max(1, s.getInt("stock", 1)), key, null);
+        }
         return plugin.items.goods(item, price, Math.max(1, s.getInt("stock", 1)), key, null, s.getBoolean("barter", false));
     }
 

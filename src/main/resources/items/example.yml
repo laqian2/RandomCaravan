@@ -37,6 +37,7 @@ magic_carrot:
   amount: [1, 1]                  # 一份幾個，隨機範圍｜Items per trade, random range
   stock: 1                        # 庫存｜How many times it can be bought
   barter: false                   # true＝要搭配稀有物交換｜true = also costs a rare item
+  # needs: dragon_head 1          # 指定要用什麼換，再加上 price 的綠寶石｜Costs this item plus the emeralds in price
 
   # 吃下去｜When eaten
   food: {nutrition: 4, saturation: 4, seconds: 1.6}
