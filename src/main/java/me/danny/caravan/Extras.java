@@ -104,6 +104,8 @@ final class Extras {
         lastTheme = id;
         ConfigurationSection t = all.getConfigurationSection(id);
         String goods = String.join("|", t.getString("goods").trim().split("[ ,]+"));
+        String skip = plugin.getConfig().getString("themes.skip");
+        if (skip != null && !skip.isBlank()) goods = "(?!(?:" + skip + ")$)(?:" + goods + ")";
         try {
             Pattern.compile(goods);
         } catch (java.util.regex.PatternSyntaxException e) {

@@ -148,6 +148,12 @@ final class ItemFactory {
         });
     }
 
+    /** 第二貨幣值多少綠寶石。 */
+    double worth(ItemStack token) {
+        int i = List.of(tokens).indexOf(token.getType());
+        return i < 0 ? 0 : tokenValues[i] * token.getAmount();
+    }
+
     Goods treasure(Material m) { return build(m, 3); }
 
     Goods goods(ItemStack item, int price, int stock, String key, Affix.Tier tier, boolean rare) {
@@ -347,9 +353,9 @@ final class ItemFactory {
 
         double[] noise = plugin.range("price.random", 0.8, 1.3);
         String key = "AFFIX_" + tier.name();
-        // 會用掉的東西以普通版的價格起跳
+        // 本身就很難拿的東西，以普通版的價格起跳
         boolean spent = plugin.getConfig().getStringList("affix.emeralds-only").contains(m.name());
-        int price = PriceModel.clamp(((spent ? prices.unitPrice(m.name()) : 0) + tier.price * priceLevel * (junk ? 1 : (0.65 + 0.35 * start) * materialPrice(m)) * (0.7 + 0.6 * quality) * (junk ? 1 : Math.pow(plugin.getConfig().getDouble("affix.flaw-discount", 0.8), flaws.size()))) * plugin.demand.get(key)
+        int price = PriceModel.clamp(((!junk && plugin.getConfig().getStringList("affix.plus-plain-price").contains(m.name()) ? prices.unitPrice(m.name()) * priceLevel : 0) + tier.price * priceLevel * (junk ? 1 : (0.65 + 0.35 * start) * materialPrice(m)) * (0.7 + 0.6 * quality) * (junk ? 1 : Math.pow(plugin.getConfig().getDouble("affix.flaw-discount", 0.8), flaws.size()))) * plugin.demand.get(key)
                 * (noise[0] + rng.nextDouble() * (noise[1] - noise[0])));
         return goods(item, price, 1, key, tier, !junk && !spent && price >= plugin.getConfig().getInt("barter.gear-from", 45));
     }

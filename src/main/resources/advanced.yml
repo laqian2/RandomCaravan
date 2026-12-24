@@ -77,7 +77,7 @@ merchants:
       gear: false
     builder:   # 建築師｜Builder
       name: "lang:merchant.7"
-      goods: '.*_HEAD|.*_SKULL|PAINTING|.*ITEM_FRAME|ARMOR_STAND|.*LANTERN|.*CANDLE|FLOWER_POT|DECORATED_POT|.*GLAZED_TERRACOTTA|.*_BANNER|CHISELED_.*|END_ROD|.*FROGLIGHT|SHROOMLIGHT|QUARTZ_BLOCK|.*_BRICKS|.*SHELF|CHAIN|IRON_CHAIN|BELL|MOSS.*|PALE_MOSS.*|.*CORAL_BLOCK|SCAFFOLDING|LIGHT_BLUE_CONCRETE|WHITE_CONCRETE|SMOOTH_.*|SPORE_BLOSSOM|LADDER|.*LEAVES'
+      goods: '.*_HEAD|.*_SKULL|PAINTING|.*ITEM_FRAME|ARMOR_STAND|.*LANTERN|.*CANDLE|FLOWER_POT|DECORATED_POT|.*GLAZED_TERRACOTTA|.*_BANNER|CHISELED_.*|END_ROD|.*FROGLIGHT|SHROOMLIGHT|QUARTZ_BLOCK|.*_BRICKS|.*SHELF|IRON_CHAIN|BELL|MOSS.*|PALE_MOSS.*|.*CORAL_BLOCK|SCAFFOLDING|LIGHT_BLUE_CONCRETE|WHITE_CONCRETE|SMOOTH_.*|SPORE_BLOSSOM|LADDER|.*LEAVES'
       specialty: [headset 2, head 4]
       oddities: [decor, banner, outfit, added]
       gear: false
@@ -327,6 +327,8 @@ themes:
   leader: 6                  # 商隊長賣幾樣特產｜Specialties sold by the leader
   per-merchant: [4, 6]       # 其他商人各賣幾樣，算在一般商品裡｜Specialties per merchant, part of their regular goods
   discount: 0.8              # 特產價格倍率｜Price multiplier for specialties
+  # 特產不賣這些零件，物品ID正則｜Never sold as specialties, item regex
+  skip: '.*_(BUTTON|PRESSURE_PLATE|SLAB|STAIRS|WALL|FENCE|FENCE_GATE|DOOR|TRAPDOOR|SIGN)|(STRIPPED|CRACKED|WAXED|EXPOSED|WEATHERED|OXIDIZED)_.*'
   # 想刪主題就整段刪掉，想加就照抄一段｜Delete a block to remove a theme, copy one to add your own
   # name 名稱（lang:代號 或直接寫字）、tents 帳篷顏色、goods 特產（物品ID，可用正則，空格隔開）
   # weight 出現權重（沒寫是 10）、also 商隊長一定會賣的特殊商品類別
@@ -372,15 +374,15 @@ themes:
     taiga:   # 針葉林｜Taiga
       name: "lang:region.taiga"
       tents: [green_terracotta, brown_terracotta, cyan_terracotta]
-      goods: 'SPRUCE_.* SWEET_BERRIES FERN LARGE_FERN CAMPFIRE LEATHER RABBIT_.* WOLF_ARMOR'
+      goods: 'SPRUCE_.* SWEET_BERRIES FERN LARGE_FERN CAMPFIRE LEATHER RABBIT_.* WOLF_ARMOR SPRUCE_BOAT BOW ARROW BREAD COOKED_RABBIT RED_BED LANTERN PODZOL BROWN_MUSHROOM PUMPKIN BONE'
     old_taiga:   # 原始針葉林｜Old growth taiga
       name: "lang:region.old_taiga"
       tents: [brown_terracotta, green_terracotta, gray_terracotta]
-      goods: 'PODZOL COARSE_DIRT MOSSY_COBBLESTONE.* SPRUCE_(LOG|WOOD|SAPLING|PLANKS|SHELF) BROWN_MUSHROOM RED_MUSHROOM SWEET_BERRIES FOX_.* LARGE_FERN CAMPFIRE BONE LANTERN'
+      goods: 'PODZOL COARSE_DIRT MOSSY_COBBLESTONE.* SPRUCE_(LOG|WOOD|SAPLING|PLANKS|SHELF) BROWN_MUSHROOM RED_MUSHROOM SWEET_BERRIES LARGE_FERN CAMPFIRE BONE LANTERN SPRUCE_BOAT IRON_AXE BOW LEATHER COOKED_RABBIT ARROW BARREL TORCH STRING'
     snow:   # 雪原｜Snowfields
       name: "lang:region.snow"
       tents: [white_terracotta, light_blue_terracotta, light_gray_terracotta]
-      goods: 'SNOW.* PACKED_ICE POWDER_SNOW_BUCKET SWEET_BERRIES SPRUCE_LOG LEATHER_.* LANTERN GOAT_HORN CAMPFIRE RABBIT_HIDE BLUE_WOOL WHITE_WOOL TIPPED_ARROW'
+      goods: 'SNOW.* PACKED_ICE POWDER_SNOW_BUCKET SWEET_BERRIES SPRUCE_LOG LEATHER_.* LANTERN CAMPFIRE RABBIT_HIDE BLUE_WOOL WHITE_WOOL TIPPED_ARROW WHITE_BED BLUE_ICE ICE COD SALMON RABBIT_STEW WHITE_CANDLE LIGHT_BLUE_WOOL IRON_INGOT BEETROOT_SOUP FURNACE LEAD WHITE_BANNER SPRUCE_SAPLING'
     ice:   # 冰刺平原｜Ice spikes
       name: "lang:region.ice"
       tents: [light_blue_terracotta, white_terracotta, cyan_terracotta]
@@ -388,11 +390,11 @@ themes:
     jungle:   # 叢林｜Jungle
       name: "lang:region.jungle"
       tents: [lime_terracotta, green_terracotta, brown_terracotta]
-      goods: 'JUNGLE_.* COCOA_BEANS MELON.* VINE COOKIE MOSSY_.* CHISELED_STONE_BRICKS PARROT_.* WILD_ARMOR.* SPORE_BLOSSOM GLISTERING_MELON_SLICE TRIPWIRE_HOOK'
+      goods: 'JUNGLE_.* COCOA_BEANS MELON.* VINE COOKIE MOSSY_.* CHISELED_STONE_BRICKS WILD_ARMOR.* SPORE_BLOSSOM GLISTERING_MELON_SLICE TRIPWIRE_HOOK'
     bamboo:   # 竹林｜Bamboo jungle
       name: "lang:region.bamboo"
       tents: [lime_terracotta, yellow_terracotta, green_terracotta]
-      goods: '.*BAMBOO.* SCAFFOLDING PODZOL COCOA_BEANS LIME_DYE GREEN_DYE STICK LANTERN PAPER'
+      goods: '.*BAMBOO.* SCAFFOLDING PODZOL COCOA_BEANS LIME_DYE GREEN_DYE STICK LANTERN PAPER MELON VINE JUNGLE_LOG FEATHER BONE_MEAL LIME_WOOL GREEN_CANDLE SUGAR_CANE FISHING_ROD LOOM'
     swamp:   # 沼澤｜Swamp
       name: "lang:region.swamp"
       tents: [green_terracotta, brown_terracotta, gray_terracotta]
@@ -420,7 +422,7 @@ themes:
     windswept:   # 風蝕山丘｜Windswept hills
       name: "lang:region.windswept"
       tents: [gray_terracotta, light_gray_terracotta, green_terracotta]
-      goods: 'STONE.* GRAVEL FLINT COAL.* IRON_.* RAW_IRON.* GOAT_HORN WHITE_WOOL SPRUCE_LOG WIND_CHARGE'
+      goods: 'STONE.* GRAVEL FLINT COAL.* IRON_.* RAW_IRON.* WHITE_WOOL SPRUCE_LOG WIND_CHARGE'
     peaks:   # 裸岩山峰｜Stony peaks
       name: "lang:region.peaks"
       tents: [white_terracotta, light_gray_terracotta, gray_terracotta]
@@ -446,7 +448,7 @@ themes:
     frozen_ocean:   # 冰凍海洋｜Frozen ocean
       name: "lang:region.frozen_ocean"
       tents: [white_terracotta, blue_terracotta, light_blue_terracotta]
-      goods: 'BLUE_ICE PACKED_ICE ICE SALMON.* COD.* TRIDENT .*INK_SAC SNOW_BLOCK KELP NAUTILUS_SHELL PRISMARINE.*'
+      goods: 'BLUE_ICE PACKED_ICE ICE SALMON.* COD.* TRIDENT .*INK_SAC SNOW_BLOCK KELP NAUTILUS_SHELL PRISMARINE.* PACKED_ICE SEA_LANTERN BONE SPRUCE_BOAT LEATHER_BOOTS WHITE_WOOL LIGHT_BLUE_DYE CONDUIT FISHING_ROD'
       also: [dive]
     lush:   # 蒼鬱洞窟｜Lush caves
       name: "lang:region.lush"
@@ -463,7 +465,7 @@ themes:
     sulfur:   # 硫磺洞窟｜Sulfur caves
       name: "lang:region.sulfur"
       tents: [yellow_terracotta, red_terracotta, orange_terracotta]
-      goods: '.*SULFUR.* .*CINNABAR.* GUNPOWDER TNT.* FIRE_CHARGE YELLOW_DYE RED_DYE FLINT_AND_STEEL LAVA_BUCKET MAGMA_BLOCK'
+      goods: '.*SULFUR.* .*CINNABAR.* GUNPOWDER TNT.* FIRE_CHARGE YELLOW_DYE RED_DYE FLINT_AND_STEEL LAVA_BUCKET MAGMA_BLOCK YELLOW_CONCRETE RED_CONCRETE YELLOW_CANDLE FLINT CREEPER_BANNER_PATTERN FIREWORK_ROCKET TORCH IRON_PICKAXE GLASS_BOTTLE'
     nether:   # 地獄荒原｜Nether wastes
       name: "lang:region.nether"
       tents: [red_terracotta, black_terracotta, gray_terracotta]
@@ -475,7 +477,7 @@ themes:
     warped:   # 扭曲森林｜Warped forest
       name: "lang:region.warped"
       tents: [cyan_terracotta, light_blue_terracotta, black_terracotta]
-      goods: 'WARPED_.* TWISTING_VINES SHROOMLIGHT ENDER_(PEARL|EYE|CHEST) SADDLE'
+      goods: 'WARPED_.* TWISTING_VINES SHROOMLIGHT ENDER_(PEARL|EYE|CHEST) SADDLE CYAN_DYE BLACK_DYE CHORUS_FRUIT RESPAWN_ANCHOR NETHER_BRICKS GOLD_INGOT CYAN_CONCRETE OBSIDIAN END_CRYSTAL'
     soul:   # 靈魂砂谷｜Soul sand valley
       name: "lang:region.soul"
       tents: [light_blue_terracotta, brown_terracotta, gray_terracotta]
@@ -483,11 +485,11 @@ themes:
     basalt:   # 玄武岩三角洲｜Basalt deltas
       name: "lang:region.basalt"
       tents: [black_terracotta, gray_terracotta, light_gray_terracotta]
-      goods: '.*BASALT .*BLACKSTONE.* MAGMA_.* LAVA_BUCKET SLIME_BALL OBSIDIAN CRYING_OBSIDIAN ANCIENT_DEBRIS'
+      goods: '.*BASALT .*BLACKSTONE.* MAGMA_.* LAVA_BUCKET SLIME_BALL OBSIDIAN CRYING_OBSIDIAN ANCIENT_DEBRIS LAVA_BUCKET MAGMA_CREAM FIRE_CHARGE GOLD_NUGGET NETHER_BRICKS GRAVEL QUARTZ POLISHED_DEEPSLATE GRAY_CONCRETE LODESTONE STRING'
     end:   # 終界｜End
       name: "lang:region.end"
       tents: [black_terracotta, purple_terracotta, yellow_terracotta]
-      goods: 'END_(STONE.*|CRYSTAL|ROD) ENDER_.* OBSIDIAN DRAGON_(BREATH|HEAD) LINGERING_POTION GLASS_BOTTLE CHORUS_FRUIT BLACK_CONCRETE PURPLE_STAINED_GLASS TIPPED_ARROW IRON_BARS'
+      goods: 'END_(STONE.*|CRYSTAL|ROD) ENDER_.* OBSIDIAN DRAGON_(BREATH|HEAD) LINGERING_POTION GLASS_BOTTLE CHORUS_FRUIT BLACK_CONCRETE PURPLE_STAINED_GLASS TIPPED_ARROW IRON_BARS PURPUR_BLOCK END_STONE_BRICKS ELYTRA SHULKER_SHELL PURPLE_CANDLE YELLOW_CONCRETE BLACK_WOOL'
     end_city:   # 終界高地｜End highlands
       name: "lang:region.end_city"
       tents: [purple_terracotta, magenta_terracotta, black_terracotta]
@@ -684,6 +686,8 @@ affix:
   trinkets: [RABBIT_FOOT, FEATHER, CLOCK, COMPASS, SPYGLASS, HEART_OF_THE_SEA, NAUTILUS_SHELL, AMETHYST_SHARD]
   # 用掉就沒了的東西，只比普通的貴一點，而且只收綠寶石｜Used up when they work, so just above the plain item, emeralds only
   emeralds-only: [TOTEM_OF_UNDYING]
+  # 本身就很難拿的東西，價格從普通版往上加｜Hard to get even when plain, so the plain price is added on top
+  plus-plain-price: [TOTEM_OF_UNDYING, MACE, TRIDENT]
   # 價格倍率，會消耗的圖騰便宜，永久的副手貴｜Price multipliers. Totems get used up, other offhand gear lasts
   material-price: {trinket: 0.9, shield: 0.9, totem_of_undying: 0.08, copper: 0.35, chainmail: 0.4, iron: 0.45, diamond: 0.75, netherite: 1}
   # 底子附魔有多完整，0~1。1 是全部都有而且滿級，0.5 是大約一半有、等級也只有一半
