@@ -45,6 +45,9 @@ final class Oddities {
         if (!plugin.sells("fakes")) kinds.remove("fake");
         if (!plugin.sells("monster-sacks")) kinds.remove("sack");
         if (!plugin.sells("pets")) kinds.remove("baby");
+        if (!plugin.sells("player-heads")) kinds.remove("friend");
+        if (!plugin.sells("cocktail")) kinds.remove("cocktail");
+        if (!plugin.sells("heads")) kinds.removeAll(List.of("head", "headset"));
         if (!allowed.isEmpty()) kinds.retainAll(allowed);
         if (kinds.isEmpty()) return null;
         double[] w = kinds.stream().mapToDouble(k -> c.contains("oddities.weights." + k) ? c.getDouble("oddities.weights." + k) : 10).toArray();

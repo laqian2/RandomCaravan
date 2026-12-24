@@ -4,6 +4,9 @@
 # 改完存檔，在遊戲裡打 /caravan reload 就好
 # Save the file, then type /caravan reload in game
 #
+# 也可以在遊戲裡打 /caravan set，不用開檔案
+# Or type /caravan set in game, no file needed
+#
 # 改壞了？刪掉這個檔案再 reload，就會變回預設
 # Broke something? Delete this file and reload
 
@@ -64,7 +67,16 @@ sell:
   pets: true
   # 龍蛋（很少出現）  Dragon egg (very rare)
   dragon-egg: true
-  # 奇怪的商品：帽子、食物、武器、藥水……  Odd goods: hats, food, weapons, potions...
+  # 裝飾頭顱和組合包（建築師賣）  Decorative heads and sets (sold by the builder)
+  heads: true
+  # 線上玩家的頭顱  Heads of players online
+  player-heads: true
+  # 極致雞尾酒（直接解鎖雞尾酒進度）  The furious cocktail (unlocks that advancement)
+  cocktail: true
+  # 奇怪的商品：帽子、食物、武器、藥水、樂器、旗幟、隱形展示框……
+  # 關掉這個，上面三樣也會一起關
+  # Odd goods: hats, food, weapons, potions, instruments, banners, invisible frames...
+  # Turning this off also turns off the three above
   odd-items: true
   # 假貨（其實是木棒）  Fakes (really just sticks)
   fakes: true

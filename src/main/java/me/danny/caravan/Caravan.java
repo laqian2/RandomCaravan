@@ -264,6 +264,7 @@ final class Caravan {
         // 招牌商品，例如建築師固定賣 2 種頭顱組合包和 4 種單顆：「類別 數量」
         for (String known : type == null || !plugin.sells("odd-items") ? List.<String>of() : type.getStringList("specialty")) {
             String[] k = known.trim().split("\\s+");
+            if (k[0].startsWith("head") && !plugin.sells("heads")) continue;
             for (SpecialItems.Entry e : plugin.special.pickSeveral(k[0], k.length > 1 ? Integer.parseInt(k[1]) : 3)) add(recipes, plugin.special.build(e));
         }
         Set<String> kinds = new HashSet<>();
