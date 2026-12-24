@@ -61,6 +61,12 @@ bounty: true
 # Avengers: whoever robs the caravan gets hunted by tougher guards next visit, until they pay or lose once
 revenge: true
 
+# 有新版時怎麼辦  When a new version comes out
+# notify 通知管理員，打 /caravan update 才下載   auto 自動下載   off 不檢查
+# notify: tell admins, who can type /caravan update   auto: download by itself   off: never check
+# 下載後重開伺服器才會換上  A downloaded update starts working after a restart
+updates: notify
+
 # 商人會走動、烤火、聊天，護衛會巡邏。關掉就站在原地
 # Merchants stroll, warm up by the fire and chat, and guards patrol. Turn off to keep them still
 lively: true

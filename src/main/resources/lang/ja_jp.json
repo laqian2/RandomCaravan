@@ -1239,5 +1239,14 @@
  "caravan.hat.red_mushroom_block": "赤いキノコの帽子",
  "caravan.hat.slime_block": "スライムブロックの帽子",
  "caravan.hat.spore_blossom": "胞子の花の帽子",
- "caravan.hat.tnt": "TNTの帽子"
+ "caravan.hat.tnt": "TNTの帽子",
+ "caravan.chat.update.ready": "新バージョン%sをダウンロードしました。サーバーを再起動すると切り替わります。",
+ "caravan.chat.update.found": "新バージョン%sがあります。/caravan update でダウンロードできます。",
+ "caravan.chat.update.latest": "最新バージョン%sです。",
+ "caravan.chat.update.checking": "新バージョンを確認中……",
+ "caravan.chat.update.busy": "ダウンロード中です。お待ちください。",
+ "caravan.chat.update.server_old": "新バージョンにはMinecraft %s以降のサーバーが必要です。",
+ "caravan.chat.update.failed": "新バージョンを確認またはダウンロードできませんでした。今のバージョンはそのまま動きます（%s）",
+ "caravan.chat.help.update": "新バージョンを確認してダウンロード",
+ "caravan.chat.set.updates": "新バージョンが出た時"
 }

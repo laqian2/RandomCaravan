@@ -39,6 +39,7 @@ public final class CaravanPlugin extends JavaPlugin {
     final Home home = new Home(this);
     final BossBars bars = new BossBars(this);
     final Grudges grudges = new Grudges(this);
+    final AutoUpdate updater = new AutoUpdate(this);
     final Gossip gossip = new Gossip(this, rng);
     ItemFactory items;
     Extras extras;
@@ -48,6 +49,9 @@ public final class CaravanPlugin extends JavaPlugin {
     Caravan active;
     boolean spawning;
     private long cooldown, nextCheck, seconds;
+
+    /** 目前這個 jar。 */
+    File file() { return getFile(); }
 
     @Override
     public void onEnable() {
@@ -69,6 +73,8 @@ public final class CaravanPlugin extends JavaPlugin {
         getServer().getScheduler().runTaskTimer(this, this::everySecond, 20L, 20L);
         getServer().getScheduler().runTaskTimer(this, () -> { if (active != null) active.step(); }, 1L, 1L);
         getServer().getScheduler().runTaskTimer(this, bars::tick, 5L, 5L);
+        // 開機半分鐘後看一次新版，之後每天一次
+        getServer().getScheduler().runTaskTimer(this, updater::check, 600L, 1728000L);
         getLogger().info("Ready. " + items.poolSize() + " items in the pool. Made by qian2");
     }
 
@@ -434,7 +440,7 @@ public final class CaravanPlugin extends JavaPlugin {
     }
 
     /** 參數可以放 Material，會依玩家的遊戲語言顯示成物品名稱。 */
-    private static void say(CommandSender to, String key, Object... args) {
+    static void say(CommandSender to, String key, Object... args) {
         List<Material> items = new ArrayList<>();
         Object[] a = args.clone();
         for (int i = 0; i < a.length; i++) if (a[i] instanceof Material m) {
@@ -495,11 +501,11 @@ public final class CaravanPlugin extends JavaPlugin {
     // ==================== 指令 ====================
 
     /** 同一個指令的不同說法。 */
-    private static final Map<String, String> SAME = Map.ofEntries(Map.entry("where", "info"), Map.entry("付", "pay"), Map.entry("贖金", "pay"), Map.entry("come", "spawn"), Map.entry("go", "leave"),
+    private static final Map<String, String> SAME = Map.ofEntries(Map.entry("where", "info"), Map.entry("付", "pay"), Map.entry("更新", "update"), Map.entry("贖金", "pay"), Map.entry("come", "spawn"), Map.entry("go", "leave"),
             Map.entry("home", "stay"), Map.entry("駐點", "stay"), Map.entry("get", "set"), Map.entry("settings", "set"), Map.entry("在哪", "info"), Map.entry("來", "spawn"), Map.entry("走", "leave"),
             Map.entry("給", "give"), Map.entry("價格", "price"), Map.entry("加", "add"), Map.entry("移除", "remove"), Map.entry("設定", "set"), Map.entry("重載", "reload"), Map.entry("離開", "leave"), Map.entry("叫", "spawn"), Map.entry("召喚", "spawn"), Map.entry("拿", "give"), Map.entry("幫助", "help"), Map.entry("說明", "help"), Map.entry("?", "help"));
 
-    private static final java.util.Set<String> KNOWN = java.util.Set.of("spawn", "stay", "leave", "price", "affix", "bag", "pet", "odd", "cleanup", "set", "add", "remove", "weight", "reload");
+    private static final java.util.Set<String> KNOWN = java.util.Set.of("spawn", "stay", "leave", "price", "affix", "bag", "pet", "odd", "cleanup", "set", "add", "remove", "weight", "reload", "update");
 
     private static boolean isOff(String text) { return List.of("false", "off", "no", "關").contains(text.toLowerCase(Locale.ROOT)); }
 
@@ -541,7 +547,7 @@ public final class CaravanPlugin extends JavaPlugin {
 
     /** 指令與參數；說明文字在語言檔的 chat.help.*。前兩個所有人都能用。 */
     private static final String[][] HELP = {{"where", ""}, {"help", ""}, {"pay", ""}, {"come", ""}, {"stay", "[days]"}, {"go", ""}, {"give", "<item>"}, {"price", "<item> [emeralds]"},
-            {"add", "<emeralds>"}, {"set", "[setting] [value]"}, {"reload", ""}};
+            {"add", "<emeralds>"}, {"set", "[setting] [value]"}, {"update", ""}, {"reload", ""}};
     private static final String[][] MORE = {{"remove", ""}, {"weight", "<item> [weight]"}, {"cleanup", ""}};
 
     private static void help(CommandSender s, boolean more) {
@@ -761,6 +767,7 @@ public final class CaravanPlugin extends JavaPlugin {
                 else {
                     Object v = parse(now, String.join(" ", List.of(args).subList(2, args.length)));
                     if (path.equals("visits") && !List.of("off", "few", "normal", "many").contains(String.valueOf(v))) say(s, "bad_value", "off few normal many");
+                    else if (path.equals("updates") && !List.of("notify", "auto", "off").contains(String.valueOf(v))) say(s, "bad_value", "notify auto off");
                     else if (v == null && now instanceof List<?> l && !l.isEmpty() && String.valueOf(l.get(0)).contains("=")) say(s, "file_only", path);
                     else if (v == null) say(s, "bad_value", now instanceof Boolean ? "on off" : now);
                     else if (LIMITS.containsKey(path) && (((Number) v).doubleValue() < LIMITS.get(path)[0] || ((Number) v).doubleValue() > LIMITS.get(path)[1])) {
@@ -798,6 +805,7 @@ public final class CaravanPlugin extends JavaPlugin {
                 if (v != null) setWeight(s, m, ((Number) v).doubleValue());
                 showPrice(s, m);
             }
+            case "update" -> updater.now(s);
             case "reload" -> {
                 try {
                     load();
@@ -816,7 +824,7 @@ public final class CaravanPlugin extends JavaPlugin {
         boolean admin = s.hasPermission("caravan.admin");
         String sub = SAME.getOrDefault(args[0].toLowerCase(Locale.ROOT), args[0].toLowerCase(Locale.ROOT));
         List<String> all = List.of();
-        if (args.length == 1) all = admin ? List.of("where", "pay", "come", "stay", "go", "give", "price", "add", "set", "reload", "help") : List.of("where", "pay", "help");
+        if (args.length == 1) all = admin ? List.of("where", "pay", "come", "stay", "go", "give", "price", "add", "set", "update", "reload", "help") : List.of("where", "pay", "help");
         else if (admin && sub.equals("give")) {
             if (args.length == 2) all = things();
             else if (args[1].equalsIgnoreCase("gear")) all = args.length == 3 ? List.of("junk", "fine", "rare", "epic", "legendary", "mythic") : ItemFactory.gearNames();
@@ -826,6 +834,7 @@ public final class CaravanPlugin extends JavaPlugin {
             if (args.length == 2) all = args[1].contains(".") ? getConfig().getKeys(true).stream().filter(k -> !getConfig().isConfigurationSection(k)).toList()
                     : basics().stream().map(k -> k.replace("sell.", "")).toList();
             else if (args[1].equals("visits")) all = List.of("off", "few", "normal", "many");
+            else if (args[1].equals("updates")) all = List.of("notify", "auto", "off");
             else if (args[1].equals("language")) all = List.of("zh_tw", "zh_cn", "en_us", "ja_jp");
             else {
                 Object now = getConfig().get("sell." + args[1], getConfig().get(args[1]));

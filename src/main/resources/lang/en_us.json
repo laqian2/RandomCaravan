@@ -1239,5 +1239,14 @@
  "caravan.hat.red_mushroom_block": "Red Mushroom Hat",
  "caravan.hat.slime_block": "Slime Block Hat",
  "caravan.hat.spore_blossom": "Spore Blossom Hat",
- "caravan.hat.tnt": "TNT Hat"
+ "caravan.hat.tnt": "TNT Hat",
+ "caravan.chat.update.ready": "Version %s is downloaded. Restart the server to use it.",
+ "caravan.chat.update.found": "Version %s is out. Type /caravan update to download it.",
+ "caravan.chat.update.latest": "You have the latest version, %s.",
+ "caravan.chat.update.checking": "Checking for a new version...",
+ "caravan.chat.update.busy": "Already downloading, please wait.",
+ "caravan.chat.update.server_old": "There is a new version, but it needs a Minecraft %s server or later.",
+ "caravan.chat.update.failed": "Could not check for or download a new version. The current one keeps working (%s)",
+ "caravan.chat.help.update": "Check for and download a new version",
+ "caravan.chat.set.updates": "When a new version comes out"
 }

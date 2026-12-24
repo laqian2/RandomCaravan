@@ -1239,5 +1239,14 @@
  "caravan.hat.red_mushroom_block": "红色蘑菇造型帽子",
  "caravan.hat.slime_block": "黏液块造型帽子",
  "caravan.hat.spore_blossom": "孢子花造型帽子",
- "caravan.hat.tnt": "TNT造型帽子"
+ "caravan.hat.tnt": "TNT造型帽子",
+ "caravan.chat.update.ready": "新版 %s 已下载，重开服务器就会换上。",
+ "caravan.chat.update.found": "有新版 %s，打 /caravan update 下载。",
+ "caravan.chat.update.latest": "已经是最新版 %s。",
+ "caravan.chat.update.checking": "正在检查新版……",
+ "caravan.chat.update.busy": "正在下载，等一下。",
+ "caravan.chat.update.server_old": "有新版，但需要 Minecraft %s 以上的服务器。",
+ "caravan.chat.update.failed": "没办法检查或下载新版，现在的版本照常运作（%s）",
+ "caravan.chat.help.update": "检查并下载新版",
+ "caravan.chat.set.updates": "有新版时怎么办"
 }

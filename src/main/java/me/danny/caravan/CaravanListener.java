@@ -20,6 +20,7 @@ import org.bukkit.event.entity.EntityTargetEvent;
 import org.bukkit.event.entity.PotionSplashEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.inventory.ItemStack;
 
@@ -127,6 +128,9 @@ final class CaravanListener implements Listener {
             });
         }
     }
+
+    @EventHandler
+    public void onJoin(PlayerJoinEvent e) { plugin.updater.greet(e.getPlayer()); }
 
     /** 別的玩家打倒通緝犯，領走懸賞。 */
     @EventHandler

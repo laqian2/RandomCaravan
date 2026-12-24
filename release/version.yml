@@ -1,0 +1,7 @@
+# 插件靠這個檔案知道有沒有新版｜The plugin reads this to find new versions
+version: '2.18.0'
+needs: '26.3'
+sha256: a40280265e75ce4bd0e5a1c7bc0cd4b496ea997afb79b7ca705599d072c1674e
+notes:
+  zh: [自動更新：打 /caravan update 就會下載新版, 採用 GPL v3 開源授權]
+  en: ["Updates itself: type /caravan update to download", Open source under GPL v3]

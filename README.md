@@ -53,7 +53,11 @@
 
 預設是繁體中文。想換語言就改 `config.yml` 的 `language`，支援繁中、簡中、英文、日文。
 
-更新時換掉 jar 再重開就好。設定檔會自動更新，你改過的地方會保留。
+### 更新
+
+有新版時會通知管理員。打 `/caravan update` 下載，重開伺服器就會換上。設定檔會自動更新，你改過的地方會保留。
+
+想全自動就打 `/caravan set updates auto`，不想連網檢查就設成 `off`。檢查時只會連到 GitHub，不會傳送伺服器的資料。
 
 ### 指令
 
@@ -76,6 +80,7 @@
 | `/caravan price <物品> [綠寶石]` | 查價格或改價格 |
 | `/caravan add <綠寶石>` | 把手上的東西加進商品 |
 | `/caravan set [設定] [新的值]` | 看設定或改設定 |
+| `/caravan update` | 檢查並下載新版 |
 | `/caravan reload` | 重新載入設定檔 |
 
 ### 設定檔
@@ -135,7 +140,11 @@ Everything uses vanilla mechanics. Players install nothing, and items keep worki
 
 The default language is Traditional Chinese. For English, set `language: en_us` in `config.yml` and type `/caravan reload`. Simplified Chinese and Japanese are included too.
 
-To update, replace the jar and restart. Settings update themselves and keep your changes.
+### Updating
+
+Admins are told when a new version comes out. Type `/caravan update` to download it, then restart the server. Settings update themselves and keep your changes.
+
+For fully automatic downloads, type `/caravan set updates auto`. Set it to `off` to never check. Checking only contacts GitHub and sends nothing about your server.
 
 ### Commands
 
@@ -158,6 +167,7 @@ For admins (permission `caravan.admin`, ops by default):
 | `/caravan price <item> [emeralds]` | Check or change a price |
 | `/caravan add <emeralds>` | Sell the item in your hand |
 | `/caravan set [setting] [value]` | See or change settings |
+| `/caravan update` | Check for and download a new version |
 | `/caravan reload` | Reload the settings files |
 
 ### Settings
@@ -169,6 +179,16 @@ Names, descriptions and gossip are written right in the files, in your chosen la
 - `items/`: special items. Copy `example.yml` to add your own
 
 More: [item list](docs/ITEMS.md), [customizing](docs/CUSTOMIZE.md), [changelog](CHANGELOG.md)
+
+## 授權 License
+
+Copyright (C) 2026 qian2
+
+以 [GPL v3](LICENSE) 授權：可以自由使用、修改、散布，但散布改過的版本時，要用同樣的授權公開原始碼，並保留作者名稱。
+
+Licensed under the [GNU GPL v3](LICENSE). You may use, change and share it. If you share a changed version, publish its source under the same license and keep the author's name.
+
+頭顱材質不屬於本授權範圍，權利屬於原作者。Head textures are not covered by this license and belong to their creators.
 
 ## 素材來源 Credits
 
