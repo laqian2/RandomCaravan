@@ -16,7 +16,7 @@ import java.util.List;
  * Guest merchants carry the scoreboard tag {@code caravan_guest_<id>}.
  */
 public final class CaravanStockEvent extends Event {
-    /** 一趟最多幾位，多的不會出現。 At most this many per visit. */
+    /** 大營最多幾位，中營 2 位、小營 1 位，多的不會出現。 Most in a full camp. Medium takes 2, small takes 1. */
     public static final int MOST = 3;
     public static final String TAG = "caravan_guest_";
     private static final HandlerList HANDLERS = new HandlerList();

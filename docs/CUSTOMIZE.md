@@ -21,7 +21,7 @@
 | 護衛人數、血量、傷害 | `advanced.yml` → `guards` |
 | 搶劫、通緝、復仇隊 | `advanced.yml` → `raid` |
 | 換一批貨的價格 | `advanced.yml` → `reroll` |
-| 帳篷、營火、走動 | `advanced.yml` → `camp` |
+| 帳篷、營火、走動，中營和小營的人數 | `advanced.yml` → `camp` |
 | 通知範圍和聲音 | `advanced.yml` → `announce` |
 | 八卦內容 | `advanced.yml` → `gossip-talk.lines` |
 | 藏寶圖地點，含資料包結構 | `advanced.yml` → `treasure-map.list` |
@@ -87,7 +87,7 @@ public void onStock(CaravanStockEvent e) {
 }
 ```
 
-一趟最多 3 位。商人身上會有 `caravan_guest_fisher` 標籤，可以用來認人。被打、通緝加價、駐點存檔都由商團處理。
+大營最多 3 位，中營 2 位，小營 1 位。商人身上會有 `caravan_guest_fisher` 標籤，可以用來認人。被打、通緝加價、駐點存檔都由商團處理。
 
 `CaravanApi.item` 可以拿：`items/` 的任何類別、`lucky-bag`、`gear rare`（`junk`、`fine`、`rare`、`epic`、`legendary`、`mythic`）。
 

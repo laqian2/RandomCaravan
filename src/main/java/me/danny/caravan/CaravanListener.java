@@ -78,7 +78,7 @@ final class CaravanListener implements Listener {
                 case ARCHER -> "guards.archer-damage";
                 default -> "guards.melee-damage";
             };
-            e.setDamage(plugin.getConfig().getDouble(key, 38) * plugin.level("guard-strength", 10) * (1 + plugin.getConfig().getDouble("raid.revenge-damage", 0.1) * c.revenge));
+            e.setDamage(plugin.getConfig().getDouble(key, 26) * plugin.level("guard-strength", 10) * (1 + plugin.getConfig().getDouble("raid.revenge-damage", 0.1) * c.revenge));
             return;
         }
         Player player = attacker instanceof Player p ? p

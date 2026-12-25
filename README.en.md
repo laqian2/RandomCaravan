@@ -32,7 +32,7 @@ Everything uses vanilla mechanics. Players install nothing, and items keep worki
 - Charms that die in your place, or make you jump higher, grow or shrink while held in the off hand
 - Animals from 10% to 500% size, fast horses and a flying bus
 - Blind boxes, decorative heads, head sets, building crates, treasure maps and banners
-- Monster sacks and challenge bosses with health bars
+- Monster sacks and challenge bosses with health bars, released with a right-click
 - Novelty food, silly instruments and cakes to throw at people
 
 **The caravan**
@@ -40,6 +40,7 @@ Everything uses vanilla mechanics. Players install nothing, and items keep worki
 - 39 biome themes, each with its own local goods
 - Merchants stroll around, sit by the fire and gossip about what players really did
 - Visits at random, or settles in one spot and restocks regularly
+- Three camp sizes: it shrinks to fit, even in forests
 - When players are spread out, several places can have a caravan at once
 - Blow the Caravan Horn and one comes to you
 

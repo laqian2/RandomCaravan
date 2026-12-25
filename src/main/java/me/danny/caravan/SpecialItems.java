@@ -286,7 +286,7 @@ final class SpecialItems {
         return any;
     }
 
-    /** 束口袋裡裝一批生怪蛋，倒出來對地面使用。 */
+    /** 束口袋裡裝一批生怪蛋。右鍵打開由 Sacks 處理。 */
     private ItemStack sack(Entry e) {
         ConfigurationSection s = e.s;
         List<String> mobs = s.getStringList("mobs");
@@ -309,6 +309,7 @@ final class SpecialItems {
         List<String> lore = new ArrayList<>(List.of(Lang.gray("sack.count", Lang.plain(n))));
         lore.addAll(prizeLines(prizes));
         lore.addAll(lore(e));
+        lore.add(Lang.gray("sack.how"));
         return bundle(e, eggs, lore, true);
     }
 
@@ -389,6 +390,7 @@ final class SpecialItems {
         lore.add(Lang.gray("challenge.count", Lang.plain(men)));
         lore.addAll(prizeLines(prizes));
         lore.addAll(lore(e));
+        lore.add(Lang.gray("sack.how"));
         return bundle(e, eggs, lore, true);
     }
 
@@ -487,7 +489,8 @@ final class SpecialItems {
     private static ItemStack bundle(Entry e, List<ItemStack> content, List<String> lore, boolean secret) {
         ConfigurationSection s = e.s;
         String color = s.getString("color");
-        ItemStack bag = Oddities.give(color == null ? "bundle" : color.toLowerCase(Locale.ROOT) + "_bundle", Lang.style(name(e), s.contains("tier") ? Affix.Tier.valueOf(s.getString("tier").toUpperCase(Locale.ROOT)).color : null), s.getString("rarity"), lore);
+        ItemStack bag = Oddities.give(color == null ? "bundle" : color.toLowerCase(Locale.ROOT) + "_bundle", Lang.style(name(e), s.contains("tier") ? Affix.Tier.valueOf(s.getString("tier").toUpperCase(Locale.ROOT)).color : null), s.getString("rarity"), lore,
+                secret ? new String[]{Sacks.MARK} : new String[0]);
         BundleMeta meta = (BundleMeta) bag.getItemMeta();
         meta.setItems(content);
         bag.setItemMeta(meta);

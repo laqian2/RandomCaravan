@@ -102,15 +102,15 @@ final class Horns implements Listener {
         Bukkit.getScheduler().runTaskLater(plugin, () -> arrive(p), Math.max(1, plugin.getConfig().getInt("horn.arrive-seconds", 8)) * 20L);
     }
 
-    private Location site(Player p) {
-        Location at = plugin.findCamp(p.getLocation(), 12, 40);
+    private CaravanPlugin.Site site(Player p) {
+        CaravanPlugin.Site at = plugin.findCamp(p.getLocation(), 12, 40);
         return at != null ? at : plugin.findCamp(p.getLocation(), 24, 72);
     }
 
     private void arrive(Player p) {
         coming.remove(p.getUniqueId());
         if (!p.isOnline()) return;
-        Location at = p.getWorld().getEnvironment() != World.Environment.NORMAL || plugin.near(p.getLocation(), plugin.visits.spacing()) != null ? null : site(p);
+        CaravanPlugin.Site at = p.getWorld().getEnvironment() != World.Environment.NORMAL || plugin.near(p.getLocation(), plugin.visits.spacing()) != null ? null : site(p);
         try {
             if (at == null) throw new IllegalStateException();
             plugin.arrive(at);

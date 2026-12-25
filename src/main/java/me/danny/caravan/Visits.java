@@ -103,12 +103,14 @@ final class Visits {
             if (plugin.near(at, spacing()) != null || resting.stream().anyMatch(r -> within(r.at, at, spacing()))) continue;
             if (plugin.rng.nextDouble() * 100 >= chance(group)) continue;
             int[] far = plugin.intRange("spawn.distance", 24, 56);
-            Location camp = plugin.findCamp(at, far[0], far[1]);
+            CaravanPlugin.Site camp = plugin.findCamp(at, far[0], far[1]);
             if (camp == null) continue;
             try {
                 plugin.arrive(camp);
             } catch (IllegalStateException e) {
                 plugin.getLogger().info("No suitable camp site this time.");
+            } catch (RuntimeException | LinkageError e) {
+                plugin.getLogger().log(java.util.logging.Level.WARNING, "這趟商團來不了，請把這段貼給作者｜A caravan could not arrive this time", e);
             }
         }
     }

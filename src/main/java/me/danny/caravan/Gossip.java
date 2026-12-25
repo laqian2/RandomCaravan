@@ -283,8 +283,9 @@ final class Gossip {
 
     /** 這趟從哪裡來，路上發生了什麼。themes.list 裡每個主題的 talk。 */
     private List<Line> trip(Caravan c) {
-        if (c.region == null) return List.of();
         List<Line> out = new ArrayList<>();
+        if (c.size == CampSize.SMALL) for (String t : plugin.getConfig().getStringList("gossip-talk.small-camp")) out.add(new Line("small" + t, words(t)));
+        if (c.region == null) return out;
         for (String t : plugin.getConfig().getStringList("themes.list." + c.region.id() + ".talk")) out.add(new Line("trip" + t, words(t)));
         return out;
     }

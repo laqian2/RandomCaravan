@@ -23,11 +23,10 @@ import java.util.UUID;
  * 不用原版 AI，每刻自己帶著走，所以不會走出營地，也不會穿過帳篷。
  */
 final class CampLife {
-    /** 格子範圍，跟找營地時檢查過的平地一樣大。 */
-    private static final int W = 9, D = 7;
+    /** 格子範圍，跟找營地時檢查過的地方一樣大。 */
+    private final int W, D;
+    private final CampSize size;
     private static final double SEE = 48;
-    private static final int[][] ROUNDS = {{-8, -6}, {0, -7}, {8, -6}, {8, 0}, {3, 6}, {-3, 6}, {-8, 6}, {-8, 0}};
-    private static final int[][] HIDE = {{-2, -7}, {2, -7}, {-7, -5}, {7, -5}, {0, -7}, {-4, -7}, {4, -7}, {-3, -6}, {3, -6}};
 
     private enum Doing { HOME, FIRE, LLAMA, WAGON, CHAT, PATROL, HIDE }
 
@@ -52,7 +51,7 @@ final class CampLife {
             homeZ = at.getZ() - center.getZ();
             yaw = look = angle(homeX, homeZ, 0, 6);
             wait = 40 + rng.nextInt(200);
-            round = index % 2 == 0 ? 0 : 4;
+            round = index % 2 == 0 ? 0 : size.rounds.length / 2;
         }
 
         boolean merchant() { return role == Caravan.Role.MERCHANT; }
@@ -86,19 +85,23 @@ final class CampLife {
     private final List<Mob> llamas;
     private final boolean tents, wagon;
     /** 每格的地面高度，不能走的是 NaN。 */
-    private final double[][] ground = new double[2 * W + 1][2 * D + 1];
+    private final double[][] ground;
     private int age;
     private boolean fighting;
 
     CampLife(CaravanPlugin plugin, Caravan caravan, Location center, List<? extends Mob> merchants, List<? extends Mob> llamas, List<Mob> guards, List<Caravan.Pet> pets, java.util.function.Function<UUID, Caravan.Role> roles) {
         this.plugin = plugin;
         this.caravan = caravan;
+        size = caravan.size;
+        W = size.w;
+        D = size.d;
+        ground = new double[2 * W + 1][2 * D + 1];
         this.center = center;
         this.world = center.getWorld();
         this.llamas = new ArrayList<>(llamas);
         ConfigurationSection c = plugin.getConfig();
         tents = c.getBoolean("show-camp", true);
-        wagon = tents && c.getBoolean("camp.wagon", true);
+        wagon = tents && size.wagon && c.getBoolean("camp.wagon", true);
         int i = 0;
         for (Mob m : merchants) walkers.add(new Walker(m, Caravan.Role.MERCHANT, i++));
         for (Mob m : guards) walkers.add(new Walker(m, roles.apply(m.getUniqueId()), i++));
@@ -389,16 +392,16 @@ final class CampLife {
 
     private void patrol(Walker w) {
         boolean captain = w.role == Caravan.Role.CAPTAIN;
-        for (int tries = 0; tries < ROUNDS.length; tries++) {
+        for (int tries = 0; tries < size.rounds.length; tries++) {
             int[] r;
             if (w.role == Caravan.Role.ARCHER) {
                 // 弩手只守後方
-                r = new int[]{rng.nextInt(13) - 6, -7 + rng.nextInt(2)};
+                r = new int[]{rng.nextInt(2 * size.back + 1) - size.back, -D + rng.nextInt(2)};
             } else if (captain) {
-                r = new int[]{rng.nextInt(9) - 4, 4 + rng.nextInt(3)};
+                r = new int[]{rng.nextInt(2 * size.front + 1) - size.front, 4 + rng.nextInt(size.rows)};
             } else {
-                w.round = (w.round + 1) % ROUNDS.length;
-                r = ROUNDS[w.round];
+                w.round = (w.round + 1) % size.rounds.length;
+                r = size.rounds[w.round];
             }
             if (!open(r[0], r[1]) || taken(w, r[0], r[1]) || !send(w, r[0], r[1], Doing.PATROL)) continue;
             // 背對營地往外看
@@ -415,7 +418,7 @@ final class CampLife {
         w.faceX = 0;
         w.faceZ = 0;
         sound(w, "entity.wandering_trader.no", 1f);
-        List<int[]> all = new ArrayList<>(Arrays.asList(HIDE));
+        List<int[]> all = new ArrayList<>(Arrays.asList(size.hide));
         Collections.shuffle(all, rng);
         for (int[] h : all) if (open(h[0], h[1]) && !crowded(w, h) && send(w, h[0], h[1], Doing.HIDE)) return;
     }
@@ -454,10 +457,7 @@ final class CampLife {
     private boolean blocked(int x, int z) {
         for (Mob l : llamas) if (l.isValid() && Math.hypot(l.getLocation().getX() - center.getX() - x, l.getLocation().getZ() - center.getZ() - z) < 0.9) return true;
         if (!tents) return false;
-        // 營火和圓木座椅
-        if (Math.abs(x) <= 1 && z >= 0 && z <= 3 || Math.abs(x) == 2 && z >= 0 && z <= 2) return true;
-        // 三頂帳篷
-        if (Math.abs(x) <= 1 && z >= -6 && z <= -4 || Math.hypot(Math.abs(x) - 5, z + 3) < 2) return true;
+        if (CampSize.fire(x, z) || size.tent(x, z)) return true;
         return wagon && Math.hypot(x - 6, z - 4) < 2.2;
     }
 

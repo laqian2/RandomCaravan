@@ -73,7 +73,7 @@ boss:   # 魔王怪物包 / Boss Monster Sack
   title: "lang:sack.boss.title"
   drops: [netherite_ingot 1-2, diamond_block 2-3, totem_of_undying 1, "enchanted_golden_apple 1 50%"]
   chests: [end_city_treasure 2]
-  nbt: 'PersistenceRequired:1b,CustomNameVisible:1b,Health:400.0f,attributes:[{id:"minecraft:scale",base:3.0d},{id:"minecraft:max_health",base:400.0d},{id:"minecraft:attack_damage",base:36.0d},{id:"minecraft:armor",base:14.0d},{id:"minecraft:movement_speed",base:0.32d},{id:"minecraft:knockback_resistance",base:1.0d},{id:"minecraft:follow_range",base:48.0d},{id:"minecraft:step_height",base:2.0d}]'
+  nbt: 'PersistenceRequired:1b,CustomNameVisible:1b,Health:240.0f,attributes:[{id:"minecraft:scale",base:3.0d},{id:"minecraft:max_health",base:240.0d},{id:"minecraft:attack_damage",base:36.0d},{id:"minecraft:armor",base:14.0d},{id:"minecraft:movement_speed",base:0.32d},{id:"minecraft:knockback_resistance",base:1.0d},{id:"minecraft:follow_range",base:48.0d},{id:"minecraft:step_height",base:2.0d}]'
   price: 90
   barter: true
 

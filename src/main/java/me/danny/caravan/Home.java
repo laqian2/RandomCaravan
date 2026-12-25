@@ -27,6 +27,7 @@ final class Home {
     private long left;
     private int wait, house;
     private String theme;
+    private CampSize size = CampSize.LARGE;
     private boolean beaten;
     private List<Shelf> shelves;
     /** 住在這裡的那支；還沒開張或逃走了就是 null。 */
@@ -56,7 +57,8 @@ final class Home {
     }
 
     /** 在這裡住下來，馬上開張。放不下就回傳 false。 */
-    boolean settle(Location at) {
+    boolean settle(Location at, CampSize fits) {
+        size = fits;
         world = at.getWorld().getName();
         x = at.getX();
         y = at.getY();
@@ -69,6 +71,9 @@ final class Home {
         clear();
         return false;
     }
+
+    /** 上次開張出了沒料到的錯。 */
+    private boolean broken;
 
     /** 不駐點了，恢復隨機出現。 */
     void clear() {
@@ -107,6 +112,11 @@ final class Home {
                 plugin.camps.remove(c);
                 here = null;
                 wait = 30;
+            } else if (c.peaceful != Caravan.peaceful(c.center.getWorld()) && !c.busy()) {
+                // 難度換了：同一批貨原樣擺回去，護衛跟著來或跟著走
+                shelves = c.shelves();
+                pack();
+                wait = 1;
             } else if (left <= 0 && !c.busy()) restock();
             return;
         }
@@ -122,7 +132,7 @@ final class Home {
         if (w == null) { wait = 60; return false; }
         boolean fresh = left <= 0 || shelves == null || shelves.isEmpty();
         try {
-            Caravan c = new Caravan(plugin, new Location(w, x, y, z), fresh ? -1 : house, fresh ? null : theme, fresh ? null : shelves, plugin.rng);
+            Caravan c = new Caravan(plugin, new Location(w, x, y, z), size, fresh ? -1 : house, fresh ? null : theme, fresh ? null : shelves, plugin.rng);
             here = c;
             plugin.camps.add(c);
             house = c.house;
@@ -131,7 +141,14 @@ final class Home {
             if (tell) plugin.getLogger().warning("駐點被擋住了，擺不下商團，一分鐘後再試｜The caravan's spot is blocked. Trying again in a minute");
             wait = 60;
             return false;
+        } catch (RuntimeException | LinkageError e) {
+            // 沒料到的錯：講清楚一次就好，不要每秒洗後台
+            if (!broken) plugin.getLogger().log(java.util.logging.Level.WARNING, "駐點開不了張，每分鐘會再試一次，請把這段貼給作者｜The settled caravan could not open. Trying again every minute", e);
+            broken = true;
+            wait = 60;
+            return false;
         }
+        broken = false;
         beaten = false;
         if (fresh) {
             plugin.trips++;
@@ -161,6 +178,7 @@ final class Home {
         y.set("seconds-left", left);
         y.set("house", house);
         y.set("theme", theme);
+        y.set("size", size.id());
         y.set("beaten", beaten);
         for (int i = 0; shelves != null && i < shelves.size(); i++) {
             Shelf s = shelves.get(i);
@@ -209,6 +227,7 @@ final class Home {
         left = y.getLong("seconds-left", 0);
         house = y.getInt("house", 0);
         theme = y.getString("theme");
+        size = CampSize.of(y.getString("size"));
         beaten = y.getBoolean("beaten", false);
         // 等世界都載好再開張
         wait = 3;

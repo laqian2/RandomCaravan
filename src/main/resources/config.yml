@@ -59,6 +59,10 @@ show-message: true
 # 帳篷、營火、貨車  Tents, campfire and wagon
 show-camp: true
 
+# 地方不夠大時，改紮中營或小營，樹林裡也能來，不會砍樹。人和貨會比較少
+# Where there is no room for the full camp, set up a medium or small one, even under trees. No trees are cut. Fewer people and goods
+small-camps: true
+
 # 通緝：搶過商團的人，接下來三趟買東西貴五成，還會被懸賞。付贖金就取消
 # Bounty: whoever robs the caravan pays 50% more for three visits and has a price on their head. A ransom clears it
 bounty: true
@@ -128,6 +132,10 @@ sell:
   fakes: true
   # 怪物包和挑戰怪物包（苦力怕會炸壞建築）  Monster and challenge sacks (creepers can blow up builds)
   monster-sacks: true
+
+# 拿著怪物包按右鍵，裡面的怪直接出來。蹲下按右鍵是把蛋倒出來
+# Right-click a monster sack to release what is inside. Sneak and right-click to pour out the eggs instead
+open-sacks: true
 
 
 # 想加自己的商品？在遊戲裡拿著東西打 /caravan add 20 就好（20 是價格）

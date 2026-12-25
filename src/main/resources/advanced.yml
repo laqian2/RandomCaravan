@@ -104,6 +104,11 @@ camp:
   walk-speed: 0.11           # 走動速度，每刻幾格｜Walking speed in blocks per tick
   animals: 5                 # 最多牽出幾隻正在賣的動物，買走就消失。0＝不牽｜Animals for sale shown on a lead. Bought ones leave. 0 = none
   strollers: 2               # 同時最多幾位商人離開攤位｜Merchants away from their stalls at once
+  # 中營 13×11、小營 9×9 最多來多少，不會超過大營的設定｜Most of each in a 13x11 medium and a 9x9 small camp. Never more than the full camp
+  # merchants 商人、llamas 羊駝、melee 近戰護衛、archers 弩手（隊長另外算）、animals 牽出來的動物、orders 收購員收幾樣，0＝收購員不來
+  # archers and melee do not count the captain. animals: shown for sale. orders: things the buyer wants, 0 = no buyer
+  medium: {merchants: 3, llamas: 1, melee: 2, archers: 1, animals: 3, orders: 5}
+  small: {merchants: 2, llamas: 1, melee: 0, archers: 1, animals: 2, orders: 0}
 
 
 # ==============================================================
@@ -196,6 +201,11 @@ gossip-talk:
   unsold: ["lang:gossip.unsold.1", "lang:gossip.unsold.2", "lang:gossip.unsold.3", "lang:gossip.unsold.4", "lang:gossip.unsold.5", "lang:gossip.unsold.6", "lang:gossip.unsold.7", "lang:gossip.unsold.8", "lang:gossip.unsold.9", "lang:gossip.unsold.10"]
   # 正在特價的，多了 %3$s 特價、%4$s 原價｜On sale, plus %3$s sale price, %4$s old price
   on-sale: ["lang:gossip.onsale.1", "lang:gossip.onsale.2", "lang:gossip.onsale.3", "lang:gossip.onsale.4", "lang:gossip.onsale.5", "lang:gossip.onsale.6", "lang:gossip.onsale.7"]
+  small-camp:                # 小營的商人才會講的｜Only heard in small camps
+    - "lang:gossip.small.tent"
+    - "lang:gossip.small.scout"
+    - "lang:gossip.small.boss"
+    - "lang:gossip.small.carry"
   # 剛打折時當場喊的｜Shouted when a sale starts
   shout: ["lang:gossip.shout.1", "lang:gossip.shout.2", "lang:gossip.shout.3", "lang:gossip.shout.4", "lang:gossip.shout.5", "lang:gossip.shout.6"]
   # 誰搶過商團：名字、次數｜About raiders: name, times
@@ -321,17 +331,17 @@ guards:
   melee: 3                   # 近戰人數｜Melee guards
   archers: 2                 # 弩手人數｜Crossbow guards
   captain: true              # 護衛隊長｜Guard captain
-  health: 120                # 血量｜Health
+  health: 90                 # 血量｜Health
   captain-health: 2          # 隊長血量倍率｜Captain health multiplier
-  armor: 12                  # 護甲｜Armor
+  armor: 10                  # 護甲｜Armor
   toughness: 4               # 盔甲強度｜Armor toughness
   speed: 0.42                # 近戰移動速度，衛道士原版 0.35｜Melee speed, vanilla vindicator is 0.35
-  # 減傷前的傷害，不受難度影響。全套獄髓＋保護 IV 估算：38→3.4 心、30→2.4 心、55→6.3 心
-  # Damage before armor, ignores difficulty. Versus full netherite + Prot IV (estimate): 38 = 3.4 hearts, 30 = 2.4, 55 = 6.3
-  melee-damage: 38
-  archer-damage: 30
-  captain-damage: 55
-  hit-interval-ms: 450       # 同一名玩家最快多久被打一次｜Minimum time between hits on one player
+  # 減傷前的傷害，不受難度影響。全套獄髓＋保護 IV 估算：26→1.9 心、20→1.3 心、40→3.7 心
+  # Damage before armor, ignores difficulty. Versus full netherite + Prot IV (estimate): 26 = 1.9 hearts, 20 = 1.3, 40 = 3.7
+  melee-damage: 26
+  archer-damage: 20
+  captain-damage: 40
+  hit-interval-ms: 600       # 同一名玩家最快多久被打一次｜Minimum time between hits on one player
   leash: 64                  # 逃出幾格後放棄追擊｜Guards give up beyond this distance
   reward-bags: 1             # 打贏所有護衛掉幾個福袋，裝備不掉｜Lucky bags dropped when every guard is beaten. Guard gear never drops
   ban-attackers: true        # 動過手的人這趟不能再交易｜Attackers cannot trade for the rest of the visit

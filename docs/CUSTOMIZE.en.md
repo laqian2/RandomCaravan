@@ -21,7 +21,7 @@ Edit, then run `/caravan reload`. No restart and no code needed.
 | Guards | `advanced.yml` → `guards` |
 | Raids, bounty, avengers | `advanced.yml` → `raid` |
 | Price of Fresh Stock | `advanced.yml` → `reroll` |
-| Tents, campfire, strolling | `advanced.yml` → `camp` |
+| Tents, campfire, strolling, people in smaller camps | `advanced.yml` → `camp` |
 | Who hears about them | `advanced.yml` → `announce` |
 | Gossip | `advanced.yml` → `gossip-talk.lines` |
 | Treasure maps, datapack structures too | `advanced.yml` → `treasure-map.list` |
@@ -87,7 +87,7 @@ public void onStock(CaravanStockEvent e) {
 }
 ```
 
-Up to 3 per visit. The merchant carries the tag `caravan_guest_fisher`. The caravan handles protection, bounty prices and saving.
+Up to 3 in a full camp, 2 in a medium one, 1 in a small one. The merchant carries the tag `caravan_guest_fisher`. The caravan handles protection, bounty prices and saving.
 
 `CaravanApi.item` accepts any category in `items/`, `lucky-bag`, or `gear` with a tier.
 
