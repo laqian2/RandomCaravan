@@ -123,6 +123,7 @@ for x in [
  ('chat.sack_peaceful','和平難度下，裡面的東西不肯出來。','Nothing in there will come out on Peaceful.','ピースフルでは、中身が出てこようとしません。'),
  ('chat.sack_blocked','這裡不能放怪，袋子還給你了。','Mobs cannot be released here. You keep the sack.','ここではモンスターを放せません。袋は手元に残ります。'),
  ('chat.set.open-sacks','怪物包按右鍵直接放怪','Right-click a monster sack to release it','モンスター袋を右クリックで開ける'),
+ ('chat.trophy','貨箱旁邊還有一件他們來不及帶走的好東西，去看看！','Next to the crate lies something good they had no time to take. Go look!','貨箱のそばに、持ち去れなかった良い品が残っている。見に行こう！'),
  ('chat.camp_medium','這裡放不下整隊，所以來的人和貨少一點。','There was no room for the whole caravan, so fewer people and goods came.','全員が入る広さがないため、人も品も少なめで来ました。'),
  ('chat.camp_small','這裡只擠得下一支小隊：一頂帳篷、幾個人、背得動的貨。','Only a small party fits here: one tent, a few people, and what they could carry.','ここに入れるのは小さな一隊だけ。テントひとつと数人、背負える分の品です。'),
  ('chat.set.small-camps','地方不夠大時紮小營，樹林裡也能來','Smaller camps where space is tight, even in forests','狭い場所や森では小さな野営にする'),
