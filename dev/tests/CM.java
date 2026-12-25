@@ -4,9 +4,9 @@ public class CM{static void ok(boolean b,String s){System.out.println((b?"PASS "
 static String run(CommandSender s,String l){M.log.clear();p.onCommand(s,null,"",l.isEmpty()?new String[0]:l.split(" "));return String.join(" / ",M.log.stream().map(String::valueOf).toList()).replaceAll("§.","");}
 static String c(String l){return run(a,l);}
 public static void main(String[] z)throws Exception{U.clean();p=new CaravanPlugin();p.onEnable();a=M.ent(Player.class,new Location(M.world,100,64,100));M.players.clear();M.players.add(a);AutoUpdate.source="http://127.0.0.1:1/";
-c("stay 3");var one=AC.a(p);String m=c("come");ok(AC.a(p)!=null&&AC.a(p)!=one&&p.home.set()&&m.contains("換了一批新貨")&&!m.contains("已經有"),"command: come restocks a staying caravan "+m);ok(p.getConfig().getInt("restock-days",0)==3,"command: stay keeps the days");
+c("stay 3");var one=AC.a(p);int hs=one.house;String m=c("refresh");ok(p.home.here!=null&&p.home.here!=one&&p.home.here.house==hs&&p.home.here.layout.equals(one.layout)&&p.home.set()&&m.contains("全部換新"),"command: refresh restocks a staying caravan "+m);ok(p.getConfig().getInt("restock-days",0)==3,"command: stay keeps the days");
 c("stay 99999");ok(p.getConfig().getInt("restock-days",0)==3,"command: impossible days refused");c("go");ok(AC.a(p)==null&&!p.home.set(),"command: go ends the stay");
-ok(c("come").contains("你旁邊")&&c("come").contains("/caravan go"),"command: come twice explains");c("go");
+ok(c("come").contains("你旁邊")&&!c("come").contains("上限")&&p.camps.size()==2&&!c("come").contains("上限")&&c("come").contains("上限")&&p.camps.size()==3,"command: come brings one more until the limit");boolean lap=false;for(var x:p.camps)for(var y:p.camps)if(x!=y&&Math.abs(x.center.getX()-y.center.getX())<x.size.w+y.size.w&&Math.abs(x.center.getZ()-y.center.getZ())<x.size.d+y.size.d)lap=true;ok(!lap,"command: camps never overlap");c("go all");
 ok(c("give gear mythic banana").contains("helmet"),"command: wrong gear lists the choices "+c("give gear mythic banana"));
 ok(c("price diamond 99999").contains("1152")&&c("weight diamond abc").contains("10000")&&c("weight").contains("diamond"),"command: silly numbers explained");
 ok(c("set language klingon").contains("zh_tw")&&c("set language zh_tw").contains("zh_tw")&&c("set raid.loot -5").contains("20")&&c("set raid.loot abc").contains("20"),"command: silly settings explained");

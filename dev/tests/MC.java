@@ -18,7 +18,7 @@ String w=c(a,"where");System.out.println("SAY "+w);ok(w.split("還會停留|駐�
 c(a,"come");int before=p.camps.size();var near=p.near(a.getLocation(),1e9);String s=c(a,"go");ok(p.camps.size()==before-1&&!p.camps.contains(near)&&s.contains("go all"),"go: only the nearest leaves "+s);c(a,"go all");ok(p.camps.isEmpty(),"go all: everyone leaves");
 // 駐點 + 隨機
 M.players.clear();M.players.add(a);M.players.add(e);at(a,0,0);fresh();c(a,"stay 3");c(e,"come");ok(p.camps.size()==2&&p.home.here!=null&&p.wandering()==1,"stay: another one can visit elsewhere");var home=p.home.here;var other=p.camps.stream().filter(x->x!=home).findFirst().get();
-c(e,"go");ok(p.camps.size()==1&&p.home.set()&&p.home.here==home,"stay: sending the visitor away keeps the home");c(a,"come");ok(p.home.here!=home&&p.camps.size()==1,"stay: come beside it restocks");c(e,"come");other=p.camps.stream().filter(x->x!=p.home.here).findFirst().get();
+c(e,"go");ok(p.camps.size()==1&&p.home.set()&&p.home.here==home,"stay: sending the visitor away keeps the home");c(a,"refresh");ok(p.home.here!=home&&p.camps.size()==1,"stay: refresh restocks it");c(e,"come");other=p.camps.stream().filter(x->x!=p.home.here).findFirst().get();
 // 打架只惹到那一支
 other.provoke(e);ok(other.isHostile(e.getUniqueId())&&!p.home.here.isHostile(e.getUniqueId()),"fight: only that caravan gets angry");p.leave(other,"","beaten");ok(p.home.here!=null&&p.camps.size()==1&&p.grudges.grudge(e.getUniqueId())==1&&p.grudges.grudge(a.getUniqueId())==0,"fight: the settled one is not affected");
 p.home.restock();ok(p.home.here.revenge==0,"avengers: stay calm when the raider is far away");c(e,"come");other=p.camps.stream().filter(x->x!=p.home.here).findFirst().get();ok(other.revenge==1,"avengers: come where the raider is");p.home.save();

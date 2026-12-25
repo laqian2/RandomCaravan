@@ -4,7 +4,7 @@
 Simulated tests and release scripts. They run on a fake server, so passing them is not the same as testing on a real one.
 
 1. `bash dev/setup.sh`：把檔案放到腳本要的位置（`/tmp`、`/root/caravan`）。需要 JDK 21 以上、`pip install opencc`和 `/opt/gradle-8.14.3` 裡的函式庫
-2. `bash /tmp/chk.sh`：模擬 Paper，印出 FAIL 和 PASS 數量（255），要幾分鐘
+2. `bash /tmp/chk.sh`：模擬 Paper，印出 FAIL 和 PASS 數量（288），要幾分鐘
 3. `: > /tmp/r.txt; bash /tmp/go.sh /tmp/spig.sh; cat /tmp/r.txt`：模擬 Spigot，沒有 FAIL 就是過
 4. 語言檔由 `lang.py` 產生，改文字要改這裡
 5. 發布：改 `release/notes.yml`，編譯後跑 `release.sh <repo> /tmp/pc`
@@ -19,3 +19,5 @@ Simulated tests and release scripts. They run on a fake server, so passing them 
 4. 常用：`t click Amy 0 1` 打開第 0 支的第 1 位商人、`t buy Amy 3 1` 買第 3 格、`t killguards Amy 0`、`t pets 0`、`t mspt 名稱`、`t find Amy`。`ctl.sh kill` 模擬當機
 
 假玩家不會讀回存檔的背包，復活後要重新 `t quit`、`t join` 才能再使用物品。
+
+營地預覽圖：編譯後跑 `me.danny.caravan.PV`，再 `python3 dev/camp_view.py`，圖在 `/tmp/view/camps.png`。改營地造型一定要看過圖。
