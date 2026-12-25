@@ -1,0 +1,213 @@
+# Changelog
+
+[繁體中文](CHANGELOG.md) | **English**
+
+## 2.21.0
+
+- One world can have several caravans at once. Each group of players rolls separately, with better odds for crowds and for places someone has stayed over 20 minutes. `max-caravans` sets the limit, 3 by default
+- A settled caravan no longer blocks visitors elsewhere
+- New Caravan Horn: a caravan arrives about 8 seconds after you blow it, once every 2 hours per player. It only points the way if one is already near, and is a plain goat horn without the plugin
+- Sales: every 4 minutes one unsold item drops 20-40%, with the old price crossed out
+- 23 new gossip lines about unsold goods and sales
+- `/caravan` lists every caravan, `/caravan go` sends the nearest away, `go all` sends them all
+- Camp messages reach players within 500 blocks, and avengers only look for raiders nearby
+
+## 2.20.1
+
+- `/caravan come` restocks a settled caravan right away
+- `/caravan update` picks up a newer version even before the last one is installed
+- `visits: off` and `updates: off` written by hand can be changed back with commands
+- `stay`, `price`, `add`, `weight`, `give gear` and `set language` check their input properly
+- Adding the same item twice changes its price instead of listing it twice
+- Command hints use the server language
+
+## 2.20.0
+
+- New second currency based on ores: diamonds, diamond blocks, netherite scrap, ingots and blocks, plus nether stars
+- Discs, sponges, elytra and other items are no longer accepted. `barter.items` lists suggested values if you want them back
+
+## 2.19.3
+
+- Ominous trial keys are no longer a second currency, and cost about 18 emeralds again
+
+## 2.19.2
+
+- Ominous trial keys count for 40 emeralds instead of 16, and cost more to buy
+
+## 2.19.1
+
+- Fixed `/caravan stay` failing on Spigot when a teleporting item was for sale
+- One item that cannot be saved no longer affects the rest
+- Added the missing explanation for `guests`
+
+## 2.19.0
+
+- Other plugins can add merchants. RandomFishing brings a fishmonger who trades for rare fish
+- Wanted players pay the fishmonger more too
+- New `guests` switch in `config.yml`
+- For developers: `CaravanStockEvent` and `CaravanApi.item`, see `docs/CUSTOMIZE.en.md`
+
+## 2.18.0
+
+- Update checks at startup and once a day. `/caravan update` downloads, and a restart installs it
+- New `updates` setting: `notify`, `auto` or `off`
+- Licensed under the GPL v3
+
+## 2.17.0
+
+- Charms 1 to 14, blind boxes 1 to 10, mounts 4 to 12, banners 7 to 16
+- Decorative heads 50 to 90, head sets 16 to 30
+- Animals from 10% to 500% size
+- Enchantments can go two levels above the vanilla limit
+- Settings files show real names and text instead of codes
+- Bilingual docs
+
+## 2.16.0
+
+- Beat every guard and the merchants drop a crate worth about 20% of the regular goods
+- Raiders pay 50% more for three visits and have a bounty on them. Pay the ransom to clear it
+- Beat a wanted player to collect half the ransom
+- Avengers come with the next visit, stronger after each raid
+- Merchants talk about who robbed them
+- New `bounty` and `revenge` switches
+
+## 2.15.0
+
+- A buyer comes with every visit and takes 8 kinds of items
+- New merchant: the armorer
+- Six more kinds of gossip, adjustable in `gossip-talk.kinds`
+
+## 2.14.1
+
+- Removed the separator dot from gear names
+
+## 2.14.0
+
+- Bosses have health bars
+- Every merchant sells Fresh Stock, which swaps the whole shelf
+- The language resource pack is gone. `language` in `config.yml` decides everything
+
+## 2.13.0
+
+- Challenge bosses drop a loot crate worth about 2-4 times the price
+- Simple `drops` and `chests` settings
+
+## 2.12.1
+
+- Gear bonuses come before the name
+- Fixed merchants freezing around a player who stands still
+- Fixed a merchant sometimes having nowhere to hide in a fight
+- Added `docs/ITEMS.en.md`
+
+## 2.12.0
+
+- Merchants lead the animals they sell
+- 20 building crates, 6 head sets, 10 monster sacks, 5 challenge sacks and 35 gossip lines
+- New prices for ender eyes, bells, name tags and more
+
+## 2.11.1
+
+- Dragon egg base price 300 to 1000 emeralds
+- New prices for netherite, conduits, anvils and golden apples based on materials
+- Items above 700 emeralds are no longer undercharged
+
+## 2.11.0
+
+- Merchants stroll and chat, guards patrol
+- Merchants greet nearby customers and hide during fights
+- `lively` turns it off
+
+## 2.10.1
+
+- Fixed bonus armor stopping the caravan from appearing on Spigot
+- A broken item is skipped instead of stopping everything
+
+## 2.10.0
+
+- Spigot support
+
+## 2.9.1
+
+- Fixed maces and tridents with bonuses being cheaper than plain ones
+- Small parts such as buttons are no longer specialties
+
+## 2.9.0
+
+- 39 biome themes with local goods and tent colors
+- Camps only appear on land in the overworld
+- 144 gear names
+- Cheaper totems, dearer shields and trinkets
+
+## 2.8.0
+
+- Camps in the Nether, the End and underwater, with their own merchants (removed in 2.9.0)
+- Totems, shields and trinkets with bonuses
+
+## 2.7.1
+
+- Gear material and enchantments follow its quality
+- Spears with bonuses
+- Monster heads are no longer a general currency
+
+## 2.7.0
+
+- 10 special brews, 9 throwables, 11 admin snacks and 5 challenge sacks
+- Random potions can go above normal levels
+- Nearly everything can be edited in the settings files
+- Throwing potions at the caravan counts as an attack
+
+## 2.6.1
+
+- Less cheap clutter, more rare goods, no duplicates between merchants
+- Fixed prices of metal blocks and nuggets
+
+## 2.6.0
+
+- Merchants carry about half as many goods again
+- Treasure maps, mounts, dressed armor stands and mystery discs
+- Fixed the buying price of spyglasses
+
+## 2.5.0
+
+- Merchants buy one item per visit at a good price
+- Gossip about online players from game statistics
+
+## 2.4.2
+
+- Switches for decorative heads, player heads and the furious cocktail
+
+## 2.4.1
+
+- Fixed lucky bags and monster sacks showing their contents
+- Typos in commands get a suggestion, and out-of-range settings are refused
+- Fixed the remaining time being a minute too long
+
+## 2.4.0
+
+- `/caravan stay` for a long stay with regular restocks
+- New settings are added on update and your changes are kept
+
+## 2.3.1
+
+- Player heads moved to the antique and curio merchants, and need two players online
+
+## 2.3.0
+
+- 50 decorative heads, 10 head sets and the furious cocktail
+
+## 2.2.0
+
+- Instruments come in four rarities and need a related item to trade
+
+## 2.1.0
+
+- New merchant: the builder
+- Invisible frames, armor stands, banners, silly instruments and animals that never grow up
+- `/caravan add`
+
+## 2.0.0
+
+- Simpler settings, with details moved to `advanced.yml`
+- Easier commands
+
+Source code from before 2.0.0 was not kept. 2.0.0, 2.1.0 and 2.3.0 were rebuilt from the edit scripts of the time and may differ slightly from what was released.
