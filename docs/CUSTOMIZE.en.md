@@ -91,6 +91,8 @@ Up to 3 in a full camp, 2 in a medium one, 1 in a small one. The merchant carrie
 
 `CaravanApi.item` accepts any category in `items/`, `lucky-bag`, or `gear` with a tier.
 
+`CaravanApi.travelers()` lists every caravan on the road: position, destination, its name, and whether it is camping. It works even when nobody is near them.
+
 ## Still in code
 
 - Affix types: can be disabled or retuned, not added

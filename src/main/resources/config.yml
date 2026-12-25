@@ -25,6 +25,12 @@ visits: normal
 # When players are spread out, each place can get its own. Crowds and long stays raise the chance
 max-caravans: 3
 
+# 趕路經過的商團佔百分之幾，其他的直接來紮營 (0 到 100)
+# 他們會往村莊、你的駐點或站點走，路上可以攔下來買東西，晚上紮營。想自己設站點，站在那裡打 /caravan stop add 名字
+# Percent of caravans that pass by on the road. The rest set up camp near you (0 to 100)
+# They head for villages, your settled caravan or your stops. Flag them down to trade. They camp at night. To set a stop, stand there and type /caravan stop add Name
+on-the-road: 50
+
 # 停留幾分鐘  How many minutes they stay
 stay-minutes: 12
 

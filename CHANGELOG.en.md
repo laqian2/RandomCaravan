@@ -2,6 +2,19 @@
 
 [繁體中文](CHANGELOG.md) | **English**
 
+## 2.24.0
+
+- New caravans on the road: a line of people with a llama and a cart, walking to somewhere in particular. Guards flank them and you can hear the bells
+- Right-click any merchant and everyone stops to trade, then moves on when nobody is buying. Standing in front and facing them stops them for a moment too. Right-click the leader to hear where they are going and how far it is
+- They head for nearby villages, your settled caravan, or stops you set. They trade beside each one for a while and leave for good after three
+- They cross rivers and seas by boat and wade through shallow water. If there is truly no way through, they rest and pick another destination
+- They camp where they are after dark and set off at dawn. They never change terrain, trample crops or walk into a village
+- New `/caravan stop add Name` sets a stop where you stand. `stop remove Name` drops it and `stop` lists them
+- `/caravan come road` calls one right away
+- Half of all random visits are now on the road. Change it with `on-the-road` in `config.yml`; 0 keeps the old behavior. More under `road` in `advanced.yml`
+- With no players near they are only a pair of coordinates and cost nothing. Meet them again later and they carry the same goods. Like random visits, they do not survive a server restart
+- Other plugins can call `CaravanApi.travelers()` to learn where they are and where they are going
+
 ## 2.23.0
 
 - Three new camp looks: wagons, lean-tos with bedrolls, and a handcart. Three per size, picked at random and sometimes mirrored. Remove any you do not like under `camp.styles` in `advanced.yml`

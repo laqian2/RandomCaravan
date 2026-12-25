@@ -39,6 +39,7 @@ Minecraft 伺服器插件，支援 Paper、Spigot 26.3
 
 - 39 種生態域主題，整團都帶那裡的特產
 - 商人會走動、烤火，聊玩家的真實八卦
+- 路上會遇到趕路的商隊，往村莊或你設的站點走，遇到海就搭船，隨時可以攔下來買東西
 - 可以隨機來訪，也可以長期駐點、定期換貨
 - 營地分大、中、小，各有三種樣子，樹林和廣場也能紮營
 - 大家分散在各地時，不同地方可以同時有商團
@@ -80,10 +81,11 @@ Minecraft 伺服器插件，支援 Paper、Spigot 26.3
 
 | 指令 | 用途 |
 | --- | --- |
-| `/caravan come` | 再叫一支商團來，到上限為止；可加大小和樣子，例如 `come small cart` |
+| `/caravan come` | 再叫一支商團來，到上限為止；可加大小和樣子，例如 `come small cart`；`come road` 是趕路經過的 |
 | `/caravan refresh` | 最近的商團貨全部換新 |
 | `/caravan go` | 叫最近的商團離開，駐點也會取消；`go all` 是全部 |
 | `/caravan stay [天數]` | 長期住在這裡，每幾天換一批貨 |
+| `/caravan stop add <名字>` | 在腳下設一個站點，趕路的商隊會來；`stop remove <名字>` 拿掉 |
 | `/caravan give <東西>` | 直接拿特殊商品 |
 | `/caravan price <物品> [綠寶石]` | 查價格或改價格 |
 | `/caravan add <綠寶石>` | 把手上的東西加進商品 |
@@ -106,6 +108,7 @@ Minecraft 伺服器插件，支援 Paper、Spigot 26.3
 | `language` | 語言 | `zh_tw` |
 | `visits` | 多久來一次：`off`、`few`、`normal`、`many` | `normal` |
 | `max-caravans` | 同時最多幾支 | 3 |
+| `on-the-road` | 趕路經過的商團佔百分之幾 | 50 |
 | `stay-minutes` | 停留幾分鐘 | 12 |
 | `price-level` | 價格倍數，0.5 是半價 | 1 |
 | `guard-strength` | 護衛多強，0 是沒有護衛 | 1 |

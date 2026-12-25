@@ -100,8 +100,10 @@ final class Visits {
         for (List<Player> group : all) {
             if (full()) return;
             Location at = group.get(plugin.rng.nextInt(group.size())).getLocation();
-            if (plugin.near(at, spacing()) != null || resting.stream().anyMatch(r -> within(r.at, at, spacing()))) continue;
+            if (plugin.near(at, spacing()) != null || plugin.roads.near(at, spacing()) || resting.stream().anyMatch(r -> within(r.at, at, spacing()))) continue;
             if (plugin.rng.nextDouble() * 100 >= chance(group)) continue;
+            // 一部分是趕路經過的，不是直接來紮營
+            if (plugin.rng.nextDouble() * 100 < plugin.getConfig().getDouble("on-the-road", 50) && plugin.roads.start(group.get(plugin.rng.nextInt(group.size())), false)) continue;
             int[] far = plugin.intRange("spawn.distance", 24, 56);
             CaravanPlugin.Site camp = plugin.findCamp(at, far[0], far[1]);
             if (camp == null) continue;

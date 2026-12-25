@@ -15,4 +15,7 @@ public final class CaravanApi {
      * @return 沒有這種東西，或伺服器關掉了，就回傳 null。 Null if unknown or switched off.
      */
     public static ItemStack item(String what) { return JavaPlugin.getPlugin(CaravanPlugin.class).make(what); }
+
+    /** 所有正在趕路的商團，沒有就是空的。 Every caravan on the road, empty if there is none. */
+    public static java.util.List<Traveler> travelers() { return JavaPlugin.getPlugin(CaravanPlugin.class).travelers(); }
 }

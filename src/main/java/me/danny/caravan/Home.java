@@ -43,6 +43,12 @@ final class Home {
 
     long minutesLeft() { return Math.max(1, (left + 59) / 60); }
 
+    /** 駐點在哪；沒設，或世界沒載入就是 null。 */
+    Location at() {
+        World w = set() ? Bukkit.getWorld(world) : null;
+        return w == null ? null : new Location(w, x, y, z);
+    }
+
     boolean near(Location at) { return within(at, 10); }
 
     boolean within(Location at, double far) {

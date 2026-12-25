@@ -30,6 +30,16 @@ spawn:
   # 只在這些天然地面紮營，避免站到建築屋頂｜Only camps on natural ground, never on your roofs
   ground: [GRASS_BLOCK, DIRT, COARSE_DIRT, PODZOL, MYCELIUM, SAND, RED_SAND, STONE, SNOW_BLOCK, MOSS_BLOCK, PALE_MOSS_BLOCK, GRAVEL, DIRT_PATH, TERRACOTTA]
 
+# 趕路的商團。附近沒人時只是一個座標，不佔效能｜Caravans on the road. Only a pair of coordinates while nobody is near, so they cost nothing
+road:
+  speed: 0.11                # 每刻走幾格 0.03~0.3｜Blocks per tick, 0.03 to 0.3
+  appear-distance: 88        # 玩家靠近到幾格才真的出現，再遠 40 格就收起來｜They appear when a player is this close and fold away 40 blocks further out
+  farthest: 1400             # 目的地最遠幾格｜Farthest destination in blocks
+  villages: true             # 會往村莊走，停在村外｜They head for villages and stop just outside
+  boats: true                # 遇到河和海就搭船過去，關掉就繞路｜Cross rivers and seas by boat. Turn off to make them go around
+  legs: 3                    # 走過幾個地方才離開｜Destinations before they leave for good
+  camp-at-night: true        # 天黑紮營，天亮出發｜Camp after dark, set off at dawn
+
 announce:
   distance: 500              # 幾格內的人才會收到通知，0＝全世界｜Who hears about them, in blocks. 0 = the whole world
   hints: true                # 順便提示特產、寵物、珍品｜Also hint at specialties, pets, and treasures

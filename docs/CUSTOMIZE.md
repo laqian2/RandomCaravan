@@ -91,6 +91,8 @@ public void onStock(CaravanStockEvent e) {
 
 `CaravanApi.item` 可以拿：`items/` 的任何類別、`lucky-bag`、`gear rare`（`junk`、`fine`、`rare`、`epic`、`legendary`、`mythic`）。
 
+`CaravanApi.travelers()` 會列出所有趕路的商團：現在位置、目的地、目的地名字、是不是正在紮營。附近沒人時也查得到。
+
 ## 還是寫在程式裡的
 
 - 詞條的種類（可以停用、改數值，但不能新增）

@@ -147,6 +147,7 @@ final class CaravanListener implements Listener {
             e.getPlayer().sendMessage("§c" + Lang.chat(e.getPlayer(), "banned"));
         } else if (e.getHand() == org.bukkit.inventory.EquipmentSlot.HAND) {
             Caravan c = plugin.of(e.getRightClicked());
+            plugin.roads.ask(e.getPlayer(), c, e.getRightClicked().getUniqueId());
             c.charge(e.getPlayer(), e.getRightClicked());
             plugin.gossip.maybe(e.getPlayer(), c.merchantName(e.getRightClicked().getUniqueId()), c);
         }

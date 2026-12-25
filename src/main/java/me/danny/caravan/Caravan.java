@@ -58,6 +58,8 @@ final class Caravan {
     int reward;
 
     private final CaravanPlugin plugin;
+    /** 正在趕路的隊形；紮營的就是 null。 */
+    final March road;
     private final List<Home.Shelf> saved;
     /** 駐點重開時沿用上次的主題，null 代表隨機。 */
     private final String theme;
@@ -107,6 +109,16 @@ final class Caravan {
 
     /** trip 為 false 是換貨，不算新的一趟，通緝不會少算。 */
     private Caravan(CaravanPlugin plugin, Location center, Layout layout, long seconds, int house, String theme, List<Home.Shelf> saved, boolean trip, Random rng) {
+        this(plugin, null, center, layout, seconds, house, theme, saved, trip, rng);
+    }
+
+    /** 在路上走的那種：沒有營地，跟著 road 走，不強制載入區塊。要不要收起來由 Roads 決定。 */
+    Caravan(CaravanPlugin plugin, March road, Layout layout, int house, String theme, List<Home.Shelf> saved, boolean trip, Random rng) {
+        this(plugin, road, road.gate(), layout, Long.MAX_VALUE / 2, house, theme, saved, trip, rng);
+    }
+
+    private Caravan(CaravanPlugin plugin, March road, Location center, Layout layout, long seconds, int house, String theme, List<Home.Shelf> saved, boolean trip, Random rng) {
+        this.road = road;
         this.theme = theme;
         this.plugin = plugin;
         this.saved = saved;
@@ -123,7 +135,8 @@ final class Caravan {
             spawnAll(rng);
             showAnimals();
             if (saved == null && trip) plugin.grudges.visit(center);
-            if (plugin.getConfig().getBoolean("lively", true)) life = new CampLife(plugin, this, center, merchants, llamas, posts(), guards, pets, this::role);
+            if (road != null) road.line(this, stalls, merchants, llamas, guards, pets, camp);
+            else if (plugin.getConfig().getBoolean("lively", true)) life = new CampLife(plugin, this, center, merchants, llamas, posts(), guards, pets, this::role);
             countTrades();
         } catch (RuntimeException | LinkageError e) {
             remove();
@@ -187,7 +200,7 @@ final class Caravan {
         boolean buyerCame = saved != null && !saved.isEmpty() && BUYER.equals(saved.get(saved.size() - 1).name());
         stalls = saved != null ? saved.size() - (buyerCame ? 1 : 0) : Math.max(1, fit(clamp(c.getInt("merchant-count", 4), 1, 5), "merchants", 2));
         int n = stalls;
-        boolean decorate = c.getBoolean("show-camp", true);
+        boolean decorate = road == null && c.getBoolean("show-camp", true);
         List<String> types = new ArrayList<>();
         ConfigurationSection all = c.getConfigurationSection("merchants.types");
         if (all != null) types.addAll(all.getKeys(false));
@@ -313,6 +326,7 @@ final class Caravan {
 
     /** 營地裡某個位置的地面，並在停留期間保持該區塊載入（票據不會寫進存檔）。 */
     private Location spot(double dx, double dz) {
+        if (road != null) return center.clone();
         Location at = CaravanPlugin.surface(world, center.getX() + dx, center.getZ() + dz, center.getY());
         // 剛好有樹就往旁邊讓一點
         for (int r = 1; at == null && r <= 2; r++) for (int i = 0; at == null && i < 8; i++)
@@ -467,6 +481,29 @@ final class Caravan {
 
     /** 有人正在交易或打架，先別換貨。 */
     boolean fighting() { return !hostile.isEmpty(); }
+
+    boolean trading() { return merchants.stream().anyMatch(WanderingTrader::isTrading); }
+
+    /** 收起來再出現時要接著算的事：動過手的人、正在特價的貨、開張多久。 */
+    void resume(Caravan old, boolean same) {
+        banned.addAll(old.banned);
+        // 換過貨的，特價和開張時間重算
+        if (!same) return;
+        sales.putAll(old.sales);
+        open = old.open;
+    }
+
+    /** 有人被指令清掉了，不是區塊卸載。 */
+    boolean killed() {
+        for (List<? extends Mob> all : List.of(merchants, llamas)) for (Mob m : all) {
+            Location at = m.getLocation();
+            if (!m.isValid() && world.isChunkLoaded(at.getBlockX() >> 4, at.getBlockZ() >> 4)) return true;
+        }
+        return false;
+    }
+
+    /** 是不是商隊長。 */
+    boolean isLeader(UUID id) { return roles.get(id) == Role.MERCHANT && shelfName(id) == null; }
 
     boolean busy() { return !hostile.isEmpty() || merchants.stream().anyMatch(WanderingTrader::isTrading); }
 
@@ -761,7 +798,7 @@ final class Caravan {
         if (revenge > 0) hunt();
         if (hostile.isEmpty()) secondsLeft--;
         else fight();
-        if (life == null) for (WanderingTrader t : merchants) face(t);
+        if (life == null && road == null) for (WanderingTrader t : merchants) face(t);
         camp.tick();
         for (TraderLlama l : llamas) if (!l.isValid()) return true;
         for (WanderingTrader t : merchants) if (!t.isValid()) return true;
@@ -772,6 +809,7 @@ final class Caravan {
     void step() {
         checkRerolls();
         if (life != null) life.tick(!hostile.isEmpty());
+        if (road != null) road.tick(!hostile.isEmpty());
     }
 
     private void face(LivingEntity e) {
@@ -1057,7 +1095,7 @@ final class Caravan {
             g.setTarget(null);
             g.setAware(false);
             Location post = posts.get(g.getUniqueId());
-            if (post != null) g.teleport(post);
+            if (post != null && road == null) g.teleport(post);
             AttributeInstance max = g.getAttribute(attribute("max_health"));
             if (max != null) g.setHealth(max.getValue());
         }

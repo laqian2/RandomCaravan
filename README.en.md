@@ -39,6 +39,7 @@ Everything uses vanilla mechanics. Players install nothing, and items keep worki
 
 - 39 biome themes, each with its own local goods
 - Merchants stroll around, sit by the fire and gossip about what players really did
+- Meet caravans on the road, bound for villages or stops you set. They cross water by boat, and you can flag them down to trade
 - Visits at random, or settles in one spot and restocks regularly
 - Three camp sizes with three looks each, even in forests and on paved squares
 - When players are spread out, several places can have a caravan at once
@@ -80,10 +81,11 @@ For admins (permission `caravan.admin`, ops by default):
 
 | Command | What it does |
 | --- | --- |
-| `/caravan come` | Calls one more caravan, up to the limit. Add a size and look, e.g. `come small cart` |
+| `/caravan come` | Calls one more caravan, up to the limit. Add a size and look, e.g. `come small cart`. `come road` brings one that is passing by |
 | `/caravan refresh` | Gives the nearest caravan all new goods |
 | `/caravan go` | Send the nearest one away, and end its long stay. `go all` for every one |
 | `/caravan stay [days]` | Settle here and restock every few days |
+| `/caravan stop add <name>` | Set a stop where you stand for caravans on the road. `stop remove <name>` drops it |
 | `/caravan give <item>` | Get a special item |
 | `/caravan price <item> [emeralds]` | Check or change a price |
 | `/caravan add <emeralds>` | Sell the item in your hand |
@@ -106,6 +108,7 @@ The ones people change most. `/caravan set` works too:
 | `language` | Language | `zh_tw` |
 | `visits` | How often they come: `off`, `few`, `normal`, `many` | `normal` |
 | `max-caravans` | Most caravans at once | 3 |
+| `on-the-road` | Percent of caravans that pass by on the road | 50 |
 | `stay-minutes` | Minutes they stay | 12 |
 | `price-level` | Price multiplier, 0.5 is half price | 1 |
 | `guard-strength` | How tough guards are, 0 for no guards | 1 |

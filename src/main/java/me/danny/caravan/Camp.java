@@ -20,6 +20,8 @@ final class Camp {
     private static final String POST = "stripped_spruce_log", WOOD = "spruce_planks", DARK = "dark_oak_planks", CANVAS = "white_terracotta";
 
     private final List<Entity> pieces = new ArrayList<>();
+    /** 會轉的輪子，每輪兩塊，交叉成八角形。 */
+    private final List<BlockDisplay> wheels = new ArrayList<>();
     private Location fire;
 
     void put(Layout.Kind kind, Location at, String cloth) {
@@ -149,10 +151,66 @@ final class Camp {
     void remove() {
         for (Entity e : pieces) e.remove();
         pieces.clear();
+        wheels.clear();
+        cart.clear();
         fire = null;
     }
 
     boolean contains(Entity e) { return pieces.contains(e); }
+
+    // ==================== 路上的推車 ====================
+
+    /** 羊駝拉的兩輪車，車頭朝 +z，原點在輪軸正下方。每一塊的原點都一樣，所以一起移動就不會散開。 */
+    void roadCart(Location at) {
+        int from = pieces.size();
+        box(at, WOOD, 0, 0.66, 0, 1.0, 0.1, 1.7);
+        for (int side = -1; side <= 1; side += 2) {
+            box(at, DARK, side * 0.5, 0.86, 0, 0.07, 0.3, 1.7);
+            box(at, POST, side * 0.38, 0.72, 1.45, 0.08, 0.08, 1.3);
+            for (int k = 0; k < 2; k++) {
+                piece(at, DARK, side * (0.62 + k * 0.005), 0.32, 0, 0.09, 0.56, 0.56, k * Math.PI / 4, 0, false);
+                wheels.add((BlockDisplay) pieces.get(pieces.size() - 1));
+            }
+        }
+        box(at, DARK, 0, 0.86, -0.82, 1.0, 0.3, 0.07);
+        box(at, "barrel[facing=up]", -0.18, 1.0, -0.45, 0.56, 0.58, 0.56);
+        box(at, "hay_block", 0.12, 0.96, 0.3, 0.62, 0.5, 0.6);
+        lantern(at, 0, 0.45, -0.98, 0.42);
+        cart.addAll(pieces.subList(from, pieces.size()));
+        for (Entity e : cart) ((Display) e).setTeleportDuration(3);
+        for (BlockDisplay w : wheels) w.setInterpolationDuration(3);
+    }
+
+    /** 小船：船底、兩舷、船頭船尾。w、len 是裡面多寬多長，原點是乘客的腳底，船頭朝 +z。 */
+    List<Entity> boat(Location at, double w, double len) {
+        int from = pieces.size();
+        box(at, DARK, 0, -0.04, 0, w, 0.08, len);
+        for (int side = -1; side <= 1; side += 2) {
+            box(at, WOOD, side * (w / 2 + 0.05), 0.08, 0, 0.1, 0.4, len);
+            // 船頭船尾窄一點，才不像木箱
+            box(at, WOOD, 0, 0.1, side * (len / 2 + 0.09), w * 0.72, 0.44, 0.18);
+        }
+        List<Entity> boat = new ArrayList<>(pieces.subList(from, pieces.size()));
+        for (Entity e : boat) ((Display) e).setTeleportDuration(3);
+        return boat;
+    }
+
+    void scrap(List<Entity> boat) {
+        boat.forEach(Entity::remove);
+        pieces.removeAll(boat);
+    }
+
+    private final List<Entity> cart = new ArrayList<>();
+
+    /** 每三刻叫一次，中間由玩家的遊戲自己補滑順。turn 是輪子轉了幾弧度。 */
+    void drive(Location at, double turn) {
+        for (Entity e : cart) e.teleport(at);
+        for (int i = 0; i < wheels.size(); i++) {
+            BlockDisplay w = wheels.get(i);
+            w.setInterpolationDelay(0);
+            w.setTransformation(shape((i < 2 ? -1 : 1) * (0.62 + i % 2 * 0.005), 0.32, 0, 0.09, 0.56, 0.56, turn % (Math.PI * 2) + i % 2 * Math.PI / 4, 0));
+        }
+    }
 
     // ==================== 積木 ====================
 
@@ -166,16 +224,20 @@ final class Camp {
 
     /** x y z 是這塊的中心；rx、rz 是弧度，一次只會用其中一個。 */
     private void piece(Location at, String block, double x, double y, double z, double sx, double sy, double sz, double rx, double rz, boolean glow) {
+        BlockDisplay d = add(at.getWorld().spawn(at, BlockDisplay.class));
+        d.setBlock(Bukkit.createBlockData("minecraft:" + block));
+        d.setTransformation(shape(x, y, z, sx, sy, sz, rx, rz));
+        if (glow) d.setBrightness(new Display.Brightness(15, 15));
+    }
+
+    private static Transformation shape(double x, double y, double z, double sx, double sy, double sz, double rx, double rz) {
         // 方塊展示的原點在角落，先算出旋轉後的中心，再推回平移量
         double cx = sx / 2, cy = sy / 2, cz = sz / 2;
         double ox = cx * Math.cos(rz) - cy * Math.sin(rz), t = cx * Math.sin(rz) + cy * Math.cos(rz);
         double oy = t * Math.cos(rx) - cz * Math.sin(rx), oz = t * Math.sin(rx) + cz * Math.cos(rx);
-        BlockDisplay d = add(at.getWorld().spawn(at, BlockDisplay.class));
-        d.setBlock(Bukkit.createBlockData("minecraft:" + block));
-        d.setTransformation(new Transformation(new Vector3f((float) (x - ox), (float) (y - oy), (float) (z - oz)),
+        return new Transformation(new Vector3f((float) (x - ox), (float) (y - oy), (float) (z - oz)),
                 rx != 0 ? new Quaternionf().rotationX((float) rx) : new Quaternionf().rotationZ((float) rz),
-                new Vector3f((float) sx, (float) sy, (float) sz), new Quaternionf()));
-        if (glow) d.setBrightness(new Display.Brightness(15, 15));
+                new Vector3f((float) sx, (float) sy, (float) sz), new Quaternionf());
     }
 
     private <T extends Entity> T add(T e) {
