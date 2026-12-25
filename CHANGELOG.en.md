@@ -4,11 +4,14 @@
 
 ## 2.23.0
 
-- Four new camp looks: market stalls, wagon ring, lean-tos with bedrolls, and a handcart. Three per size, picked at random and sometimes mirrored. Remove any you do not like under `camp.styles` in `advanced.yml`
+- Three new camp looks: wagons, lean-tos with bedrolls, and a handcart. Three per size, picked at random and sometimes mirrored. Remove any you do not like under `camp.styles` in `advanced.yml`
 - Camps can now set up on paved squares, roads and open ground with lamps or flower beds. Decorations stay as they are. Never indoors, on roofs, or on crops, rails or redstone. Switch: `camp-on-paving` in `config.yml`
 - `/caravan come` brings one more caravan each time, up to `max-caravans`, even next to another one
-- Add a size and look to `/caravan come`, such as `come small` or `come large market`
+- Add a size and look to `/caravan come`, such as `come small` or `come large wagons`
 - New `/caravan refresh`: the nearest caravan gets all new goods, with the same people, place and time left. Use this instead of `come` to restock a settled one
+- Removed the bounty reward. Those emeralds came from nowhere, so friends could take turns beating each other for free money and skip the ransom. Wanted prices and the ransom stay, and only paying or waiting three visits clears them
+- Llamas are tied to a post and wander and graze within the rope
+- Without guards, such as on Peaceful, hitting a merchant simply does nothing. Nobody calls for guards and you can still trade
 - Merchants no longer float above carpets, slabs and paths
 
 ## 2.22.0

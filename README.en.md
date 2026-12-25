@@ -47,7 +47,7 @@ Everything uses vanilla mechanics. Players install nothing, and items keep worki
 **Raiding**
 
 - Hurt a merchant and every guard fights back
-- Win and you get a crate of goods, but you become wanted: higher prices, a bounty, and avengers on the next visit
+- Win and you get a crate of goods, but you become wanted: higher prices, and avengers on the next visit
 - Pay the ransom to make peace
 
 ## Install
@@ -109,7 +109,7 @@ The ones people change most. `/caravan set` works too:
 | `stay-minutes` | Minutes they stay | 12 |
 | `price-level` | Price multiplier, 0.5 is half price | 1 |
 | `guard-strength` | How tough guards are, 0 for no guards | 1 |
-| `bounty`, `revenge` | Bounty and avengers | on |
+| `bounty`, `revenge` | Wanted prices and avengers | on |
 
 More: [item list](docs/ITEMS.en.md), [customizing](docs/CUSTOMIZE.en.md), [changelog](CHANGELOG.en.md)
 

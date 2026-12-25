@@ -15,7 +15,6 @@ import org.bukkit.event.entity.CreatureSpawnEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
-import org.bukkit.event.entity.PlayerDeathEvent;
 import org.bukkit.event.entity.EntityTargetEvent;
 import org.bukkit.event.entity.PotionSplashEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
@@ -131,18 +130,6 @@ final class CaravanListener implements Listener {
 
     @EventHandler
     public void onJoin(PlayerJoinEvent e) { plugin.updater.greet(e.getPlayer()); }
-
-    /** 別的玩家打倒通緝犯，領走懸賞。 */
-    @EventHandler
-    public void onBounty(PlayerDeathEvent e) {
-        Player dead = e.getEntity(), hunter = dead.getKiller();
-        if (hunter == null || hunter.equals(dead) || !plugin.grudges.wanted(dead.getUniqueId())) return;
-        int pay = (int) Math.round(plugin.grudges.debt(dead.getUniqueId()) * plugin.getConfig().getDouble("raid.bounty", 50) / 100);
-        plugin.grudges.clear(dead.getUniqueId());
-        plugin.camps.forEach(c -> c.forgive(dead));
-        CaravanPlugin.pay(hunter, pay);
-        for (Player p : org.bukkit.Bukkit.getOnlinePlayers()) p.sendMessage("§e" + Lang.chat(p, "hunted", hunter.getName(), dead.getName(), pay));
-    }
 
     @EventHandler(ignoreCancelled = true)
     public void onInteract(PlayerInteractEntityEvent e) {

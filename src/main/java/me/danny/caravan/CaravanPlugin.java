@@ -707,7 +707,7 @@ public final class CaravanPlugin extends JavaPlugin {
             Map.entry("給", "give"), Map.entry("價格", "price"), Map.entry("加", "add"), Map.entry("移除", "remove"), Map.entry("設定", "set"), Map.entry("重載", "reload"), Map.entry("離開", "leave"), Map.entry("換貨", "refresh"), Map.entry("刷新", "refresh"), Map.entry("restock", "refresh"), Map.entry("叫", "spawn"), Map.entry("召喚", "spawn"), Map.entry("拿", "give"), Map.entry("幫助", "help"), Map.entry("說明", "help"), Map.entry("?", "help"));
 
     /** come 後面可以打中文。 */
-    private static final Map<String, String> LOOKS = Map.of("大", "large", "中", "medium", "小", "small", "帳篷", "tents", "市集", "market", "篷車", "wagons", "斜棚", "leanto", "推車", "cart");
+    private static final Map<String, String> LOOKS = Map.of("大", "large", "中", "medium", "小", "small", "帳篷", "tents", "篷車", "wagons", "斜棚", "leanto", "推車", "cart");
 
     /** 可以填的大小和樣式；給了大小就只列它有的樣式。 */
     private static String looks(CampSize size) {

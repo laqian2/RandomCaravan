@@ -76,6 +76,8 @@ final class Caravan {
     private final List<WanderingTrader> merchants = new ArrayList<>();
     private final List<TraderLlama> llamas = new ArrayList<>();
     private final List<Mob> guards = new ArrayList<>();
+    /** 這趟有沒有帶護衛。 */
+    private boolean armed;
     private final List<ItemFactory.Goods> offered = new ArrayList<>();
     private final Set<String> goodsKeys = new HashSet<>();
     private final Set<String> soldKeys = new HashSet<>();
@@ -121,7 +123,7 @@ final class Caravan {
             spawnAll(rng);
             showAnimals();
             if (saved == null && trip) plugin.grudges.visit(center);
-            if (plugin.getConfig().getBoolean("lively", true)) life = new CampLife(plugin, this, center, merchants, llamas, guards, pets, this::role);
+            if (plugin.getConfig().getBoolean("lively", true)) life = new CampLife(plugin, this, center, merchants, llamas, posts(), guards, pets, this::role);
             countTrades();
         } catch (RuntimeException | LinkageError e) {
             remove();
@@ -139,12 +141,26 @@ final class Caravan {
         return size == CampSize.LARGE ? want : Math.min(want, Math.max(0, plugin.getConfig().getInt("camp." + size.id() + "." + what, fallback)));
     }
 
+    /** 每兩隻羊駝共用一根樁，用真的拴繩綁著。關掉營地擺設就不綁，在原地附近走。 */
+    private List<double[]> posts() {
+        List<double[]> out = new ArrayList<>();
+        boolean show = plugin.getConfig().getBoolean("show-camp", true);
+        for (int i = 0; i < llamas.size(); i++) {
+            double[] at = layout.post(i);
+            out.add(at);
+            if (!show) continue;
+            if (i % 2 == 0) camp.post(spot(at));
+            llamas.get(i).setLeashHolder(camp.lastPost());
+        }
+        return out;
+    }
+
     /** 真的會擺出來的東西，照設定拿掉帳篷或貨車。 */
     List<Layout.Prop> props() {
         ConfigurationSection c = plugin.getConfig();
         int tents = clamp(c.getInt("camp.tents", 3), 0, 3);
         List<Layout.Prop> out = new ArrayList<>();
-        for (Layout.Prop p : layout.props(stalls)) {
+        for (Layout.Prop p : layout.props()) {
             if (p.kind() == Layout.Kind.TENT && tents-- <= 0 || p.kind() == Layout.Kind.WAGON && !c.getBoolean("camp.wagon", true)) continue;
             out.add(p);
         }
@@ -339,6 +355,7 @@ final class Caravan {
         label(g, title, null);
         g.setCustomNameVisible(true);
         attr(g, "max_health", Math.min(1024, health));
+        armed = true;
         AttributeInstance max = g.getAttribute(attribute("max_health"));
         g.setHealth(max == null ? 20 : max.getValue());
         attr(g, "armor", c.getDouble("guards.armor", 10));
@@ -797,7 +814,7 @@ final class Caravan {
         }
     }
 
-    /** 贖金付清，或懸賞被領走：這趟也不再追究。 */
+    /** 贖金付清：這趟也不再追究。 */
     void forgive(Player p) {
         warned.remove(p.getUniqueId());
         banned.remove(p.getUniqueId());
@@ -1053,7 +1070,8 @@ final class Caravan {
     }
 
     void provoke(Player p) {
-        if (!fightable(p)) return;
+        // 沒有護衛（和平難度，或設定關掉）就只是打不動，不喊打也不記仇
+        if (!fightable(p) || !armed) return;
         boolean first = banned.add(p.getUniqueId());
         boolean fresh = hostile.put(p.getUniqueId(), 0) == null;
         if (first) {
@@ -1132,6 +1150,8 @@ final class Caravan {
     void remove() {
         pets.forEach(this::release);
         pets.clear();
+        // 先解繩再拆樁，才不會掉拴繩
+        for (TraderLlama l : llamas) l.setLeashHolder(null);
         List<Mob> all = new ArrayList<>(merchants);
         all.addAll(llamas);
         all.addAll(guards);

@@ -105,10 +105,10 @@ camp:
   animals: 5                 # 最多牽出幾隻正在賣的動物，買走就消失。0＝不牽｜Animals for sale shown on a lead. Bought ones leave. 0 = none
   strollers: 2               # 同時最多幾位商人離開攤位｜Merchants away from their stalls at once
   # 每種大小會用哪些樣子，隨機挑一種，不喜歡的拿掉就好｜Looks for each size, picked at random. Remove any you do not like
-  # tents 帳篷   market 市集攤棚   wagons 篷車圈   leanto 斜棚和睡袋   cart 手推車
+  # tents 帳篷   wagons 篷車   leanto 斜棚和睡袋   cart 手推車
   styles:
-    large: [tents, market, wagons]
-    medium: [tents, market, leanto]
+    large: [tents, wagons, leanto]
+    medium: [tents, wagons, leanto]
     small: [tents, leanto, cart]
   # 中營 13×11、小營 9×9 最多來多少，不會超過大營的設定｜Most of each in a 13x11 medium and a 9x9 small camp. Never more than the full camp
   # merchants 商人、llamas 羊駝、melee 近戰護衛、archers 弩手（隊長另外算）、animals 牽出來的動物、orders 收購員收幾樣，0＝收購員不來
@@ -364,12 +364,11 @@ raid:
     medium: rare
     small: none
     gear-chance: 30          # 有合格的裝備時，抽到裝備的機率 (%)｜Chance to get gear when some qualifies (%)
-  # 通緝：搶過的人買東西變貴，也會被懸賞。付贖金給商隊長（蹲下右鍵，或 /caravan pay）就全部勾銷
-  # Wanted: raiders pay more and have a bounty on them. Paying the leader clears everything (sneak and right-click the captain, or /caravan pay)
+  # 通緝：搶過的人買東西變貴。付贖金給商隊長（蹲下右鍵，或 /caravan pay）就全部勾銷
+  # Wanted: raiders pay more. Paying the leader clears everything (sneak and right-click the captain, or /caravan pay)
   wanted-price: 50           # 貴幾 %。要用稀有物換的商品不變｜How much dearer (%). Goods that cost a rare item stay the same
   wanted-visits: 3           # 持續幾趟｜For how many visits
   ransom: 60                 # 贖金，佔搶到的貨的 %｜Ransom, as a share of the loot (%)
-  bounty: 50                 # 別的玩家打倒他能領贖金的 %｜Share of the ransom another player gets for beating the raider (%)
   # 復仇隊：下一趟會多帶護衛來找他，先給時間付贖金，不付就打。每多搶一次更強，最高 3 級。輸給他們，復仇隊就不再追，通緝還在
   # Avengers: extra guards come looking for the raider, give a moment to pay, then attack. Stronger each time, up to level 3.
   # Losing to them ends the hunt but not the wanted notice

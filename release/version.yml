@@ -1,7 +1,7 @@
 # 插件靠這個檔案知道有沒有新版｜The plugin reads this to find new versions
 version: '2.23.0'
 needs: '26.3'
-sha256: 69b91d20edc9ddb39e3e798ab894d932aa8245a1e6d8db626c8d80258c4d6f2f
+sha256: 99af43b68d98cd72e855cc2001c8e4dbcfb5a55f412091ec8c951d35bdb76ac5
 notes:
-  zh: [營地多了市集、篷車、斜棚、推車四種新樣子, 廣場和路面也能紮營, come 可以再叫一支，refresh 換貨]
-  en: ["New camp looks: market stalls, wagons, lean-tos and handcarts", Camps can set up on paved squares, "/caravan come brings one more, /caravan refresh restocks"]
+  zh: [營地多了篷車、斜棚、推車三種新樣子, 廣場和路面也能紮營, come 可以再叫一支，refresh 換貨]
+  en: ["New camp looks: wagons, lean-tos and handcarts", Camps can set up on paved squares, "/caravan come brings one more, /caravan refresh restocks"]

@@ -14,7 +14,7 @@ import org.joml.Vector3f;
 import java.util.ArrayList;
 import java.util.List;
 
-/** 旅行隊過夜的營地：帳篷、攤棚、斜棚、推車、營火、貨車。全部是不存檔、沒有碰撞的展示實體，不會改動地形。座標以錨點腳下中心為原點，+z 是正面，會跟著錨點的 yaw 一起轉。 */
+/** 旅行隊過夜的營地：帳篷、斜棚、推車、營火、貨車。全部是不存檔、沒有碰撞的展示實體，不會改動地形。座標以錨點腳下中心為原點，+z 是正面，會跟著錨點的 yaw 一起轉。 */
 final class Camp {
     static final String TAG = "random_caravan";
     private static final String POST = "stripped_spruce_log", WOOD = "spruce_planks", DARK = "dark_oak_planks", CANVAS = "white_terracotta";
@@ -26,31 +26,22 @@ final class Camp {
         switch (kind) {
             case TENT -> tent(at, cloth);
             case WAGON -> wagon(at);
-            case STALL -> stall(at, cloth);
             case LEANTO -> leanTo(at, cloth);
             case CART -> cart(at, cloth);
         }
     }
 
-    /** 攤棚：條紋棚布、前面一張櫃台，商人站在棚子底下。 */
-    private void stall(Location at, String cloth) {
-        double tilt = Math.toRadians(14);
-        for (int side = -1; side <= 1; side += 2) {
-            box(at, POST, side * 1.2, 1.2, 1.0, 0.09, 2.4, 0.09);
-            box(at, POST, side * 1.2, 1.4, -0.85, 0.09, 2.8, 0.09);
-        }
-        for (int i = 0; i < 4; i++) {
-            String strip = i % 2 == 0 ? cloth : CANVAS;
-            double x = (i - 1.5) * 0.66;
-            piece(at, strip, x, 2.62, 0.08, 0.66, 0.05, 2.25, tilt, 0, false);
-            // 棚子前緣垂下來的布
-            box(at, strip, x, 2.23, 1.17, 0.66, 0.26, 0.04);
-        }
-        box(at, DARK, 0, 0.42, 1.0, 2.2, 0.84, 0.4);
-        box(at, WOOD, 0, 0.89, 1.0, 2.4, 0.1, 0.6);
-        box(at, "hay_block", -0.75, 1.1, 1.0, 0.34, 0.32, 0.34);
-        box(at, "barrel[facing=up]", 0.8, 1.13, 1.0, 0.36, 0.38, 0.36);
+    private Entity post;
+
+    /** 拴牲口的木樁。原點放在樁頂，繩子才會綁在上面。 */
+    void post(Location at) {
+        Location top = at.clone().add(0, 0.95, 0);
+        box(top, POST, 0, -0.43, 0, 0.16, 1.06, 0.16);
+        post = pieces.get(pieces.size() - 1);
+        box(top, DARK, 0, 0.0, 0, 0.24, 0.1, 0.24);
     }
+
+    Entity lastPost() { return post; }
 
     /** 斜棚：前高後低一片布，底下兩個睡袋。 */
     private void leanTo(Location at, String cloth) {
@@ -68,7 +59,7 @@ final class Camp {
         lantern(at, 0, 1.8, 1.1, 0.5);
     }
 
-    /** 兩輪手推車，載著貨，插一把布傘。車把朝 +x。 */
+    /** 兩輪手推車，載著貨，車後睡一個人。車把朝 +x。 */
     private void cart(Location at, String cloth) {
         box(at, WOOD, 0, 0.66, 0, 1.7, 0.1, 1.0);
         for (int side = -1; side <= 1; side += 2) {
@@ -83,10 +74,11 @@ final class Camp {
         box(at, POST, 1.0, 0.33, 0, 0.09, 0.66, 0.09);
         box(at, "barrel[facing=up]", -0.45, 1.0, -0.15, 0.56, 0.58, 0.56);
         box(at, "hay_block", 0.3, 0.96, 0.12, 0.6, 0.5, 0.56);
-        box(at, POST, 0, 1.7, -0.2, 0.08, 2.0, 0.08);
-        box(at, cloth, 0, 2.55, -0.2, 2.0, 0.06, 2.0);
-        box(at, CANVAS, 0, 2.63, -0.2, 1.4, 0.1, 1.4);
-        box(at, cloth, 0, 2.73, -0.2, 0.7, 0.1, 0.7);
+        // 貨上蓋一塊布，車把掛盞燈，後面鋪睡袋
+        box(at, cloth, 0.3, 1.23, 0.12, 0.7, 0.05, 0.66);
+        lantern(at, 1.75, 0.45, 0.38, 0.45);
+        box(at, cloth, 0, 0.08, -1.25, 1.7, 0.14, 0.7);
+        box(at, "white_wool", -0.65, 0.18, -1.25, 0.32, 0.12, 0.56);
     }
 
     /** A 字帳篷：正面朝向錨點的 yaw，裡面有床鋪和一盞吊燈。 */

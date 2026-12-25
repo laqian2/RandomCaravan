@@ -19,7 +19,7 @@ Edit, then run `/caravan reload`. No restart and no code needed.
 | Caravan Horn | `items/horn.yml`, `advanced.yml` → `horn` |
 | Sales | `advanced.yml` → `sale` |
 | Guards | `advanced.yml` → `guards` |
-| Raids, bounty, avengers | `advanced.yml` → `raid` |
+| Raids, wanted prices, avengers | `advanced.yml` → `raid` |
 | Price of Fresh Stock | `advanced.yml` → `reroll` |
 | Tents, campfire, strolling, people in smaller camps, camp looks | `advanced.yml` → `camp` |
 | Who hears about them | `advanced.yml` → `announce` |
@@ -87,7 +87,7 @@ public void onStock(CaravanStockEvent e) {
 }
 ```
 
-Up to 3 in a full camp, 2 in a medium one, 1 in a small one. The merchant carries the tag `caravan_guest_fisher`. The caravan handles protection, bounty prices and saving.
+Up to 3 in a full camp, 2 in a medium one, 1 in a small one. The merchant carries the tag `caravan_guest_fisher`. The caravan handles protection, wanted prices and saving.
 
 `CaravanApi.item` accepts any category in `items/`, `lucky-bag`, or `gear` with a tier.
 

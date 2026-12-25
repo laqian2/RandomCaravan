@@ -67,8 +67,8 @@ small-camps: true
 # Camp on paved squares, roads and decorated open ground too. Your decorations stay as they are, and they never camp indoors or on roofs
 camp-on-paving: true
 
-# 通緝：搶過商團的人，接下來三趟買東西貴五成，還會被懸賞。付贖金就取消
-# Bounty: whoever robs the caravan pays 50% more for three visits and has a price on their head. A ransom clears it
+# 通緝：搶過商團的人，接下來三趟買東西貴五成，付贖金就取消
+# Wanted: whoever robs the caravan pays 50% more for three visits. A ransom clears it
 bounty: true
 
 # 復仇隊：搶過商團的人，下一趟會被更強的護衛追打，付贖金或被打倒一次就不追了

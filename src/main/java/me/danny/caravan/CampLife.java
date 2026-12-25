@@ -78,6 +78,85 @@ final class CampLife {
         }
     }
 
+    /** 綁在樁上的羊駝：繩子夠長的範圍裡走走停停、低頭吃草。 */
+    private final class Grazer {
+        final Mob mob;
+        final double postX, postZ;
+        double toX, toZ;
+        float yaw;
+        int wait = 20 + rng.nextInt(120);
+        boolean walking;
+
+        Grazer(Mob mob, double[] post) {
+            this.mob = mob;
+            postX = post[0];
+            postZ = post[1];
+            yaw = rng.nextInt(360) - 180;
+        }
+    }
+
+    /** 拴繩多長。 */
+    private static final double ROPE = 2.3;
+
+    private final List<Grazer> grazers = new ArrayList<>();
+
+    private void graze(Grazer g) {
+        if (!g.walking) {
+            if (--g.wait > 0) return;
+            // 找一個踩得到、沒人站、不會撞到另一隻的地方；找不到就晚點再試
+            for (int tries = 0; tries < 6 && !g.walking; tries++) {
+                double a = rng.nextDouble() * Math.PI * 2, r = 0.9 + rng.nextDouble() * (ROPE - 0.9);
+                g.toX = g.postX + Math.cos(a) * r;
+                g.toZ = g.postZ + Math.sin(a) * r;
+                g.walking = room(g, g.toX, g.toZ);
+            }
+            g.wait = g.walking ? 60 + rng.nextInt(160) : 40;
+            return;
+        }
+        Location at = g.mob.getLocation();
+        double x = at.getX() - center.getX(), z = at.getZ() - center.getZ(), dx = g.toX - x, dz = g.toZ - z, len = Math.hypot(dx, dz);
+        if (len < 0.08) {
+            g.walking = false;
+            if (rng.nextInt(3) == 0) world.playSound(at, "minecraft:entity.llama.eat", 0.4f, 0.9f + rng.nextFloat() * 0.2f);
+            return;
+        }
+        float off = ((angle(0, 0, dx, dz) - g.yaw) % 360 + 540) % 360 - 180;
+        g.yaw += Math.max(-8, Math.min(8, off));
+        // 先轉身再走
+        if (Math.abs(off) > 40) {
+            g.mob.setRotation(g.yaw, 0);
+            return;
+        }
+        double step = Math.min(len, 0.06), nx = x + dx / len * step, nz = z + dz / len * step, floor = height(nx, nz);
+        // 有人走過來擋住，或前面不能走：停在這裡
+        if (Double.isNaN(floor) && !post(g, nx, nz) || !room(g, nx, nz)) {
+            g.walking = false;
+            return;
+        }
+        if (Double.isNaN(floor)) floor = at.getY();
+        double y = floor > at.getY() ? Math.min(floor, at.getY() + 0.34) : Math.max(floor, at.getY() - 0.34);
+        g.mob.teleport(new Location(world, center.getX() + nx, y, center.getZ() + nz, g.yaw, 0));
+    }
+
+    /** 樁旁邊那格別人不能走，但羊駝自己可以。 */
+    private static boolean post(Grazer g, double x, double z) { return Math.hypot(Math.round(x) - g.postX, Math.round(z) - g.postZ) < 0.9; }
+
+    private boolean room(Grazer g, double x, double z) {
+        // 身體有半格寬，不能探出營地或卡進擺設
+        if (Math.abs(x) > W + 0.1 || Math.abs(z) > D + 0.1 || Double.isNaN(height(x, z)) && !post(g, x, z)) return false;
+        Location me = g.mob.getLocation();
+        double mx = me.getX() - center.getX(), mz = me.getZ() - center.getZ();
+        for (Grazer o : grazers) if (o != g && o.mob.isValid() && closer(o.mob.getLocation(), x, z, mx, mz, 1.1)) return false;
+        for (Walker w : walkers) if (w.mob.isValid() && closer(w.mob.getLocation(), x, z, mx, mz, 0.9)) return false;
+        return true;
+    }
+
+    /** 會不會越走越貼近對方；本來就貼著的話，走開是可以的。 */
+    private boolean closer(Location other, double x, double z, double mx, double mz, double gap) {
+        double ox = other.getX() - center.getX(), oz = other.getZ() - center.getZ(), next = Math.hypot(ox - x, oz - z);
+        return next < gap && next < Math.hypot(ox - mx, oz - mz);
+    }
+
     private final List<Follower> followers = new ArrayList<>();
     private final CaravanPlugin plugin;
     private final Caravan caravan;
@@ -92,7 +171,7 @@ final class CampLife {
     private int age;
     private boolean fighting;
 
-    CampLife(CaravanPlugin plugin, Caravan caravan, Location center, List<? extends Mob> merchants, List<? extends Mob> llamas, List<Mob> guards, List<Caravan.Pet> pets, java.util.function.Function<UUID, Caravan.Role> roles) {
+    CampLife(CaravanPlugin plugin, Caravan caravan, Location center, List<? extends Mob> merchants, List<? extends Mob> llamas, List<double[]> posts, List<Mob> guards, List<Caravan.Pet> pets, java.util.function.Function<UUID, Caravan.Role> roles) {
         this.plugin = plugin;
         this.caravan = caravan;
         size = caravan.size;
@@ -103,6 +182,7 @@ final class CampLife {
         this.center = center;
         this.world = center.getWorld();
         this.llamas = new ArrayList<>(llamas);
+        for (int k = 0; k < llamas.size(); k++) grazers.add(new Grazer(llamas.get(k), posts.get(k)));
         ConfigurationSection c = plugin.getConfig();
         tents = c.getBoolean("show-camp", true);
         props = tents ? caravan.props() : List.of();
@@ -148,7 +228,7 @@ final class CampLife {
         for (Walker w : walkers) if (w.mob.isValid() && (!fight || w.merchant())) step(w, near);
         followers.removeIf(f -> !f.mob.isValid());
         for (Follower f : followers) follow(f);
-        if (age % 50 == 0) for (Mob l : llamas) if (l.isValid() && rng.nextInt(3) == 0) l.setRotation(rng.nextInt(360) - 180, 0);
+        if (!fight) for (Grazer g : grazers) if (g.mob.isValid()) graze(g);
     }
 
     private void step(Walker w, List<Player> near) {
@@ -464,7 +544,7 @@ final class CampLife {
     }
 
     private boolean blocked(int x, int z) {
-        for (Mob l : llamas) if (l.isValid() && Math.hypot(l.getLocation().getX() - center.getX() - x, l.getLocation().getZ() - center.getZ() - z) < 0.9) return true;
+        for (Grazer g : grazers) if (Math.hypot(g.postX - x, g.postZ - z) < 0.9) return true;
         if (!tents) return false;
         if (Layout.fire(x, z)) return true;
         for (Layout.Prop p : props) if (p.covers(x, z)) return true;

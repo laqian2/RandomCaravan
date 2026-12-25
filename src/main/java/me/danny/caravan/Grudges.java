@@ -114,7 +114,7 @@ final class Grudges {
         return r != null && r.wanted > 0 && plugin.getConfig().getBoolean("bounty", true);
     }
 
-    /** 付了贖金，或懸賞被人領走：全部一筆勾銷。 */
+    /** 付了贖金：全部一筆勾銷。 */
     void clear(UUID id) {
         Raider r = all.get(id);
         if (r == null) return;
