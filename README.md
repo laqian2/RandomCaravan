@@ -2,7 +2,7 @@
 
 [中文](#中文) | [English](#english)
 
-支援 Paper、Spigot 26.3｜Supports Paper and Spigot 26.3
+Minecraft 伺服器插件，支援 Paper、Spigot 26.3｜A Minecraft server plugin for Paper and Spigot 26.3
 
 [下載 Download](https://github.com/laqian2/RandomCaravan/raw/main/release/RandomCaravan.jar) | [回報問題 Report a problem](https://github.com/laqian2/RandomCaravan/issues/new/choose)
 
@@ -12,7 +12,7 @@
 
 ## 中文
 
-一支會隨機出現的旅行商團：帳篷、營火、一群商人，每次帶來的貨物和價格都不一樣。
+在 Minecraft 裡隨機出現的旅行商團：帳篷、營火、一群商人，每次帶來的貨物和價格都不一樣。
 
 全部用原版機制做成，玩家不用裝任何東西。拔掉插件後，買到的東西照樣能用，存檔不受影響。
 
@@ -141,7 +141,7 @@
 
 ## English
 
-A travelling caravan that shows up at random: tents, a campfire and a group of merchants, with different goods and prices every time.
+A travelling caravan that shows up at random in your Minecraft world: tents, a campfire and a group of merchants, with different goods and prices every time.
 
 Everything uses vanilla mechanics. Players install nothing, and items keep working if the plugin is removed. Your world is not affected.
 
