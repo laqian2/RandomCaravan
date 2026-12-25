@@ -1300,6 +1300,7 @@
  "caravan.chat.sack_peaceful": "Nothing in there will come out on Peaceful.",
  "caravan.chat.sack_blocked": "Mobs cannot be released here. You keep the sack.",
  "caravan.chat.set.open-sacks": "Right-click a monster sack to release it",
+ "caravan.chat.trophy": "Next to the crate lies something good they had no time to take. Go look!",
  "caravan.chat.camp_medium": "There was no room for the whole caravan, so fewer people and goods came.",
  "caravan.chat.camp_small": "Only a small party fits here: one tent, a few people, and what they could carry.",
  "caravan.chat.set.small-camps": "Smaller camps where space is tight, even in forests",

@@ -343,12 +343,21 @@ guards:
   captain-damage: 40
   hit-interval-ms: 600       # 同一名玩家最快多久被打一次｜Minimum time between hits on one player
   leash: 64                  # 逃出幾格後放棄追擊｜Guards give up beyond this distance
-  reward-bags: 1             # 打贏所有護衛掉幾個福袋，裝備不掉｜Lucky bags dropped when every guard is beaten. Guard gear never drops
+  reward-bags: 0             # 打贏護衛另外再掉幾個福袋｜Extra lucky bags for beating every guard
   ban-attackers: true        # 動過手的人這趟不能再交易｜Attackers cannot trade for the rest of the visit
 
 # 搶劫商團：打倒所有護衛就算得手｜Raiding the caravan: beat every guard
 raid:
   loot: 20                   # 貨車掉多少貨，佔這批一般商品總價的百分比｜Share of the plain goods dropped (% of their value)
+  # 招牌貨：從架上還沒賣掉的特別商品掉一件，價值會算進贖金。下面寫每種營地最高掉到哪一級的詞條裝備
+  # none 只掉奇怪商品和寵物   junk fine rare epic legendary mythic 裝備等級   off 不掉
+  # Trophy: one special item still on the shelves, added to the ransom. Set the best affix gear each camp size may drop
+  # none: only oddities and pets   junk to mythic: gear tier   off: no trophy
+  trophy:
+    large: epic
+    medium: rare
+    small: none
+    gear-chance: 30          # 有合格的裝備時，抽到裝備的機率 (%)｜Chance to get gear when some qualifies (%)
   # 通緝：搶過的人買東西變貴，也會被懸賞。付贖金給商隊長（蹲下右鍵，或 /caravan pay）就全部勾銷
   # Wanted: raiders pay more and have a bounty on them. Paying the leader clears everything (sneak and right-click the captain, or /caravan pay)
   wanted-price: 50           # 貴幾 %。要用稀有物換的商品不變｜How much dearer (%). Goods that cost a rare item stay the same
@@ -360,7 +369,7 @@ raid:
   # Losing to them ends the hunt but not the wanted notice
   # 不想要就把 config.yml 的 bounty 或 revenge 關掉｜Turn either off with bounty or revenge in config.yml
   warning-seconds: 15        # 被認出來後幾秒內可以付贖金｜Seconds to pay once spotted
-  loot-revenge: 5            # 打贏復仇隊，每級多掉幾 %｜Extra loot per avenger level (%)
+  loot-revenge: 5            # 打贏復仇隊，每級多掉幾 %，招牌貨也多抽一次留最好的｜Extra loot per avenger level (%), plus one more trophy pick, keeping the best
   revenge-health: 0.4        # 每級血量多幾成｜Extra health per level
   revenge-damage: 0.1        # 每級傷害多幾成｜Extra damage per level
   notice-distance: 20        # 離營地幾格內會被認出來｜How close before they spot a raider
@@ -676,15 +685,15 @@ themes:
 
 lucky-bag:
   count: 3                   # 每趟幾個｜Bags per visit
-  price: 16
+  price: 24
   # 各類內容的權重｜Weights of what is inside
-  trash: 45                  # 泥土、腐肉……｜Dirt, rotten flesh...
-  normal: 30                 # 少見級｜Uncommon goods
+  trash: 0                   # 泥土、腐肉……｜Dirt, rotten flesh...
+  normal: 0                  # 少見級｜Uncommon goods
   rare: 15                   # 稀有級｜Rare goods
   epic: 5                    # 極稀有級｜Epic goods
-  junk-gear: 4               # 廢品裝備｜Junk gear
-  affix-gear: 1              # 正常詞條裝備｜Proper affix gear
-  oddity: 10                 # 奇怪的商品｜Oddities
+  junk-gear: 5               # 廢品裝備｜Junk gear
+  affix-gear: 5              # 正常詞條裝備｜Proper affix gear
+  oddity: 70                 # 奇怪的商品｜Oddities
   # 「泥土、腐肉」那類會放什麼｜What counts as trash
   trash-items: [DIRT, ROTTEN_FLESH, DEAD_BUSH, POISONOUS_POTATO, COBBLESTONE, GRAVEL, STICK, BOWL, SPIDER_EYE, PUFFERFISH]
 

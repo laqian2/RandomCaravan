@@ -1300,6 +1300,7 @@
  "caravan.chat.sack_peaceful": "ピースフルでは、中身が出てこようとしません。",
  "caravan.chat.sack_blocked": "ここではモンスターを放せません。袋は手元に残ります。",
  "caravan.chat.set.open-sacks": "モンスター袋を右クリックで開ける",
+ "caravan.chat.trophy": "貨箱のそばに、持ち去れなかった良い品が残っている。見に行こう！",
  "caravan.chat.camp_medium": "全員が入る広さがないため、人も品も少なめで来ました。",
  "caravan.chat.camp_small": "ここに入れるのは小さな一隊だけ。テントひとつと数人、背負える分の品です。",
  "caravan.chat.set.small-camps": "狭い場所や森では小さな野営にする",

@@ -881,6 +881,11 @@ final class Caravan {
         try {
             ItemStack crate = plunder();
             if (crate != null) world.dropItem(spot(size.buyer()).add(0, 0.6, 0), crate);
+            ItemStack prize = trophy();
+            if (prize != null) {
+                world.dropItem(spot(size.buyer()).add(0, 0.6, 0), prize);
+                for (UUID id : banned) if (Bukkit.getPlayer(id) instanceof Player p) p.sendMessage("§e" + Lang.chat(p, "trophy"));
+            }
         } catch (RuntimeException | LinkageError e) {
             plugin.getLogger().log(java.util.logging.Level.WARNING, "戰利品做不出來，請把這段貼給作者｜Could not make the plunder", e);
         }
@@ -893,6 +898,52 @@ final class Caravan {
     }
 
     private double loot;
+
+    /**
+     * 架上還沒賣掉的特別商品掉一件，價值算進贖金。能掉到多好的裝備看營地大小，再好的和龍蛋商人會先帶走。
+     * 復仇隊每級多抽一次，留最值錢的。
+     */
+    private ItemStack trophy() {
+        ConfigurationSection c = plugin.getConfig();
+        String most = String.valueOf(c.get("raid.trophy." + size.id())).toUpperCase(java.util.Locale.ROOT);
+        // 手動寫 off 沒加引號會被讀成 false
+        if (most.equals("OFF") || most.equals("FALSE")) return null;
+        int cap = -1;
+        for (Affix.Tier t : Affix.Tier.values()) if (t.name().equals(most)) cap = t.ordinal();
+        List<MerchantRecipe> gear = new ArrayList<>(), odd = new ArrayList<>();
+        for (int i = 0; i < merchants.size(); i++) {
+            List<MerchantRecipe> now = merchants.get(i).getRecipes();
+            List<String> keys = shelves.get(i).keys();
+            for (int j = 0; j < now.size() && j < keys.size(); j++) {
+                MerchantRecipe r = now.get(j);
+                String k = keys.get(j);
+                if (r.getUses() >= r.getMaxUses()) continue;
+                // 紀念品只是一塊皮，不算
+                if (k.equals("PET") || k.startsWith("ODD_") && !k.equals("ODD_SOUVENIR")) odd.add(r);
+                else if (k.startsWith("AFFIX_") && Affix.Tier.valueOf(k.substring(6)).ordinal() <= cap) gear.add(r);
+            }
+        }
+        MerchantRecipe best = null;
+        for (int i = 0; i <= revenge; i++) {
+            boolean wantGear = plugin.rng.nextDouble() * 100 < c.getDouble("raid.trophy.gear-chance", 30);
+            List<MerchantRecipe> from = odd.isEmpty() || wantGear && !gear.isEmpty() ? gear : odd;
+            if (from.isEmpty()) return null;
+            MerchantRecipe r = from.get(plugin.rng.nextInt(from.size()));
+            if (best == null || value(r) > value(best)) best = r;
+        }
+        loot += value(best);
+        return best.getResult().clone();
+    }
+
+    /** 整份值多少綠寶石，第二貨幣照行情換算。 */
+    private double value(MerchantRecipe r) {
+        double sum = 0;
+        for (ItemStack i : r.getIngredients()) {
+            if (i == null) continue;
+            sum += i.getType() == Material.EMERALD ? i.getAmount() : i.getType() == Material.EMERALD_BLOCK ? i.getAmount() * 9 : plugin.items.worth(i);
+        }
+        return sum;
+    }
 
     /** 沒賣完的一般貨抽一部分，每樣一份。要用稀有物換的和龍蛋，商人會先帶走。 */
     private ItemStack plunder() {

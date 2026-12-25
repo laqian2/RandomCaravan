@@ -122,8 +122,8 @@ final class CaravanListener implements Listener {
         e.setDroppedExp(0);
         if (e.getEntity() instanceof Mob m && role(m) != Caravan.Role.MERCHANT && role(m) != Caravan.Role.PACK && role(m) != Caravan.Role.SHOW
                 && beaten.guardDied(m)) {
-            // 護衛身上的裝備不掉，只掉商團的福袋當戰利品
-            int bags = plugin.getConfig().getInt("guards.reward-bags", 1) + beaten.revenge;
+            // 護衛身上的裝備不掉，戰利品在 Caravan.robbed；想另外掉福袋才設 reward-bags
+            int bags = plugin.getConfig().getInt("guards.reward-bags", 0);
             for (int i = 0; i < bags; i++) m.getWorld().dropItem(m.getLocation(), plugin.extras.luckyBag().item());
             plugin.getServer().getScheduler().runTask(plugin, () -> plugin.leave(beaten, "§c", "beaten"));
         }

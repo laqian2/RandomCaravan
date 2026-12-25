@@ -1,7 +1,7 @@
 # 插件靠這個檔案知道有沒有新版｜The plugin reads this to find new versions
 version: '2.22.0'
 needs: '26.3'
-sha256: 02efabaa1ad756d43140499aa70a2139a5ebe22daa627b3f0daf80bb7488e1bb
+sha256: 003d2b9a7a6cd14c0149f565931f4f7ad4b9018fad60171cedf379c7043ce1c0
 notes:
-  zh: [新的中小型營地，樹林裡也會來, 怪物包按右鍵直接放怪, 護衛和頭目變弱，和平難度也能來]
-  en: ["New smaller camps, even in forests", Right-click a monster sack to release it, "Weaker guards and bosses, and caravans now come on Peaceful"]
+  zh: [新的中小型營地，樹林裡也會來, 怪物包按右鍵直接放怪, 護衛和頭目變弱，打贏能搶走架上的好貨]
+  en: ["New smaller camps, even in forests", Right-click a monster sack to release it, "Weaker guards and bosses, and beating them wins an item off the shelves"]

@@ -70,7 +70,7 @@ final class Extras {
         meta.setItems(inside);
         bag.setItemMeta(meta);
         Server.IT.conceal(bag);
-        return new ItemFactory.Goods(bag, plugin.priced("LUCKY_BAG", c.getDouble("lucky-bag.price", 16)), null, 1, "LUCKY_BAG", null);
+        return new ItemFactory.Goods(bag, plugin.priced("LUCKY_BAG", c.getDouble("lucky-bag.price", 24)), null, 1, "LUCKY_BAG", null);
     }
 
     /** 束口袋裝不下界伏盒與另一個束口袋。 */

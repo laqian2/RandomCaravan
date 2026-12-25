@@ -9,6 +9,8 @@
 - Right-click a monster sack to release what is inside. Sneak and right-click to pour out the eggs. Without the plugin it is a plain bundle. Sacks you already own work too. Switch: `open-sacks` in `config.yml`
 - Bosses have about 40% less health. The toughest went from 1000 to 550. Sacks bought earlier keep the old health
 - Weaker guards: melee damage 38 to 26, crossbows 30 to 20, captain 55 to 40, health 120 to 90, and at most one hit every 0.6 seconds
+- New reward for beating the guards: instead of a lucky bag you take one special item still on their shelves. Up to epic gear from a full camp, rare from a medium one, oddities and pets from a small one. Its value counts toward the ransom, and each avenger level adds one more pick, keeping the best
+- Lucky bags no longer hold dirt or rotten flesh. Mostly oddities, with some rare goods and affix gear. Price went from 16 to about 24
 - Fixed: on Peaceful the caravan could not come at all, and a settled one logged an error every second. Now it comes without guards, and a settled one gets them back when the difficulty changes
 - Fixed: animals led around the camp were always normal-sized adults. Tiny ones are now tiny, never-growing ones are babies, and horses have their own stats. The eggs you bought were always right
 - Fixed: while a wanted player was trading, a friend could click the same merchant to remove the extra charge. It could also make someone else pay more
