@@ -4,7 +4,7 @@
 Simulated tests and release scripts. They run on a fake server, so passing them is not the same as testing on a real one.
 
 1. `bash dev/setup.sh`：把檔案放到腳本要的位置（`/tmp`、`/root/caravan`）。需要 JDK 21 以上、`pip install opencc`和 `/opt/gradle-8.14.3` 裡的函式庫
-2. `bash /tmp/chk.sh`：模擬 Paper，印出 FAIL 和 PASS 數量（288），要幾分鐘
+2. `bash /tmp/chk.sh`：模擬 Paper，印出 FAIL 和 PASS 數量（307），要幾分鐘
 3. `: > /tmp/r.txt; bash /tmp/go.sh /tmp/spig.sh; cat /tmp/r.txt`：模擬 Spigot，沒有 FAIL 就是過
 4. 語言檔由 `lang.py` 產生，改文字要改這裡
 5. 發布：改 `release/notes.yml`，編譯後跑 `release.sh <repo> /tmp/pc`

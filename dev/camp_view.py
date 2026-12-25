@@ -44,7 +44,7 @@ def draw(f,az,el=28,scale=None,span=9):
             quad(p,np.array(col)*(.55+.45*max(0,n@L)),n)
     return Image.fromarray(img.clip(0,255).astype(np.uint8))
 if __name__=='__main__':
-    fs=[f'/tmp/view/{s}_{t}.txt' for s,ts in(('large',('tents','market','wagons')),('medium',('tents','market','leanto')),('small',('tents','leanto','cart'))) for t in ts]
+    fs=[f'/tmp/view/{s}_{t}.txt' for s,ts in(('large',('tents','wagons','leanto')),('medium',('tents','wagons','leanto')),('small',('tents','leanto','cart'))) for t in ts]
     out=Image.new('RGB',(W*3,H*3))
     for i,f in enumerate(fs):
         im=draw(f,20,span={'l':9,'m':7,'s':5}[os.path.basename(f)[0]]);ImageDraw.Draw(im).text((10,8),os.path.basename(f)[:-4],fill=(20,20,20));out.paste(im,(i%3*W,i//3*H))
