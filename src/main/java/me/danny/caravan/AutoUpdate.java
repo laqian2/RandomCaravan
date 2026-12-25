@@ -41,8 +41,11 @@ final class AutoUpdate {
     private HttpClient http;
     /** 有比較新的版本；沒有就是 null。 */
     private volatile Release found;
-    private volatile boolean ready, busy;
+    /** 已經下載好、等重開的版本。 */
+    private volatile String ready;
+    private volatile boolean busy;
     private boolean complained;
+    private String told = "";
 
     AutoUpdate(CaravanPlugin plugin) { this.plugin = plugin; }
 
@@ -54,13 +57,12 @@ final class AutoUpdate {
 
     /** 定時檢查。 */
     void check() {
-        if (!mode().equals("off") && !ready) run(null, mode().equals("auto"));
+        if (!mode().equals("off")) run(null, mode().equals("auto"));
     }
 
     /** 管理員打 /caravan update：馬上檢查，有新版就下載。 */
     void now(CommandSender s) {
-        if (ready) CaravanPlugin.say(s, "update.ready", found.version);
-        else if (busy) CaravanPlugin.say(s, "update.busy");
+        if (busy) CaravanPlugin.say(s, "update.busy");
         else {
             CaravanPlugin.say(s, "update.checking");
             run(s, true);
@@ -71,7 +73,7 @@ final class AutoUpdate {
     void greet(Player p) {
         Release r = found;
         if (r == null || mode().equals("off") || !p.hasPermission("caravan.admin")) return;
-        CaravanPlugin.say(p, ready ? "update.ready" : "update.found", r.version);
+        CaravanPlugin.say(p, r.version.equals(ready) ? "update.ready" : "update.found", r.version);
         for (String n : r.notes) p.sendMessage("§7- " + n);
     }
 
@@ -93,15 +95,16 @@ final class AutoUpdate {
                     found = r;
                     detail = r.version;
                     key = "update.found";
-                    if (download) {
+                    // 下載後還沒重開又出更新的版本，就再抓一次
+                    if (download && !r.version.equals(ready)) {
                         fetch(r);
-                        ready = true;
-                        key = "update.ready";
+                        ready = r.version;
                     }
+                    if (r.version.equals(ready)) key = "update.ready";
                 }
             } catch (IOException | InvalidConfigurationException | RuntimeException e) {
                 key = "update.failed";
-                detail = String.valueOf(e.getMessage());
+                detail = e instanceof java.net.http.HttpTimeoutException || e instanceof java.net.ConnectException || e.getMessage() == null ? "github.com" : e.getMessage();
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 busy = false;
@@ -120,7 +123,10 @@ final class AutoUpdate {
             CaravanPlugin.say(s, key, detail);
             if (news) for (String n : found.notes) s.sendMessage("§7- " + n);
         }
+        // 每天檢查到同一版，不用一直講
+        if (news && s == null && (key + detail).equals(told)) return;
         if (news) {
+            told = key + detail;
             plugin.getLogger().info(Lang.chat(null, key, detail));
             if (s == null) for (Player p : Bukkit.getOnlinePlayers()) greet(p);
         } else if (s == null && !key.equals("update.latest") && !complained) {

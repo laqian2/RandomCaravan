@@ -23,6 +23,17 @@ final class Lang {
 
     private Lang() {}
 
+    /** 認得的語言代號；en 會變成 en_us，zh 是 zh_tw，都不是就回傳 null。 */
+    static String find(String typed) {
+        String t = typed.trim().toLowerCase(Locale.ROOT).replace('-', '_');
+        if (TABLES.containsKey(t)) return t;
+        if (t.isEmpty()) return null;
+        for (String l : BUILT_IN) if (l.startsWith(t + "_")) return l;
+        return null;
+    }
+
+    static String all() { return String.join(" ", new java.util.TreeSet<>(TABLES.keySet())); }
+
     static void load(CaravanPlugin plugin, String defaultLanguage) throws IOException {
         TABLES.clear();
         for (String l : BUILT_IN) {

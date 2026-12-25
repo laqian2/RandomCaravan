@@ -450,6 +450,7 @@ public final class CaravanPlugin extends JavaPlugin {
 
     static String where(Player p, Location at) {
         double dx = at.getX() - p.getLocation().getX(), dz = at.getZ() - p.getLocation().getZ();
+        if (Math.hypot(dx, dz) < 6) return Lang.chat(p, "where_near", at.getBlockX() + ", " + at.getBlockY() + ", " + at.getBlockZ());
         int i = (int) Math.round(Math.toDegrees(Math.atan2(-dx, dz)) / 45) & 7;
         return Lang.chat(p, "where", "@dir." + i, Math.round(Math.hypot(dx, dz)), at.getBlockX() + ", " + at.getBlockY() + ", " + at.getBlockZ());
     }
@@ -522,6 +523,16 @@ public final class CaravanPlugin extends JavaPlugin {
 
     private static final java.util.Set<String> KNOWN = java.util.Set.of("spawn", "stay", "leave", "price", "affix", "bag", "pet", "odd", "cleanup", "set", "add", "remove", "weight", "reload", "update");
 
+    /** 只能選這幾個字的設定。 */
+    private static final Map<String, List<String>> CHOICES = Map.of("visits", List.of("off", "few", "normal", "many"), "updates", List.of("off", "notify", "auto"));
+
+    /** 兩格綠寶石磚是交易介面的上限。 */
+    private static final double[] PRICE = {0.1, 1152};
+
+    private static boolean between(Object v, double[] ends) { return v instanceof Number n && n.doubleValue() >= ends[0] && n.doubleValue() <= ends[1]; }
+
+    private static String range(double[] ends) { return number(ends[0]) + " ~ " + number(ends[1]); }
+
     private static boolean isOff(String text) { return List.of("false", "off", "no", "關").contains(text.toLowerCase(Locale.ROOT)); }
 
     private static Object show(CommandSender s, Object value) { return value instanceof Boolean b ? Lang.chat(s, b ? "on" : "off") : value; }
@@ -561,16 +572,16 @@ public final class CaravanPlugin extends JavaPlugin {
     }
 
     /** 指令與參數；說明文字在語言檔的 chat.help.*。前兩個所有人都能用。 */
-    private static final String[][] HELP = {{"where", ""}, {"help", ""}, {"pay", ""}, {"come", ""}, {"stay", "[days]"}, {"go", ""}, {"give", "<item>"}, {"price", "<item> [emeralds]"},
-            {"add", "<emeralds>"}, {"set", "[setting] [value]"}, {"update", ""}, {"reload", ""}};
-    private static final String[][] MORE = {{"remove", ""}, {"weight", "<item> [weight]"}, {"cleanup", ""}};
+    private static final String[][] HELP = {{"where", ""}, {"help", ""}, {"pay", ""}, {"come", ""}, {"stay", "+"}, {"go", ""}, {"give", "+"}, {"price", "+"},
+            {"add", "+"}, {"set", "+"}, {"update", ""}, {"reload", ""}};
+    private static final String[][] MORE = {{"remove", ""}, {"weight", "+"}, {"cleanup", ""}};
 
     private static void help(CommandSender s, boolean more) {
         boolean admin = s.hasPermission("caravan.admin");
         String[][] list = more && admin ? MORE : HELP;
         s.sendMessage("§e" + Lang.chat(s, "help.title"));
         for (int i = 0; i < (admin ? list.length : 3); i++) {
-            s.sendMessage("§f/caravan " + list[i][0] + (list[i][1].isEmpty() ? "" : " " + list[i][1]) + " §7- " + Lang.chat(s, "help." + list[i][0]));
+            s.sendMessage("§f/caravan " + list[i][0] + (list[i][1].isEmpty() ? "" : " " + Lang.chat(s, "args." + list[i][0])) + " §7- " + Lang.chat(s, "help." + list[i][0]));
         }
         if (admin && !more) s.sendMessage("§8" + Lang.chat(s, "help.more"));
         s.sendMessage("§8" + Lang.chat(s, "made_by", "qian2"));
@@ -676,9 +687,14 @@ public final class CaravanPlugin extends JavaPlugin {
         }
         switch (sub) {
             case "spawn" -> {
-                if (!(s instanceof Player p)) say(s, "player_only");
+                // 駐點中就是馬上換一批新貨，不用先趕走
+                if (home.set()) {
+                    if (!home.restock()) say(s, "home_no_room");
+                    // 大家都會收到換貨通知；收不到的情況才另外回一句
+                    else if (!(s instanceof Player p) || !getConfig().getBoolean("show-message", true) || !p.getWorld().equals(active.center.getWorld())) say(s, "restocked_now");
+                }
+                else if (!(s instanceof Player p)) say(s, "player_only");
                 else if (active != null) say(s, "exists");
-                else if (home.set()) { if (!home.restock()) say(s, "no_ground"); }
                 else {
                     // 腳下放得下就在這裡，否則找附近最近的空地，不會硬塞進建築
                     Location here = campAt(p.getWorld(), p.getLocation().getBlockX(), p.getLocation().getBlockZ(), false);
@@ -694,15 +710,15 @@ public final class CaravanPlugin extends JavaPlugin {
             }
             case "stay" -> {
                 if (!(s instanceof Player p)) { say(s, "player_only"); return true; }
-                if (args.length > 1) {
-                    Object v = parse(1.0, args[1]);
-                    if (v == null || ((Number) v).doubleValue() <= 0) { say(s, "bad_value", "1 ~ 1000"); return true; }
-                    if (!change(s, "restock-days", v, getConfig().get("restock-days"))) return true;
-                }
+                double[] days = LIMITS.get("restock-days");
+                Object v = args.length > 1 ? parse(1.0, args[1]) : null;
+                if (args.length > 1 && !between(v, days)) { say(s, "bad_value", range(days)); return true; }
+                // 先確定放得下才改天數
+                Location here = home.near(p.getLocation()) ? null : roomAround(p.getLocation());
+                if (here == null && !home.near(p.getLocation())) { say(s, p.getWorld().getEnvironment() == World.Environment.NORMAL ? "home_no_room" : "only_overworld"); return true; }
+                if (v != null && !change(s, "restock-days", v, getConfig().get("restock-days"))) return true;
                 // 已經住在這裡：只是改天數，貨不動
                 if (home.near(p.getLocation())) { say(s, "home_same", number(home.days())); return true; }
-                Location here = roomAround(p.getLocation());
-                if (here == null) { say(s, p.getWorld().getEnvironment() == World.Environment.NORMAL ? "home_no_room" : "only_overworld"); return true; }
                 if (active != null) {
                     active.settleDemand();
                     active.remove();
@@ -726,7 +742,7 @@ public final class CaravanPlugin extends JavaPlugin {
                     // 直接輸入想要的價格，換算回權重：越貴自然越少見
                     boolean never = isOff(args[2]);
                     Object v = never ? (Object) 0 : parse(1.0, args[2]);
-                    if (v == null || !never && ((Number) v).doubleValue() <= 0) { say(s, "bad_value", "0.1 ~ 1152, off"); return true; }
+                    if (!never && !between(v, PRICE)) { say(s, "bad_value", range(PRICE) + ", off"); return true; }
                     setWeight(s, m, never ? 0 : items.prices.weightFor(((Number) v).doubleValue() / Math.max(0.1, level("price-level", 100))));
                 }
                 showPrice(s, m);
@@ -743,6 +759,7 @@ public final class CaravanPlugin extends JavaPlugin {
                     }
                 }
                 int gear = args.length > 2 ? ItemFactory.gearNames().indexOf(args[2].toLowerCase(Locale.ROOT)) : -1;
+                if (args.length > 2 && gear < 0) { say(s, "bad_gear", String.join(" ", new java.util.LinkedHashSet<>(ItemFactory.gearNames()))); return true; }
                 ItemFactory.Goods g = gear < 0 ? items.affixed(tier) : items.affixed(tier, gear);
                 for (ItemStack left : p.getInventory().addItem(g.item()).values()) p.getWorld().dropItem(p.getLocation(), left);
                 cost(s, g);
@@ -773,6 +790,8 @@ public final class CaravanPlugin extends JavaPlugin {
                 // sell.pets 可以只打 pets
                 String path = getConfig().get("sell." + args[1]) != null ? "sell." + args[1] : args[1];
                 Object now = getConfig().get(path);
+                // 手動寫 off 沒加引號會被讀成 false，這兩個設定其實是文字
+                if (CHOICES.containsKey(path) && now instanceof Boolean b) now = b ? CHOICES.get(path).get(2) : "off";
                 if (now == null || now instanceof ConfigurationSection) {
                     String guess = nearest(args[1], basics().stream().map(k -> k.replace("sell.", "")).toList());
                     if (guess == null) say(s, "bad_path", args[1]);
@@ -781,12 +800,15 @@ public final class CaravanPlugin extends JavaPlugin {
                 else if (args.length < 3) say(s, "setting", args[1], show(s, now));
                 else {
                     Object v = parse(now, String.join(" ", List.of(args).subList(2, args.length)));
-                    if (path.equals("visits") && !List.of("off", "few", "normal", "many").contains(String.valueOf(v))) say(s, "bad_value", "off few normal many");
-                    else if (path.equals("updates") && !List.of("notify", "auto", "off").contains(String.valueOf(v))) say(s, "bad_value", "notify auto off");
+                    if (path.equals("language")) v = Lang.find(String.valueOf(v));
+                    if (path.equals("language") && v == null) say(s, "bad_value", Lang.all());
+                    else if (CHOICES.containsKey(path) && !CHOICES.get(path).contains(String.valueOf(v))) say(s, "bad_value", String.join(" ", CHOICES.get(path)));
                     else if (v == null && now instanceof List<?> l && !l.isEmpty() && String.valueOf(l.get(0)).contains("=")) say(s, "file_only", path);
-                    else if (v == null) say(s, "bad_value", now instanceof Boolean ? "on off" : now);
-                    else if (LIMITS.containsKey(path) && (((Number) v).doubleValue() < LIMITS.get(path)[0] || ((Number) v).doubleValue() > LIMITS.get(path)[1])) {
-                        say(s, "bad_value", number(LIMITS.get(path)[0]) + " ~ " + number(LIMITS.get(path)[1]));
+                    else if (LIMITS.containsKey(path) && !between(v, LIMITS.get(path))) say(s, "bad_value", range(LIMITS.get(path)));
+                    else if (v == null && now instanceof Boolean) say(s, "bad_value", "on off");
+                    // 本來不是負的就不該填負的
+                    else if (v == null || v instanceof Number n && n.doubleValue() < 0 && ((Number) now).doubleValue() >= 0) {
+                        say(s, "bad_number", String.valueOf(now).replaceAll("[\\[\\] ]", ""));
                     } else if (change(s, path, v, now)) {
                         say(s, "changed", args[1], show(s, v));
                         if (active != null && (path.startsWith("sell.") || List.of("merchant-count", "price-level", "show-camp", "stay-minutes", "buying", "guests").contains(path))) say(s, "next_time");
@@ -805,7 +827,8 @@ public final class CaravanPlugin extends JavaPlugin {
                         return true;
                     }
                     Object v = args.length > 1 ? parse(1.0, args[1]) : null;
-                    if (v == null || ((Number) v).doubleValue() <= 0) { say(s, "add_how"); return true; }
+                    if (v == null) { say(s, "add_how"); return true; }
+                    if (!between(v, PRICE)) { say(s, "bad_value", range(PRICE)); return true; }
                     special.add(hand, ((Number) v).doubleValue());
                     load();
                     say(s, "added", v);
@@ -814,10 +837,14 @@ public final class CaravanPlugin extends JavaPlugin {
                 }
             }
             case "weight" -> {
-                Material m = args.length > 1 ? Material.matchMaterial(args[1]) : null;
-                Object v = args.length > 2 ? parse(1.0, args[2]) : null;
-                if (m == null) { say(s, "no_item", args.length > 1 ? args[1] : "?"); return true; }
-                if (v != null) setWeight(s, m, ((Number) v).doubleValue());
+                if (args.length < 2) { say(s, "weight_how"); return true; }
+                Material m = Material.matchMaterial(args[1]);
+                if (m == null) { say(s, "no_item", args[1]); return true; }
+                if (args.length > 2) {
+                    Object v = parse(1.0, args[2]);
+                    if (!between(v, new double[]{0, 10000})) { say(s, "bad_value", "0 ~ 10000"); return true; }
+                    setWeight(s, m, ((Number) v).doubleValue());
+                }
                 showPrice(s, m);
             }
             case "update" -> updater.now(s);
@@ -848,8 +875,7 @@ public final class CaravanPlugin extends JavaPlugin {
         } else if (admin && sub.equals("set")) {
             if (args.length == 2) all = args[1].contains(".") ? getConfig().getKeys(true).stream().filter(k -> !getConfig().isConfigurationSection(k)).toList()
                     : basics().stream().map(k -> k.replace("sell.", "")).toList();
-            else if (args[1].equals("visits")) all = List.of("off", "few", "normal", "many");
-            else if (args[1].equals("updates")) all = List.of("notify", "auto", "off");
+            else if (CHOICES.containsKey(args[1])) all = CHOICES.get(args[1]);
             else if (args[1].equals("language")) all = List.of("zh_tw", "zh_cn", "en_us", "ja_jp");
             else {
                 Object now = getConfig().get("sell." + args[1], getConfig().get(args[1]));

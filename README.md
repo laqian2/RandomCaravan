@@ -74,7 +74,7 @@
 
 | 指令 | 用途 |
 | --- | --- |
-| `/caravan come` | 叫商團過來 |
+| `/caravan come` | 叫商團過來；駐點時是馬上換一批新貨 |
 | `/caravan go` | 叫商團離開，也會取消駐點 |
 | `/caravan stay [天數]` | 長期住在這裡，每幾天換一批貨 |
 | `/caravan give <東西>` | 直接拿特殊商品 |
@@ -162,7 +162,7 @@ For admins (permission `caravan.admin`, ops by default):
 
 | Command | What it does |
 | --- | --- |
-| `/caravan come` | Call the caravan |
+| `/caravan come` | Call the caravan, or restock it now if it is staying |
 | `/caravan go` | Send it away, and end a long stay |
 | `/caravan stay [days]` | Settle here and restock every few days |
 | `/caravan give <item>` | Get a special item |

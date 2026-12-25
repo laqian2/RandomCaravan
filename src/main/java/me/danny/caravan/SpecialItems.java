@@ -249,6 +249,12 @@ final class SpecialItems {
     /** 把整個物品原樣存下來，任何東西都能賣。 */
     void add(ItemStack item, double price) throws IOException {
         YamlConfiguration y = YamlConfiguration.loadConfiguration(addedFile());
+        // 已經加過就只改價格，不會變成兩份
+        for (String old : y.getKeys(false)) if (same(y.getString(old + ".data"), item)) {
+            y.set(old + ".price", price);
+            y.save(addedFile());
+            return;
+        }
         String base = item.getType().name().toLowerCase(Locale.ROOT), id = base;
         for (int i = 2; y.contains(id); i++) id = base + "_" + i;
         y.set(id + ".price", price);
@@ -258,12 +264,19 @@ final class SpecialItems {
         y.save(addedFile());
     }
 
+    private static boolean same(String data, ItemStack item) {
+        try {
+            return data != null && Server.unpack(data).isSimilar(item);
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
     boolean remove(ItemStack item) throws IOException {
         YamlConfiguration y = YamlConfiguration.loadConfiguration(addedFile());
         boolean any = false;
         for (String id : new ArrayList<>(y.getKeys(false))) {
-            String data = y.getString(id + ".data");
-            if (data != null && Server.unpack(data).isSimilar(item)) {
+            if (same(y.getString(id + ".data"), item)) {
                 y.set(id, null);
                 any = true;
             }

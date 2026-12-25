@@ -1,7 +1,7 @@
 # 插件靠這個檔案知道有沒有新版｜The plugin reads this to find new versions
-version: '2.20.0'
+version: '2.20.1'
 needs: '26.3'
-sha256: bc69bdcb004757424116a5d0223f512d138b941fe8cfe5a432ec75100d3337f6
+sha256: 73612b83e9263a9f73e487562d015e22b9ee7a5750f9497ac1f67b13877d9faf
 notes:
-  zh: [第二貨幣改成鑽石、獄髓和地獄之星, 不再收唱片、海靈核心、回聲碎片這些麻煩的東西]
-  en: ["Rare goods now ask for diamonds, netherite or nether stars", No more discs, No more conduits or echo shards]
+  zh: ["駐點時打 /caravan come 會馬上換一批新貨", 修正一輪指令的小問題，打錯會告訴你能填什麼]
+  en: ["/caravan come now restocks a staying caravan", "Fixed many small command problems, with clearer answers to typos"]
