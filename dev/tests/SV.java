@@ -1,0 +1,10 @@
+package me.danny.caravan;
+import mock.M;import org.bukkit.*;import org.bukkit.entity.*;import org.bukkit.inventory.*;import java.util.*;
+public class SV{static void ok(boolean b,String s){System.out.println((b?"PASS ":"FAIL ")+s);}
+public static void main(String[] z)throws Exception{U.clean();var p=new CaravanPlugin();p.onEnable();Player a=M.ent(Player.class,new Location(M.world,0,64,0));M.players.clear();M.players.add(a);
+int bad=0,tele=0,n=0;String why="";for(String k:p.oddities.kinds())for(int i=0;i<60;i++){var g=p.oddities.make(k);if(g==null)continue;n++;var it=g.item();boolean t=String.valueOf(it.m).contains("teleport_randomly");if(t)tele++;String s=null;try{s=Server.IT.pack(it);if(s==null||s.contains(" ")){bad++;why="null "+k;continue;}var b=Server.unpack(s);if(b.getType()!=it.getType()||b.getAmount()!=it.getAmount()){bad++;why=k;}if(t&&!Server.PAPER&&!String.valueOf(b.m).contains("teleport_randomly")){bad++;why="effect lost";}}catch(RuntimeException e){bad++;why=k+" "+e;}}
+ok(bad==0&&tele>5,"save: every special item survives, teleporting ones too. "+n+" tele "+tele+" bad "+bad+" "+why);
+int gone=0;M.onEvent=e->{if(e instanceof me.danny.caravan.api.CaravanStockEvent s){MerchantRecipe r=new MerchantRecipe(p.oddities.make("charm").item(),0,1,false,0,0f);r.addIngredient(new ItemStack(Material.COD,5));s.addStall("fish","魚販",List.of(r));}};
+for(int i=0;i<40;i++){p.onCommand(a,null,"",new String[]{"stay","3"});var one=AC.a(p).shelves();int c=0;for(var x:one)c+=x.trades().size();p.home.save();AC.a(p).remove();var q=new CaravanPlugin();q.onEnable();for(int k=0;k<6;k++)q.home.everySecond();if(AC.a(q)==null){gone=-999;break;}int d=0;for(var x:AC.a(q).shelves())d+=x.trades().size();if(c!=d||AC.a(q).shelves().size()!=one.size())gone++;q.onCommand(a,null,"",new String[]{"go"});AC.drop(p);p.home.clear();}
+ok(gone==0,"save: a staying caravan comes back whole after a restart, guests too "+gone);M.onEvent=e->{};
+M.log.clear();p.onCommand(a,null,"",new String[]{"set"});ok(!M.log.toString().contains("set."),"settings: every switch has a description");U.clean();}}
