@@ -2,6 +2,15 @@
 
 [繁體中文](CHANGELOG.md) | **English**
 
+## 2.21.1
+
+- Fixed: animals led around the camp were always normal-sized adults. Tiny ones are now tiny, never-growing ones are babies, and horses have their own stats. The eggs you bought were always right
+- Fixed: while a wanted player was trading, a friend could click the same merchant to remove the extra charge. It could also make someone else pay more
+- Blank explorer maps (village, ancient city, ocean monument and so on) are no longer sold. They mark no location, so they were useless. Treasure maps that mark a place are still sold
+- Chipped and damaged anvils, and weathered or waxed lightning rods, now cost closer to new ones. They were almost free before
+- Servers that changed a price with `/caravan price` now still get later price fixes, and their own lines are kept. Before, one change froze the whole price list
+- The server log no longer fills with `Skipping Entity with id [invalid]`
+
 ## 2.21.0
 
 - One world can have several caravans at once. Each group of players rolls separately, with better odds for crowds and for places someone has stayed over 20 minutes. `max-caravans` sets the limit, 3 by default

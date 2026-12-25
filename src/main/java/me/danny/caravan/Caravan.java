@@ -625,7 +625,7 @@ final class Caravan {
     }
 
     private boolean lead(SpawnEggMeta egg, int merchant, int trade, int nth) {
-        EntitySnapshot look = egg.getSpawnedEntity();
+        EntitySnapshot look = whole(egg.getSpawnedEntity());
         // 水裡的動物離開水會死，就不牽出來
         if (look == null || r(merchant, trade).getResult().getType().name().contains("NAUTILUS")) return false;
         Location by = merchants.get(merchant).getLocation();
@@ -663,6 +663,15 @@ final class Caravan {
         m.setLeashHolder(merchants.get(merchant));
         pets.add(new Pet(m, merchant, trade));
         return true;
+    }
+
+    /** 生怪蛋給的生物資料少了生物代號，直接生出來體型、幼年、馬的能力全都會不見，所以補上代號再生。 */
+    private static EntitySnapshot whole(EntitySnapshot look) {
+        if (look == null) return null;
+        String data = look.getAsString().trim();
+        if (!data.startsWith("{")) return look;
+        String rest = data.substring(1).trim();
+        return Bukkit.getEntityFactory().createEntitySnapshot("{id:\"" + look.getEntityType().getKey() + "\"" + (rest.startsWith("}") ? "" : ",") + rest);
     }
 
     private MerchantRecipe r(int merchant, int trade) { return merchants.get(merchant).getRecipes().get(trade); }
@@ -823,6 +832,8 @@ final class Caravan {
     /** 通緝犯看到的價格比較貴。流浪商人一次只接一位客人，所以每次打開前改就好，用的是原版村民漲價的欄位。 */
     void charge(Player p, Entity merchant) {
         if (!(merchant instanceof WanderingTrader t)) return;
+        // 別人正在跟他交易：這時改價會改到那個人的，通緝犯就能靠朋友點一下變回原價
+        if (t.isTrading() && !p.equals(t.getTrader())) return;
         double more = plugin.grudges.wanted(p.getUniqueId()) ? plugin.getConfig().getDouble("raid.wanted-price", 50) / 100 : 0;
         boolean told = false, guest = guest(shelfName(t.getUniqueId()));
         int at = merchants.indexOf(t), slot = -1;

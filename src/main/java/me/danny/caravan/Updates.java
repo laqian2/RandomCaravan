@@ -149,9 +149,25 @@ final class Updates {
             if (parent != null && before.isConfigurationSection(parent) && !fresh.isConfigurationSection(parent)) {
                 for (String all : mine.getKeys(true)) if (all.startsWith(parent + ".") && !mine.isConfigurationSection(all)) fresh.set(all, mine.get(all));
             }
-            fresh.set(k, mine.get(k));
+            fresh.set(k, LINES.contains(k) && before.get(k) instanceof List && fresh.get(k) instanceof List ? lines(before.getStringList(k), mine.getStringList(k), fresh.getStringList(k)) : mine.get(k));
         }
         return n;
+    }
+
+    /** 一行一條規則、由上往下比對的長清單：只保留使用者動過的那幾行，其他照樣更新。 */
+    private static final Set<String> LINES = Set.of("weights", "less-often", "villager-floors");
+
+    /** 使用者刪掉的行不要回來；他加的行放在原本的前一行後面，因為順序會影響結果。 */
+    static List<String> lines(List<String> before, List<String> mine, List<String> fresh) {
+        List<String> out = new ArrayList<>(fresh);
+        out.removeIf(l -> before.contains(l) && !mine.contains(l));
+        int at = 0;
+        for (String l : mine) {
+            int here = out.indexOf(l);
+            if (here >= 0) at = here + 1;
+            else if (!before.contains(l)) out.add(at++, l);
+        }
+        return out;
     }
 
     private static YamlConfiguration parse(String text) throws IOException, InvalidConfigurationException {

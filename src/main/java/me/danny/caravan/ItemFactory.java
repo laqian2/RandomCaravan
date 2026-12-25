@@ -60,7 +60,8 @@ final class ItemFactory {
         byTier.clear();
         for (int i = 0; i < 4; i++) byTier.add(new ArrayList<>());
         for (Material m : Material.values()) {
-            if (m.isLegacy() || !m.isItem() || m.isAir()) continue;
+            // 單獨一張探險家地圖沒有位置，是廢紙；有標位置的由藏寶圖另外做
+            if (m.isLegacy() || !m.isItem() || m.isAir() || m.name().endsWith("_MAP")) continue;
             double w = prices.weight(m.name());
             if (w > 0) byTier.get(PriceModel.tier(w)).add(m);
         }
