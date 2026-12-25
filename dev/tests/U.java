@@ -14,7 +14,8 @@ public static void main(String[] z)throws Exception{String now=r(R.resolve("adva
  ok(!m.contains("merchants.types.spice")&&p.getConfig().getConfigurationSection("merchants.types").getKeys(false).size()==8,"update: a merchant the owner deleted stays deleted");
  ok(r(D.resolve("backup/advanced.yml")).equals(edited),"update: old file backed up");
  String t=r(A);go();ok(r(A).equals(t),"update: second start changes nothing");
- clean();w(A,r(Path.of("/tmp/bak/src/main/resources/advanced.yml")));go();ok(r(A).equals(now),"update: 2.2.0 file upgrades by itself");
+ ok(Updates.lines(List.of("A = 1","B = 2","C = 3","D = 4"),List.of("mine = 9","A = 1","B = 7","D = 4"),List.of("new = 5","A = 1","B = 2","C = 3","D = 4","E = 6")).equals(List.of("mine = 9","new = 5","A = 1","B = 7","D = 4","E = 6")),"update: rule lists keep the owner's lines and still get new ones");
+ if(Files.exists(Path.of("/tmp/bak/src/main/resources/advanced.yml"))){clean();w(A,r(Path.of("/tmp/bak/src/main/resources/advanced.yml")));go();ok(r(A).equals(now),"update: 2.2.0 file upgrades by itself");}
  clean();w(A,edited);go();ok(r(A).equals(edited),"update: unknown old file is left alone");
  clean();go();w(B,old);w(A,"a: [oops\n b");go();ok(r(A).equals("a: [oops\n b"),"update: broken file is left alone");
  Path I=D.resolve("items/sack.yml"),J=D.resolve(".defaults/items/sack.yml");String s=r(R.resolve("items/sack.yml"));clean();go();String so=s.replace("price: 10","price: 9").replace("  mobs: [creeper]\n","  mobs: [zombie]\n");String extra="\nmine:\n  mobs: [pig]\n  price: 5\n";
