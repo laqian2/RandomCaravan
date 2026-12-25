@@ -31,7 +31,7 @@ record Layout(CampSize size, Style style, boolean flip) {
             return switch (kind) {
                 case TENT -> yaw == 0 ? Math.abs(dx) <= 1 && Math.abs(dz) <= 1 : Math.hypot(dx, dz) < 2;
                 case WAGON -> Math.hypot(dx, dz) < 2.2;
-                case LEANTO -> Math.abs(lx) < 1.9 && Math.abs(lz) < 1.5;
+                case LEANTO -> Math.abs(lx) < 1.9 && lz > -1.7 && lz < 1.5;
                 // 後面還鋪著一個睡袋
                 case CART -> Math.abs(lx) < 1.6 && lz > -1.6 && lz < 1.1;
             };
@@ -117,9 +117,9 @@ record Layout(CampSize size, Style style, boolean flip) {
     private Prop prop(Kind k, double x, double z, double yaw) { return flip ? new Prop(k, -x, z, -yaw) : new Prop(k, x, z, yaw); }
 
     /** 商人會去翻的貨車或推車，沒有就是 null。 */
-    Prop cargo() {
+    static Prop cargo(List<Prop> props) {
         Prop best = null;
-        for (Prop p : props()) if (p.kind == Kind.WAGON || p.kind == Kind.CART && best == null) best = p;
+        for (Prop p : props) if (p.kind == Kind.WAGON || p.kind == Kind.CART && best == null) best = p;
         return best;
     }
 

@@ -33,6 +33,39 @@ final class Camp {
         }
     }
 
+    /** 這個位置的地面比錨點低多少；一樣高或更高就是 0。x、z 以擺設自己為準。 */
+    private static double gap(Location at, double x, double z) {
+        double t = Math.toRadians(at.getYaw());
+        Location g = CaravanPlugin.surface(at.getWorld(), at.getX() + x * Math.cos(t) - z * Math.sin(t), at.getZ() + x * Math.sin(t) + z * Math.cos(t), at.getY());
+        return g == null ? 0 : Math.max(0, Math.min(3, at.getY() - g.getY()));
+    }
+
+    /** 這一小塊範圍裡最低的地面，比錨點低多少。 */
+    private static double deepest(Location at, double x, double z, double rx, double rz) {
+        double down = 0;
+        for (int i = -1; i <= 1; i++) for (int k = -1; k <= 1; k++) down = Math.max(down, gap(at, x + i * rx, z + k * rz));
+        return down;
+    }
+
+    /** 一根站到地上的木桿，high 是桿頂。 */
+    private void leg(Location at, double x, double high, double z, double thick) {
+        double down = deepest(at, x, z, 0.12, 0.12);
+        box(at, POST, x, (high - down) / 2, z, thick, high + down, thick);
+    }
+
+    /** 地面比較低的那邊，布往下多垂一段。 */
+    private void hem(Location at, String cloth, double x, double z, double wx, double wz) {
+        // 一段布會跨過好幾格，照最低的那格垂；多出來的埋在土裡看不到
+        double down = deepest(at, x, z, wx / 2 + 0.05, wz / 2 + 0.05);
+        if (down > 0.05) box(at, cloth, x, -down / 2, z, wx, down, wz);
+    }
+
+    /** 輪子底下墊木頭，車才是平的。 */
+    private void chock(Location at, double x, double z) {
+        double down = gap(at, x, z);
+        if (down > 0.05) box(at, "spruce_log", x, -down / 2, z, 0.44, down, 0.44);
+    }
+
     private Entity post;
 
     /** 拴牲口的木樁。原點放在樁頂，繩子才會綁在上面。 */
@@ -47,16 +80,24 @@ final class Camp {
 
     /** 斜棚：前高後低一片布，底下兩個睡袋。 */
     private void leanTo(Location at, String cloth) {
-        double tilt = -Math.atan2(1.6, 2.2);
+        // 布從前面的橫桿一路拉到後面的地上
+        double high = 2.1, front = 1.1, back = -1.5, run = front - back, len = Math.hypot(high, run), tilt = -Math.atan2(high, run), mid = (front + back) / 2;
         for (int side = -1; side <= 1; side += 2) {
-            box(at, POST, side * 1.55, 1.05, 1.1, 0.1, 2.1, 0.1);
-            piece(at, POST, side * 1.55, 1.28, 0, 0.08, 0.08, 2.75, tilt, 0, false);
+            leg(at, side * 1.55, high, front, 0.1);
+            piece(at, POST, side * 1.55, high / 2 - 0.05, mid, 0.08, 0.08, len, tilt, 0, false);
+            // 釘在地上的短木樁
+            leg(at, side * 1.55, 0.22, back, 0.1);
         }
-        box(at, POST, 0, 2.1, 1.1, 3.5, 0.09, 0.09);
-        for (int i = -1; i <= 1; i++) piece(at, i == 0 ? CANVAS : cloth, i * 1.08, 1.34, 0, 1.08, 0.05, 2.9, tilt, 0, false);
+        box(at, POST, 0, high, front, 3.5, 0.09, 0.09);
+        for (int i = -1; i <= 1; i++) {
+            String c = i == 0 ? CANVAS : cloth;
+            piece(at, c, i * 1.08, high / 2, mid, 1.08, 0.05, len, tilt, 0, false);
+            hem(at, c, i * 1.08, back, 1.08, 0.05);
+        }
         for (int side = -1; side <= 1; side += 2) {
-            box(at, side < 0 ? cloth : "gray_wool", side * 0.7, 0.08, 0.1, 0.75, 0.14, 1.7);
-            box(at, "white_wool", side * 0.7, 0.18, -0.6, 0.6, 0.12, 0.32);
+            double down = gap(at, side * 0.7, 0.1);
+            box(at, side < 0 ? cloth : "gray_wool", side * 0.7, 0.08 - down, 0.2, 0.75, 0.14, 1.5);
+            box(at, "white_wool", side * 0.7, 0.18 - down, -0.4, 0.6, 0.12, 0.32);
         }
         lantern(at, 0, 1.8, 1.1, 0.5);
     }
@@ -68,19 +109,21 @@ final class Camp {
             box(at, DARK, 0, 0.86, side * 0.5, 1.7, 0.3, 0.07);
             piece(at, DARK, -0.15, 0.45, side * 0.62, 0.64, 0.64, 0.09, 0, 0, false);
             piece(at, DARK, -0.15, 0.45, side * 0.625, 0.64, 0.64, 0.09, 0, Math.PI / 4, false);
+            chock(at, -0.15, side * 0.62);
             box(at, POST, -0.15, 0.45, side * 0.66, 0.15, 0.15, 0.12);
             box(at, POST, 1.3, 0.7, side * 0.38, 1.0, 0.08, 0.08);
         }
         box(at, DARK, -0.82, 0.86, 0, 0.07, 0.3, 1.0);
         // 停著的時候撐住車把的腳
-        box(at, POST, 1.0, 0.33, 0, 0.09, 0.66, 0.09);
+        leg(at, 1.0, 0.66, 0, 0.09);
         box(at, "barrel[facing=up]", -0.45, 1.0, -0.15, 0.56, 0.58, 0.56);
         box(at, "hay_block", 0.3, 0.96, 0.12, 0.6, 0.5, 0.56);
         // 貨上蓋一塊布，車把掛盞燈，後面鋪睡袋
         box(at, cloth, 0.3, 1.23, 0.12, 0.7, 0.05, 0.66);
         lantern(at, 1.75, 0.45, 0.38, 0.45);
-        box(at, cloth, 0, 0.08, -1.25, 1.7, 0.14, 0.7);
-        box(at, "white_wool", -0.65, 0.18, -1.25, 0.32, 0.12, 0.56);
+        double down = gap(at, 0, -1.25);
+        box(at, cloth, 0, 0.08 - down, -1.25, 1.7, 0.14, 0.7);
+        box(at, "white_wool", -0.65, 0.18 - down, -1.25, 0.32, 0.12, 0.56);
     }
 
     /** A 字帳篷：正面朝向錨點的 yaw，裡面有床鋪和一盞吊燈。 */
@@ -94,8 +137,10 @@ final class Camp {
                     piece(at, z == 0 ? CANVAS : cloth, x, y, z * 0.95, slope / 2, 0.06, 0.95, 0, -side * tilt, false);
                 }
             }
+            for (int z = -1; z <= 1; z++) hem(at, z == 0 ? CANVAS : cloth, side * (half - 0.03), z * 0.95, 0.06, 0.95);
             // 前後交叉的木桿，尖端露出屋脊
             for (int end = -1; end <= 1; end += 2) {
+                if (deepest(at, side * (half + 0.05), end * 1.46, 0.12, 0.12) > 0.05) leg(at, side * (half + 0.05), 0.05, end * 1.46, 0.09);
                 double mid = slope / 2 - 0.12;
                 piece(at, POST, side * Math.cos(tilt) * mid, high - Math.sin(tilt) * mid, end * 1.46, slope + 0.42, 0.09, 0.09, 0, -side * tilt, false);
             }
@@ -107,8 +152,10 @@ final class Camp {
             // 寬度取這段的上緣，才不會從斜面穿出來；最頂端由屋脊蓋住
             if (k < 5) box(at, CANVAS, 0, top - high / 12, -1.36, 2 * half * (1 - top / high), high / 6, 0.05);
         }
-        box(at, cloth, -0.45, 0.09, -0.25, 0.75, 0.16, 1.8);
-        box(at, "white_wool", -0.45, 0.2, -0.95, 0.6, 0.12, 0.34);
+        for (int x = -1; x <= 1; x++) hem(at, CANVAS, x * 0.86, -1.36, 0.86, 0.05);
+        double down = gap(at, -0.45, -0.25);
+        box(at, cloth, -0.45, 0.09 - down, -0.25, 0.75, 0.16, 1.8);
+        box(at, "white_wool", -0.45, 0.2 - down, -0.95, 0.6, 0.12, 0.34);
         lantern(at, 0, high - 0.36, 0.75, 0.5);
     }
 
@@ -116,9 +163,8 @@ final class Camp {
     void fireside(Location at) {
         fire = at.clone().add(0, 0.8, 0);
         piece(at, "campfire[lit=true]", 0, 0.5, 0, 1, 1, 1, 0, 0, true);
-        box(at, "spruce_log[axis=x]", 0, 0.2, 1.7, 1.5, 0.4, 0.42);
-        box(at, "spruce_log[axis=z]", -1.75, 0.2, 0.1, 0.42, 0.4, 1.4);
-        box(at, "spruce_log[axis=z]", 1.75, 0.2, 0.1, 0.42, 0.4, 1.4);
+        box(at, "spruce_log[axis=x]", 0, 0.2 - gap(at, 0, 1.7), 1.7, 1.5, 0.4, 0.42);
+        for (int side = -1; side <= 1; side += 2) box(at, "spruce_log[axis=z]", side * 1.75, 0.2 - gap(at, side * 1.75, 0.1), 0.1, 0.42, 0.4, 1.4);
     }
 
     /** 有布篷的貨車，車身沿 x 方向。 */
@@ -137,6 +183,7 @@ final class Camp {
             piece(at, DARK, x * 0.95, 0.42, z * 0.86, 0.62, 0.62, 0.09, 0, 0, false);
             piece(at, DARK, x * 0.95, 0.42, z * 0.865, 0.62, 0.62, 0.09, 0, Math.PI / 4, false);
             box(at, POST, x * 0.95, 0.42, z * 0.9, 0.16, 0.16, 0.12);
+            chock(at, x * 0.95, z * 0.86);
         }
         box(at, POST, 2.0, 0.6, 0, 1.2, 0.1, 0.1);
         box(at, "barrel[facing=up]", -0.9, 1.1, 0, 0.62, 0.62, 0.62);

@@ -186,7 +186,7 @@ final class CampLife {
         ConfigurationSection c = plugin.getConfig();
         tents = c.getBoolean("show-camp", true);
         props = tents ? caravan.props() : List.of();
-        cargo = tents ? layout.cargo() : null;
+        cargo = tents ? Layout.cargo(props) : null;
         wagon = cargo != null && props.contains(cargo);
         int i = 0;
         for (Mob m : merchants) walkers.add(new Walker(m, Caravan.Role.MERCHANT, i++));

@@ -168,8 +168,70 @@ final class Caravan {
         return out;
     }
 
-    /** 真的會擺出來的東西，照設定拿掉帳篷或貨車。 */
+    private List<Layout.Prop> props;
+
+    /** 真的會擺出來的東西。地面不平就往旁邊挪一格，找平一點的地方。 */
     List<Layout.Prop> props() {
+        if (props != null) return props;
+        List<Layout.Prop> out = wanted();
+        List<double[]> taken = new ArrayList<>();
+        for (int i = 0; i < stalls; i++) taken.add(layout.merchant(i, stalls));
+        for (int i = 0; i < layout.size().guests.length; i++) taken.add(layout.guest(i));
+        for (int i = 0; i < 4; i++) { taken.add(layout.post(i)); taken.add(layout.llama(i)); }
+        taken.add(layout.buyer());
+        taken.add(layout.captain());
+        for (int i = 0; i < out.size(); i++) {
+            Layout.Prop p = out.get(i), best = p;
+            double rough = rough(p);
+            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
+                if (rough == 0 || dx == 0 && dz == 0) continue;
+                Layout.Prop q = new Layout.Prop(p.kind(), p.x() + dx, p.z() + dz, p.yaw());
+                double r = rough(q);
+                if (r < rough && free(q, i, out, taken)) { best = q; rough = r; }
+            }
+            out.set(i, best);
+        }
+        return props = out;
+    }
+
+    /** 擺設底下的地面，最高和最低：{低, 高}。有站不了的格子就算很不平。 */
+    private double[] ground(Layout.Prop p) {
+        double lo = Double.MAX_VALUE, hi = -Double.MAX_VALUE;
+        for (int x = (int) Math.floor(p.x()) - 2; x <= p.x() + 3; x++) for (int z = (int) Math.floor(p.z()) - 2; z <= p.z() + 3; z++) {
+            if (!p.covers(x, z)) continue;
+            Location g = CaravanPlugin.surface(world, center.getX() + x, center.getZ() + z, center.getY());
+            if (g == null) return null;
+            lo = Math.min(lo, g.getY());
+            hi = Math.max(hi, g.getY());
+        }
+        return lo > hi ? null : new double[]{lo, hi};
+    }
+
+    private double rough(Layout.Prop p) {
+        double[] g = ground(p);
+        return g == null ? 99 : g[1] - g[0];
+    }
+
+    private boolean free(Layout.Prop q, int me, List<Layout.Prop> all, List<double[]> taken) {
+        for (double[] t : taken) if (q.covers((int) Math.round(t[0]), (int) Math.round(t[1]))) return false;
+        for (int x = (int) Math.floor(q.x()) - 2; x <= q.x() + 3; x++) for (int z = (int) Math.floor(q.z()) - 2; z <= q.z() + 3; z++) {
+            if (!q.covers(x, z)) continue;
+            if (Layout.fire(x, z)) return false;
+            for (int i = 0; i < all.size(); i++) if (i != me && all.get(i).covers(x, z)) return false;
+        }
+        return true;
+    }
+
+    /** 擺設的錨點：放在底下最高的那格，低的那側由腳和布補到地上。 */
+    private Location seat(Layout.Prop p) {
+        Location at = spot(p.x(), p.z());
+        double[] g = ground(p);
+        if (g != null && g[1] - at.getY() <= 1.01) at.setY(Math.max(at.getY(), g[1]));
+        return at;
+    }
+
+    /** 照設定拿掉帳篷或貨車。 */
+    private List<Layout.Prop> wanted() {
         ConfigurationSection c = plugin.getConfig();
         int tents = clamp(c.getInt("camp.tents", 3), 0, 3);
         List<Layout.Prop> out = new ArrayList<>();
@@ -246,7 +308,7 @@ final class Caravan {
             List<String> cloth = region == null || region.tents().isEmpty() ? c.getStringList("camp.tent-cloth") : region.tents();
             String[] cloths = cloth.isEmpty() ? new String[]{"brown_terracotta"} : cloth.toArray(new String[0]);
             int k = 0;
-            for (Layout.Prop p : props()) camp.put(p.kind(), turned(spot(p.x(), p.z()), p.yaw()), cloths[k++ % cloths.length]);
+            for (Layout.Prop p : props()) camp.put(p.kind(), turned(seat(p), p.yaw()), cloths[k++ % cloths.length]);
         }
         TraderLlama.Color[] colors = TraderLlama.Color.values();
         int animals = fit(clamp(c.getInt("merchants.llamas", 2), 0, 4), "llamas", 1);

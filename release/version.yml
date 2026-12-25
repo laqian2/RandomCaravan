@@ -1,7 +1,7 @@
 # 插件靠這個檔案知道有沒有新版｜The plugin reads this to find new versions
-version: '2.24.1'
+version: '2.24.2'
 needs: '26.3'
-sha256: 774e081c2bcfc8ae00186f02da8678d0363892e6aa6944939b29113a0cc549df
+sha256: 5b46c658016a8700033883d11e0ef3e3ad50a4c299dd1b0be2b84d64a3af2508
 notes:
-  zh: [超附魔預設關閉，附魔最高到原版滿級, 想打開就用 /caravan set over-enchants on]
-  en: [Enchantments above the vanilla limit are off by default, "Turn them on with /caravan set over-enchants on"]
+  zh: [斜棚和帳篷會碰到地面，坡地上也不再懸空]
+  en: ["Lean-tos and tents now touch the ground, even on slopes"]

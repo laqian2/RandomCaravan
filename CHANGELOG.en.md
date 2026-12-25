@@ -2,6 +2,11 @@
 
 [繁體中文](CHANGELOG.md) | **English**
 
+## 2.24.2
+
+- The lean-to canvas now reaches the ground and is pegged down at the back instead of stopping in mid-air
+- Tents, lean-tos and carts no longer float on uneven ground. They look for a flatter spot beside them first. Any gap that is left is closed by longer poles and canvas, logs go under the wheels, and bedrolls and seats sit on the ground
+
 ## 2.24.1
 
 - Enchantments above the vanilla limit are now off by default. Gear stops at the vanilla maximum and costs a little less. For things like Sharpness 7, type `/caravan set over-enchants on` or edit `config.yml`
