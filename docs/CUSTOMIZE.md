@@ -12,6 +12,9 @@ Edit, then run `/caravan reload`. No restart and no code needed.
 | 哪種商品比較常出現 How often each category shows up | `advanced.yml` → `oddities.weights` |
 | 某樣物品的稀有度和價格 Rarity and price of an item | `advanced.yml` → `weights`，或 `/caravan price 物品 價格` |
 | 收購單 Buy orders | `advanced.yml` → `wanted.items` |
+| 幾支商團、隔多遠、人多的加成 How many caravans, spacing, crowd bonus | `config.yml` 的 `max-caravans`、`advanced.yml` → `spawn` |
+| 召團號角 Caravan Horn | `items/horn.yml`、`advanced.yml` → `horn` |
+| 特價 Sales | `advanced.yml` → `sale` |
 | 搶劫、通緝、復仇隊 Raids, bounty, avengers | `advanced.yml` → `raid` |
 | 八卦內容 Gossip | `advanced.yml` → `gossip-talk.lines` |
 | 藏寶圖地點，含資料包結構 Treasure maps, datapack structures too | `advanced.yml` → `treasure-map.list` |

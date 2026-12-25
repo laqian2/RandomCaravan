@@ -1,7 +1,15 @@
 # 特殊商品總表 Special items
 
-共 406 樣，不含每次隨機產生的東西。價格是底價（綠寶石），實際會乘上 0.8～1.3 的隨機波動和行情。雜貨郎和商隊長什麼都可能賣，下面不重複列。
+共 407 樣，不含每次隨機產生的東西。價格是底價（綠寶石），實際會乘上 0.8～1.3 的隨機波動和行情。雜貨郎和商隊長什麼都可能賣，下面不重複列。
 Prices are base prices in emeralds, before random swings and demand.
+
+## 召團號角 Caravan horn（1）
+
+販售 Sold by：古物商、珍奇商
+
+| 名稱 | Name | 底價 Price | 代號 ID |
+| --- | --- | --- | --- |
+| 召團號角 | Caravan Horn | 260 | `horn.yml` caller |
 
 ## 造型帽子 Hats（20）
 

@@ -18,12 +18,20 @@ spawn:
   chance: 25                 # 每次成功機率 (%)｜Chance per roll (%)
   cooldown-minutes: 30       # 離開後至少隔多久｜Minimum wait after leaving
   distance: [24, 56]         # 離玩家幾格｜Distance from the chosen player
+  spacing: 400               # 兩支商團至少隔幾格｜Smallest distance between two caravans
+  crowd-distance: 128        # 幾格內的玩家算同一群，每一群各自判定｜Players this close count as one group. Each group rolls on its own
+  crowd-bonus: 0.4           # 每多一個人，機率多幾成，最多算到 5 個人｜Extra chance per extra player, up to 5 players
+  settled:                   # 有人長期待在同一個地方｜Someone staying in one place
+    minutes: 20              # 待幾分鐘才算｜Minutes before it counts
+    distance: 96             # 沒離開這個範圍都算待著｜Moving within this range still counts as staying
+    bonus: 1.5               # 機率變幾倍｜Chance multiplier
   avoid-buildings: 8         # 離建築至少幾格，0＝不檢查｜Blocks to keep from builds, 0 = no check
   avoid-villagers: 24        # 幾格內有村民就不紮營（村民會怕護衛），0＝不檢查｜Skip spots with villagers this close (guards scare them), 0 = no check
   # 只在這些天然地面紮營，避免站到建築屋頂｜Only camps on natural ground, never on your roofs
   ground: [GRASS_BLOCK, DIRT, COARSE_DIRT, PODZOL, MYCELIUM, SAND, RED_SAND, STONE, SNOW_BLOCK, MOSS_BLOCK, PALE_MOSS_BLOCK, GRAVEL, DIRT_PATH, TERRACOTTA]
 
 announce:
+  distance: 500              # 幾格內的人才會收到通知，0＝全世界｜Who hears about them, in blocks. 0 = the whole world
   hints: true                # 順便提示特產、寵物、珍品｜Also hint at specialties, pets, and treasures
   sound: "minecraft:block.bell.use"   # 留空＝沒有聲音｜Empty = silent
 
@@ -51,7 +59,7 @@ merchants:
     antique:   # 古物商｜Antique dealer
       name: "lang:merchant.2"
       goods: '.*POTTERY_SHERD|DECORATED_POT|MUSIC_DISC_.*|DISC_FRAGMENT.*|JUKEBOX|PAINTING|.*ITEM_FRAME|CLOCK|.*COMPASS|SPYGLASS|BELL|GOAT_HORN|.*ARMOR_TRIM.*|NETHERITE_UPGRADE.*|BRUSH|.*BANNER_PATTERN|BOOK|ENCHANTED_BOOK|LECTERN|.*BOOKSHELF|LODESTONE|.*_HEAD|.*_SKULL|ENDER_CHEST|HEART_OF_THE_SEA|NAUTILUS_SHELL|CONDUIT|SPONGE|SNIFFER_EGG|TORCHFLOWER.*|PITCHER_.*|ECHO_SHARD'
-      oddities: [diary, fake, song, sound, friend, box, map, charm]
+      oddities: [horn, diary, fake, song, sound, friend, box, map, charm]
       gear: true
     armorer:   # 裝備商，專賣詞條裝備｜Armorer, sells gear with bonuses
       name: "lang:merchant.11"
@@ -84,7 +92,7 @@ merchants:
     curio:   # 珍奇商｜Curio dealer
       name: "lang:merchant.6"
       goods: 'TRIDENT|MACE|HEAVY_CORE|BEACON|NETHER_STAR|END_CRYSTAL|ENDER_(PEARL|EYE)|.*SHULKER_.*|TOTEM_OF_UNDYING|DRAGON_(HEAD|BREATH)|WITHER_ROSE|.*TRIAL_KEY|BREEZE_ROD|WIND_CHARGE|SCULK.*|CALIBRATED.*|.*FROGLIGHT|TURTLE_EGG|.*_BUCKET|SLIME_BLOCK|DRIED_GHAST|CREAKING_HEART|CHORUS_FLOWER|END_ROD|SEA_LANTERN|RESPAWN_ANCHOR|CONDUIT|ELYTRA|.*EYEBLOSSOM'
-      oddities: [weapon, sack, song, charm, sound, baby, friend, map, brew, toss, snack, challenge]
+      oddities: [horn, weapon, sack, song, charm, sound, baby, friend, map, brew, toss, snack, challenge]
       gear: true
 
 # 營地布置，用不存檔的展示實體做成，離開就消失，不會改動地形
@@ -170,9 +178,9 @@ gossip-talk:
   # Merchants also gossip when they meet, and the other one answers. 0 = never
   chat-seconds: 40           # 至少隔幾秒講一次｜Seconds between overheard chats
   replies: ["lang:gossip.reply1", "lang:gossip.reply2", "lang:gossip.reply3", "lang:gossip.reply4", "lang:gossip.reply5", "lang:gossip.reply6", "lang:gossip.reply7", "lang:gossip.reply8", "lang:gossip.reply9", "lang:gossip.reply10", "lang:gossip.reply11", "lang:gossip.reply12", "lang:gossip.reply13", "lang:gossip.reply14", "lang:gossip.reply15", "lang:gossip.reply16"]
-  # 各種話題多常出現，0＝不聊。players 統計、compare 互比、now 現況、sky 天氣、goods 貨架行情、trip 旅途、tales 怪談、raid 搶過商團的人（沒人搶過就不會聊）
+  # 各種話題多常出現，0＝不聊。players 統計、compare 互比、now 現況、sky 天氣、goods 貨架行情、trip 旅途、tales 怪談、raid 搶過商團的人（沒人搶過就不會聊）、sale 賣不掉和特價的東西
   # How often each kind of talk comes up, 0 = never
-  kinds: {players: 30, compare: 12, now: 18, sky: 7, goods: 13, trip: 8, tales: 22, raid: 25}
+  kinds: {players: 30, compare: 12, now: 18, sky: 7, goods: 13, trip: 8, tales: 22, raid: 25, sale: 16}
   # 兩個在線玩家互比：統計項目 | 至少差多少 | 除以 | 內容（多的人、少的人、差多少）
   # Two players compared: statistic | smallest gap | divide by | text (higher, lower, gap)
   compare:
@@ -184,6 +192,12 @@ gossip-talk:
     - 'mine_block:diamond_ore+deepslate_diamond_ore | 5 | 1 | lang:gossip.vs.diamond'
     - 'traded_with_villager | 30 | 1 | lang:gossip.vs.trade'
     - 'sleep_in_bed | 5 | 1 | lang:gossip.vs.sleep'
+  # 擺很久沒人買的：%1$s 商品、%2$s 誰在賣｜Unsold goods: %1$s item, %2$s seller
+  unsold: ["lang:gossip.unsold.1", "lang:gossip.unsold.2", "lang:gossip.unsold.3", "lang:gossip.unsold.4", "lang:gossip.unsold.5", "lang:gossip.unsold.6", "lang:gossip.unsold.7", "lang:gossip.unsold.8", "lang:gossip.unsold.9", "lang:gossip.unsold.10"]
+  # 正在特價的，多了 %3$s 特價、%4$s 原價｜On sale, plus %3$s sale price, %4$s old price
+  on-sale: ["lang:gossip.onsale.1", "lang:gossip.onsale.2", "lang:gossip.onsale.3", "lang:gossip.onsale.4", "lang:gossip.onsale.5", "lang:gossip.onsale.6", "lang:gossip.onsale.7"]
+  # 剛打折時當場喊的｜Shouted when a sale starts
+  shout: ["lang:gossip.shout.1", "lang:gossip.shout.2", "lang:gossip.shout.3", "lang:gossip.shout.4", "lang:gossip.shout.5", "lang:gossip.shout.6"]
   # 誰搶過商團：名字、次數｜About raiders: name, times
   raid: ["lang:gossip.raid.1", "lang:gossip.raid.2", "lang:gossip.raid.3", "lang:gossip.raid.4", "lang:gossip.raid.5", "lang:gossip.raid.6", "lang:gossip.raid.7", "lang:gossip.raid.8", "lang:gossip.raid.9", "lang:gossip.raid.10"]
   # 被復仇隊教訓過的｜About raiders who paid for it
@@ -220,6 +234,17 @@ reroll:
   price: 10                  # 第一次多少綠寶石｜Emeralds for the first swap
   raise: 2                   # 同一位商人每換一次乘多少｜Multiplier after each swap with the same merchant
   max: 200                   # 超過這個價錢就不換了｜No more swaps above this price
+
+# 賣不掉就特價，只有收綠寶石的一般商品｜Sales on plain goods nobody has bought
+sale:
+  after-minutes: 4           # 每隔幾分鐘挑一樣來打折｜Minutes between markdowns
+  off: [20, 40]              # 便宜幾 %｜How much cheaper (%)
+  most: 3                    # 一批最多幾樣｜Most items on sale at once
+
+# 召團號角，價格在 items/horn.yml｜The calling horn. Its price is in items/horn.yml
+horn:
+  cooldown-minutes: 120      # 同一個人多久能叫一次（真實時間）｜Real minutes before the same player can call again
+  arrive-seconds: 8          # 吹完幾秒後到｜Seconds until they arrive
 
 # 怪物包頭目的血條，幾格內看得到，0＝不顯示｜Health bars for sack bosses. How far they are seen, 0 = off
 boss-bar-distance: 48
@@ -687,6 +712,7 @@ oddities:
     fake: 12                 # 假貨｜Fakes
     weapon: 20               # 搞怪武器｜Silly weapons
     sack: 18                 # 怪物包，苦力怕會炸壞建築｜Monster sacks. Creepers can wreck builds
+    horn: 5                  # 召團號角｜The calling horn
     charm: 16                # 護身符：免死一次，或拿在副手有用｜Charms: save you once, or help from the off hand
     song: 8                  # 會唱歌的馬鈴薯｜Singing potato
     potion: 18               # 怪味藥水｜Odd potions

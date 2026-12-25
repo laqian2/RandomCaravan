@@ -29,6 +29,8 @@ final class Home {
     private String theme;
     private boolean beaten;
     private List<Shelf> shelves;
+    /** 住在這裡的那支；還沒開張或逃走了就是 null。 */
+    Caravan here;
 
     Home(CaravanPlugin plugin) { this.plugin = plugin; }
 
@@ -38,8 +40,19 @@ final class Home {
 
     long minutesLeft() { return Math.max(1, (left + 59) / 60); }
 
-    boolean near(Location at) {
-        return set() && at.getWorld().getName().equals(world) && Math.hypot(at.getX() - x, at.getZ() - z) < 10;
+    boolean near(Location at) { return within(at, 10); }
+
+    boolean within(Location at, double far) {
+        return set() && at.getWorld().getName().equals(world) && Math.hypot(at.getX() - x, at.getZ() - z) < far;
+    }
+
+    /** 把現在的攤子收起來，不影響設定。 */
+    void pack() {
+        if (here == null) return;
+        plugin.camps.remove(here);
+        here.settleDemand();
+        here.remove();
+        here = null;
     }
 
     /** 在這裡住下來，馬上開張。放不下就回傳 false。 */
@@ -61,16 +74,13 @@ final class Home {
     void clear() {
         world = null;
         shelves = null;
+        here = null;
         file().delete();
     }
 
     /** 立刻換貨；護衛被打倒而空著的駐點也會馬上回來。 */
     boolean restock() {
-        if (plugin.active != null) {
-            plugin.active.settleDemand();
-            plugin.active.remove();
-            plugin.active = null;
-        }
+        pack();
         shelves = null;
         left = 0;
         beaten = false;
@@ -79,6 +89,7 @@ final class Home {
 
     /** 護衛全滅：商人逃走，下次換貨時才回來。 */
     void fled() {
+        here = null;
         shelves = null;
         beaten = true;
         save();
@@ -87,13 +98,14 @@ final class Home {
     void everySecond() {
         left = Math.min(left, period());
         if (left > 0) left--;
-        Caravan c = plugin.active;
+        Caravan c = here;
         if (c != null) {
             if (c.tick()) {
                 // 有人用指令清掉了商人：先收起來，等一下原樣擺回去
                 shelves = c.shelves();
                 c.remove();
-                plugin.active = null;
+                plugin.camps.remove(c);
+                here = null;
                 wait = 30;
             } else if (left <= 0 && !c.busy()) restock();
             return;
@@ -111,7 +123,8 @@ final class Home {
         boolean fresh = left <= 0 || shelves == null || shelves.isEmpty();
         try {
             Caravan c = new Caravan(plugin, new Location(w, x, y, z), fresh ? -1 : house, fresh ? null : theme, fresh ? null : shelves, plugin.rng);
-            plugin.active = c;
+            here = c;
+            plugin.camps.add(c);
             house = c.house;
             theme = c.region == null ? null : c.region.id();
         } catch (IllegalStateException e) {
@@ -124,7 +137,7 @@ final class Home {
             plugin.trips++;
             left = period();
             plugin.saveDemand();
-            if (tell) plugin.tell("restocked", "@house." + house);
+            if (tell) plugin.tell(here, "restocked", "@house." + house);
         }
         save();
         return true;
@@ -139,7 +152,7 @@ final class Home {
 
     void save() {
         if (!set()) return;
-        if (plugin.active != null) shelves = plugin.active.shelves();
+        if (here != null) shelves = here.shelves();
         YamlConfiguration y = new YamlConfiguration();
         y.set("world", world);
         y.set("x", x);

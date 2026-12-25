@@ -92,9 +92,9 @@ final class Grudges {
     }
 
     /** 來了新的一趟，在線的通緝犯少算一趟；期滿就撤銷。 */
-    void visit() {
+    void visit(org.bukkit.Location camp) {
         boolean any = false;
-        for (Player p : Bukkit.getOnlinePlayers()) {
+        for (Player p : around(camp)) {
             Raider r = all.get(p.getUniqueId());
             if (r == null || r.wanted == 0) continue;
             any = true;
@@ -128,16 +128,23 @@ final class Grudges {
     }
 
     /** 在線的人裡面欠最多的，決定這趟復仇隊多強；沒有就是 0。 */
-    int worst() {
+    int worst(org.bukkit.Location camp) {
         int most = 0;
-        for (Player p : Bukkit.getOnlinePlayers()) most = Math.max(most, grudge(p.getUniqueId()));
+        for (Player p : around(camp)) most = Math.max(most, grudge(p.getUniqueId()));
         return most;
     }
 
     /** 在線而且還欠著的人。 */
-    List<Player> owing() {
+    List<Player> owing(org.bukkit.Location camp) {
         List<Player> out = new ArrayList<>();
-        for (Player p : Bukkit.getOnlinePlayers()) if (grudge(p.getUniqueId()) > 0) out.add(p);
+        for (Player p : around(camp)) if (grudge(p.getUniqueId()) > 0) out.add(p);
+        return out;
+    }
+
+    /** 這支商團碰得到的人。別的地方來的商團跟他沒關係。 */
+    private List<Player> around(org.bukkit.Location camp) {
+        List<Player> out = new ArrayList<>();
+        for (Player p : Bukkit.getOnlinePlayers()) if (Visits.within(p.getLocation(), camp, 250)) out.add(p);
         return out;
     }
 

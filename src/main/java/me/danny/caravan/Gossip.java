@@ -68,45 +68,45 @@ final class Gossip {
     }
 
     /** 打開交易時偶爾聊兩句。附近的人都聽得到，這樣才好笑。 */
-    void maybe(Player listener, String merchant, int house) {
+    void maybe(Player listener, String merchant, Caravan c) {
         long now = System.currentTimeMillis();
         if (now < quietUntil || !plugin.getConfig().getBoolean("gossip", true) || rng.nextInt(100) >= plugin.getConfig().getInt("gossip-talk.chance", 60)) return;
         quietUntil = now + plugin.getConfig().getInt("gossip-talk.quiet-seconds", 45) * 1000L;
-        tell(listener, merchant, house);
+        tell(listener, merchant, c);
     }
 
-    void tell(Player listener, String merchant, int house) {
+    void tell(Player listener, String merchant, Caravan c) {
         List<Player> about = new ArrayList<>(Bukkit.getOnlinePlayers());
         // 有別人在線就講別人的，只有自己在線才講自己的
         if (about.size() > 1) about.removeIf(p -> p.getUniqueId().equals(listener.getUniqueId()));
-        speak(listener.getLocation(), about, merchant, house, true);
+        speak(listener.getLocation(), about, merchant, c, true);
     }
 
     private long chatAt;
 
     /** 商人彼此閒聊，附近有人才講。回傳有沒有真的開口。 */
-    boolean overheard(Location at, String merchant, int house) {
+    boolean overheard(Location at, String merchant, Caravan c) {
         long now = System.currentTimeMillis();
         int gap = plugin.getConfig().getInt("gossip-talk.chat-seconds", 40);
         if (gap <= 0 || now < chatAt || !plugin.getConfig().getBoolean("gossip", true)) return false;
         List<Player> about = new ArrayList<>(Bukkit.getOnlinePlayers());
-        if (about.isEmpty() || !speak(at, about, merchant, house, false)) return false;
+        if (about.isEmpty() || !speak(at, about, merchant, c, false)) return false;
         chatAt = now + gap * 1000L;
         return true;
     }
 
     /** 接一句話。 */
-    void reply(Location at, String merchant, int house) {
+    void reply(Location at, String merchant, Caravan c) {
         List<String> all = plugin.getConfig().getStringList("gossip-talk.replies");
         if (all.isEmpty()) return;
         String line = all.get(rng.nextInt(all.size()));
-        say(at, merchant, house, p -> line.startsWith("lang:") ? Lang.chat(p, line.substring(5)) : line);
+        say(at, merchant, c, p -> line.startsWith("lang:") ? Lang.chat(p, line.substring(5)) : line);
     }
 
-    private void say(Location at, String merchant, int house, Function<Player, String> words) {
+    private void say(Location at, String merchant, Caravan c, Function<Player, String> words) {
         for (Player p : at.getWorld().getPlayers()) {
             if (p.getLocation().distanceSquared(at) > 16 * 16) continue;
-            String speaker = merchant == null ? Lang.chat(p, "leader_name", "@house." + house) : merchant.startsWith("lang:") ? Lang.chat(p, "speaker", "@" + merchant.substring(5)) : merchant;
+            String speaker = merchant == null ? Lang.chat(p, "leader_name", "@house." + c.house) : merchant.startsWith("lang:") ? Lang.chat(p, "speaker", "@" + merchant.substring(5)) : merchant;
             String text = "<" + speaker + "> " + words.apply(p);
             if (text.indexOf(1) < 0) p.sendMessage("§7" + text);
             else Server.IT.send(p, text.split("\u0001", -1));
@@ -118,18 +118,19 @@ final class Gossip {
     /** 一句話。id 用來避免一直講同一件事；text 裡用 \\u0001 夾住的是物品翻譯代號。 */
     private record Line(String id, String text) {}
 
-    private boolean speak(Location at, List<Player> about, String merchant, int house, boolean always) {
+    private boolean speak(Location at, List<Player> about, String merchant, Caravan c, boolean always) {
         Player who = about.get(rng.nextInt(about.size()));
         Map<String, List<Line>> all = new java.util.LinkedHashMap<>();
-        for (String kind : List.of("players", "compare", "now", "sky", "goods", "trip", "tales", "raid")) {
+        for (String kind : List.of("players", "compare", "now", "sky", "goods", "trip", "tales", "raid", "sale")) {
             if (plugin.getConfig().getDouble("gossip-talk.kinds." + kind, 10) <= 0) continue;
             List<Line> ready = switch (kind) {
                 case "players" -> players(who);
                 case "compare" -> compare();
                 case "now" -> now(who);
                 case "sky" -> sky(at);
-                case "goods" -> goods(merchant);
-                case "trip" -> trip();
+                case "goods" -> goods(merchant, c);
+                case "trip" -> trip(c);
+                case "sale" -> sale(merchant, c);
                 case "raid" -> raid();
                 default -> tales();
             };
@@ -150,10 +151,10 @@ final class Gossip {
             }
             Line l = fresh.get(rng.nextInt(fresh.size()));
             told.put(l.id, true);
-            say(at, merchant, house, p -> l.text);
+            say(at, merchant, c, p -> l.text);
             return true;
         }
-        if (always) say(at, merchant, house, p -> Lang.chat(p, "gossip.nothing", who.getName()));
+        if (always) say(at, merchant, c, p -> Lang.chat(p, "gossip.nothing", who.getName()));
         return always;
     }
 
@@ -236,14 +237,36 @@ final class Gossip {
         return k.stream().map(x -> new Line("sky" + x, Lang.chat(null, "gossip.sky." + x))).toList();
     }
 
+    private static String seller(String name, Caravan c) {
+        return name == null ? Lang.chat(null, "leader_name", "@house." + c.house) : name.startsWith("lang:") ? Lang.text(name.substring(5)) : name;
+    }
+
+    /** 擺很久沒人買的，還有正在打折的。都是貨架上真的有的東西。 */
+    private List<Line> sale(String me, Caravan c) {
+        List<Line> out = new ArrayList<>();
+        for (boolean cut : new boolean[]{true, false}) {
+            Caravan.Offer o = c.stale(cut, me, rng);
+            if (o == null) continue;
+            for (String t : plugin.getConfig().getStringList(cut ? "gossip-talk.on-sale" : "gossip-talk.unsold"))
+                out.add(new Line("sale" + o.item() + t, words(t, item(o.item()), seller(o.merchant(), c), o.price(), o.before())));
+        }
+        return out;
+    }
+
+    /** 商人當場喊特價。 */
+    void shout(Location at, Caravan c, Caravan.Offer o) {
+        List<String> all = plugin.getConfig().getStringList("gossip-talk.shout");
+        if (all.isEmpty() || !plugin.getConfig().getBoolean("gossip", true)) return;
+        String t = words(all.get(rng.nextInt(all.size())), item(o.item()), seller(o.merchant(), c), o.price(), o.before());
+        say(at, o.merchant(), c, p -> t);
+    }
+
     /** 今天貨架上有什麼、什麼漲價了。 */
-    private List<Line> goods(String me) {
-        Caravan c = plugin.active;
-        if (c == null) return List.of();
+    private List<Line> goods(String me, Caravan c) {
         List<Line> out = new ArrayList<>();
         Caravan.Offer o = c.brag(me, rng);
         if (o != null) for (String k : List.of("seller", "seller2")) {
-            String seller = o.merchant() == null ? Lang.chat(null, "leader_name", "@house." + c.house) : o.merchant().startsWith("lang:") ? Lang.text(o.merchant().substring(5)) : o.merchant();
+            String seller = seller(o.merchant(), c);
             out.add(new Line(k + o.item(), Lang.chat(null, "gossip.goods." + k, seller, item(o.item()), o.price())));
         }
         if (c.bestAffix != null && c.bestAffix.ordinal() >= Affix.Tier.RARE.ordinal()) out.add(new Line("gear" + c.bestAffix, Lang.chat(null, "gossip.goods.gear", "@tier." + c.bestAffix.name().toLowerCase(Locale.ROOT))));
@@ -259,9 +282,8 @@ final class Gossip {
     }
 
     /** 這趟從哪裡來，路上發生了什麼。themes.list 裡每個主題的 talk。 */
-    private List<Line> trip() {
-        Caravan c = plugin.active;
-        if (c == null || c.region == null) return List.of();
+    private List<Line> trip(Caravan c) {
+        if (c.region == null) return List.of();
         List<Line> out = new ArrayList<>();
         for (String t : plugin.getConfig().getStringList("themes.list." + c.region.id() + ".talk")) out.add(new Line("trip" + t, words(t)));
         return out;

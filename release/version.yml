@@ -1,7 +1,7 @@
 # 插件靠這個檔案知道有沒有新版｜The plugin reads this to find new versions
-version: '2.20.1'
+version: '2.21.0'
 needs: '26.3'
-sha256: 73612b83e9263a9f73e487562d015e22b9ee7a5750f9497ac1f67b13877d9faf
+sha256: ac9cbb5be954c7b1182087c94941c81e8d82f7ec3b29af68552ce8c5edc20f9e
 notes:
-  zh: ["駐點時打 /caravan come 會馬上換一批新貨", 修正一輪指令的小問題，打錯會告訴你能填什麼]
-  en: ["/caravan come now restocks a staying caravan", "Fixed many small command problems, with clearer answers to typos"]
+  zh: [不同地方可以同時有好幾支商團, 新商品召團號角，吹了商團就會來, 賣不掉的東西會特價，商人還會互虧]
+  en: [Several caravans can visit different places at once, "New Caravan Horn: blow it and they come", "Unsold goods go on sale, and merchants tease each other about it"]

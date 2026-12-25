@@ -46,9 +46,12 @@ public final class CaravanPlugin extends JavaPlugin {
     Oddities oddities;
     SpecialItems special;
     long trips;
-    Caravan active;
+    /** 現在所有的商團，包含長期駐點的那支。 */
+    final List<Caravan> camps = new ArrayList<>();
+    final Visits visits = new Visits(this);
+    final Horns horns = new Horns(this);
     boolean spawning;
-    private long cooldown, nextCheck, seconds;
+    private long seconds;
 
     /** 目前這個 jar。 */
     File file() { return getFile(); }
@@ -67,11 +70,13 @@ public final class CaravanPlugin extends JavaPlugin {
         grudges.load();
         home.load();
         getServer().getPluginManager().registerEvents(new CaravanListener(this), this);
+        getServer().getPluginManager().registerEvents(horns, this);
+        horns.load();
         Server.IT.listen(this);
         getServer().getPluginManager().registerEvents(bars, this);
         bars.find();
         getServer().getScheduler().runTaskTimer(this, this::everySecond, 20L, 20L);
-        getServer().getScheduler().runTaskTimer(this, () -> { if (active != null) active.step(); }, 1L, 1L);
+        getServer().getScheduler().runTaskTimer(this, () -> { for (Caravan c : new ArrayList<>(camps)) c.step(); }, 1L, 1L);
         getServer().getScheduler().runTaskTimer(this, bars::tick, 5L, 5L);
         // 開機半分鐘後看一次新版，之後每天一次
         getServer().getScheduler().runTaskTimer(this, updater::check, 600L, 1728000L);
@@ -82,8 +87,8 @@ public final class CaravanPlugin extends JavaPlugin {
     public void onDisable() {
         home.save();
         bars.clear();
-        if (active != null) active.remove();
-        active = null;
+        camps.forEach(Caravan::remove);
+        camps.clear();
         saveDemand();
     }
 
@@ -98,7 +103,7 @@ public final class CaravanPlugin extends JavaPlugin {
                 getConfig().getDouble("price.demand.max", 3));
         int[] checked = special.validate();
         getLogger().info("Special items: " + checked[0] + " loaded, " + checked[1] + " skipped.");
-        nextCheck = Math.max(1, getConfig().getLong("spawn.check-minutes", 10)) * 60;
+        visits.reset();
     }
 
     // ==================== 設定檔 ====================
@@ -197,7 +202,7 @@ public final class CaravanPlugin extends JavaPlugin {
     /** 限制在合理範圍，填錯也不會壞。 */
     double level(String path, double max) { return Math.max(0, Math.min(max, getConfig().getDouble(path, 1))); }
 
-    private double visitsFactor() {
+    double visitsFactor() {
         return switch (String.valueOf(getConfig().get("visits")).toLowerCase(Locale.ROOT)) {
             case "few" -> 3;
             case "many" -> 1 / 3.0;
@@ -243,39 +248,48 @@ public final class CaravanPlugin extends JavaPlugin {
             saveDemand();
             home.save();
         }
-        if (home.set()) {
-            home.everySecond();
-            return;
-        }
-        if (active != null) {
-            if (active.tick()) leave("§7", "depart");
-            return;
-        }
-        if (visitsFactor() == 0) return;
-        if (cooldown > 0) { cooldown--; return; }
-        if (--nextCheck > 0) return;
-        nextCheck = Math.max(1, getConfig().getLong("spawn.check-minutes", 10)) * 60;
-        if (rng.nextDouble() * 100 >= getConfig().getDouble("spawn.chance", 25)) return;
-        List<String> worlds = getConfig().getStringList("spawn.worlds");
-        List<Player> players = new ArrayList<>();
-        for (Player p : Bukkit.getOnlinePlayers()) if (worlds.isEmpty() ? p.getWorld().getEnvironment() == World.Environment.NORMAL
-                : worlds.contains(p.getWorld().getName())) players.add(p);
-        if (players.isEmpty()) return;
-        int[] dist = intRange("spawn.distance", 24, 56);
-        Location at = findCamp(players.get(rng.nextInt(players.size())).getLocation(), dist[0], dist[1]);
-        if (at == null) return;
-        try {
-            arrive(at);
-        } catch (IllegalStateException e) {
-            getLogger().info("No suitable camp site this time.");
-        }
+        if (home.set()) home.everySecond();
+        for (Caravan c : new ArrayList<>(camps)) if (c != home.here && c.tick()) leave(c, "§7", "depart");
+        visits.everySecond();
     }
 
-    private Location findCamp(Location near, double min, double max) {
+    /** 隨機來的有幾支，不算駐點。 */
+    int wandering() { return camps.size() - (home.here == null ? 0 : 1); }
+
+    /** 這個距離內最近的商團，沒有就是 null。 */
+    Caravan near(Location at, double far) {
+        Caravan best = null;
+        double min = far;
+        for (Caravan c : camps) if (Visits.within(c.center, at, min)) {
+            best = c;
+            min = Math.hypot(c.center.getX() - at.getX(), c.center.getZ() - at.getZ());
+        }
+        return best;
+    }
+
+    /** 這個實體是哪一支的；都不是就 null。 */
+    Caravan of(Entity e) {
+        if (e != null) for (Caravan c : camps) if (c.role(e.getUniqueId()) != null) return c;
+        return null;
+    }
+
+    /** 對這個人來說最近的一支；同世界的優先，都沒有就回傳任何一支。 */
+    private Caravan closest(CommandSender s) {
+        Caravan c = s instanceof Player p ? near(p.getLocation(), Double.MAX_VALUE) : null;
+        return c != null || camps.isEmpty() ? c : camps.get(0);
+    }
+
+    /** 廣播只給聽得到的人，不然地圖另一頭也會一直跳訊息。 */
+    private boolean hears(Player p, Location at) {
+        double far = getConfig().getDouble("announce.distance", 500);
+        return p.getWorld().equals(at.getWorld()) && (far <= 0 || Visits.within(p.getLocation(), at, far));
+    }
+
+    Location findCamp(Location near, double min, double max) {
         for (int i = 0; i < 150; i++) {
             double a = rng.nextDouble() * Math.PI * 2, d = min + rng.nextDouble() * (max - min);
             Location at = campAt(near.getWorld(), (int) Math.floor(near.getX() + Math.cos(a) * d), (int) Math.floor(near.getZ() + Math.sin(a) * d), true);
-            if (at != null && !villagersNear(at)) return at;
+            if (at != null && !villagersNear(at) && near(at, 64) == null) return at;
         }
         return null;
     }
@@ -341,7 +355,7 @@ public final class CaravanPlugin extends JavaPlugin {
     // ==================== 殘留清理 ====================
 
     boolean stray(Entity e) {
-        return e.getScoreboardTags().contains(Camp.TAG) && !spawning && (active == null || !active.owns(e));
+        return e.getScoreboardTags().contains(Camp.TAG) && !spawning && camps.stream().noneMatch(c -> c.owns(e));
     }
 
     private int sweep() {
@@ -368,24 +382,25 @@ public final class CaravanPlugin extends JavaPlugin {
 
     void arrive(Location at) {
         int minutes = Math.max(1, getConfig().getInt("stay-minutes", 12) - 2 + rng.nextInt(5));
-        active = new Caravan(this, at, minutes, rng);
+        Caravan c = new Caravan(this, at, minutes, rng);
+        camps.add(c);
         trips++;
         saveDemand();
         for (Player p : Bukkit.getOnlinePlayers()) {
-            if (!getConfig().getBoolean("show-message", true) || !p.getWorld().equals(at.getWorld())) continue;
-            p.sendMessage("§e" + Lang.chat(p, "arrive", "@house." + active.house, where(p, at), minutes));
-            hints(p);
+            if (!getConfig().getBoolean("show-message", true) || !hears(p, at)) continue;
+            p.sendMessage("§e" + Lang.chat(p, "arrive", "@house." + c.house, where(p, at), minutes));
+            hints(p, c);
             String sound = getConfig().getString("announce.sound");
             if (sound != null && !sound.isBlank()) p.playSound(p.getLocation(), sound, 1f, 1f);
         }
     }
 
     /** 通知同一個世界的人；換貨和駐點用。 */
-    void tell(String key, Object... args) {
-        if (active == null || !getConfig().getBoolean("show-message", true)) return;
-        for (Player p : Bukkit.getOnlinePlayers()) if (p.getWorld().equals(active.center.getWorld())) {
+    void tell(Caravan c, String key, Object... args) {
+        if (c == null || !getConfig().getBoolean("show-message", true)) return;
+        for (Player p : Bukkit.getOnlinePlayers()) if (hears(p, c.center)) {
             p.sendMessage("§e" + Lang.chat(p, key, args));
-            hints(p);
+            hints(p, c);
         }
     }
 
@@ -399,8 +414,8 @@ public final class CaravanPlugin extends JavaPlugin {
     void ransom(Player p, boolean now) {
         int debt = grudges.debt(p.getUniqueId());
         if (debt <= 0) { say(p, "ransom_none"); return; }
-        if (active == null) { say(p, "ransom_away", debt); return; }
-        if (active.isHostile(p.getUniqueId())) { say(p, "ransom_fight"); return; }
+        if (camps.isEmpty()) { say(p, "ransom_away", debt); return; }
+        if (camps.stream().anyMatch(c -> c.isHostile(p.getUniqueId()))) { say(p, "ransom_fight"); return; }
         if (!now) { say(p, "ransom_ask", debt); return; }
         int have = 0, blocks = 0;
         ItemStack one = new ItemStack(Material.EMERALD, 1), nine = new ItemStack(Material.EMERALD_BLOCK, 1);
@@ -415,37 +430,35 @@ public final class CaravanPlugin extends JavaPlugin {
         if (crack > 0) p.getInventory().removeItem(new ItemStack(Material.EMERALD_BLOCK, crack));
         pay(p, loose + crack * 9 - debt);
         grudges.clear(p.getUniqueId());
-        active.forgive(p);
+        camps.forEach(c -> c.forgive(p));
         say(p, "ransom_paid", debt);
     }
 
-    private void hints(Player p) {
-            for (Player x : Bukkit.getOnlinePlayers()) if (grudges.wanted(x.getUniqueId())) p.sendMessage("§e" + Lang.chat(p, "poster", x.getName(), grudges.debt(x.getUniqueId())));
-            if (active.revenge > 0) p.sendMessage("§c" + Lang.chat(p, "revenge", String.join(Lang.chat(p, "and"), grudges.owing().stream().map(Player::getName).toList())));
-            if (active.wanted != null) say(p, "wanted", active.wanted.getType(), active.wanted.getAmount(), active.reward);
+    private void hints(Player p, Caravan c) {
+            for (Player x : Bukkit.getOnlinePlayers()) if (hears(x, c.center) && grudges.wanted(x.getUniqueId())) p.sendMessage("§e" + Lang.chat(p, "poster", x.getName(), grudges.debt(x.getUniqueId())));
+            if (c.revenge > 0) p.sendMessage("§c" + Lang.chat(p, "revenge", String.join(Lang.chat(p, "and"), grudges.owing(c.center).stream().map(Player::getName).toList())));
+            if (c.wanted != null) say(p, "wanted", c.wanted.getType(), c.wanted.getAmount(), c.reward);
             if (getConfig().getBoolean("announce.hints", true)) {
-                if (active.region != null) p.sendMessage("§7" + Lang.chat(p, "specialty", active.region.title()));
-                if (active.hasPet) p.sendMessage("§7" + Lang.chat(p, "pet"));
-                if (active.bestAffix == Affix.Tier.JUNK) p.sendMessage("§7" + Lang.chat(p, "junk"));
-                else if (active.bestAffix != null) p.sendMessage("§7" + Lang.chat(p, "gear", "@tier." + active.bestAffix.name().toLowerCase(Locale.ROOT)));
-                if (active.dragonEgg) p.sendMessage("§7" + Lang.chat(p, "egg"));
+                if (c.region != null) p.sendMessage("§7" + Lang.chat(p, "specialty", c.region.title()));
+                if (c.hasPet) p.sendMessage("§7" + Lang.chat(p, "pet"));
+                if (c.bestAffix == Affix.Tier.JUNK) p.sendMessage("§7" + Lang.chat(p, "junk"));
+                else if (c.bestAffix != null) p.sendMessage("§7" + Lang.chat(p, "gear", "@tier." + c.bestAffix.name().toLowerCase(Locale.ROOT)));
+                if (c.dragonEgg) p.sendMessage("§7" + Lang.chat(p, "egg"));
             }
     }
 
-    void leave(String color, String key) {
-        Caravan c = active;
-        if (c == null) return;
-        active = null;
+    void leave(Caravan c, String color, String key) {
+        if (!camps.remove(c)) return;
         c.settleDemand();
         if (key.equals("beaten")) c.robbed();
         c.remove();
-        cooldown = (long) (getConfig().getLong("spawn.cooldown-minutes", 30) * 60 * visitsFactor());
+        visits.left(c.center, visitsFactor());
         saveDemand();
-        for (Player p : Bukkit.getOnlinePlayers()) if (p.getWorld().equals(c.center.getWorld())) p.sendMessage(color + Lang.chat(p, key, "@house." + c.house));
-        if (!home.set()) return;
+        for (Player p : Bukkit.getOnlinePlayers()) if (hears(p, c.center)) p.sendMessage(color + Lang.chat(p, key, "@house." + c.house));
+        if (c != home.here) return;
         // 只有護衛全滅會走到這裡；用指令叫走時，駐點已經先取消了
         home.fled();
-        for (Player p : Bukkit.getOnlinePlayers()) if (p.getWorld().equals(c.center.getWorld())) p.sendMessage("§7" + Lang.chat(p, "home_back", home.minutesLeft()));
+        for (Player p : Bukkit.getOnlinePlayers()) if (hears(p, c.center)) p.sendMessage("§7" + Lang.chat(p, "home_back", home.minutesLeft()));
     }
 
     static String where(Player p, Location at) {
@@ -502,7 +515,7 @@ public final class CaravanPlugin extends JavaPlugin {
     }
 
     /** 基礎設定能填的範圍。 */
-    private static final Map<String, double[]> LIMITS = Map.of("stay-minutes", new double[]{1, 1440}, "restock-days", new double[]{0.1, 1000},
+    private static final Map<String, double[]> LIMITS = Map.of("max-caravans", new double[]{1, 8}, "stay-minutes", new double[]{1, 1440}, "restock-days", new double[]{0.1, 1000},
             "merchant-count", new double[]{1, 5}, "price-level", new double[]{0.1, 100}, "guard-strength", new double[]{0, 10});
 
     private static void unknown(CommandSender s, String typed, boolean admin) {
@@ -572,7 +585,7 @@ public final class CaravanPlugin extends JavaPlugin {
     }
 
     /** 指令與參數；說明文字在語言檔的 chat.help.*。前兩個所有人都能用。 */
-    private static final String[][] HELP = {{"where", ""}, {"help", ""}, {"pay", ""}, {"come", ""}, {"stay", "+"}, {"go", ""}, {"give", "+"}, {"price", "+"},
+    private static final String[][] HELP = {{"where", ""}, {"help", ""}, {"pay", ""}, {"come", ""}, {"stay", "+"}, {"go", "+"}, {"give", "+"}, {"price", "+"},
             {"add", "+"}, {"set", "+"}, {"update", ""}, {"reload", ""}};
     private static final String[][] MORE = {{"remove", ""}, {"weight", "+"}, {"cleanup", ""}};
 
@@ -655,16 +668,20 @@ public final class CaravanPlugin extends JavaPlugin {
             args = sub.equals("odd") ? new String[]{"odd", thing} : java.util.Arrays.copyOfRange(args, 1, args.length);
         }
         if (sub.equals("info")) {
-            if (home.set()) {
-                if (active == null) say(s, "home_away", home.minutesLeft());
-                else if (s instanceof Player p && p.getWorld().equals(active.center.getWorld())) say(s, "home_info", "@house." + active.house, where(p, active.center), home.minutesLeft());
-                else say(s, "home_info", "@house." + active.house, active.center.getWorld().getName(), home.minutesLeft());
-            } else if (active == null) say(s, "none");
-            else if (s instanceof Player p && p.getWorld().equals(active.center.getWorld())) {
-                say(s, "info", "@house." + active.house, where(p, active.center), minutes(active.secondsLeft));
-            } else say(s, "info_far", "@house." + active.house, active.center.getWorld().getName(), minutes(active.secondsLeft));
-            if (active != null && active.wanted != null) say(s, "wanted", active.wanted.getType(), active.wanted.getAmount(), active.reward);
-            if (active != null && active.region != null) say(s, "specialty", active.region.title());
+            if (home.set() && home.here == null) say(s, "home_away", home.minutesLeft());
+            else if (camps.isEmpty()) say(s, "none");
+            Caravan close = closest(s);
+            List<Caravan> all = new ArrayList<>(camps);
+            // 最近的排第一
+            all.sort(java.util.Comparator.comparingDouble(c -> s instanceof Player p && p.getWorld().equals(c.center.getWorld()) ? p.getLocation().distanceSquared(c.center) : 1e18));
+            for (Caravan c : all) {
+                boolean same = s instanceof Player p && p.getWorld().equals(c.center.getWorld());
+                String at = same ? where((Player) s, c.center) : c.center.getWorld().getName();
+                if (c == home.here) say(s, "home_info", "@house." + c.house, at, home.minutesLeft());
+                else say(s, same ? "info" : "info_far", "@house." + c.house, at, minutes(c.secondsLeft));
+            }
+            if (close != null && close.wanted != null) say(s, "wanted", close.wanted.getType(), close.wanted.getAmount(), close.reward);
+            if (close != null && close.region != null) say(s, "specialty", close.region.title());
             if (args.length == 0) say(s, "hint");
             return true;
         }
@@ -687,14 +704,15 @@ public final class CaravanPlugin extends JavaPlugin {
         }
         switch (sub) {
             case "spawn" -> {
-                // 駐點中就是馬上換一批新貨，不用先趕走
-                if (home.set()) {
+                // 人在駐點旁邊（或從後台打）就是馬上換一批新貨；離得遠就在身邊另外叫一支
+                Caravan close = s instanceof Player p ? near(p.getLocation(), 64) : null;
+                if (home.set() && (!(s instanceof Player p) || home.within(p.getLocation(), 64))) {
                     if (!home.restock()) say(s, "home_no_room");
                     // 大家都會收到換貨通知；收不到的情況才另外回一句
-                    else if (!(s instanceof Player p) || !getConfig().getBoolean("show-message", true) || !p.getWorld().equals(active.center.getWorld())) say(s, "restocked_now");
+                    else if (!(s instanceof Player) || !getConfig().getBoolean("show-message", true)) say(s, "restocked_now");
                 }
                 else if (!(s instanceof Player p)) say(s, "player_only");
-                else if (active != null) say(s, "exists");
+                else if (close != null) say(s, "exists");
                 else {
                     // 腳下放得下就在這裡，否則找附近最近的空地，不會硬塞進建築
                     Location here = campAt(p.getWorld(), p.getLocation().getBlockX(), p.getLocation().getBlockZ(), false);
@@ -719,21 +737,36 @@ public final class CaravanPlugin extends JavaPlugin {
                 if (v != null && !change(s, "restock-days", v, getConfig().get("restock-days"))) return true;
                 // 已經住在這裡：只是改天數，貨不動
                 if (home.near(p.getLocation())) { say(s, "home_same", number(home.days())); return true; }
-                if (active != null) {
-                    active.settleDemand();
-                    active.remove();
-                    active = null;
+                home.pack();
+                // 住下來的位置旁邊如果有隨機來的，就換成駐點這支
+                for (Caravan c; (c = near(here, 64)) != null; ) {
+                    camps.remove(c);
+                    c.settleDemand();
+                    c.remove();
                 }
                 if (!home.settle(here)) { say(s, "home_no_room"); return true; }
-                tell("home_open", "@house." + active.house, here.getBlockX() + ", " + here.getBlockY() + ", " + here.getBlockZ(), number(home.days()));
+                tell(home.here, "home_open", "@house." + home.here.house, here.getBlockX() + ", " + here.getBlockY() + ", " + here.getBlockZ(), number(home.days()));
                 say(s, "home_how");
             }
             case "leave" -> {
-                boolean lived = home.set();
-                home.clear();
-                if (lived) say(s, "home_end");
-                if (active == null) { if (!lived) say(s, "none"); }
-                else leave("§7", "depart_early");
+                boolean every = args.length > 1 && List.of("all", "全部").contains(args[1].toLowerCase(Locale.ROOT));
+                Caravan c = closest(s);
+                if (c == null && !home.set()) { say(s, "none"); return true; }
+                // 有好幾支時只請最近的走
+                for (Caravan x : every ? new ArrayList<>(camps) : c == null ? List.<Caravan>of() : List.of(c)) {
+                    if (x == home.here) {
+                        home.clear();
+                        say(s, "home_end");
+                    }
+                    leave(x, "§7", "depart_early");
+                    if (s instanceof Player p && !hears(p, x.center) || !(s instanceof Player)) say(s, "depart_early", "@house." + x.house);
+                }
+                // 駐點的商人逃走時，這支不在清單裡
+                if (home.set() && home.here == null && (every || c == null)) {
+                    home.clear();
+                    say(s, "home_end");
+                }
+                if (!camps.isEmpty()) say(s, "still_here", camps.size());
             }
             case "price" -> {
                 Material m = args.length > 1 ? Material.matchMaterial(args[1]) : s instanceof Player p ? p.getInventory().getItemInMainHand().getType() : null;
@@ -811,7 +844,7 @@ public final class CaravanPlugin extends JavaPlugin {
                         say(s, "bad_number", String.valueOf(now).replaceAll("[\\[\\] ]", ""));
                     } else if (change(s, path, v, now)) {
                         say(s, "changed", args[1], show(s, v));
-                        if (active != null && (path.startsWith("sell.") || List.of("merchant-count", "price-level", "show-camp", "stay-minutes", "buying", "guests").contains(path))) say(s, "next_time");
+                        if (!camps.isEmpty() && (path.startsWith("sell.") || List.of("merchant-count", "price-level", "show-camp", "stay-minutes", "buying", "guests").contains(path))) say(s, "next_time");
                     }
                 }
             }
@@ -870,6 +903,8 @@ public final class CaravanPlugin extends JavaPlugin {
         else if (admin && sub.equals("give")) {
             if (args.length == 2) all = things();
             else if (args[1].equalsIgnoreCase("gear")) all = args.length == 3 ? List.of("junk", "fine", "rare", "epic", "legendary", "mythic") : ItemFactory.gearNames();
+        } else if (admin && sub.equals("leave") && args.length == 2) {
+            all = List.of("all");
         } else if (admin && sub.equals("stay") && args.length == 2) {
             all = List.of("1", "3", "7");
         } else if (admin && sub.equals("set")) {

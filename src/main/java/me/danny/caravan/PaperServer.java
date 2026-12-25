@@ -75,7 +75,8 @@ final class PaperServer extends Server {
 
         @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
         public void onTrade(PlayerTradeEvent e) {
-            if (plugin.active != null && plugin.active.role(e.getVillager().getUniqueId()) != null) plugin.active.traded(plugin.active.keyOf(e.getTrade().getResult()));
+            Caravan c = plugin.of(e.getVillager());
+            if (c != null) c.traded(c.keyOf(e.getTrade().getResult()));
         }
     }
 }

@@ -21,7 +21,7 @@ import java.util.TreeMap;
 
 /** 讀取 items 資料夾：每個檔案是一類商品，每個項目是一件商品。 */
 final class SpecialItems {
-    private static final String[] DEFAULTS = {"example", "hat", "food", "fake", "weapon", "charm", "sack", "decor", "sound", "baby", "banner", "head", "headset", "kit", "horse", "outfit", "box", "cocktail", "brew", "toss", "snack", "dive", "challenge", "pet", "potion"};
+    private static final String[] DEFAULTS = {"example", "hat", "food", "fake", "weapon", "charm", "horn", "sack", "decor", "sound", "baby", "banner", "head", "headset", "kit", "horse", "outfit", "box", "cocktail", "brew", "toss", "snack", "dive", "challenge", "pet", "potion"};
 
     static final String ADDED = "added";
 
@@ -168,6 +168,7 @@ final class SpecialItems {
         for (String l : s.getStringList("effects")) fx.add(Fx.parse(l, false));
 
         if (s.contains("model")) c.add("item_model=\"" + id(s.getString("model")) + "\"");
+        if (s.getBoolean("calls", false)) c.add(Horns.MARK);
         if (s.contains("max-stack")) c.add("max_stack_size=" + s.getInt("max-stack", 64));
         if (s.contains("glint")) c.add("enchantment_glint_override=" + s.getBoolean("glint", false));
         if (s.contains("wear")) c.add("equippable={slot:\"" + s.getString("wear") + "\"}");

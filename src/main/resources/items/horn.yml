@@ -1,0 +1,16 @@
+# 召團號角：吹了就有一支商團過來，每個人有冷卻時間（advanced.yml 的 horn）
+# Calling horn: blow it and a caravan comes. Each player has a cooldown (horn in advanced.yml)
+# 拔掉插件就是一支普通的山羊角，照樣能吹｜Without the plugin it is an ordinary goat horn that still plays
+# 欄位說明請看 example.yml｜See example.yml for every field
+
+caller:   # 召團號角 / Caravan Horn
+  item: goat_horn
+  name: "lang:horn.caller"
+  lore: ["lang:horn.caller.lore"]
+  calls: true              # 吹了會叫商團來｜Blowing it calls the caravan
+  max-stack: 1
+  rarity: rare
+  stock: 1
+  barter: true             # 除了綠寶石，還要一點稀有物｜Also costs a rare item
+  price: 260
+  components: ['instrument="minecraft:call_goat_horn"']

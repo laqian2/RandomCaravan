@@ -22,6 +22,7 @@
 - 很稀有的東西還要加鑽石、獄髓或地獄之星來換，例如龍蛋
 - 每批都有一位收購員，可以把東西賣給他賺綠寶石
 - 搭配 [RandomFishing](https://github.com/laqian2/RandomFishing) 隨機釣魚，會多一位魚販，用特別的魚換東西
+- 沒人買的東西會特價，商人會自己喊
 - 不想要這批貨？買「換一批貨」，當場換掉整架
 
 **商品**
@@ -39,6 +40,8 @@
 - 39 種生態域主題，整團都帶那裡的特產
 - 商人會走動、烤火，聊玩家的真實八卦
 - 可以隨機來訪，也可以長期駐點、定期換貨
+- 大家分散在各地時，不同地方可以同時有商團
+- 吹召團號角，商團就會來找你
 
 **搶劫**
 
@@ -74,8 +77,8 @@
 
 | 指令 | 用途 |
 | --- | --- |
-| `/caravan come` | 叫商團過來；駐點時是馬上換一批新貨 |
-| `/caravan go` | 叫商團離開，也會取消駐點 |
+| `/caravan come` | 叫商團過來；在駐點旁邊就是馬上換一批新貨 |
+| `/caravan go` | 叫最近的商團離開，駐點也會取消；`go all` 是全部 |
 | `/caravan stay [天數]` | 長期住在這裡，每幾天換一批貨 |
 | `/caravan give <東西>` | 直接拿特殊商品 |
 | `/caravan price <物品> [綠寶石]` | 查價格或改價格 |
@@ -110,6 +113,7 @@ Everything uses vanilla mechanics. Players install nothing, and items keep worki
 - Very rare goods, like the dragon egg, also cost diamonds, netherite or a nether star
 - A buyer comes with every visit and pays emeralds for your things
 - With [RandomFishing](https://github.com/laqian2/RandomFishing) installed, a fishmonger joins and trades for rare fish
+- Goods nobody buys go on sale, and the merchants shout about it
 - Don't like the stock? Buy "Fresh Stock" and that merchant swaps the whole shelf
 
 **Goods**
@@ -127,6 +131,8 @@ Everything uses vanilla mechanics. Players install nothing, and items keep worki
 - 39 biome themes, each with its own local goods
 - Merchants stroll around, sit by the fire and gossip about what players really did
 - Visits at random, or settles in one spot and restocks regularly
+- When players are spread out, several places can have a caravan at once
+- Blow the Caravan Horn and one comes to you
 
 **Raiding**
 
@@ -162,8 +168,8 @@ For admins (permission `caravan.admin`, ops by default):
 
 | Command | What it does |
 | --- | --- |
-| `/caravan come` | Call the caravan, or restock it now if it is staying |
-| `/caravan go` | Send it away, and end a long stay |
+| `/caravan come` | Call the caravan, or restock it when next to the settled one |
+| `/caravan go` | Send the nearest one away, and end its long stay. `go all` for every one |
 | `/caravan stay [days]` | Settle here and restock every few days |
 | `/caravan give <item>` | Get a special item |
 | `/caravan price <item> [emeralds]` | Check or change a price |

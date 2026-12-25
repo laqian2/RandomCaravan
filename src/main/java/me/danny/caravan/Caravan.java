@@ -106,8 +106,8 @@ final class Caravan {
             plugin.oddities.mapFrom = center;
             spawnAll(rng);
             showAnimals();
-            if (saved == null) plugin.grudges.visit();
-            if (plugin.getConfig().getBoolean("lively", true)) life = new CampLife(plugin, center, merchants, llamas, guards, pets, this::role);
+            if (saved == null) plugin.grudges.visit(center);
+            if (plugin.getConfig().getBoolean("lively", true)) life = new CampLife(plugin, this, center, merchants, llamas, guards, pets, this::role);
             countTrades();
         } catch (RuntimeException | LinkageError e) {
             remove();
@@ -200,7 +200,7 @@ final class Caravan {
         double strength = plugin.level("guard-strength", 10), health = c.getDouble("guards.health", 120) * strength;
         if (strength <= 0) return;
         // 有人搶過商團而且還沒算帳：這趟帶更多、更硬的人來
-        revenge = plugin.grudges.worst();
+        revenge = plugin.grudges.worst(center);
         if (revenge > 0) {
             health *= 1 + c.getDouble("raid.revenge-health", 0.4) * revenge;
             melee = clamp(melee + revenge, 0, 12);
@@ -482,6 +482,7 @@ final class Caravan {
             goodsKeys.remove(k);
         }
         counted.keySet().removeIf(k -> k.startsWith(i + ":"));
+        sales.keySet().removeIf(k -> k.startsWith(i + ":"));
         countTrades();
         showAnimals(i);
         if (life != null) for (Pet p : pets) if (p.merchant == i) life.lead(p);
@@ -490,7 +491,7 @@ final class Caravan {
         world.spawnParticle(Particle.HAPPY_VILLAGER, t.getLocation().add(0, 1.4, 0), 12, 0.5, 0.6, 0.5, 0);
         if (buyer == null) return;
         plugin.getServer().getScheduler().runTask(plugin, () -> {
-            if (plugin.active == this && t.isValid() && buyer.isOnline() && !isBanned(buyer.getUniqueId())) {
+            if (plugin.camps.contains(this) && t.isValid() && buyer.isOnline() && !isBanned(buyer.getUniqueId())) {
                 charge(buyer, t);
                 buyer.openMerchant(t, true);
             }
@@ -693,6 +694,7 @@ final class Caravan {
     boolean tick() {
         countTrades();
         soldAnimals();
+        if (++open % 60 == 0) markDown();
         if (revenge > 0) hunt();
         if (hostile.isEmpty()) secondsLeft--;
         else fight();
@@ -729,7 +731,7 @@ final class Caravan {
     private void hunt() {
         double see = plugin.getConfig().getDouble("raid.notice-distance", 20);
         int wait = Math.max(0, plugin.getConfig().getInt("raid.warning-seconds", 15));
-        for (Player p : plugin.grudges.owing()) {
+        for (Player p : plugin.grudges.owing(center)) {
             UUID id = p.getUniqueId();
             if (hostile.containsKey(id) || !p.getWorld().equals(world) || p.isDead() || !fightable(p) || p.getLocation().distanceSquared(center) > see * see) continue;
             Integer left = warned.get(id);
@@ -756,12 +758,76 @@ final class Caravan {
         if (hostile.remove(p.getUniqueId()) != null && hostile.isEmpty()) calm();
     }
 
+    /** 開張幾秒了。 */
+    private long open;
+    /** 正在特價的，「商人:格子」對應折扣幾 %。 */
+    private final Map<String, Integer> sales = new HashMap<>();
+
+    /** 擺很久一個都沒賣掉的一般商品，挑一樣打折。 */
+    private void markDown() {
+        ConfigurationSection c = plugin.getConfig();
+        long every = Math.max(1, c.getLong("sale.after-minutes", 4)) * 60;
+        if (!c.getBoolean("sales", true) || open % every != 0 || sales.size() >= c.getInt("sale.most", 3) || !hostile.isEmpty()) return;
+        List<int[]> ready = unsold(false);
+        if (ready.isEmpty()) return;
+        int[] one = ready.get(plugin.rng.nextInt(ready.size()));
+        double[] off = plugin.range("sale.off", 20, 40);
+        // 折扣取整到 5%，看起來才像特價
+        int percent = clamp((int) Math.round((off[0] + plugin.rng.nextDouble() * (off[1] - off[0])) / 5) * 5, 5, 90);
+        sales.put(one[0] + ":" + one[1], percent);
+        plugin.gossip.shout(merchants.get(one[0]).getLocation(), this, offer(one));
+    }
+
+    /** 還沒賣出半個、只收綠寶石的一般商品。cut：已經在特價的，或還沒特價的。 */
+    private List<int[]> unsold(boolean cut) {
+        List<int[]> out = new ArrayList<>();
+        for (int i = 0; i < merchants.size(); i++) {
+            Home.Shelf s = shelves.get(i);
+            if (BUYER.equals(s.name()) || guest(s.name())) continue;
+            List<MerchantRecipe> now = merchants.get(i).getRecipes();
+            for (int j = 0; j < now.size() && j < s.keys().size(); j++) {
+                MerchantRecipe r = now.get(j);
+                boolean on = sales.containsKey(i + ":" + j);
+                // 折下來要真的有差，太便宜的不用打折
+                if (on != cut || (on ? r.getUses() >= r.getMaxUses() : r.getUses() > 0) || !s.keys().get(j).equals(r.getResult().getType().name())
+                        || r.getIngredients().stream().anyMatch(x -> !x.getType().name().startsWith("EMERALD")) || cost(r) < 8) continue;
+                out.add(new int[]{i, j});
+            }
+        }
+        return out;
+    }
+
+    /** 特價少收幾個第一格的東西。 */
+    private int cut(int merchant, int trade, MerchantRecipe r) {
+        Integer percent = sales.get(merchant + ":" + trade);
+        if (percent == null) return 0;
+        ItemStack first = r.getIngredients().get(0);
+        double less = cost(r) * percent / 100.0 / (first.getType() == Material.EMERALD_BLOCK ? 9 : 1);
+        return Math.min(first.getAmount() - 1, Math.max(1, (int) Math.round(less)));
+    }
+
+    private Offer offer(int[] at) {
+        MerchantRecipe r = r(at[0], at[1]);
+        int less = cut(at[0], at[1], r) * (r.getIngredients().get(0).getType() == Material.EMERALD_BLOCK ? 9 : 1);
+        return new Offer(shelves.get(at[0]).name(), r.getResult().getType(), cost(r) - less, cost(r));
+    }
+
+    /** 給八卦用：一樣滯銷的，或一樣特價的，只講別人的。剛開張不算滯銷。 */
+    Offer stale(boolean cut, String me, Random rng) {
+        if (!cut && open < 120) return null;
+        List<int[]> all = unsold(cut);
+        all.removeIf(x -> java.util.Objects.equals(shelves.get(x[0]).name(), me));
+        return all.isEmpty() ? null : offer(all.get(rng.nextInt(all.size())));
+    }
+
     /** 通緝犯看到的價格比較貴。流浪商人一次只接一位客人，所以每次打開前改就好，用的是原版村民漲價的欄位。 */
     void charge(Player p, Entity merchant) {
         if (!(merchant instanceof WanderingTrader t)) return;
         double more = plugin.grudges.wanted(p.getUniqueId()) ? plugin.getConfig().getDouble("raid.wanted-price", 50) / 100 : 0;
         boolean told = false, guest = guest(shelfName(t.getUniqueId()));
+        int at = merchants.indexOf(t), slot = -1;
         for (MerchantRecipe r : t.getRecipes()) {
+            slot++;
             ItemStack first = r.getIngredients().get(0);
             if (guest) {
                 // 客座商人不一定收綠寶石，所以是交的東西變多
@@ -773,7 +839,8 @@ final class Caravan {
             boolean block = first.getType() == Material.EMERALD_BLOCK;
             if (!block && first.getType() != Material.EMERALD) continue;
             int extra = more <= 0 ? 0 : (int) Math.ceil(cost(r) * more / (block ? 9 : 1) - 0.0001);
-            r.setSpecialPrice(Math.min(64 - first.getAmount(), extra));
+            // 特價用原版的折扣欄位，交易畫面會把原價劃掉。通緝犯沒有特價
+            r.setSpecialPrice(more > 0 ? Math.min(64 - first.getAmount(), extra) : -cut(at, slot, r));
             told |= extra > 0;
         }
         if (told) p.sendMessage("§e" + Lang.chat(p, "dearer", Math.round(more * 100), plugin.grudges.debt(p.getUniqueId())));
@@ -917,7 +984,8 @@ final class Caravan {
         return true;
     }
 
-    record Offer(String merchant, Material item, int price) {}
+    /** before 是原價，沒特價就跟 price 一樣。 */
+    record Offer(String merchant, Material item, int price, int before) {}
 
     /** 別的攤位上最值得一提的東西，給閒聊用。 */
     Offer brag(String me, Random rng) {
@@ -931,7 +999,7 @@ final class Caravan {
                 // 只講一般商品，而且還沒賣完；要拿稀有物換的不好用一個數字講
                 if (!s.keys().get(j).equals(r.getResult().getType().name()) || r.getUses() >= r.getMaxUses() || r.getIngredients().stream().anyMatch(x -> !x.getType().name().startsWith("EMERALD"))) continue;
                 // 一整疊的雜貨沒什麼好講的，要單價夠高
-                if (cost(r) >= 8 * r.getResult().getAmount()) good.add(new Offer(s.name(), r.getResult().getType(), cost(r)));
+                if (cost(r) >= 8 * r.getResult().getAmount()) good.add(offer(new int[]{i, j}));
             }
         }
         return good.isEmpty() ? null : good.get(rng.nextInt(good.size()));

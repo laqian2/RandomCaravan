@@ -78,6 +78,7 @@ final class CampLife {
 
     private final List<Follower> followers = new ArrayList<>();
     private final CaravanPlugin plugin;
+    private final Caravan caravan;
     private final Location center;
     private final World world;
     private final Random rng = new Random();
@@ -89,8 +90,9 @@ final class CampLife {
     private int age;
     private boolean fighting;
 
-    CampLife(CaravanPlugin plugin, Location center, List<? extends Mob> merchants, List<? extends Mob> llamas, List<Mob> guards, List<Caravan.Pet> pets, java.util.function.Function<UUID, Caravan.Role> roles) {
+    CampLife(CaravanPlugin plugin, Caravan caravan, Location center, List<? extends Mob> merchants, List<? extends Mob> llamas, List<Mob> guards, List<Caravan.Pet> pets, java.util.function.Function<UUID, Caravan.Role> roles) {
         this.plugin = plugin;
+        this.caravan = caravan;
         this.center = center;
         this.world = center.getWorld();
         this.llamas = new ArrayList<>(llamas);
@@ -261,11 +263,11 @@ final class CampLife {
                 return;
             }
             w.look = angle(w.x, w.z, w.friend.x, w.friend.z);
-            Caravan c = plugin.active;
-            if (w.reply > 0 && --w.reply == 0 && c != null) {
-                plugin.gossip.reply(w.friend.mob.getLocation(), c.merchantName(w.friend.mob.getUniqueId()), c.house);
+            Caravan c = caravan;
+            if (w.reply > 0 && --w.reply == 0) {
+                plugin.gossip.reply(w.friend.mob.getLocation(), c.merchantName(w.friend.mob.getUniqueId()), c);
                 sound(w.friend, "entity.wandering_trader.yes", 0.5f);
-            } else if (w.reply == 0 && age % 30 == 0 && c != null && plugin.gossip.overheard(w.mob.getLocation(), c.merchantName(w.mob.getUniqueId()), c.house)) {
+            } else if (w.reply == 0 && age % 30 == 0 && plugin.gossip.overheard(w.mob.getLocation(), c.merchantName(w.mob.getUniqueId()), c)) {
                 sound(w, "entity.wandering_trader.ambient", 0.6f);
                 w.reply = 45;
                 w.wait = Math.max(w.wait, 80);

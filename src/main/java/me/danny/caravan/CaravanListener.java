@@ -32,7 +32,8 @@ final class CaravanListener implements Listener {
     CaravanListener(CaravanPlugin plugin) { this.plugin = plugin; }
 
     private Caravan.Role role(Entity e) {
-        return plugin.active == null || e == null ? null : plugin.active.role(e.getUniqueId());
+        Caravan c = plugin.of(e);
+        return c == null ? null : c.role(e.getUniqueId());
     }
 
     /** 找出真正動手的實體：箭的射手、TNT 的點火者。 */
@@ -56,18 +57,19 @@ final class CaravanListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onDamage(EntityDamageEvent e) {
-        if (plugin.active == null) return;
+        if (plugin.camps.isEmpty()) return;
         Entity attacker = e instanceof EntityDamageByEntityEvent by ? source(by.getDamager()) : null;
         Caravan.Role victim = role(e.getEntity()), hitter = role(attacker);
         if (victim == null) {
             if (hitter == null) return;
             // 護衛只傷害仇恨名單上的玩家
-            if (!(e.getEntity() instanceof Player p) || !plugin.active.isHostile(p.getUniqueId())) {
+            Caravan c = plugin.of(attacker);
+            if (!(e.getEntity() instanceof Player p) || !c.isHostile(p.getUniqueId())) {
                 e.setCancelled(true);
                 return;
             }
             // 沿用原版 0.5 秒受傷無敵，避免多名護衛同時命中直接秒殺
-            if (!plugin.active.landHit(p.getUniqueId())) {
+            if (!c.landHit(p.getUniqueId())) {
                 e.setCancelled(true);
                 return;
             }
@@ -76,12 +78,12 @@ final class CaravanListener implements Listener {
                 case ARCHER -> "guards.archer-damage";
                 default -> "guards.melee-damage";
             };
-            e.setDamage(plugin.getConfig().getDouble(key, 38) * plugin.level("guard-strength", 10) * (1 + plugin.getConfig().getDouble("raid.revenge-damage", 0.1) * plugin.active.revenge));
+            e.setDamage(plugin.getConfig().getDouble(key, 38) * plugin.level("guard-strength", 10) * (1 + plugin.getConfig().getDouble("raid.revenge-damage", 0.1) * c.revenge));
             return;
         }
         Player player = attacker instanceof Player p ? p
                 : attacker instanceof Tameable t && t.getOwner() instanceof Player o ? o : null;
-        if (player != null) plugin.active.provoke(player);
+        if (player != null) plugin.of(e.getEntity()).provoke(player);
         boolean guard = victim != Caravan.Role.MERCHANT && victim != Caravan.Role.PACK && victim != Caravan.Role.SHOW;
         // 商人與羊駝打不死；護衛只會被玩家打傷。/kill 與虛空照常
         EntityDamageEvent.DamageCause cause = e.getCause();
@@ -92,12 +94,12 @@ final class CaravanListener implements Listener {
     /** 對商團丟藥水等於動手，而且沒有效果，免得把護衛送上天。 */
     @EventHandler(ignoreCancelled = true)
     public void onSplash(PotionSplashEvent e) {
-        boolean hit = false;
+        Caravan hit = null;
         for (LivingEntity x : e.getAffectedEntities()) if (role(x) != null) {
             e.setIntensity(x, 0);
-            hit = true;
+            hit = plugin.of(x);
         }
-        if (hit && e.getEntity().getShooter() instanceof Player p) plugin.active.provoke(p);
+        if (hit != null && e.getEntity().getShooter() instanceof Player p) hit.provoke(p);
     }
 
     @EventHandler(ignoreCancelled = true)
@@ -107,25 +109,23 @@ final class CaravanListener implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onTarget(EntityTargetEvent e) {
-        if (plugin.active == null || e.getTarget() == null) return;
+        if (plugin.camps.isEmpty() || e.getTarget() == null) return;
         if (role(e.getTarget()) != null) e.setCancelled(true);
-        else if (role(e.getEntity()) != null && !plugin.active.isHostile(e.getTarget().getUniqueId())) e.setCancelled(true);
+        else if (role(e.getEntity()) != null && !plugin.of(e.getEntity()).isHostile(e.getTarget().getUniqueId())) e.setCancelled(true);
     }
 
     @EventHandler
     public void onDeath(EntityDeathEvent e) {
-        if (role(e.getEntity()) == null) return;
+        Caravan beaten = plugin.of(e.getEntity());
+        if (beaten == null) return;
         e.getDrops().clear();
         e.setDroppedExp(0);
         if (e.getEntity() instanceof Mob m && role(m) != Caravan.Role.MERCHANT && role(m) != Caravan.Role.PACK && role(m) != Caravan.Role.SHOW
-                && plugin.active.guardDied(m)) {
+                && beaten.guardDied(m)) {
             // 護衛身上的裝備不掉，只掉商團的福袋當戰利品
-            int bags = plugin.getConfig().getInt("guards.reward-bags", 1) + plugin.active.revenge;
+            int bags = plugin.getConfig().getInt("guards.reward-bags", 1) + beaten.revenge;
             for (int i = 0; i < bags; i++) m.getWorld().dropItem(m.getLocation(), plugin.extras.luckyBag().item());
-            Caravan beaten = plugin.active;
-            plugin.getServer().getScheduler().runTask(plugin, () -> {
-                if (plugin.active == beaten) plugin.leave("§c", "beaten");
-            });
+            plugin.getServer().getScheduler().runTask(plugin, () -> plugin.leave(beaten, "§c", "beaten"));
         }
     }
 
@@ -139,7 +139,7 @@ final class CaravanListener implements Listener {
         if (hunter == null || hunter.equals(dead) || !plugin.grudges.wanted(dead.getUniqueId())) return;
         int pay = (int) Math.round(plugin.grudges.debt(dead.getUniqueId()) * plugin.getConfig().getDouble("raid.bounty", 50) / 100);
         plugin.grudges.clear(dead.getUniqueId());
-        if (plugin.active != null) plugin.active.forgive(dead);
+        plugin.camps.forEach(c -> c.forgive(dead));
         CaravanPlugin.pay(hunter, pay);
         for (Player p : org.bukkit.Bukkit.getOnlinePlayers()) p.sendMessage("§e" + Lang.chat(p, "hunted", hunter.getName(), dead.getName(), pay));
     }
@@ -155,12 +155,13 @@ final class CaravanListener implements Listener {
             e.setCancelled(true);
             // 對隊長右鍵問贖金，蹲下右鍵就付
             if (r == Caravan.Role.CAPTAIN && e.getHand() == org.bukkit.inventory.EquipmentSlot.HAND && plugin.grudges.debt(id) > 0) plugin.ransom(e.getPlayer(), e.getPlayer().isSneaking());
-        } else if (plugin.active.isBanned(id)) {
+        } else if (plugin.of(e.getRightClicked()).isBanned(id)) {
             e.setCancelled(true);
             e.getPlayer().sendMessage("§c" + Lang.chat(e.getPlayer(), "banned"));
         } else if (e.getHand() == org.bukkit.inventory.EquipmentSlot.HAND) {
-            plugin.active.charge(e.getPlayer(), e.getRightClicked());
-            plugin.gossip.maybe(e.getPlayer(), plugin.active.merchantName(e.getRightClicked().getUniqueId()), plugin.active.house);
+            Caravan c = plugin.of(e.getRightClicked());
+            c.charge(e.getPlayer(), e.getRightClicked());
+            plugin.gossip.maybe(e.getPlayer(), c.merchantName(e.getRightClicked().getUniqueId()), c);
         }
     }
 

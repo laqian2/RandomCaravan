@@ -19,6 +19,12 @@ language: zh_tw
 # off 不會自己來   few 很少   normal 普通   many 常常
 visits: normal
 
+# 同時最多幾支商團，不算長期駐點的那支 (1 到 8)
+# 大家分散在不同地方時，每個地方都可能有自己的商團。人多，或有人待很久的地方機會比較大
+# Most caravans at the same time, not counting the settled one (1 to 8)
+# When players are spread out, each place can get its own. Crowds and long stays raise the chance
+max-caravans: 3
+
 # 停留幾分鐘  How many minutes they stay
 stay-minutes: 12
 
@@ -60,6 +66,9 @@ bounty: true
 # 復仇隊：搶過商團的人，下一趟會被更強的護衛追打，付贖金或被打倒一次就不追了
 # Avengers: whoever robs the caravan gets hunted by tougher guards next visit, until they pay or lose once
 revenge: true
+
+# 賣不掉的東西會打折，商人會自己喊特價  Goods nobody buys go on sale, and the merchant shouts about it
+sales: true
 
 # 有新版時怎麼辦  When a new version comes out
 # notify 通知管理員，打 /caravan update 才下載   auto 自動下載   off 不檢查
