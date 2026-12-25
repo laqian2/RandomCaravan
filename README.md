@@ -4,6 +4,8 @@
 
 支援 Paper、Spigot 26.3｜Supports Paper and Spigot 26.3
 
+[下載 Download](https://github.com/laqian2/RandomCaravan/raw/main/release/RandomCaravan.jar) | [回報問題 Report a problem](https://github.com/laqian2/RandomCaravan/issues/new/choose)
+
 作者 Author：qian2
 
 ![營地示意圖 Camp](docs/camp.png)
@@ -51,7 +53,9 @@
 
 ### 安裝
 
-1. 把 `release/RandomCaravan.jar` 放進伺服器的 `plugins` 資料夾
+需要 Paper 或 Spigot 26.3，不用裝其他插件。
+
+1. [下載 RandomCaravan.jar](https://github.com/laqian2/RandomCaravan/raw/main/release/RandomCaravan.jar)，放進伺服器的 `plugins` 資料夾
 2. 重開伺服器，設定檔會自動產生
 3. 進遊戲打 `/caravan come`，商團就會來
 
@@ -95,9 +99,45 @@
 - `advanced.yml`：想調更細再看
 - `items/`：特殊商品，照 `example.yml` 就能加自己的
 
+常改的幾項，也可以在遊戲裡打 `/caravan set` 改：
+
+| 設定 | 用途 | 預設 |
+| --- | --- | --- |
+| `language` | 語言 | `zh_tw` |
+| `visits` | 多久來一次：`off`、`few`、`normal`、`many` | `normal` |
+| `max-caravans` | 同時最多幾支 | 3 |
+| `stay-minutes` | 停留幾分鐘 | 12 |
+| `price-level` | 價格倍數，0.5 是半價 | 1 |
+| `guard-strength` | 護衛多強，0 是沒有護衛 | 1 |
+| `bounty`、`revenge` | 通緝、復仇隊 | 開 |
+
 更多說明：[商品總表](docs/ITEMS.md)、[自訂說明](docs/CUSTOMIZE.md)、[更新紀錄](CHANGELOG.md)
 
-![有趣的商品 Fun items](docs/fun-items.png)
+### 常見問題
+
+**商團一直沒來？**
+每 10 分鐘判定一次，機率 25%，人多的地方更高。只在主世界的天然地面紮營，離建築太近也不會來。想馬上看到就打 `/caravan come`，想常來就打 `/caravan set visits many`。
+
+**通知沒看到？**
+只有 500 格內的人會收到。把 `advanced.yml` 的 `announce.distance` 改成 0，全世界都會收到。
+
+**搶了商團，東西變貴怎麼辦？**
+打 `/caravan pay` 付贖金，或等三趟過去。
+
+**怪物包會炸壞建築嗎？**
+裡面的苦力怕會。不想要就把 `monster-sacks` 關掉。
+
+**想移除插件？**
+先打 `/caravan go all`，關伺服器，再刪掉檔案。買到的東西照樣能用。
+
+**設定改壞了？**
+刪掉那個檔案，打 `/caravan reload`，就會變回預設。
+
+### 給開發者
+
+- 其他插件可以在營地裡加自己的商人，寫法在[自訂說明](docs/CUSTOMIZE.md#其他插件加商人-merchants-from-other-plugins)
+- 自己編譯：裝好 JDK 25 和 Maven，打 `mvn package`
+- 想幫忙改，先看 [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## English
 
@@ -142,7 +182,9 @@ Everything uses vanilla mechanics. Players install nothing, and items keep worki
 
 ### Install
 
-1. Put `release/RandomCaravan.jar` in your server's `plugins` folder
+You need Paper or Spigot 26.3. No other plugins are required.
+
+1. [Download RandomCaravan.jar](https://github.com/laqian2/RandomCaravan/raw/main/release/RandomCaravan.jar) and put it in your server's `plugins` folder
 2. Restart the server. The settings files are created for you
 3. Type `/caravan come` in game
 
@@ -186,7 +228,56 @@ Names, descriptions and gossip are written right in the files, in your chosen la
 - `advanced.yml`: finer control
 - `items/`: special items. Copy `example.yml` to add your own
 
+The ones people change most. `/caravan set` works too:
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| `language` | Language | `zh_tw` |
+| `visits` | How often they come: `off`, `few`, `normal`, `many` | `normal` |
+| `max-caravans` | Most caravans at once | 3 |
+| `stay-minutes` | Minutes they stay | 12 |
+| `price-level` | Price multiplier, 0.5 is half price | 1 |
+| `guard-strength` | How tough guards are, 0 for no guards | 1 |
+| `bounty`, `revenge` | Bounty and avengers | on |
+
 More: [item list](docs/ITEMS.md), [customizing](docs/CUSTOMIZE.md), [changelog](CHANGELOG.md)
+
+### Questions
+
+**No caravan shows up?**
+The plugin rolls every 10 minutes with a 25% chance, higher where players gather. Camps need natural ground in the overworld, away from buildings. Type `/caravan come` to see one now, or `/caravan set visits many` for more visits.
+
+**Didn't see the message?**
+Only players within 500 blocks get it. Set `announce.distance` to 0 in `advanced.yml` to tell everyone.
+
+**Robbed them and now everything costs more?**
+Type `/caravan pay` to pay the ransom, or wait three visits.
+
+**Do monster sacks damage builds?**
+The creepers inside do. Turn off `monster-sacks` if you don't want that.
+
+**Removing the plugin?**
+Type `/caravan go all`, stop the server, then delete the file. Items people bought keep working.
+
+**Broke a settings file?**
+Delete it and type `/caravan reload` to get the defaults back.
+
+### For developers
+
+- Other plugins can add their own merchants. See [customizing](docs/CUSTOMIZE.md#其他插件加商人-merchants-from-other-plugins)
+- To build it yourself, install JDK 25 and Maven, then run `mvn package`
+- Want to help? Start with [CONTRIBUTING.md](CONTRIBUTING.md)
+
+## 圖片 Pictures
+
+依照遊戲裡的文字畫的，不是遊戲截圖。
+Drawn from the in-game text. These are not screenshots.
+
+![有趣的商品 Fun items](docs/fun-items.png)
+
+![詞條裝備的六種品質 Six tiers of gear](docs/gear-tiers.png)
+
+![隨機藥水 Random potions](docs/potion-roll.png)
 
 ## 授權 License
 

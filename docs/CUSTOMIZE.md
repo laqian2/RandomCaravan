@@ -11,11 +11,17 @@ Edit, then run `/caravan reload`. No restart and no code needed.
 | 商人種類和各自賣什麼 Merchants and what they sell | `advanced.yml` → `merchants.types` |
 | 哪種商品比較常出現 How often each category shows up | `advanced.yml` → `oddities.weights` |
 | 某樣物品的稀有度和價格 Rarity and price of an item | `advanced.yml` → `weights`，或 `/caravan price 物品 價格` |
+| 第二貨幣：鑽石、獄髓 Second currency | `advanced.yml` → `barter` |
+| 普通和稀有商品的比例 Common to rare ratio | `advanced.yml` → `tier-chance` |
 | 收購單 Buy orders | `advanced.yml` → `wanted.items` |
 | 幾支商團、隔多遠、人多的加成 How many caravans, spacing, crowd bonus | `config.yml` 的 `max-caravans`、`advanced.yml` → `spawn` |
 | 召團號角 Caravan Horn | `items/horn.yml`、`advanced.yml` → `horn` |
 | 特價 Sales | `advanced.yml` → `sale` |
+| 護衛人數、血量、傷害 Guards | `advanced.yml` → `guards` |
 | 搶劫、通緝、復仇隊 Raids, bounty, avengers | `advanced.yml` → `raid` |
+| 換一批貨的價格 Price of Fresh Stock | `advanced.yml` → `reroll` |
+| 帳篷、營火、走動 Tents, campfire, strolling | `advanced.yml` → `camp` |
+| 通知範圍和聲音 Who hears about them | `advanced.yml` → `announce` |
 | 八卦內容 Gossip | `advanced.yml` → `gossip-talk.lines` |
 | 藏寶圖地點，含資料包結構 Treasure maps, datapack structures too | `advanced.yml` → `treasure-map.list` |
 | 詞條裝備的材質、附魔、品質 Gear material, enchantments, quality | `advanced.yml` → `affix` |
@@ -34,8 +40,11 @@ Edit, then run `/caravan reload`. No restart and no code needed.
 ## 加自己的商品 Adding goods
 
 1. **最簡單 Easiest**：在遊戲裡拿著東西打 `/caravan add 20`。
+   Hold the item in game and type `/caravan add 20`.
 2. **寫檔案 In a file**：在 `items/` 新增 `my_goods.yml`，格式抄 `example.yml`，裡面有九種範例。檔名會自動變成一個新類別。
+   Add `my_goods.yml` to `items/`. Copy from `example.yml`, which has nine samples. The file name becomes a new category.
 3. 在 `advanced.yml` 的 `oddities.weights` 加上 `my_goods: 20`，再把 `my_goods` 寫進想賣它的商人的 `oddities`。
+   In `advanced.yml`, add `my_goods: 20` under `oddities.weights`, then list `my_goods` in the `oddities` of the merchants who should sell it.
 
 壞掉的商品只會被略過，後台會告訴你是哪一個、哪裡錯。
 A broken item is skipped, and the console says which one and why.
@@ -53,6 +62,7 @@ merchants:
 ```
 
 `advanced.yml` 裡的 `merchants.types` 是整段採用，刪掉的商人不會再出現。
+The whole `merchants.types` section is used as written, so merchants you delete stay gone.
 
 ## 改名字 Renaming things
 
@@ -70,6 +80,13 @@ Chat messages and affix names go in a language file instead, e.g. `lang/en_us.js
 Keys are listed in `src/main/resources/lang`. Run `/caravan reload` afterwards. New goods use the new text.
 
 ## 其他插件加商人 Merchants from other plugins
+
+1. 編譯時用 `RandomCaravan.jar` 當函式庫，不要包進你的插件。
+   Compile against `RandomCaravan.jar`. Do not bundle it.
+2. 在你的 `plugin.yml` 加上 `softdepend: [RandomCaravan]`。
+   Add `softdepend: [RandomCaravan]` to your `plugin.yml`.
+3. 只在有裝商團時才註冊下面這個監聽。
+   Register this listener only when the caravan is installed.
 
 ```java
 @EventHandler
