@@ -140,6 +140,7 @@ for x in [
  ('chat.gossip.small.boss','人少的好處是分到的湯比較多，壞處是隊長只剩我可以罵。','Small party, more soup each. But I am the only one left for the leader to yell at.','人が少ないとスープは多い。でも隊長に怒られるのも私だけだ。'),
  ('chat.gossip.small.carry','貨車進不來，這些全是我用背的。拜託買重的。','The wagon would not fit, so I carried all this. Please buy the heavy ones.','荷車が入れず、全部背負ってきた。頼むから重いのを買ってくれ。'),
 ]: T.pop(x[0],None); a(*x)
+a('chat.set.over-enchants','裝備附魔可以超過原版上限','Gear enchantments above the vanilla limit','装備のエンチャントがバニラの上限を超える')
 for x in [
  ('chat.goal.village','村莊','the village','村'),
  ('chat.goal.home','駐點','the settled camp','常駐地'),
