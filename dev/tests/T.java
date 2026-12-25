@@ -25,8 +25,8 @@ public class T{
   var t0=new EntityTargetEvent(gs.get(0),a);L.onTarget(t0);ok(t0.isCancelled(),"peaceful guard ignores player");
   var e1=new EntityDamageByEntityEvent(a,mer);L.onDamage(e1);ok(e1.isCancelled(),"merchant takes no damage");
   ok(gs.stream().allMatch(g->((Mob)g).getTarget()==a&&Boolean.TRUE.equals(M.state.get(g.getUniqueId()).get("setAware"))),"all "+gs.size()+" guards target attacker");
-  var h=new EntityDamageByEntityEvent(gs.get(0),a);L.onDamage(h);ok(!h.isCancelled()&&h.d==55,"captain 55");
-  var h2=new EntityDamageByEntityEvent(gs.get(1),a);L.onDamage(h2);ok(h2.isCancelled(),"iframe");Thread.sleep(500);h2=new EntityDamageByEntityEvent(gs.get(1),a);L.onDamage(h2);ok(h2.d==38&&!h2.isCancelled(),"melee 38");
+  var h=new EntityDamageByEntityEvent(gs.get(0),a);L.onDamage(h);ok(!h.isCancelled()&&h.d==40,"captain 40");
+  var h2=new EntityDamageByEntityEvent(gs.get(1),a);L.onDamage(h2);ok(h2.isCancelled(),"iframe");Thread.sleep(650);h2=new EntityDamageByEntityEvent(gs.get(1),a);L.onDamage(h2);ok(h2.d==26&&!h2.isCancelled(),"melee 26");
   var hb=new EntityDamageByEntityEvent(gs.get(0),b);L.onDamage(hb);ok(hb.isCancelled(),"bystander safe");
   var it=new PlayerInteractEntityEvent(a,mer);L.onInteract(it);ok(it.isCancelled(),"attacker banned from trade");it=new PlayerInteractEntityEvent(b,mer);L.onInteract(it);ok(!it.isCancelled(),"bystander trades");
   M.state.get(a.getUniqueId()).put("dead",true);M.timers.get(0).run();ok(gs.stream().allMatch(g->((Mob)g).getTarget()==null),"calm after death");M.state.get(a.getUniqueId()).put("dead",false);

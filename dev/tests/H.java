@@ -18,7 +18,7 @@ public static void main(String[] z)throws Exception{U.clean();p=new CaravanPlugi
  for(Mob m:new ArrayList<>(live(Mob.class).stream().map(e->(Mob)e).toList()))if(AC.a(p).role(m.getUniqueId())!=null&&AC.a(p).role(m.getUniqueId()).name().equals("CAPTAIN")){}
  M.log.clear();p.leave(AC.a(p),"§c","beaten");System.out.println(M.log);sec(600);ok(AC.a(p)==null&&p.home.set(),"home: beaten merchants stay away: "+cmd("where"));
  p.onDisable();p=new CaravanPlugin();p.onEnable();sec(120);ok(AC.a(p)==null,"home: still away after a restart");sec(3000);ok(AC.a(p)!=null,"home: back with new stock");
- M.hm=(x,y)->Math.floorMod(x,9)==0?66:63;M.state.get(a.getUniqueId()).put("loc",new Location(M.world,400,64,400));old=AC.a(p);System.out.println(cmd("stay"));ok(AC.a(p)==old,"home: refuses a spot with no room, old home kept");M.hm=(x,y)->63;
+ M.hm=(x,y)->Math.floorMod(x,4)==0?66:63;M.state.get(a.getUniqueId()).put("loc",new Location(M.world,400,64,400));old=AC.a(p);System.out.println(cmd("stay"));ok(AC.a(p)==old,"home: refuses a spot with no room, old home kept");M.hm=(x,y)->63;
  System.out.println(cmd("stay"));ok(AC.a(p).center.getX()>390&&live(WanderingTrader.class).size()==before,"home: moving to a new spot");
  System.out.println(cmd("go"));ok(!p.home.set()&&AC.a(p)==null&&!Files.exists(Path.of("/tmp/x/home.yml"))&&M.tickets==0,"home: go ends it");
  cmd("come");sec(17*60);ok(AC.a(p)==null,"home: random visits leave on time again");boolean came=false;for(int i=0;i<200000&&!came;i++){sec(1);came=AC.a(p)!=null;}ok(came,"home: random visits are back");cmd("go");
