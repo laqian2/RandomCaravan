@@ -1,0 +1,237 @@
+# 日常建材：給喜歡蓋東西的伺服器｜Everyday building materials
+# 每一段是一個裝滿建材的木桶，放下就能打開。crate 填「物品 數量」，最多 27 格
+# weight 越大越常出現。price 不寫就照內容物自動算，discount 是折扣（0.4＝四折）
+# 不想賣哪一種，加一行 enabled: false。改完打 /caravan reload
+
+stone:   # 石頭整箱
+  item: barrel
+  name: "石頭整箱"
+  crate: [STONE 64, STONE 64, STONE 64, STONE 64, STONE 64, STONE 64, STONE 64, STONE 64, STONE 64]
+  discount: 0.4
+  stock: 3
+  weight: 16
+
+cobble:   # 鵝卵石整箱
+  item: barrel
+  name: "鵝卵石整箱"
+  crate: [COBBLESTONE 64, COBBLESTONE 64, COBBLESTONE 64, COBBLESTONE 64, COBBLESTONE 64, COBBLESTONE 64, COBBLESTONE 64, COBBLESTONE 64, COBBLESTONE 64]
+  discount: 0.4
+  stock: 3
+  weight: 12
+
+stone_set:   # 石頭套組
+  item: barrel
+  name: "石頭套組"
+  crate: [STONE 64, STONE 64, STONE 64, SMOOTH_STONE 64, SMOOTH_STONE 64, STONE_STAIRS 64, STONE_STAIRS 64, STONE_SLAB 64, STONE_SLAB 64]
+  discount: 0.4
+  stock: 3
+  weight: 16
+
+stone_brick:   # 石磚套組
+  item: barrel
+  name: "石磚套組"
+  crate: [STONE_BRICKS 64, STONE_BRICKS 64, STONE_BRICKS 64, STONE_BRICKS 64, STONE_BRICK_STAIRS 64, STONE_BRICK_STAIRS 64, STONE_BRICK_SLAB 64, STONE_BRICK_SLAB 64, STONE_BRICK_WALL 64]
+  discount: 0.4
+  stock: 3
+  weight: 18
+
+cobble_set:   # 鵝卵石套組
+  item: barrel
+  name: "鵝卵石套組"
+  crate: [COBBLESTONE 64, COBBLESTONE 64, COBBLESTONE 64, MOSSY_COBBLESTONE 64, MOSSY_COBBLESTONE 64, COBBLESTONE_STAIRS 64, COBBLESTONE_STAIRS 64, COBBLESTONE_SLAB 64, COBBLESTONE_WALL 64]
+  discount: 0.4
+  stock: 3
+  weight: 12
+
+three_stones:   # 三色石套組
+  item: barrel
+  name: "三色石套組"
+  crate: [ANDESITE 64, POLISHED_ANDESITE 64, POLISHED_ANDESITE 64, DIORITE 64, POLISHED_DIORITE 64, POLISHED_DIORITE 64, GRANITE 64, POLISHED_GRANITE 64, POLISHED_GRANITE 64]
+  discount: 0.4
+  stock: 3
+  weight: 14
+
+deepslate:   # 深板岩套組
+  item: barrel
+  name: "深板岩套組"
+  crate: [COBBLED_DEEPSLATE 64, COBBLED_DEEPSLATE 64, POLISHED_DEEPSLATE 64, POLISHED_DEEPSLATE 64, DEEPSLATE_BRICKS 64, DEEPSLATE_BRICKS 64, DEEPSLATE_BRICK_STAIRS 64, DEEPSLATE_BRICK_STAIRS 64, DEEPSLATE_BRICK_SLAB 64]
+  discount: 0.4
+  stock: 3
+  weight: 16
+
+slate_roof:   # 深板岩瓦屋頂套組
+  item: barrel
+  name: "深板岩瓦屋頂套組"
+  crate: [DEEPSLATE_TILES 64, DEEPSLATE_TILES 64, DEEPSLATE_TILES 64, DEEPSLATE_TILE_STAIRS 64, DEEPSLATE_TILE_STAIRS 64, DEEPSLATE_TILE_STAIRS 64, DEEPSLATE_TILE_STAIRS 64, DEEPSLATE_TILE_SLAB 64, DEEPSLATE_TILE_SLAB 64]
+  discount: 0.4
+  stock: 3
+  weight: 14
+
+tuff:   # 凝灰岩套組
+  item: barrel
+  name: "凝灰岩套組"
+  crate: [TUFF 64, TUFF 64, POLISHED_TUFF 64, POLISHED_TUFF 64, TUFF_BRICKS 64, TUFF_BRICKS 64, TUFF_BRICK_STAIRS 64, TUFF_BRICK_STAIRS 64, TUFF_BRICK_SLAB 64]
+  discount: 0.4
+  stock: 3
+  weight: 8
+
+brick:   # 紅磚套組
+  item: barrel
+  name: "紅磚套組"
+  crate: [BRICKS 64, BRICKS 64, BRICKS 64, BRICKS 64, BRICK_STAIRS 64, BRICK_STAIRS 64, BRICK_SLAB 64, BRICK_SLAB 64, BRICK_WALL 64]
+  discount: 0.4
+  stock: 3
+  weight: 12
+
+sandstone:   # 砂岩套組
+  item: barrel
+  name: "砂岩套組"
+  crate: [SANDSTONE 64, SANDSTONE 64, SMOOTH_SANDSTONE 64, SMOOTH_SANDSTONE 64, CUT_SANDSTONE 64, CUT_SANDSTONE 64, SANDSTONE_STAIRS 64, SANDSTONE_STAIRS 64, SANDSTONE_SLAB 64]
+  discount: 0.4
+  stock: 3
+  weight: 10
+
+blackstone:   # 黑石套組
+  item: barrel
+  name: "黑石套組"
+  crate: [BLACKSTONE 64, BLACKSTONE 64, POLISHED_BLACKSTONE 64, POLISHED_BLACKSTONE 64, POLISHED_BLACKSTONE_BRICKS 64, POLISHED_BLACKSTONE_BRICKS 64, POLISHED_BLACKSTONE_BRICK_STAIRS 64, POLISHED_BLACKSTONE_BRICK_STAIRS 64, POLISHED_BLACKSTONE_BRICK_SLAB 64]
+  discount: 0.4
+  stock: 3
+  weight: 8
+
+quartz:   # 石英套組
+  item: barrel
+  name: "石英套組"
+  crate: [QUARTZ_BLOCK 64, QUARTZ_BLOCK 64, SMOOTH_QUARTZ 64, SMOOTH_QUARTZ 64, SMOOTH_QUARTZ_STAIRS 64, SMOOTH_QUARTZ_SLAB 64, QUARTZ_PILLAR 32]
+  discount: 0.4
+  stock: 3
+  weight: 8
+
+wood_oak:   # 橡木套組
+  item: barrel
+  name: "橡木套組"
+  crate: [OAK_LOG 32, OAK_PLANKS 64, OAK_PLANKS 64, OAK_STAIRS 64, OAK_STAIRS 64, OAK_SLAB 64, OAK_FENCE 64, OAK_DOOR 16, OAK_TRAPDOOR 16]
+  discount: 0.4
+  stock: 3
+  weight: 16
+
+wood_spruce:   # 杉木套組
+  item: barrel
+  name: "杉木套組"
+  crate: [SPRUCE_LOG 32, SPRUCE_PLANKS 64, SPRUCE_PLANKS 64, SPRUCE_STAIRS 64, SPRUCE_STAIRS 64, SPRUCE_SLAB 64, SPRUCE_FENCE 64, SPRUCE_DOOR 16, SPRUCE_TRAPDOOR 16]
+  discount: 0.4
+  stock: 3
+  weight: 16
+
+wood_birch:   # 白樺木套組
+  item: barrel
+  name: "白樺木套組"
+  crate: [BIRCH_LOG 32, BIRCH_PLANKS 64, BIRCH_PLANKS 64, BIRCH_STAIRS 64, BIRCH_STAIRS 64, BIRCH_SLAB 64, BIRCH_FENCE 64, BIRCH_DOOR 16, BIRCH_TRAPDOOR 16]
+  discount: 0.4
+  stock: 3
+  weight: 12
+
+wood_dark_oak:   # 黑橡木套組
+  item: barrel
+  name: "黑橡木套組"
+  crate: [DARK_OAK_LOG 32, DARK_OAK_PLANKS 64, DARK_OAK_PLANKS 64, DARK_OAK_STAIRS 64, DARK_OAK_STAIRS 64, DARK_OAK_SLAB 64, DARK_OAK_FENCE 64, DARK_OAK_DOOR 16, DARK_OAK_TRAPDOOR 16]
+  discount: 0.4
+  stock: 3
+  weight: 14
+
+wood_jungle:   # 叢林木套組
+  item: barrel
+  name: "叢林木套組"
+  crate: [JUNGLE_LOG 32, JUNGLE_PLANKS 64, JUNGLE_PLANKS 64, JUNGLE_STAIRS 64, JUNGLE_STAIRS 64, JUNGLE_SLAB 64, JUNGLE_FENCE 64, JUNGLE_DOOR 16, JUNGLE_TRAPDOOR 16]
+  discount: 0.4
+  stock: 3
+  weight: 8
+
+wood_acacia:   # 相思木套組
+  item: barrel
+  name: "相思木套組"
+  crate: [ACACIA_LOG 32, ACACIA_PLANKS 64, ACACIA_PLANKS 64, ACACIA_STAIRS 64, ACACIA_STAIRS 64, ACACIA_SLAB 64, ACACIA_FENCE 64, ACACIA_DOOR 16, ACACIA_TRAPDOOR 16]
+  discount: 0.4
+  stock: 3
+  weight: 8
+
+wood_cherry:   # 櫻花木套組
+  item: barrel
+  name: "櫻花木套組"
+  crate: [CHERRY_LOG 32, CHERRY_PLANKS 64, CHERRY_PLANKS 64, CHERRY_STAIRS 64, CHERRY_STAIRS 64, CHERRY_SLAB 64, CHERRY_FENCE 64, CHERRY_DOOR 16, CHERRY_TRAPDOOR 16]
+  discount: 0.4
+  stock: 3
+  weight: 8
+
+wood_mangrove:   # 紅樹林木套組
+  item: barrel
+  name: "紅樹林木套組"
+  crate: [MANGROVE_LOG 32, MANGROVE_PLANKS 64, MANGROVE_PLANKS 64, MANGROVE_STAIRS 64, MANGROVE_STAIRS 64, MANGROVE_SLAB 64, MANGROVE_FENCE 64, MANGROVE_DOOR 16, MANGROVE_TRAPDOOR 16]
+  discount: 0.4
+  stock: 3
+  weight: 8
+
+glass:   # 玻璃套組
+  item: barrel
+  name: "玻璃套組"
+  crate: [GLASS 64, GLASS 64, GLASS 64, GLASS 64, GLASS 64, GLASS_PANE 64, GLASS_PANE 64, GLASS_PANE 64]
+  discount: 0.4
+  stock: 3
+  weight: 16
+
+concrete_plain:   # 黑白灰混凝土套組
+  item: barrel
+  name: "黑白灰混凝土套組"
+  crate: [WHITE_CONCRETE 64, WHITE_CONCRETE 64, WHITE_CONCRETE 64, LIGHT_GRAY_CONCRETE 64, LIGHT_GRAY_CONCRETE 64, GRAY_CONCRETE 64, GRAY_CONCRETE 64, BLACK_CONCRETE 64, BLACK_CONCRETE 64]
+  discount: 0.4
+  stock: 3
+  weight: 14
+
+concrete_warm:   # 暖色混凝土套組
+  item: barrel
+  name: "暖色混凝土套組"
+  crate: [RED_CONCRETE 64, ORANGE_CONCRETE 64, YELLOW_CONCRETE 64, BROWN_CONCRETE 64, PINK_CONCRETE 64]
+  discount: 0.4
+  stock: 3
+  weight: 6
+
+concrete_cool:   # 冷色混凝土套組
+  item: barrel
+  name: "冷色混凝土套組"
+  crate: [BLUE_CONCRETE 64, LIGHT_BLUE_CONCRETE 64, CYAN_CONCRETE 64, GREEN_CONCRETE 64, LIME_CONCRETE 64]
+  discount: 0.4
+  stock: 3
+  weight: 6
+
+terracotta:   # 素雅陶土套組
+  item: barrel
+  name: "素雅陶土套組"
+  crate: [TERRACOTTA 64, TERRACOTTA 64, WHITE_TERRACOTTA 64, WHITE_TERRACOTTA 64, LIGHT_GRAY_TERRACOTTA 64, BROWN_TERRACOTTA 64, ORANGE_TERRACOTTA 64, YELLOW_TERRACOTTA 64]
+  discount: 0.4
+  stock: 3
+  weight: 10
+
+ground:   # 填土造景套組
+  item: barrel
+  name: "填土造景套組"
+  crate: [DIRT 64, DIRT 64, DIRT 64, DIRT 64, GRASS_BLOCK 64, GRASS_BLOCK 64, COARSE_DIRT 64, GRAVEL 64, MOSS_BLOCK 64]
+  discount: 0.4
+  stock: 3
+  weight: 14
+
+sand:   # 沙子和礫石整箱
+  item: barrel
+  name: "沙子和礫石整箱"
+  crate: [SAND 64, SAND 64, SAND 64, SAND 64, SAND 64, SAND 64, GRAVEL 64, GRAVEL 64, GRAVEL 64]
+  discount: 0.4
+  stock: 3
+  weight: 12
+
+site:   # 工地套組
+  item: barrel
+  name: "工地套組"
+  crate: [SCAFFOLDING 64, SCAFFOLDING 64, SCAFFOLDING 64, SCAFFOLDING 64, LADDER 64, TORCH 64, TORCH 64, LANTERN 32, WATER_BUCKET 1, CRAFTING_TABLE 2, STONECUTTER 1]
+  discount: 0.4
+  stock: 3
+  weight: 16
+
