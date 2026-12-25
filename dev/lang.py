@@ -140,6 +140,34 @@ for x in [
  ('chat.gossip.small.boss','人少的好處是分到的湯比較多，壞處是隊長只剩我可以罵。','Small party, more soup each. But I am the only one left for the leader to yell at.','人が少ないとスープは多い。でも隊長に怒られるのも私だけだ。'),
  ('chat.gossip.small.carry','貨車進不來，這些全是我用背的。拜託買重的。','The wagon would not fit, so I carried all this. Please buy the heavy ones.','荷車が入れず、全部背負ってきた。頼むから重いのを買ってくれ。'),
 ]: T.pop(x[0],None); a(*x)
+for x in [
+ ('chat.goal.village','村莊','the village','村'),
+ ('chat.goal.home','駐點','the settled camp','常駐地'),
+ ('chat.goal.far','遠方的市集','a faraway market','遠くの市場'),
+ ('chat.road_name','%s','%s','%s'),
+ ('chat.road_start','遠處傳來駝鈴聲。%1$s正往「%2$s」趕路，現在在%3$s，路上可以攔下來買東西。','Llama bells in the distance. %1$s is on the way to %2$s, now %3$s. Flag them down to trade.','遠くから鈴の音がする。%1$sが「%2$s」へ向かっている。今は%3$s。道で呼び止めれば買い物ができる。'),
+ ('chat.road_there','%1$s到了「%2$s」附近，在%3$s，會待 %4$s 分鐘。','%1$s has reached %2$s. They are %3$s and will stay for %4$s minutes.','%1$sが「%2$s」の近くに着いた。場所は%3$s。%4$s分ほど留まる。'),
+ ('chat.road_next','%1$s收好東西，下一站是「%2$s」。','%1$s packs up. Next stop: %2$s.','%1$sは荷物をまとめた。次は「%2$s」。'),
+  ('chat.road_turn','%1$s過不去，決定改道去「%2$s」。','%1$s found no way through and will head for %2$s instead.','%1$sは道がなく、「%2$s」へ行き先を変えた。'),
+ ('chat.road_ask','<%1$s商隊長> 我們要去「%2$s」，往%3$s，大概還有 %4$s 格。要買東西就趁現在。','<%1$s Leader> We are heading %3$s to %2$s, about %4$s blocks to go. Buy something while we are here.','<%1$sの隊長> 「%2$s」へ行くところだ。%3$sへあと%4$sブロックほど。買うなら今のうちだ。'),
+ ('chat.road_ask_night','<%1$s商隊長> 今晚在這裡過夜，天亮再往「%2$s」走。往%3$s，還有 %4$s 格。','<%1$s Leader> We are camping here tonight. At dawn we go on to %2$s, %4$s blocks %3$s.','<%1$sの隊長> 今夜はここで休む。夜が明けたら「%2$s」へ。%3$sへあと%4$sブロックだ。'),
+ ('chat.road_ask_stuck','<%1$s商隊長> 「%2$s」在%3$s邊，還有 %4$s 格，可是前面過不去。先歇一下，再看要不要改道。','<%1$s Leader> %2$s is %4$s blocks %3$s, but there is no way through. We will rest a while, then maybe take another road.','<%1$sの隊長> 「%2$s」は%3$sへ%4$sブロックだが、この先は通れない。少し休んで、別の道も考えるさ。'),
+ ('chat.road_ask_there','<%1$s商隊長> 「%2$s」到了，先在這裡做一陣子生意。','<%1$s Leader> We made it to %2$s. We will trade here for a while.','<%1$sの隊長> 「%2$s」に着いた。しばらくここで商売だ。'),
+ ('chat.road_info','%1$s正往「%2$s」趕路，現在在%3$s，還有 %4$s 格。','%1$s is on the way to %2$s, now %3$s, with %4$s blocks to go.','%1$sは「%2$s」へ移動中。今は%3$s。残り%4$sブロック。'),
+ ('chat.road_info_camp','%1$s要去「%2$s」，現在停在%3$s休息。','%1$s is bound for %2$s and is resting %3$s.','%1$sは「%2$s」へ行く途中。今は%3$sで休んでいる。'),
+ ('chat.road_gone','遠處趕路的商團掉頭離開了，共 %s 支。','Caravans on the road that turned away: %s.','遠くを移動中の隊商が引き返した。合計%s隊。'),
+ ('chat.stop_added','站點「%s」設好了，趕路的商團會往這裡走。','Stop %s is set. Caravans on the road will head here.','立ち寄り先「%s」を登録しました。移動中の隊商がここを目指します。'),
+ ('chat.stop_removed','站點「%s」拿掉了。','Stop %s is gone.','立ち寄り先「%s」を削除しました。'),
+ ('chat.stop_unknown','沒有「%s」這個站點。','There is no stop called %s.','「%s」という立ち寄り先はありません。'),
+ ('chat.stop_none','還沒有站點，趕路的商團會往村莊走。','No stops yet. Caravans on the road head for villages.','立ち寄り先はまだありません。移動中の隊商は村を目指します。'),
+ ('chat.stop_list','站點有 %s 個：','Stops: %s','立ち寄り先は%s か所：'),
+ ('chat.stop_many','站點最多 50 個，先拿掉一個。','50 stops at most. Remove one first.','立ち寄り先は50か所までです。先にひとつ削除してください。'),
+ ('chat.stop_how','站在想要的地方打 /caravan stop add 名字，拿掉打 /caravan stop remove 名字','Stand where you want it and type /caravan stop add Name. To drop one: /caravan stop remove Name','置きたい場所で /caravan stop add 名前。削除は /caravan stop remove 名前'),
+ ('chat.args.stop','[add/remove 名字]','[add/remove name]','[add/remove 名前]'),
+ ('chat.help.stop','趕路的商團會去的站點，站在那裡打 stop add 名字','Places caravans on the road visit. Stand there and type stop add Name','移動中の隊商が立ち寄る場所。そこで stop add 名前'),
+ ('chat.help.come','再叫一支商團來，可加 large medium small 和樣子，或 road 讓他們趕路經過','Call one more caravan. Add large, medium or small and a look, or road to have one pass by','隊商をもう一隊呼ぶ。large medium small と見た目、または road で通りがかりの隊'),
+ ('chat.set.on-the-road','趕路經過的商團佔百分之幾','Percent of caravans passing by on the road','通りがかる隊商は何パーセントか'),
+]: T.pop(x[0],None); a(*x)
 for k in ('chat.hunted','chat.exists','chat.restocked_now'): T.pop(k,None)
 FIX=[('终界使者','末影人'),('伏守者','监守者'),('史莱姆','黏液'),('猪布林','猪灵'),('末影人瞪视','末影人瞪视'),('远古深海守卫','远古守卫者'),('隐形展示框','隐形物品展示框'),('隐形萤光展示框','隐形荧光物品展示框'),('盔甲座','盔甲架'),('幽灵哭声','恶魂哭声'),('驴子','驴'),('神圣附魔','亡灵杀手附魔'),('不死族','亡灵'),('「','“'),('」','”'),('夜魅皮膜','幻翼膜'),('海磷碎片','海晶碎片'),('史莱姆','黏液'),('岩浆球','岩浆膏'),('苦力怕','苦力怕'),('哞菇','哞菇'),('地狱','下界'),('莽原','热带草原'),('萤石粉','荧石粉'),('烟火','烟花'),('平底锅','平底锅'),('马铃薯','马铃薯'),('可颂','可颂'),('全垒打','全垒打'),('棒球棒','棒球棍'),('权限','权限')]
 out={l:{} for l in('zh_tw','zh_cn','en_us','ja_jp')}

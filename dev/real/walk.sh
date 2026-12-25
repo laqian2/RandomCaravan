@@ -1,0 +1,2 @@
+# walk.sh x z 秒 ... 從那裡叫一支，跟著走
+bash ctl.sh send "t join Ann $1 $2" "sleep 3" "t op Ann" "t time 1000" "gamerule advance_time false" "tick rate 90" "t do Ann caravan come road" "sleep 2" "t trek Ann $3" "sleep $(($3/4))" "t do Ann caravan go all" "sleep 1" "t count" "t loaded" "t quit Ann" | bash f.sh | grep "TREK\|COUNT\|CHUNKS\|ERR\|WARN\|Exception\|過不去\|到了\|TRIP" | awk '/TRIP/{l=$0;n++;if(n%6==1)print;next}{print}' | cut -c1-240

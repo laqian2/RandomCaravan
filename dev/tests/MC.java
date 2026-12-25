@@ -5,7 +5,7 @@ static Player who(double x,double z){Player a=M.ent(Player.class,new Location(M.
 static void at(Player a,double x,double z){M.state.get(a.getUniqueId()).put("loc",new Location(M.world,x,64,z));}
 static String c(Player a,String l){M.log.clear();p.onCommand(a,null,"",l.split(" "));return String.join(" / ",M.log.stream().map(String::valueOf).toList()).replaceAll("§.","");}
 static void sec(int n){for(int i=0;i<n;i++)M.timers.get(M.timers.size()-SLOT).run();}static int SLOT;
-static void fresh()throws Exception{U.clean();M.timers.clear();p=new CaravanPlugin();p.onEnable();SLOT=M.timers.size();}
+static void fresh()throws Exception{U.clean();M.timers.clear();p=new CaravanPlugin();p.onEnable();p.getConfig().set("on-the-road",0);SLOT=M.timers.size();}
 @SuppressWarnings("unchecked") static <T> List<T> f(Caravan c,String n)throws Exception{var f=Caravan.class.getDeclaredField(n);f.setAccessible(true);return (List<T>)f.get(c);}
 public static void main(String[] z)throws Exception{M.players.clear();fresh();
 Player a=who(0,0),b=who(5000,0),d=who(5020,10);

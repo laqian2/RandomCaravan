@@ -35,7 +35,7 @@ def draw(f,az,el=28,scale=None,span=9):
             zb[y0:y1,x0:x1][m]=zz[m];img[y0:y1,x0:x1][m]=c
     g=span
     for i in range(-g,g+1):
-        for k in range(-g+2,g-1): quad(np.array([[i-.5,0,k-.5],[i+.5,0,k-.5],[i+.5,0,k+.5],[i-.5,0,k+.5]],float),np.array((104,140,72))*(1 if (i+k)%2 else .95),None)
+        for k in range(-g+2,g-1): quad(np.array([[i-.5,0,k-.5],[i+.5,0,k-.5],[i+.5,0,k+.5],[i-.5,0,k+.5]],float),np.array((62,98,190) if 'boat' in f else (104,140,72))*(1 if (i+k)%2 else .95),None)
     L=np.array([.4,.8,.45]);L/=np.linalg.norm(L)
     for c,col in boxes(f):
         m=c.mean(0)
@@ -49,3 +49,8 @@ if __name__=='__main__':
     for i,f in enumerate(fs):
         im=draw(f,20,span={'l':9,'m':7,'s':5}[os.path.basename(f)[0]]);ImageDraw.Draw(im).text((10,8),os.path.basename(f)[:-4],fill=(20,20,20));out.paste(im,(i%3*W,i//3*H))
     out.save('/tmp/view/camps.png')
+    # 趕路的隊伍：陸地和搭船，各一張遠的、一張近的
+    out=Image.new('RGB',(W*2,H*2))
+    for i,k in enumerate(('land','boat')):
+        for j,(az,el,sp) in enumerate(((25,30,9),(60,18,5))): out.paste(draw(f'/tmp/view/road_{k}.txt',az,el,span=sp),(j*W,i*H))
+    out.save('/tmp/view/road.png')
