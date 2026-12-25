@@ -1,3 +1,3 @@
 notes:
-  zh: [超附魔預設關閉，附魔最高到原版滿級, 想打開就用 /caravan set over-enchants on]
-  en: [Enchantments above the vanilla limit are off by default, "Turn them on with /caravan set over-enchants on"]
+  zh: [斜棚和帳篷會碰到地面，坡地上也不再懸空]
+  en: ["Lean-tos and tents now touch the ground, even on slopes"]

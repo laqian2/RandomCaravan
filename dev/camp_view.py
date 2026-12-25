@@ -10,6 +10,7 @@ def R(rx,rz):
 def boxes(f):
     for l in open(f):
         p=l.split()
+        if p[0]=='G': continue
         if p[0]=='B':
             v=list(map(float,p[2:]));n=p[1].split(':')[1].split('[')[0]
             c=np.array([[x,y,z] for x in(0,1) for y in(0,1) for z in(0,1)],float)*v[6:9]
@@ -33,9 +34,14 @@ def draw(f,az,el=28,scale=None,span=9):
             u=((by-cy)*(X-cx)+(cx-bx)*(Y-cy))/d;v=((cy-ay)*(X-cx)+(ax-cx)*(Y-cy))/d;w=1-u-v
             zz=u*p[t[0],2]+v*p[t[1],2]+w*p[t[2],2];m=(u>=-1e-6)&(v>=-1e-6)&(w>=-1e-6)&(zz<zb[y0:y1,x0:x1])
             zb[y0:y1,x0:x1][m]=zz[m];img[y0:y1,x0:x1][m]=c
-    g=span
+    g=span;land={(int(a[1]),int(a[2])):int(a[3])-64 for a in map(str.split,open(f)) if a[0]=='G'}
     for i in range(-g,g+1):
-        for k in range(-g+2,g-1): quad(np.array([[i-.5,0,k-.5],[i+.5,0,k-.5],[i+.5,0,k+.5],[i-.5,0,k+.5]],float),np.array((62,98,190) if 'boat' in f else (104,140,72))*(1 if (i+k)%2 else .95),None)
+        for k in range(-g+2,g-1):
+            y=land.get((i,k),0)
+            for q in F if land else ():
+                b=np.array([[i+x,y-2+2*h,k+z] for x in(0,1) for h in(0,1) for z in(0,1)],float)[list(q)]
+                quad(b,np.array((104,140,72) if (b[:,1]==y).all() else (120,90,60))*(1 if (i+k)%2 else .95),None)
+            if not land: quad(np.array([[i-.5,0,k-.5],[i+.5,0,k-.5],[i+.5,0,k+.5],[i-.5,0,k+.5]],float),np.array((62,98,190) if 'boat' in f else (104,140,72))*(1 if (i+k)%2 else .95),None)
     L=np.array([.4,.8,.45]);L/=np.linalg.norm(L)
     for c,col in boxes(f):
         m=c.mean(0)
