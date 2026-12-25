@@ -21,7 +21,7 @@ Edit, then run `/caravan reload`. No restart and no code needed.
 | Guards | `advanced.yml` → `guards` |
 | Raids, bounty, avengers | `advanced.yml` → `raid` |
 | Price of Fresh Stock | `advanced.yml` → `reroll` |
-| Tents, campfire, strolling, people in smaller camps | `advanced.yml` → `camp` |
+| Tents, campfire, strolling, people in smaller camps, camp looks | `advanced.yml` → `camp` |
 | Who hears about them | `advanced.yml` → `announce` |
 | Gossip | `advanced.yml` → `gossip-talk.lines` |
 | Treasure maps, datapack structures too | `advanced.yml` → `treasure-map.list` |

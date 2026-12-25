@@ -63,6 +63,10 @@ show-camp: true
 # Where there is no room for the full camp, set up a medium or small one, even under trees. No trees are cut. Fewer people and goods
 small-camps: true
 
+# 鋪過的廣場、路面、有路燈花圃的空地也能紮營，不會動到你的裝飾，也不會進屋或上屋頂
+# Camp on paved squares, roads and decorated open ground too. Your decorations stay as they are, and they never camp indoors or on roofs
+camp-on-paving: true
+
 # 通緝：搶過商團的人，接下來三趟買東西貴五成，還會被懸賞。付贖金就取消
 # Bounty: whoever robs the caravan pays 50% more for three visits and has a price on their head. A ransom clears it
 bounty: true

@@ -1,7 +1,7 @@
 package me.danny.caravan;
 
 /**
- * 營地的三種大小和裡面每樣東西的位置。座標以營地中心為原點，+z 是正面。
+ * 營地的三種大小和人站的位置，擺設的樣式在 Layout。座標以營地中心為原點，+z 是正面。
  * 大營要平坦露天；中營和小營能紮在樹下，樹幹可以留在營地裡，只要不擋到帳篷、營火和攤位。
  */
 enum CampSize {
@@ -78,27 +78,5 @@ enum CampSize {
             case MEDIUM -> new double[]{i * 3 - (n - 1) * 1.5, -5};
             case SMALL -> new double[]{i % 2 == 0 ? 3 : -4, -3 + i / 2 * 2};
         };
-    }
-
-    /** 帳篷佔住的格子。 */
-    boolean tent(int x, int z) {
-        for (double[] t : tents) {
-            if (t[2] == 0 ? Math.abs(x - t[0]) <= 1 && Math.abs(z - t[1]) <= 1 : Math.hypot(x - t[0], z - t[1]) < 2) return true;
-        }
-        return false;
-    }
-
-    /** 營火和圓木座椅。 */
-    static boolean fire(int x, int z) { return Math.abs(x) <= 1 && z >= 0 && z <= 3 || Math.abs(x) == 2 && z >= 0 && z <= 2; }
-
-    /** 一定要空出來的格子：帳篷、營火、商人和他前面那格。其他地方有樹沒關係。 */
-    boolean needs(int x, int z) {
-        if (tent(x, z) || fire(x, z)) return true;
-        int most = this == SMALL ? 2 : 3;
-        for (int i = 0; i < most; i++) {
-            double[] m = merchant(i, most);
-            if (Math.round(m[0]) == x && (Math.round(m[1]) == z || Math.round(m[1]) + 1 == z)) return true;
-        }
-        return false;
     }
 }

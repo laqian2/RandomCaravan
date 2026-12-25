@@ -2,6 +2,15 @@
 
 [繁體中文](CHANGELOG.md) | **English**
 
+## 2.23.0
+
+- Four new camp looks: market stalls, wagon ring, lean-tos with bedrolls, and a handcart. Three per size, picked at random and sometimes mirrored. Remove any you do not like under `camp.styles` in `advanced.yml`
+- Camps can now set up on paved squares, roads and open ground with lamps or flower beds. Decorations stay as they are. Never indoors, on roofs, or on crops, rails or redstone. Switch: `camp-on-paving` in `config.yml`
+- `/caravan come` brings one more caravan each time, up to `max-caravans`, even next to another one
+- Add a size and look to `/caravan come`, such as `come small` or `come large market`
+- New `/caravan refresh`: the nearest caravan gets all new goods, with the same people, place and time left. Use this instead of `come` to restock a settled one
+- Merchants no longer float above carpets, slabs and paths
+
 ## 2.22.0
 
 - New medium and small camps: when the full camp does not fit, a smaller one comes instead, even in forests. No trees or terrain are touched. Medium is 13x11, small is 9x9, with fewer people and goods. Turn it off with `small-camps` in `config.yml`

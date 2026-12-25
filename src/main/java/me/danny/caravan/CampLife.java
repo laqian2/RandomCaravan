@@ -26,6 +26,9 @@ final class CampLife {
     /** 格子範圍，跟找營地時檢查過的地方一樣大。 */
     private final int W, D;
     private final CampSize size;
+    private final Layout layout;
+    private final List<Layout.Prop> props;
+    private final Layout.Prop cargo;
     private static final double SEE = 48;
 
     private enum Doing { HOME, FIRE, LLAMA, WAGON, CHAT, PATROL, HIDE }
@@ -93,6 +96,7 @@ final class CampLife {
         this.plugin = plugin;
         this.caravan = caravan;
         size = caravan.size;
+        layout = caravan.layout;
         W = size.w;
         D = size.d;
         ground = new double[2 * W + 1][2 * D + 1];
@@ -101,7 +105,9 @@ final class CampLife {
         this.llamas = new ArrayList<>(llamas);
         ConfigurationSection c = plugin.getConfig();
         tents = c.getBoolean("show-camp", true);
-        wagon = tents && size.wagon && c.getBoolean("camp.wagon", true);
+        props = tents ? caravan.props() : List.of();
+        cargo = tents ? layout.cargo() : null;
+        wagon = cargo != null && props.contains(cargo);
         int i = 0;
         for (Mob m : merchants) walkers.add(new Walker(m, Caravan.Role.MERCHANT, i++));
         for (Mob m : guards) walkers.add(new Walker(m, roles.apply(m.getUniqueId()), i++));
@@ -328,7 +334,7 @@ final class CampLife {
     private boolean go(Walker w, Doing d) {
         double x = 0, z = 1, from = 2.3, to = 3.4;
         Walker friend = null;
-        if (d == Doing.WAGON) { x = 6; z = 4; from = 2.2; to = 3.4; }
+        if (d == Doing.WAGON) { x = cargo.x(); z = cargo.z(); from = 1.7; to = 3.4; }
         if (d == Doing.LLAMA) {
             Mob l = llamas.get(rng.nextInt(llamas.size()));
             if (!l.isValid()) return false;
@@ -401,7 +407,7 @@ final class CampLife {
                 r = new int[]{rng.nextInt(2 * size.front + 1) - size.front, 4 + rng.nextInt(size.rows)};
             } else {
                 w.round = (w.round + 1) % size.rounds.length;
-                r = size.rounds[w.round];
+                r = layout.turn(size.rounds[w.round]);
             }
             if (!open(r[0], r[1]) || taken(w, r[0], r[1]) || !send(w, r[0], r[1], Doing.PATROL)) continue;
             // 背對營地往外看
@@ -420,7 +426,10 @@ final class CampLife {
         sound(w, "entity.wandering_trader.no", 1f);
         List<int[]> all = new ArrayList<>(Arrays.asList(size.hide));
         Collections.shuffle(all, rng);
-        for (int[] h : all) if (open(h[0], h[1]) && !crowded(w, h) && send(w, h[0], h[1], Doing.HIDE)) return;
+        for (int[] at : all) {
+            int[] h = layout.turn(at);
+            if (open(h[0], h[1]) && !crowded(w, h) && send(w, h[0], h[1], Doing.HIDE)) return;
+        }
     }
 
     private void arrive(Walker w) {
@@ -457,8 +466,9 @@ final class CampLife {
     private boolean blocked(int x, int z) {
         for (Mob l : llamas) if (l.isValid() && Math.hypot(l.getLocation().getX() - center.getX() - x, l.getLocation().getZ() - center.getZ() - z) < 0.9) return true;
         if (!tents) return false;
-        if (CampSize.fire(x, z) || size.tent(x, z)) return true;
-        return wagon && Math.hypot(x - 6, z - 4) < 2.2;
+        if (Layout.fire(x, z)) return true;
+        for (Layout.Prop p : props) if (p.covers(x, z)) return true;
+        return false;
     }
 
     private boolean open(int x, int z) { return Math.abs(x) <= W && Math.abs(z) <= D && !Double.isNaN(ground[x + W][z + D]); }

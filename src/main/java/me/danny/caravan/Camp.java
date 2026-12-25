@@ -14,13 +14,80 @@ import org.joml.Vector3f;
 import java.util.ArrayList;
 import java.util.List;
 
-/** 旅行隊過夜的營地：帳篷、營火、貨車。全部是不存檔、沒有碰撞的展示實體，不會改動地形。座標以錨點腳下中心為原點，+z 是正面，會跟著錨點的 yaw 一起轉。 */
+/** 旅行隊過夜的營地：帳篷、攤棚、斜棚、推車、營火、貨車。全部是不存檔、沒有碰撞的展示實體，不會改動地形。座標以錨點腳下中心為原點，+z 是正面，會跟著錨點的 yaw 一起轉。 */
 final class Camp {
     static final String TAG = "random_caravan";
     private static final String POST = "stripped_spruce_log", WOOD = "spruce_planks", DARK = "dark_oak_planks", CANVAS = "white_terracotta";
 
     private final List<Entity> pieces = new ArrayList<>();
     private Location fire;
+
+    void put(Layout.Kind kind, Location at, String cloth) {
+        switch (kind) {
+            case TENT -> tent(at, cloth);
+            case WAGON -> wagon(at);
+            case STALL -> stall(at, cloth);
+            case LEANTO -> leanTo(at, cloth);
+            case CART -> cart(at, cloth);
+        }
+    }
+
+    /** 攤棚：條紋棚布、前面一張櫃台，商人站在棚子底下。 */
+    private void stall(Location at, String cloth) {
+        double tilt = Math.toRadians(14);
+        for (int side = -1; side <= 1; side += 2) {
+            box(at, POST, side * 1.2, 1.2, 1.0, 0.09, 2.4, 0.09);
+            box(at, POST, side * 1.2, 1.4, -0.85, 0.09, 2.8, 0.09);
+        }
+        for (int i = 0; i < 4; i++) {
+            String strip = i % 2 == 0 ? cloth : CANVAS;
+            double x = (i - 1.5) * 0.66;
+            piece(at, strip, x, 2.62, 0.08, 0.66, 0.05, 2.25, tilt, 0, false);
+            // 棚子前緣垂下來的布
+            box(at, strip, x, 2.23, 1.17, 0.66, 0.26, 0.04);
+        }
+        box(at, DARK, 0, 0.42, 1.0, 2.2, 0.84, 0.4);
+        box(at, WOOD, 0, 0.89, 1.0, 2.4, 0.1, 0.6);
+        box(at, "hay_block", -0.75, 1.1, 1.0, 0.34, 0.32, 0.34);
+        box(at, "barrel[facing=up]", 0.8, 1.13, 1.0, 0.36, 0.38, 0.36);
+    }
+
+    /** 斜棚：前高後低一片布，底下兩個睡袋。 */
+    private void leanTo(Location at, String cloth) {
+        double tilt = -Math.atan2(1.6, 2.2);
+        for (int side = -1; side <= 1; side += 2) {
+            box(at, POST, side * 1.55, 1.05, 1.1, 0.1, 2.1, 0.1);
+            piece(at, POST, side * 1.55, 1.28, 0, 0.08, 0.08, 2.75, tilt, 0, false);
+        }
+        box(at, POST, 0, 2.1, 1.1, 3.5, 0.09, 0.09);
+        for (int i = -1; i <= 1; i++) piece(at, i == 0 ? CANVAS : cloth, i * 1.08, 1.34, 0, 1.08, 0.05, 2.9, tilt, 0, false);
+        for (int side = -1; side <= 1; side += 2) {
+            box(at, side < 0 ? cloth : "gray_wool", side * 0.7, 0.08, 0.1, 0.75, 0.14, 1.7);
+            box(at, "white_wool", side * 0.7, 0.18, -0.6, 0.6, 0.12, 0.32);
+        }
+        lantern(at, 0, 1.8, 1.1, 0.5);
+    }
+
+    /** 兩輪手推車，載著貨，插一把布傘。車把朝 +x。 */
+    private void cart(Location at, String cloth) {
+        box(at, WOOD, 0, 0.66, 0, 1.7, 0.1, 1.0);
+        for (int side = -1; side <= 1; side += 2) {
+            box(at, DARK, 0, 0.86, side * 0.5, 1.7, 0.3, 0.07);
+            piece(at, DARK, -0.15, 0.45, side * 0.62, 0.64, 0.64, 0.09, 0, 0, false);
+            piece(at, DARK, -0.15, 0.45, side * 0.625, 0.64, 0.64, 0.09, 0, Math.PI / 4, false);
+            box(at, POST, -0.15, 0.45, side * 0.66, 0.15, 0.15, 0.12);
+            box(at, POST, 1.3, 0.7, side * 0.38, 1.0, 0.08, 0.08);
+        }
+        box(at, DARK, -0.82, 0.86, 0, 0.07, 0.3, 1.0);
+        // 停著的時候撐住車把的腳
+        box(at, POST, 1.0, 0.33, 0, 0.09, 0.66, 0.09);
+        box(at, "barrel[facing=up]", -0.45, 1.0, -0.15, 0.56, 0.58, 0.56);
+        box(at, "hay_block", 0.3, 0.96, 0.12, 0.6, 0.5, 0.56);
+        box(at, POST, 0, 1.7, -0.2, 0.08, 2.0, 0.08);
+        box(at, cloth, 0, 2.55, -0.2, 2.0, 0.06, 2.0);
+        box(at, CANVAS, 0, 2.63, -0.2, 1.4, 0.1, 1.4);
+        box(at, cloth, 0, 2.73, -0.2, 0.7, 0.1, 0.7);
+    }
 
     /** A 字帳篷：正面朝向錨點的 yaw，裡面有床鋪和一盞吊燈。 */
     void tent(Location at, String cloth) {

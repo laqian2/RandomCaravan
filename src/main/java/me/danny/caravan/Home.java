@@ -27,7 +27,9 @@ final class Home {
     private long left;
     private int wait, house;
     private String theme;
-    private CampSize size = CampSize.LARGE;
+    private Layout layout = Layout.of(CampSize.LARGE);
+    /** 只換貨：人和擺設都不變。 */
+    private boolean same;
     private boolean beaten;
     private List<Shelf> shelves;
     /** 住在這裡的那支；還沒開張或逃走了就是 null。 */
@@ -57,8 +59,8 @@ final class Home {
     }
 
     /** 在這裡住下來，馬上開張。放不下就回傳 false。 */
-    boolean settle(Location at, CampSize fits) {
-        size = fits;
+    boolean settle(Location at, Layout fits) {
+        layout = fits;
         world = at.getWorld().getName();
         x = at.getX();
         y = at.getY();
@@ -90,6 +92,18 @@ final class Home {
         left = 0;
         beaten = false;
         return open(true);
+    }
+
+    /** 只換貨，換貨倒數照舊。 */
+    boolean refresh() {
+        pack();
+        shelves = null;
+        same = true;
+        try {
+            return open(false);
+        } finally {
+            same = false;
+        }
     }
 
     /** 護衛全滅：商人逃走，下次換貨時才回來。 */
@@ -132,7 +146,7 @@ final class Home {
         if (w == null) { wait = 60; return false; }
         boolean fresh = left <= 0 || shelves == null || shelves.isEmpty();
         try {
-            Caravan c = new Caravan(plugin, new Location(w, x, y, z), size, fresh ? -1 : house, fresh ? null : theme, fresh ? null : shelves, plugin.rng);
+            Caravan c = new Caravan(plugin, new Location(w, x, y, z), layout, fresh && !same ? -1 : house, fresh && !same ? null : theme, fresh ? null : shelves, !same, plugin.rng);
             here = c;
             plugin.camps.add(c);
             house = c.house;
@@ -150,7 +164,7 @@ final class Home {
         }
         broken = false;
         beaten = false;
-        if (fresh) {
+        if (fresh && !same) {
             plugin.trips++;
             left = period();
             plugin.saveDemand();
@@ -178,7 +192,9 @@ final class Home {
         y.set("seconds-left", left);
         y.set("house", house);
         y.set("theme", theme);
-        y.set("size", size.id());
+        y.set("size", layout.size().id());
+        y.set("style", layout.style().id());
+        y.set("flip", layout.flip());
         y.set("beaten", beaten);
         for (int i = 0; shelves != null && i < shelves.size(); i++) {
             Shelf s = shelves.get(i);
@@ -227,7 +243,8 @@ final class Home {
         left = y.getLong("seconds-left", 0);
         house = y.getInt("house", 0);
         theme = y.getString("theme");
-        size = CampSize.of(y.getString("size"));
+        Layout.Style style = Layout.Style.of(y.getString("style"));
+        layout = new Layout(CampSize.of(y.getString("size")), style == null ? Layout.Style.TENTS : style, y.getBoolean("flip", false));
         beaten = y.getBoolean("beaten", false);
         // 等世界都載好再開張
         wait = 3;

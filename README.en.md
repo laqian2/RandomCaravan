@@ -40,7 +40,7 @@ Everything uses vanilla mechanics. Players install nothing, and items keep worki
 - 39 biome themes, each with its own local goods
 - Merchants stroll around, sit by the fire and gossip about what players really did
 - Visits at random, or settles in one spot and restocks regularly
-- Three camp sizes: it shrinks to fit, even in forests
+- Three camp sizes with three looks each, even in forests and on paved squares
 - When players are spread out, several places can have a caravan at once
 - Blow the Caravan Horn and one comes to you
 
@@ -80,7 +80,8 @@ For admins (permission `caravan.admin`, ops by default):
 
 | Command | What it does |
 | --- | --- |
-| `/caravan come` | Call the caravan, or restock it when next to the settled one |
+| `/caravan come` | Calls one more caravan, up to the limit. Add a size and look, e.g. `come small cart` |
+| `/caravan refresh` | Gives the nearest caravan all new goods |
 | `/caravan go` | Send the nearest one away, and end its long stay. `go all` for every one |
 | `/caravan stay [days]` | Settle here and restock every few days |
 | `/caravan give <item>` | Get a special item |
@@ -115,7 +116,7 @@ More: [item list](docs/ITEMS.en.md), [customizing](docs/CUSTOMIZE.en.md), [chang
 ## Questions
 
 **No caravan shows up?**
-The plugin rolls every 10 minutes with a 25% chance, higher where players gather. Camps need natural ground in the overworld, away from buildings. Type `/caravan come` to see one now, or `/caravan set visits many` for more visits.
+The plugin rolls every 10 minutes with a 25% chance, higher where players gather. Camps need natural ground away from buildings, or an open paved square, in the overworld. Type `/caravan come` to see one now, or `/caravan set visits many` for more visits.
 
 **Didn't see the message?**
 Only players within 500 blocks get it. Set `announce.distance` to 0 in `advanced.yml` to tell everyone.

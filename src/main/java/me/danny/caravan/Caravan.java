@@ -44,6 +44,7 @@ final class Caravan {
     final int house;
     final Location center;
     final CampSize size;
+    final Layout layout;
     /** 和平難度，沒有護衛。 */
     final boolean peaceful;
     long secondsLeft;
@@ -88,21 +89,29 @@ final class Caravan {
     private final Set<UUID> banned = new HashSet<>();
 
     /** 長期駐點用：不會因為時間到而離開。house 小於 0 表示隨機；saved 是上次的貨架，沒有就重新進貨。 */
-    Caravan(CaravanPlugin plugin, Location center, CampSize size, int house, String theme, List<Home.Shelf> saved, Random rng) {
-        this(plugin, center, size, Long.MAX_VALUE / 2, house, theme, saved, rng);
+    Caravan(CaravanPlugin plugin, Location center, Layout layout, int house, String theme, List<Home.Shelf> saved, boolean trip, Random rng) {
+        this(plugin, center, layout, Long.MAX_VALUE / 2, house, theme, saved, trip, rng);
     }
 
-    Caravan(CaravanPlugin plugin, Location center, CampSize size, int minutes, Random rng) {
-        this(plugin, center, size, minutes * 60L, -1, null, null, rng);
+    Caravan(CaravanPlugin plugin, Location center, Layout layout, int minutes, Random rng) {
+        this(plugin, center, layout, minutes * 60L, -1, null, null, true, rng);
     }
 
-    private Caravan(CaravanPlugin plugin, Location center, CampSize size, long seconds, int house, String theme, List<Home.Shelf> saved, Random rng) {
+    /** 同一隊人、同一個地方，貨全部換新。停留時間和動過手的人照舊。 */
+    Caravan(CaravanPlugin plugin, Caravan old, Random rng) {
+        this(plugin, old.center, old.layout, old.secondsLeft, old.house, old.region == null ? null : old.region.id(), null, false, rng);
+        banned.addAll(old.banned);
+    }
+
+    /** trip 為 false 是換貨，不算新的一趟，通緝不會少算。 */
+    private Caravan(CaravanPlugin plugin, Location center, Layout layout, long seconds, int house, String theme, List<Home.Shelf> saved, boolean trip, Random rng) {
         this.theme = theme;
         this.plugin = plugin;
         this.saved = saved;
         this.center = center;
         this.world = center.getWorld();
-        this.size = size;
+        this.layout = layout;
+        this.size = layout.size();
         this.peaceful = peaceful(world);
         this.secondsLeft = seconds;
         this.house = house < 0 ? rng.nextInt(8) : house;
@@ -111,7 +120,7 @@ final class Caravan {
             plugin.oddities.mapFrom = center;
             spawnAll(rng);
             showAnimals();
-            if (saved == null) plugin.grudges.visit(center);
+            if (saved == null && trip) plugin.grudges.visit(center);
             if (plugin.getConfig().getBoolean("lively", true)) life = new CampLife(plugin, this, center, merchants, llamas, guards, pets, this::role);
             countTrades();
         } catch (RuntimeException | LinkageError e) {
@@ -128,6 +137,18 @@ final class Caravan {
     /** 設定的數量，小一點的營地有自己的上限，寫在 camp.medium 和 camp.small。 */
     private int fit(int want, String what, int fallback) {
         return size == CampSize.LARGE ? want : Math.min(want, Math.max(0, plugin.getConfig().getInt("camp." + size.id() + "." + what, fallback)));
+    }
+
+    /** 真的會擺出來的東西，照設定拿掉帳篷或貨車。 */
+    List<Layout.Prop> props() {
+        ConfigurationSection c = plugin.getConfig();
+        int tents = clamp(c.getInt("camp.tents", 3), 0, 3);
+        List<Layout.Prop> out = new ArrayList<>();
+        for (Layout.Prop p : layout.props(stalls)) {
+            if (p.kind() == Layout.Kind.TENT && tents-- <= 0 || p.kind() == Layout.Kind.WAGON && !c.getBoolean("camp.wagon", true)) continue;
+            out.add(p);
+        }
+        return out;
     }
 
     private Location spot(double[] at) { return spot(at[0], at[1]); }
@@ -166,7 +187,7 @@ final class Caravan {
             boolean leader = i == n / 2;
             ConfigurationSection type = leader || types.isEmpty() ? null : all.getConfigurationSection(types.get(next++ % types.size()));
             String title = leader ? null : saved != null ? saved.get(i).name() : type == null ? null : type.getString("name");
-            WanderingTrader t = place(WanderingTrader.class, size.merchant(i, n), Role.MERCHANT);
+            WanderingTrader t = place(WanderingTrader.class, layout.merchant(i, n), Role.MERCHANT);
             t.setAI(false);
             t.setDespawnDelay(0);
             if (leader) label(t, "leader", "house." + house);
@@ -180,7 +201,7 @@ final class Caravan {
         }
         if (buyerCame || saved == null && !orders.isEmpty()) {
             // 收購員站在貨車旁邊，買到的直接上車
-            WanderingTrader t = place(WanderingTrader.class, size.buyer(), Role.MERCHANT);
+            WanderingTrader t = place(WanderingTrader.class, layout.buyer(), Role.MERCHANT);
             t.setAI(false);
             t.setDespawnDelay(0);
             name(t, BUYER);
@@ -194,17 +215,14 @@ final class Caravan {
         if (decorate) {
             camp.fireside(spot(0, 1));
             List<String> cloth = region == null || region.tents().isEmpty() ? c.getStringList("camp.tent-cloth") : region.tents();
-            double[][] tents = size.tents;
-            int count = clamp(c.getInt("camp.tents", 3), 0, tents.length);
-            for (int i = 0; i < count; i++) {
-                camp.tent(turned(spot(tents[i][0], tents[i][1]), tents[i][2]), cloth.isEmpty() ? "brown_terracotta" : cloth.get(i % cloth.size()));
-            }
-            if (size.wagon && c.getBoolean("camp.wagon", true)) camp.wagon(turned(spot(6, 4), 105));
+            String[] cloths = cloth.isEmpty() ? new String[]{"brown_terracotta"} : cloth.toArray(new String[0]);
+            int k = 0;
+            for (Layout.Prop p : props()) camp.put(p.kind(), turned(spot(p.x(), p.z()), p.yaw()), cloths[k++ % cloths.length]);
         }
         TraderLlama.Color[] colors = TraderLlama.Color.values();
         int animals = fit(clamp(c.getInt("merchants.llamas", 2), 0, 4), "llamas", 1);
         for (int i = 0; i < animals; i++) {
-            TraderLlama l = place(TraderLlama.class, size.llama(i), Role.PACK);
+            TraderLlama l = place(TraderLlama.class, layout.llama(i), Role.PACK);
             l.setAI(false);
             l.setAdult();
             l.setColor(colors[rng.nextInt(colors.length)]);
@@ -222,7 +240,7 @@ final class Caravan {
             archers = clamp(archers + revenge / 2, 0, 12);
         }
         if (c.getBoolean("guards.captain", true)) {
-            Mob boss = place(Vindicator.class, size.captain, Role.CAPTAIN);
+            Mob boss = place(Vindicator.class, layout.captain(), Role.CAPTAIN);
             guard(boss, revenge > 0 ? "avenger" : "captain", health * c.getDouble("guards.captain-health", 2), Material.NETHERITE_AXE);
             if (revenge > 0) {
                 attr(boss, "scale", 1.2 + 0.1 * revenge);
@@ -231,10 +249,10 @@ final class Caravan {
         }
         for (int i = 0; i < melee; i++) {
             // 站在兩側，不擋客人
-            guard(place(Vindicator.class, size.melee(i), Role.MELEE), "guard", health, Material.IRON_AXE);
+            guard(place(Vindicator.class, layout.melee(i), Role.MELEE), "guard", health, Material.IRON_AXE);
         }
         for (int i = 0; i < archers; i++) {
-            guard(place(Pillager.class, size.archer(i, archers), Role.ARCHER), "archer", health, Material.CROSSBOW);
+            guard(place(Pillager.class, layout.archer(i, archers), Role.ARCHER), "archer", health, Material.CROSSBOW);
         }
     }
 
@@ -253,11 +271,10 @@ final class Caravan {
             Bukkit.getPluginManager().callEvent(e);
             for (var s : e.getStalls()) come.add(new Home.Shelf("guest:" + s.id() + ":" + s.name(), s.trades(), java.util.Collections.nCopies(s.trades().size(), GUEST)));
         }
-        double[][] where = size.guests;
-        for (int i = 0; i < come.size() && i < where.length; i++) {
+        for (int i = 0; i < come.size() && i < size.guests.length; i++) {
             Home.Shelf s = come.get(i);
             String[] p = s.name().split(":", 3);
-            WanderingTrader t = place(WanderingTrader.class, where[i][0], where[i][1], Role.MERCHANT);
+            WanderingTrader t = place(WanderingTrader.class, layout.guest(i), Role.MERCHANT);
             t.setAI(false);
             t.setDespawnDelay(0);
             t.addScoreboardTag(me.danny.caravan.api.CaravanStockEvent.TAG + p[1]);
@@ -432,6 +449,8 @@ final class Caravan {
     }
 
     /** 有人正在交易或打架，先別換貨。 */
+    boolean fighting() { return !hostile.isEmpty(); }
+
     boolean busy() { return !hostile.isEmpty() || merchants.stream().anyMatch(WanderingTrader::isTrading); }
 
     private static final String WANTED = "WANTED", BUY = "BUY", REROLL = "REROLL", BUYER = "lang:buyer";
@@ -880,10 +899,10 @@ final class Caravan {
         loot = 0;
         try {
             ItemStack crate = plunder();
-            if (crate != null) world.dropItem(spot(size.buyer()).add(0, 0.6, 0), crate);
+            if (crate != null) world.dropItem(spot(layout.buyer()).add(0, 0.6, 0), crate);
             ItemStack prize = trophy();
             if (prize != null) {
-                world.dropItem(spot(size.buyer()).add(0, 0.6, 0), prize);
+                world.dropItem(spot(layout.buyer()).add(0, 0.6, 0), prize);
                 for (UUID id : banned) if (Bukkit.getPlayer(id) instanceof Player p) p.sendMessage("§e" + Lang.chat(p, "trophy"));
             }
         } catch (RuntimeException | LinkageError e) {

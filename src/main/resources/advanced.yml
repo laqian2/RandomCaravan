@@ -98,12 +98,18 @@ merchants:
 # 營地布置，用不存檔的展示實體做成，離開就消失，不會改動地形
 # Camp scenery made of unsaved display entities. Nothing is built, and it vanishes with the caravan
 camp:
-  tents: 3                   # 帳篷數量 0~3｜Tents 0-3
+  tents: 3                   # 最多幾頂帳篷 0~3｜Tents at most, 0-3
   tent-cloth: [green_terracotta, brown_terracotta, light_gray_terracotta]   # 帳篷顏色，方塊 ID｜Tent colors, block ids
   wagon: true                # 貨車｜Supply wagon
   walk-speed: 0.11           # 走動速度，每刻幾格｜Walking speed in blocks per tick
   animals: 5                 # 最多牽出幾隻正在賣的動物，買走就消失。0＝不牽｜Animals for sale shown on a lead. Bought ones leave. 0 = none
   strollers: 2               # 同時最多幾位商人離開攤位｜Merchants away from their stalls at once
+  # 每種大小會用哪些樣子，隨機挑一種，不喜歡的拿掉就好｜Looks for each size, picked at random. Remove any you do not like
+  # tents 帳篷   market 市集攤棚   wagons 篷車圈   leanto 斜棚和睡袋   cart 手推車
+  styles:
+    large: [tents, market, wagons]
+    medium: [tents, market, leanto]
+    small: [tents, leanto, cart]
   # 中營 13×11、小營 9×9 最多來多少，不會超過大營的設定｜Most of each in a 13x11 medium and a 9x9 small camp. Never more than the full camp
   # merchants 商人、llamas 羊駝、melee 近戰護衛、archers 弩手（隊長另外算）、animals 牽出來的動物、orders 收購員收幾樣，0＝收購員不來
   # archers and melee do not count the captain. animals: shown for sale. orders: things the buyer wants, 0 = no buyer
