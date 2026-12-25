@@ -106,6 +106,10 @@ guests: true
 # Merchants gossip about players online. It comes from game statistics, so it is all true
 gossip: true
 
+# 超附魔：裝備的附魔可以比原版上限高 1 到 2 級，例如鋒利 7。關掉就最高到原版滿級
+# Enchantments one or two levels above the vanilla limit, such as Sharpness 7. Off means vanilla maximum at most
+over-enchants: false
+
 # 要賣哪些東西  What they sell
 sell:
   # 福袋  Lucky bags

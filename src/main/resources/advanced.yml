@@ -413,6 +413,7 @@ price:
     rare: [1, 2]
     epic: [1, 1]
   enchanted-gear-chance: 35  # 一般裝備帶附魔的機率 (%)｜Chance that plain gear is enchanted (%)
+  # 下面兩項要 config.yml 的 over-enchants 開著才有用｜The next two only matter when over-enchants is on in config.yml
   over-enchant-chance: 20    # 其中有一條高出原版 1 級的機率 (%)｜...with one enchant a level above vanilla (%)
   two-over-chance: 25        # 高出 1 級時，再多 1 級的機率 (%)｜When that happens, chance of a second extra level (%)
   enchant-value: 14          # 一條滿級附魔值多少｜Value of one max-level enchantment
@@ -807,6 +808,7 @@ affix:
     epic:      {affixes: 4, over-enchants: 2, quality: [0.30, 0.80], price: 320, color: "#AE9CC2"}
     legendary: {affixes: 5, over-enchants: 2, quality: [0.50, 0.95], price: 600, color: "#CFB68A"}
     mythic:    {affixes: 6, over-enchants: 3, quality: [0.75, 1.00], price: 900, color: "#CB9494"}
+  # 要 config.yml 的 over-enchants 開著才有用｜Only matters when over-enchants is on in config.yml
   # 附魔突破上限時，再多 1 級的機率 (%)，例如鋒利 7。快速上弦除外，再高弩會拉不開
   # When an enchantment breaks its limit, chance of a second extra level (%), e.g. Sharpness 7. Not quick charge, crossbows stop working
   two-over-chance: {rare: 10, epic: 20, legendary: 35, mythic: 50}

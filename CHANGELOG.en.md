@@ -2,6 +2,11 @@
 
 [繁體中文](CHANGELOG.md) | **English**
 
+## 2.24.1
+
+- Enchantments above the vanilla limit are now off by default. Gear stops at the vanilla maximum and costs a little less. For things like Sharpness 7, type `/caravan set over-enchants on` or edit `config.yml`
+- Applies as soon as you update. Gear already bought stays the same, and goods already on a shelf stay until they sell or you type `/caravan refresh`
+
 ## 2.24.0
 
 - New caravans on the road: a line of people with a llama and a cart, walking to somewhere in particular. Guards flank them and you can hear the bells

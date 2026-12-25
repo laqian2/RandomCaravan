@@ -1,7 +1,7 @@
 # 插件靠這個檔案知道有沒有新版｜The plugin reads this to find new versions
-version: '2.24.0'
+version: '2.24.1'
 needs: '26.3'
-sha256: 45462c0765e22e4985fa55f02d63bb3d4257b4b0e498afb07c157091ecf29e04
+sha256: 774e081c2bcfc8ae00186f02da8678d0363892e6aa6944939b29113a0cc549df
 notes:
-  zh: [路上會遇到趕路的商隊，往村莊或你設的站點走，遇到海就搭船, 右鍵商人整隊會停下來做生意, stop add 設站點，come road 馬上叫一支]
-  en: ["Caravans on the road, bound for villages or your stops, crossing water by boat", "Right-click a merchant and everyone stops to trade", "/caravan stop add sets a stop, /caravan come road calls one now"]
+  zh: [超附魔預設關閉，附魔最高到原版滿級, 想打開就用 /caravan set over-enchants on]
+  en: [Enchantments above the vanilla limit are off by default, "Turn them on with /caravan set over-enchants on"]

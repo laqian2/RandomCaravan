@@ -1311,6 +1311,7 @@
  "caravan.chat.gossip.small.scout": "本隊は、下見が済んだら追いつくと言っていた。毎回そう言う。",
  "caravan.chat.gossip.small.boss": "人が少ないとスープは多い。でも隊長に怒られるのも私だけだ。",
  "caravan.chat.gossip.small.carry": "荷車が入れず、全部背負ってきた。頼むから重いのを買ってくれ。",
+ "caravan.chat.set.over-enchants": "装備のエンチャントがバニラの上限を超える",
  "caravan.chat.goal.village": "村",
  "caravan.chat.goal.home": "常駐地",
  "caravan.chat.goal.far": "遠くの市場",

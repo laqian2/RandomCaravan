@@ -28,7 +28,7 @@ Everything uses vanilla mechanics. Players install nothing, and items keep worki
 **Goods**
 
 - 406 special items, plus most vanilla items
-- Gear with random bonuses, enchantments one or two levels above the vanilla limit, and some hilarious junk
+- Gear with random bonuses and some hilarious junk. Enchantments above the vanilla limit, such as Sharpness 7, can be switched on
 - Charms that die in your place, or make you jump higher, grow or shrink while held in the off hand
 - Animals from 10% to 500% size, fast horses and a flying bus
 - Blind boxes, decorative heads, head sets, building crates, treasure maps and banners
@@ -112,6 +112,7 @@ The ones people change most. `/caravan set` works too:
 | `stay-minutes` | Minutes they stay | 12 |
 | `price-level` | Price multiplier, 0.5 is half price | 1 |
 | `guard-strength` | How tough guards are, 0 for no guards | 1 |
+| `over-enchants` | Gear enchantments one or two levels above the vanilla limit | off |
 | `bounty`, `revenge` | Wanted prices and avengers | on |
 
 More: [item list](docs/ITEMS.en.md), [customizing](docs/CUSTOMIZE.en.md), [changelog](CHANGELOG.en.md)
