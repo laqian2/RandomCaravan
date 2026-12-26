@@ -26,7 +26,7 @@ public class Driver extends JavaPlugin {
   void join(String n,double x,double z){
     var srv=((CraftServer)Bukkit.getServer()).getServer(); World w=Bukkit.getWorlds().get(0); w.getChunkAt((int)x>>4,(int)z>>4).load();
     GameProfile g=new GameProfile(UUID.nameUUIDFromBytes(("OfflinePlayer:"+n).getBytes()),n); var d0=ClientInformation.createDefault(); ClientInformation ci; try{ var rc=ClientInformation.class.getRecordComponents(); Object[] v=new Object[rc.length]; Class<?>[] ty=new Class<?>[rc.length]; for(int i=0;i<rc.length;i++){ ty[i]=rc[i].getType(); v[i]=ty[i]==int.class?(Object)10:rc[i].getAccessor().invoke(d0);} ci=ClientInformation.class.getConstructor(ty).newInstance(v);}catch(Exception e){ throw new RuntimeException(e);}
-    ServerPlayer p=new ServerPlayer(srv,((CraftWorld)w).getHandle(),g,ci); srv.getPlayerList().placeNewPlayer(new Conn(n),p,new CommonListenerCookie(g,0,ci,false)); fake.put(n,p);
+    ServerPlayer p=new ServerPlayer(srv,((CraftWorld)w).getHandle(),g,ci); srv.getPlayerList().placeNewPlayer(new Conn(n),p,CommonListenerCookie.createInitial(g,false)); fake.put(n,p);
     Player b=p.getBukkitEntity(); b.teleport(new Location(w,x+.5,w.getHighestBlockYAt((int)x,(int)z)+1,z+.5)); log("JOINED "+n+" at "+b.getLocation().toVector()); }
   static String cost(MerchantRecipe r){ StringBuilder s=new StringBuilder(); for(ItemStack i:r.getIngredients()) if(i!=null) s.append(i.getAmount()+"x"+i.getType()+" "); return s.toString().trim(); }
   static String nm(ItemStack i){ return i.getAmount()+"x"+i.getType()+(i.hasItemMeta()&&i.getItemMeta().hasDisplayName()?"("+i.getItemMeta().getDisplayName()+")":""); }
