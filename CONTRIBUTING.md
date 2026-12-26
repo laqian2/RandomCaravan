@@ -20,8 +20,9 @@ mvn package
 
 | 位置 | 內容 |
 | --- | --- |
-| `src/main/java/me/danny/caravan/` | 程式 |
-| `src/main/java/me/danny/caravan/api/` | 給其他插件用的 |
+| `src/main/java/me/qian2/caravan/` | 程式 |
+| `src/main/java/me/qian2/caravan/api/` | 給其他插件用的 |
+| `src/main/java/me/qian2/shared/` | 四個 Random 插件共用的，正本在 [RandomEvents](https://github.com/laqian2/RandomEvents)，這裡不要改，跑 `bash .github/shared.sh` 拿最新的 |
 | `src/main/resources/` | 預設的設定檔 |
 | `src/main/resources/items/` | 特殊商品 |
 | `src/main/resources/lang/` | 四種語言的文字 |

@@ -18,6 +18,7 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
+      - run: bash .github/shared.sh check
       - run: mvn -B package
       - uses: actions/upload-artifact@v4
         with:

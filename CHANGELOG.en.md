@@ -2,6 +2,13 @@
 
 [繁體中文](CHANGELOG.md) | **English**
 
+## 2.27.3
+
+- The name of whoever is speaking is always white in chat
+- Merchants stay quiet for a moment when people from another plugin have just talked
+- The parts all four Random plugins share now come from one copy, so a fix reaches every one of them
+- The API for other plugins moved to `me.qian2.caravan.api`. Update RandomFishing to 1.17.1 as well, or the fishmonger will stay away
+
 ## 2.27.2
 
 - Fixed: wagons, carts, tents and lean-tos only stand on level ground instead of being propped up on logs. Where there is none, bedrolls and small things take their place

@@ -1,7 +1,7 @@
 # 插件靠這個檔案知道有沒有新版｜The plugin reads this to find new versions
-version: '2.27.2'
+version: '2.27.3'
 needs: '26.3'
-sha256: 4eac8cff19bc2c64fae5adba94e2a95d816b37b6bd2f69b3f0392ef439a4a9bf
+sha256: a863cbcf7bddc85dd7205681c3c41bac69889d1ee8a8017c52f1cdae84c2e0dd
 notes:
-  zh: [篷車和帳篷只停在平地，不再架在木樁上, 修正柴堆的木頭偶爾懸空]
-  en: ["Wagons and tents only stand on level ground, no more log stilts", "Fixed a log that could float above a woodpile"]
+  zh: ["商人說話時名字固定白色，不再跟其他插件的人物搶話", "有裝隨機釣魚的話要一起更新"]
+  en: ["Merchant names are always white in chat, and they no longer talk over other plugins", "Update RandomFishing as well if you use it"]

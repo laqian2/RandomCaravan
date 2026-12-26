@@ -20,8 +20,9 @@ The result is `target/RandomCaravan.jar`.
 
 | Path | Contents |
 | --- | --- |
-| `src/main/java/me/danny/caravan/` | Code |
-| `src/main/java/me/danny/caravan/api/` | For other plugins |
+| `src/main/java/me/qian2/caravan/` | Code |
+| `src/main/java/me/qian2/caravan/api/` | For other plugins |
+| `src/main/java/me/qian2/shared/` | Shared by all four Random plugins. The master copy is in [RandomEvents](https://github.com/laqian2/RandomEvents). Do not edit it here, run `bash .github/shared.sh` to take the newest |
 | `src/main/resources/` | Default settings |
 | `src/main/resources/items/` | Special items |
 | `src/main/resources/lang/` | Text in four languages |
