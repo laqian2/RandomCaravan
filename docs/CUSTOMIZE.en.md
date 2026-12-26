@@ -46,6 +46,31 @@ Edit, then run `/caravan reload`. No restart and no code needed.
 
 A broken item is skipped, and the console says which one and why.
 
+## Fields for goods
+
+Every one has an example in `items/example.yml`. Names and lore can be one text, or one per language: `{zh_tw: "…", en_us: "…"}`.
+
+| Field | Meaning | If left out |
+| --- | --- | --- |
+| `enabled` | `false` stops selling it | `true` |
+| `weight` | How common it is within its file | 1 |
+| `item`, `model` | The real item; look like another one | Needed, same as `item` |
+| `name`, `lore` | Name and description | Vanilla |
+| `rarity`, `glint`, `max-stack` | Name colour, enchanted glint, stack size | Vanilla |
+| `price`, `price-each` | Base price in emeralds, added per extra item | 10 (crates by their contents), 0 |
+| `amount`, `stock` | Items per trade `[least, most]`, how many times it sells | 1 |
+| `barter`, `needs` | Also costs a rare item; a certain item it costs | No |
+| `food`, `effects`, `teleport` | Nutrition `{nutrition, saturation, seconds}`, effects when eaten, random teleport range | Not food |
+| `brew`, `tint` | Potion effects as "effect level seconds", colour | Not a potion |
+| `attack`, `enchants` | Attack `{damage, speed, reach}`, enchantments | Vanilla |
+| `wear`, `offhand`, `death-protection` | Where it is worn, bonuses in the off hand, saves you once | None |
+| `head`, `heads` | Texture of a decorative head; a set of heads | Not a head |
+| `mobs`, `count`, `nbt` | Monster sacks: which, how many, vanilla mob data | Not a sack |
+| `squad`, `tier` | Squad and tier of a challenge sack. A squad takes `mob` `count` `title` `nbt` `drops` `chests` | Not a challenge |
+| `box`, `crate`, `color` | Blind box contents with weights, crate contents, colour of the bag or box | None |
+| `calls` | Blowing it calls a caravan | No |
+| `components` | Raw vanilla components, anything `/give` can do | None |
+
 ## Adding a merchant
 
 ```yaml
@@ -57,6 +82,15 @@ merchants:
       oddities: [food, toss]
       gear: false
 ```
+
+| Field | Meaning |
+| --- | --- |
+| `name` | The name. `lang:id` takes it from the language file |
+| `goods` | Which vanilla items, as a regex of item ids |
+| `oddities` | Which categories of special goods, the file names in `items/`. Empty means all |
+| `gear`, `pieces` | `true` to sell gear with bonuses; how many pieces `[least, most]` |
+| `specialty` | Always sells this many of one category, such as `[head 5]` |
+| `comes` | % chance to come each visit. The rest share the other places |
 
 The whole `merchants.types` section is used as written, so merchants you delete stay gone.
 

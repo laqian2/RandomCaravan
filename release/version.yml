@@ -1,7 +1,7 @@
 # 插件靠這個檔案知道有沒有新版｜The plugin reads this to find new versions
-version: '2.26.1'
+version: '2.26.2'
 needs: '26.3'
-sha256: a6a15056b8d0c09a1aa633aa8e08d3c9c7c89a2ec4259a5936879b5907a9d5d5
+sha256: 4ec90d66111e325bd7edd45630ec6b90b5ce492f39c125d85ff6ba7ea54fdebd
 notes:
-  zh: ["商人沒那麼愛聊了，接話也不會一直重複"]
-  en: ["Merchants chat less, and their answers no longer repeat"]
+  zh: ["測試箱子的說明看得到了", "自訂說明補上所有欄位"]
+  en: ["Test chest descriptions show again", "The guide lists every field"]

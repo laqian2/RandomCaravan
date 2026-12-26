@@ -2,6 +2,11 @@
 
 [繁體中文](CHANGELOG.md) | **English**
 
+## 2.26.2
+
+- Fixed: every description in the test chest was hidden
+- The customizing guide now lists every field for goods and merchants
+
 ## 2.26.1
 
 - Merchants chat less: the chance to talk when a shop opens goes from 75% to 50%, quiet times are about twice as long, and they no longer talk over each other

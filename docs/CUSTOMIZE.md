@@ -46,6 +46,31 @@
 
 壞掉的商品只會被略過，後台會告訴你是哪一個、哪裡錯。
 
+## 商品能寫的欄位
+
+每個都可以抄 `items/example.yml` 的範例。名字和說明可以只寫一句，也可以分語言：`{zh_tw: "…", en_us: "…"}`。
+
+| 欄位 | 意思 | 沒寫的話 |
+| --- | --- | --- |
+| `enabled` | `false` 就不賣 | `true` |
+| `weight` | 同一個檔案裡的比重 | 1 |
+| `item`、`model` | 本體；看起來像別的物品 | 要有本體、跟本體一樣 |
+| `name`、`lore` | 名字、說明 | 原版的 |
+| `rarity`、`glint`、`max-stack` | 名稱顏色、附魔光澤、最大堆疊 | 原版的 |
+| `price`、`price-each` | 綠寶石底價、每多一個加多少 | 10（建材箱照內容算）、0 |
+| `amount`、`stock` | 一份幾個 `[最少, 最多]`、可以買幾次 | 1 |
+| `barter`、`needs` | 要搭配稀有物；指定要用什麼換 | 否 |
+| `food`、`effects`、`teleport` | 營養 `{nutrition, saturation, seconds}`、吃了的效果、隨機傳送幾格 | 不能吃 |
+| `brew`、`tint` | 藥水效果「效果 等級 秒數」、顏色 | 不是藥水 |
+| `attack`、`enchants` | 攻擊 `{damage, speed, reach}`、附魔 | 原版的 |
+| `wear`、`offhand`、`death-protection` | 穿在哪、拿在副手的能力、免死一次 | 沒有 |
+| `head`、`heads` | 裝飾頭顱的材質；一組頭顱 | 不是頭顱 |
+| `mobs`、`count`、`nbt` | 怪物包：有哪些、幾隻、原版生物資料 | 不是怪物包 |
+| `squad`、`tier` | 挑戰包的小隊、等級。小隊裡寫 `mob` `count` `title` `nbt` `drops` `chests` | 不是挑戰包 |
+| `box`、`crate`、`color` | 盲盒內容和比重、建材箱內容、袋子或盒子的顏色 | 沒有 |
+| `calls` | 吹了會叫商團來 | 否 |
+| `components` | 直接寫原版組件，`/give` 能做的都可以 | 沒有 |
+
 ## 加一種商人
 
 ```yaml
@@ -57,6 +82,15 @@ merchants:
       oddities: [food, toss]
       gear: false
 ```
+
+| 欄位 | 意思 |
+| --- | --- |
+| `name` | 名字，寫 `lang:代號` 就用語言檔的 |
+| `goods` | 賣哪些原版物品，用正則寫物品代號 |
+| `oddities` | 賣哪幾類特殊商品，就是 `items/` 的檔名，空的是全部 |
+| `gear`、`pieces` | `true` 會賣詞條裝備；帶幾件 `[最少, 最多]` |
+| `specialty` | 固定多賣某一類幾件，例如 `[head 5]` |
+| `comes` | 每趟有幾 % 會來，沒寫的平分剩下的位子 |
 
 `advanced.yml` 裡的 `merchants.types` 是整段採用，刪掉的商人不會再出現。
 

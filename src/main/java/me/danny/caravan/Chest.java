@@ -125,7 +125,8 @@ final class Chest {
         List<String> lines = new ArrayList<>();
         for (String l : lore) if (l != null && !l.isEmpty()) lines.add("§7" + l);
         m.setLore(lines);
-        m.addItemFlags(ItemFlag.values());
+        // 新版多了會把說明一起藏掉的，要跳過
+        for (ItemFlag f : ItemFlag.values()) if (!f.name().matches("HIDE_(LORE|CUSTOM_NAME|ITEM_NAME)")) m.addItemFlags(f);
         i.setItemMeta(m);
         return i;
     }
