@@ -10,7 +10,7 @@ public static void main(String[] z)throws Exception{p=new CaravanPlugin();
  a=M.ent(Player.class,new Location(M.world,0,64,0));M.players.add(a);
  // a house 12x12 at x -6..6 z -6..6, raised planks
  M.hm=(x,y)->Math.abs(x)<=6&&Math.abs(y)<=6?70:63;M.tm=(x,y)->Math.abs(x)<=6&&Math.abs(y)<=6?Material.SPRUCE_PLANKS:Material.GRASS_BLOCK;
- int tested=0;double min=99;for(int i=0;i<60;i++){cmd("spawn");if(AC.a(p)==null)continue;tested++;var c=AC.a(p).center;double gx=Math.max(0,Math.abs(c.getX())-AC.a(p).size.w-6),gz=Math.max(0,Math.abs(c.getZ())-AC.a(p).size.d-6);min=Math.min(min,Math.max(gx,gz));for(Entity e:M.ents.values())if(e.isValid()&&!(e instanceof Player)){var l=e.getLocation();if(Math.abs(l.getX())<7&&Math.abs(l.getZ())<7)throw new Error("in house "+l.getX()+","+l.getZ());}p.leave(AC.a(p),"§7","depart");}
+ int tested=0;double min=99;for(int i=0;i<60;i++){cmd("spawn");if(AC.a(p)==null)continue;tested++;var c=AC.a(p).center;for(Entity e:M.ents.values())if(e.isValid()&&!(e instanceof Player)){var l=e.getLocation();min=Math.min(min,Math.max(Math.abs(l.getX()),Math.abs(l.getZ()))-6);if(Math.abs(l.getX())<7&&Math.abs(l.getZ())<7)throw new Error("in house "+l.getX()+","+l.getZ());}p.leave(AC.a(p),"§7","depart");}
  ok(tested==60&&min>=6,"60 camps kept clear of the house, closest gap "+min);
  M.hm=(x,y)->Math.floorMod(x,4)==0?66:63;M.tm=(x,y)->Material.GRASS_BLOCK;String r=cmd("spawn");ok(AC.a(p)==null,"bumpy ground refused: "+r);
  M.hm=(x,y)->63;M.tm=(x,y)->Material.STONE_BRICKS;cmd("spawn");ok(AC.a(p)!=null&&Math.abs(AC.a(p).center.getX())<2,"manual spawn on a paved plaza ok");p.leave(AC.a(p),"§7","depart");

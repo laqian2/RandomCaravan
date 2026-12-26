@@ -3,6 +3,7 @@ import glob,math,os,numpy as np
 from PIL import Image,ImageDraw
 COL=dict(stripped_spruce_log=(116,90,54),spruce_planks=(115,85,49),dark_oak_planks=(67,43,20),white_terracotta=(210,178,161),green_terracotta=(76,83,42),brown_terracotta=(77,51,36),light_gray_terracotta=(135,107,98),white_wool=(234,236,237),gray_wool=(63,68,72),lantern=(240,190,90),campfire=(240,140,40),spruce_log=(59,38,17),barrel=(134,100,59),hay_block=(170,140,30))
 COL.update({k+'_terracotta':v for k,v in dict(red=(143,61,47),orange=(162,84,38),yellow=(186,133,35),lime=(104,118,53),cyan=(87,91,91),blue=(74,60,91),purple=(118,70,86),magenta=(150,88,109),pink=(162,78,79),light_blue=(113,109,138),gray=(58,42,36),black=(37,23,16)).items()})
+COL.update(packed_mud=(142,107,80),brown_wool=(114,72,41),light_gray_wool=(142,142,135),cauldron=(60,60,62),brown_mushroom_block=(150,112,82),oak_log=(110,86,52),iron_block=(210,210,210),candle=(233,205,150),light_blue_stained_glass=(110,150,190))
 MOB=dict(WanderingTrader=(60,90,160),TraderLlama=(200,180,140),Vindicator=(90,95,95),Pillager=(110,70,60))
 W,H=760,520
 def R(rx,rz):
@@ -50,10 +51,10 @@ def draw(f,az,el=28,scale=None,span=9):
             quad(p,np.array(col)*(.55+.45*max(0,n@L)),n)
     return Image.fromarray(img.clip(0,255).astype(np.uint8))
 if __name__=='__main__':
-    fs=[f'/tmp/view/{s}_{t}.txt' for s,ts in(('large',('tents','wagons','leanto')),('medium',('tents','wagons','leanto')),('small',('tents','leanto','cart'))) for t in ts]
-    out=Image.new('RGB',(W*3,H*3))
+    fs=[f'/tmp/view/mix_{s}_{k}.txt' for s in ('large','medium','small') for k in range(6)]
+    out=Image.new('RGB',(W*3,H*6))
     for i,f in enumerate(fs):
-        im=draw(f,20,span={'l':9,'m':7,'s':5}[os.path.basename(f)[0]]);ImageDraw.Draw(im).text((10,8),os.path.basename(f)[:-4],fill=(20,20,20));out.paste(im,(i%3*W,i//3*H))
+        im=draw(f,20,38,span={'l':12,'m':10,'s':7}[os.path.basename(f)[4]]);ImageDraw.Draw(im).text((10,8),os.path.basename(f)[:-4],fill=(20,20,20));out.paste(im,(i%3*W,i//3*H))
     out.save('/tmp/view/camps.png')
     # 趕路的隊伍：陸地和搭船，各一張遠的、一張近的
     out=Image.new('RGB',(W*2,H*2))
