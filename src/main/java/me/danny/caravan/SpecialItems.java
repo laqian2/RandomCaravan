@@ -57,6 +57,7 @@ final class SpecialItems {
     private final Random rng;
     private final Map<String, List<Entry>> files = new LinkedHashMap<>();
     private final Map<String, YamlConfiguration> raw = new HashMap<>();
+    private final Map<String, String> titles = new HashMap<>();
 
     SpecialItems(CaravanPlugin plugin, Random rng) {
         this.plugin = plugin;
@@ -66,6 +67,7 @@ final class SpecialItems {
     void load() {
         files.clear();
         raw.clear();
+        titles.clear();
         File dir = new File(plugin.getDataFolder(), "items");
         for (String d : DEFAULTS) plugin.updates.sync("items/" + d + ".yml");
         File[] found = dir.listFiles((d, n) -> n.endsWith(".yml"));
@@ -75,6 +77,7 @@ final class SpecialItems {
             String name = f.getName().substring(0, f.getName().length() - 4).toLowerCase(Locale.ROOT);
             YamlConfiguration y = YamlConfiguration.loadConfiguration(f);
             raw.put(name, y);
+            titles.put(name, title(f, name));
             if (name.equals("potion")) continue;
             List<Entry> list = new ArrayList<>();
             for (String id : y.getKeys(false)) {
@@ -106,6 +109,34 @@ final class SpecialItems {
     }
 
     List<String> categories() { return files.keySet().stream().filter(f -> !f.equals("pet")).toList(); }
+
+    /** 這一類叫什麼：檔案第一行註解冒號前的字，「中文｜English」照語言挑。沒有註解就用檔名。 */
+    private String title(File f, String name) {
+        try (java.io.BufferedReader r = java.nio.file.Files.newBufferedReader(f.toPath())) {
+            String s = r.readLine();
+            if (s == null || !s.startsWith("#")) return name;
+            String[] both = s.replaceFirst("^#+\\s*", "").split("[｜|]");
+            String t = both[plugin.getConfig().getString("language", "").startsWith("zh") || both.length < 2 ? 0 : 1].split("[：:。，,.]")[0].trim();
+            return t.isEmpty() || t.startsWith("=") || t.length() > 30 ? name : t;
+        } catch (IOException | RuntimeException e) {
+            return name;
+        }
+    }
+
+    String title(String file) { return titles.getOrDefault(file, file); }
+
+    /** 測試箱子的分類，怪寵物也算。 */
+    List<String> menu() { return List.copyOf(files.keySet()); }
+
+    List<Entry> entries(String file) { return List.copyOf(files.getOrDefault(file, List.of())); }
+
+    /** 代號或名字裡有這幾個字的。 */
+    List<Entry> find(String what) {
+        String w = what.toLowerCase(Locale.ROOT);
+        List<Entry> out = new ArrayList<>();
+        for (List<Entry> l : files.values()) for (Entry e : l) if (e.id.toLowerCase(Locale.ROOT).contains(w) || Lang.read(name(e)).toLowerCase(Locale.ROOT).contains(w)) out.add(e);
+        return out;
+    }
 
     boolean has(String file) { return files.containsKey(file); }
 

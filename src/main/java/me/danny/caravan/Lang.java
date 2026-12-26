@@ -79,6 +79,11 @@ final class Lang {
 
     static String gray(String key, String... args) { return style(tr(key, args), "gray"); }
 
+    private static final java.util.regex.Pattern WORDS = java.util.regex.Pattern.compile("(?:fallback|text):\"((?:[^\"\\\\]|\\\\.)*)\"");
+
+    /** 組件裡看得到的字，搜尋用。 */
+    static String read(String component) { return WORDS.matcher(component).results().map(m -> m.group(1)).collect(java.util.stream.Collectors.joining(" ")); }
+
     private static String with(String[] args) { return args.length == 0 ? "" : ",with:[" + String.join(",", args) + "]"; }
 
     private static String escape(String s) { return s.replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n"); }

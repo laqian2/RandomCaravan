@@ -75,6 +75,7 @@ public final class CaravanPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(horns, this);
         horns.load();
         getServer().getPluginManager().registerEvents(new Sacks(this), this);
+        getServer().getPluginManager().registerEvents(new Chest.Guard(), this);
         Server.IT.listen(this);
         getServer().getPluginManager().registerEvents(bars, this);
         bars.find();
@@ -91,6 +92,7 @@ public final class CaravanPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        Chest.closeAll();
         home.save();
         bars.clear();
         camps.forEach(Caravan::remove);
@@ -99,6 +101,7 @@ public final class CaravanPlugin extends JavaPlugin {
     }
 
     private void load() {
+        Chest.closeAll();
         readSettings();
         items.reload(getConfig());
         special.load();
@@ -738,7 +741,7 @@ public final class CaravanPlugin extends JavaPlugin {
     // ==================== 指令 ====================
 
     /** 同一個指令的不同說法。 */
-    private static final Map<String, String> SAME = Map.ofEntries(Map.entry("where", "info"), Map.entry("付", "pay"), Map.entry("更新", "update"), Map.entry("贖金", "pay"), Map.entry("come", "spawn"), Map.entry("go", "leave"),
+    private static final Map<String, String> SAME = Map.ofEntries(Map.entry("where", "info"), Map.entry("items", "menu"), Map.entry("箱子", "menu"), Map.entry("付", "pay"), Map.entry("更新", "update"), Map.entry("贖金", "pay"), Map.entry("come", "spawn"), Map.entry("go", "leave"),
             Map.entry("home", "stay"), Map.entry("駐點", "stay"), Map.entry("get", "set"), Map.entry("settings", "set"), Map.entry("在哪", "info"), Map.entry("來", "spawn"), Map.entry("走", "leave"),
             Map.entry("給", "give"), Map.entry("價格", "price"), Map.entry("加", "add"), Map.entry("移除", "remove"), Map.entry("設定", "set"), Map.entry("重載", "reload"), Map.entry("離開", "leave"), Map.entry("站點", "stop"), Map.entry("stops", "stop"), Map.entry("換貨", "refresh"), Map.entry("刷新", "refresh"), Map.entry("restock", "refresh"), Map.entry("叫", "spawn"), Map.entry("召喚", "spawn"), Map.entry("拿", "give"), Map.entry("幫助", "help"), Map.entry("說明", "help"), Map.entry("?", "help"));
 
@@ -753,7 +756,7 @@ public final class CaravanPlugin extends JavaPlugin {
         return String.join("  ", out);
     }
 
-    private static final java.util.Set<String> KNOWN = java.util.Set.of("stop", "refresh", "spawn", "stay", "leave", "price", "affix", "bag", "pet", "odd", "cleanup", "set", "add", "remove", "weight", "reload", "update");
+    private static final java.util.Set<String> KNOWN = java.util.Set.of("menu", "stop", "refresh", "spawn", "stay", "leave", "price", "affix", "bag", "pet", "odd", "cleanup", "set", "add", "remove", "weight", "reload", "update");
 
     /** 只能選這幾個字的設定。 */
     private static final Map<String, List<String>> CHOICES = Map.of("visits", List.of("off", "few", "normal", "many"), "updates", List.of("off", "notify", "auto"));
@@ -804,7 +807,7 @@ public final class CaravanPlugin extends JavaPlugin {
     }
 
     /** 指令與參數；說明文字在語言檔的 chat.help.*。前兩個所有人都能用。 */
-    private static final String[][] HELP = {{"where", ""}, {"help", ""}, {"pay", ""}, {"come", "+"}, {"refresh", ""}, {"stay", "+"}, {"stop", "+"}, {"go", "+"}, {"give", "+"}, {"price", "+"},
+    private static final String[][] HELP = {{"where", ""}, {"help", ""}, {"pay", ""}, {"come", "+"}, {"refresh", ""}, {"stay", "+"}, {"stop", "+"}, {"go", "+"}, {"menu", "+"}, {"give", "+"}, {"price", "+"},
             {"add", "+"}, {"set", "+"}, {"update", ""}, {"reload", ""}};
     private static final String[][] MORE = {{"remove", ""}, {"weight", "+"}, {"cleanup", ""}};
 
@@ -882,6 +885,10 @@ public final class CaravanPlugin extends JavaPlugin {
         String typed = args.length == 0 ? "where" : args[0].toLowerCase(Locale.ROOT), sub = SAME.getOrDefault(typed, typed);
         // give <東西> 是統一入口：give bag、give gear mythic helmet、give hat
         if (sub.equals("give")) {
+            if (args.length < 2 && s instanceof Player p && s.hasPermission("caravan.admin")) {
+                new Menu(this).open(p);
+                return true;
+            }
             if (args.length < 2) {
                 say(s, "give_list", String.join(" ", things()));
                 return true;
@@ -1023,6 +1030,11 @@ public final class CaravanPlugin extends JavaPlugin {
                 int left = wandering() + (home.here == null ? 0 : 1);
                 if (left > 0) say(s, "still_here", left);
             }
+            case "menu" -> {
+                if (!(s instanceof Player p)) { say(s, "player_only"); return true; }
+                if (args.length > 1) new Menu(this).search(p, String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length)));
+                else new Menu(this).open(p);
+            }
             case "stop" -> roads.stop(s, args);
             case "price" -> {
                 Material m = args.length > 1 ? Material.matchMaterial(args[1]) : s instanceof Player p ? p.getInventory().getItemInMainHand().getType() : null;
@@ -1155,7 +1167,7 @@ public final class CaravanPlugin extends JavaPlugin {
         boolean admin = s.hasPermission("caravan.admin");
         String sub = SAME.getOrDefault(args[0].toLowerCase(Locale.ROOT), args[0].toLowerCase(Locale.ROOT));
         List<String> all = List.of();
-        if (args.length == 1) all = admin ? List.of("where", "pay", "come", "refresh", "stay", "stop", "go", "give", "price", "add", "set", "update", "reload", "help") : List.of("where", "pay", "help");
+        if (args.length == 1) all = admin ? List.of("where", "pay", "come", "refresh", "stay", "stop", "go", "menu", "give", "price", "add", "set", "update", "reload", "help") : List.of("where", "pay", "help");
         else if (admin && sub.equals("give")) {
             if (args.length == 2) all = things();
             else if (args[1].equalsIgnoreCase("gear")) all = args.length == 3 ? List.of("junk", "fine", "rare", "epic", "legendary", "mythic") : ItemFactory.gearNames();

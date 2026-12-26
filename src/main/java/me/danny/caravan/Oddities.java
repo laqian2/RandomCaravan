@@ -26,7 +26,7 @@ import java.util.logging.Level;
 /** 奇怪的商品。全部用 /give 的組件語法產生，是純原版物品。 */
 final class Oddities {
     /** 內容會隨機組合的種類；其餘種類來自 items 資料夾。 */
-    private static final List<String> BUILT_IN = List.of("song", "potion", "firework", "diary", "friend", "map");
+    static final List<String> BUILT_IN = List.of("song", "potion", "firework", "diary", "friend", "map");
 
     private final CaravanPlugin plugin;
     private final Random rng;

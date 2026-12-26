@@ -1,7 +1,7 @@
 # 插件靠這個檔案知道有沒有新版｜The plugin reads this to find new versions
-version: '2.25.0'
+version: '2.26.0'
 needs: '26.3'
-sha256: 70dd2f15538a17af9430307e6c684ff67a26e1756f303aeaa384c725009ab9f9
+sha256: 33c34b5124e566baf02c7c52d245d5e1a33f075fbaa05dff50c6b4661696ae8f
 notes:
-  zh: ["/caravan update 一次更新所有已安裝的 Random 系列", "不會下載這台伺服器跑不動的版本"]
-  en: ["/caravan update now covers every installed Random plugin", "Never downloads a version this server cannot run"]
+  zh: ["管理員測試箱子：/caravan menu，點了就拿", "新增的內容 reload 後會自己出現在箱子裡"]
+  en: ["Test chest for admins: /caravan menu, click to take", "Anything you add shows up in it after a reload"]

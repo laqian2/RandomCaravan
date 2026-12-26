@@ -86,6 +86,7 @@ For admins (permission `caravan.admin`, ops by default):
 | `/caravan go` | Send the nearest one away, and end its long stay. `go all` for every one |
 | `/caravan stay [days]` | Settle here and restock every few days |
 | `/caravan stop add <name>` | Set a stop where you stand for caravans on the road. `stop remove <name>` drops it |
+| `/caravan menu [word]` | Open the test chest and click any item to take it |
 | `/caravan give <item>` | Get a special item |
 | `/caravan price <item> [emeralds]` | Check or change a price |
 | `/caravan add <emeralds>` | Sell the item in your hand |

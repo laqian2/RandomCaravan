@@ -86,6 +86,7 @@ Minecraft 伺服器插件，支援 Paper、Spigot 26.3
 | `/caravan go` | 叫最近的商團離開，駐點也會取消；`go all` 是全部 |
 | `/caravan stay [天數]` | 長期住在這裡，每幾天換一批貨 |
 | `/caravan stop add <名字>` | 在腳下設一個站點，趕路的商隊會來；`stop remove <名字>` 拿掉 |
+| `/caravan menu [關鍵字]` | 打開測試箱子，全部商品點了就拿 |
 | `/caravan give <東西>` | 直接拿特殊商品 |
 | `/caravan price <物品> [綠寶石]` | 查價格或改價格 |
 | `/caravan add <綠寶石>` | 把手上的東西加進商品 |

@@ -2,6 +2,14 @@
 
 [繁體中文](CHANGELOG.md) | **English**
 
+## 2.26.0
+
+- New test chest for admins: type `/caravan menu`, or just `/caravan give`, and click goods to take them, like opening a chest
+- It holds gear of all six qualities, every special item, lucky bags, potions, maps and pets. Left-click takes one, Shift takes a stack, and random things are replaced by a new one
+- `/caravan menu cat` searches
+- Everything in it is read from the settings files. Whatever you add shows up after a `reload`, with an icon picked for you. New categories are named after the comment on the first line of their file
+- Admins only. Things come out but never go in, you take copies, and it closes by itself on a reload or shutdown
+
 ## 2.25.0
 
 - `/caravan update` now checks and downloads every installed Random plugin at once. `/caravan update only` does just this one
