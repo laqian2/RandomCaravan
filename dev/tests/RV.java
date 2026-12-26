@@ -1,4 +1,4 @@
-package me.danny.caravan;
+package me.qian2.caravan;
 import mock.M;import org.bukkit.*;import org.bukkit.block.*;import org.bukkit.entity.*;import org.bukkit.inventory.*;import org.bukkit.inventory.meta.*;import java.util.*;
 public class RV{static void ok(boolean b,String s){System.out.println((b?"PASS ":"FAIL ")+s);}
 @SuppressWarnings("unchecked") static List<Mob> guards(Caravan c)throws Exception{var f=Caravan.class.getDeclaredField("guards");f.setAccessible(true);return (List<Mob>)f.get(c);}

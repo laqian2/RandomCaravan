@@ -1,7 +1,7 @@
-package me.danny.caravan;
+package me.qian2.caravan;import me.qian2.shared.Updates;
 import java.io.*;import java.nio.file.*;import java.util.*;import org.bukkit.configuration.file.*;
 public class U{static boolean lang;static Path D=Path.of("/tmp/x"),R=Path.of("/root/caravan/src/main/resources");static void ok(boolean b,String s){System.out.println((b?"PASS ":"FAIL ")+s);}
-static String r(Path p)throws Exception{String t=Files.readString(p);if(p.startsWith(R)){if(!lang){lang=true;clean();new CaravanPlugin().onEnable();}return Updates.fill(t);}return t;}static void w(Path p,String s)throws Exception{Files.createDirectories(p.getParent());Files.writeString(p,s);}
+static String r(Path p)throws Exception{String t=Files.readString(p);if(p.startsWith(R)){if(!lang){lang=true;clean();new CaravanPlugin().onEnable();}return Defaults.fill(t);}return t;}static void w(Path p,String s)throws Exception{Files.createDirectories(p.getParent());Files.writeString(p,s);}
 static YamlConfiguration y(Path p)throws Exception{var y=new YamlConfiguration();y.load(p.toFile());return y;}
 static void clean()throws Exception{if(Files.exists(D))try(var s=Files.walk(D)){for(Path p:s.sorted(Comparator.reverseOrder()).toList())Files.delete(p);}Files.createDirectories(D);}
 static CaravanPlugin go(){var p=new CaravanPlugin();p.onEnable();return p;}

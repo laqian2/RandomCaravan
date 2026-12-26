@@ -1,4 +1,4 @@
-package me.danny.caravan;
+package me.qian2.caravan;
 import mock.M;import org.bukkit.*;import org.bukkit.entity.*;import org.bukkit.inventory.*;import java.util.*;
 public class LF{static void ok(boolean b,String s){System.out.println((b?"PASS ":"FAIL ")+s);}
 /** 真的踩進擺設裡，邊緣擦到不算。 */

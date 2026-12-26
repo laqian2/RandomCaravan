@@ -1,4 +1,4 @@
-package me.danny.caravan;
+package me.qian2.caravan;
 import mock.M;import org.bukkit.*;import org.bukkit.entity.*;import org.bukkit.event.entity.*;import java.util.*;
 /** 護衛砍怪物。 */
 public class WT{static void ok(boolean b,String s){System.out.println((b?"PASS ":"FAIL ")+s);}

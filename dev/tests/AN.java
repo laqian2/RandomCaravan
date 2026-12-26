@@ -1,4 +1,4 @@
-package me.danny.caravan;
+package me.qian2.caravan;
 import mock.M;import org.bukkit.*;import org.bukkit.entity.*;import java.util.*;
 /** 抵達時聊天欄只說一行。 */
 public class AN{static void ok(boolean b,String s){System.out.println((b?"PASS ":"FAIL ")+s);}

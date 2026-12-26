@@ -1,4 +1,4 @@
-package me.danny.caravan;
+package me.qian2.caravan;
 import mock.M;import org.bukkit.*;import org.bukkit.entity.*;import org.bukkit.inventory.*;import java.util.*;
 public class BY{static void ok(boolean b,String s){System.out.println((b?"PASS ":"FAIL ")+s);}
 @SuppressWarnings("unchecked") public static void main(String[] z)throws Exception{U.clean();var p=new CaravanPlugin();p.onEnable();Player a=M.ent(Player.class,new Location(M.world,100,64,100));M.players.clear();M.players.add(a);int bad=0,n=0;String why="";double sum=0;Set<String> seen=new TreeSet<>();

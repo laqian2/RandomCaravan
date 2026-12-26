@@ -1,4 +1,4 @@
-package me.danny.caravan;
+package me.qian2.caravan;
 import mock.M;import org.bukkit.*;import org.bukkit.entity.*;import org.bukkit.inventory.*;import java.util.*;
 public class SP{static void ok(boolean b,String s){System.out.println((b?"PASS ":"FAIL ")+s);}
 public static void main(String[] z)throws Exception{U.clean();boolean none=false;for(String k:new String[]{"net.kyori.adventure.text.Component","io.papermc.paper.event.player.PlayerTradeEvent"})try{Class.forName(k);none=true;}catch(ClassNotFoundException e){}

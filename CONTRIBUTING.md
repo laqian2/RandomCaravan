@@ -21,8 +21,8 @@ The result is `target/RandomCaravan.jar`.
 
 | 位置 Path | 內容 Contents |
 | --- | --- |
-| `src/main/java/me/danny/caravan/` | 程式 Code |
-| `src/main/java/me/danny/caravan/api/` | 給其他插件用的 For other plugins |
+| `src/main/java/me/qian2/caravan/` | 程式 Code |
+| `src/main/java/me/qian2/caravan/api/` | 給其他插件用的 For other plugins |
 | `src/main/resources/` | 預設的設定檔 Default settings |
 | `src/main/resources/items/` | 特殊商品 Special items |
 | `src/main/resources/lang/` | 四種語言的文字 Text in four languages |

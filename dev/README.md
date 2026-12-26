@@ -20,4 +20,4 @@ Simulated tests and release scripts. They run on a fake server, so passing them 
 
 假玩家不會讀回存檔的背包，復活後要重新 `t quit`、`t join` 才能再使用物品。
 
-營地預覽圖：編譯後跑 `me.danny.caravan.PV`，再 `python3 dev/camp_view.py`，圖在 `/tmp/view/camps.png`。改營地造型一定要看過圖。
+營地預覽圖：編譯後跑 `me.qian2.caravan.PV`，再 `python3 dev/camp_view.py`，圖在 `/tmp/view/camps.png`。改營地造型一定要看過圖。

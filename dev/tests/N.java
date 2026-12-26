@@ -1,4 +1,4 @@
-package me.danny.caravan;
+package me.qian2.caravan;
 import mock.M;import org.bukkit.*;import org.bukkit.entity.*;import org.bukkit.inventory.*;import org.bukkit.inventory.meta.*;import java.util.*;import java.util.regex.*;
 public class N{static void ok(boolean b,String s){System.out.println((b?"PASS ":"FAIL ")+s);}
 static String show(ItemStack i){StringBuilder o=new StringBuilder();for(var g=Pattern.compile("fallback:\"([^\"]*)\"|text:\"([^\"]*)\"|translate:\"(effect[^\"]*)\"").matcher(String.valueOf(i.m));g.find();)o.append(g.group(1)!=null?g.group(1):g.group(2)!=null?g.group(2):g.group(3)).append(" ");return o.toString();}

@@ -1,4 +1,4 @@
-package me.danny.caravan;
+package me.qian2.caravan;
 import mock.M;import org.bukkit.*;import org.bukkit.entity.*;import org.bukkit.inventory.meta.*;import java.nio.file.*;import java.util.*;import java.util.regex.*;import org.bukkit.configuration.file.*;
 public class PT{static Set<String> nop=new TreeSet<>();static void ok(boolean b,String s){System.out.println((b?"PASS ":"FAIL ")+s);}
 static List<Path> files()throws Exception{List<Path> l=new ArrayList<>(List.of(Path.of("/tmp/x/advanced.yml"),Path.of("/tmp/x/config.yml")));try(var s=Files.list(Path.of("/tmp/x/items"))){l.addAll(s.toList());}return l;}

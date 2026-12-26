@@ -1,4 +1,4 @@
-package me.danny.caravan;
+package me.qian2.caravan;
 import mock.M;import org.bukkit.*;import org.bukkit.entity.*;import java.util.*;
 /** 三種大小的營地，和平難度。 */
 public class CS{static void ok(boolean b,String s){System.out.println((b?"PASS ":"FAIL ")+s);}

@@ -25,6 +25,12 @@ visits: normal
 # When players are spread out, each place can get its own. Crowds and long stays raise the chance
 max-caravans: 3
 
+# 趕路經過的商團佔百分之幾，其他的直接來紮營 (0 到 100)
+# 他們會往村莊、你的駐點或站點走，路上可以攔下來買東西，晚上紮營。想自己設站點，站在那裡打 /caravan stop add 名字
+# Percent of caravans that pass by on the road. The rest set up camp near you (0 to 100)
+# They head for villages, your settled caravan or your stops. Flag them down to trade. They camp at night. To set a stop, stand there and type /caravan stop add Name
+on-the-road: 50
+
 # 停留幾分鐘  How many minutes they stay
 stay-minutes: 12
 
@@ -59,8 +65,16 @@ show-message: true
 # 帳篷、營火、貨車  Tents, campfire and wagon
 show-camp: true
 
-# 通緝：搶過商團的人，接下來三趟買東西貴五成，還會被懸賞。付贖金就取消
-# Bounty: whoever robs the caravan pays 50% more for three visits and has a price on their head. A ransom clears it
+# 地方不夠大時，改紮中營或小營，樹林裡也能來，不會砍樹。人和貨會比較少
+# Where there is no room for the full camp, set up a medium or small one, even under trees. No trees are cut. Fewer people and goods
+small-camps: true
+
+# 鋪過的廣場、路面、有路燈花圃的空地也能紮營，不會動到你的裝飾，也不會進屋或上屋頂
+# Camp on paved squares, roads and decorated open ground too. Your decorations stay as they are, and they never camp indoors or on roofs
+camp-on-paving: true
+
+# 通緝：搶過商團的人，接下來三趟買東西貴五成，付贖金就取消
+# Wanted: whoever robs the caravan pays 50% more for three visits. A ransom clears it
 bounty: true
 
 # 復仇隊：搶過商團的人，下一趟會被更強的護衛追打，付贖金或被打倒一次就不追了
@@ -80,6 +94,10 @@ updates: notify
 # Merchants stroll, warm up by the fire and chat, and guards patrol. Turn off to keep them still
 lively: true
 
+# 護衛會砍靠近商隊的怪物。取過名字的、坐在船或礦車裡的、別的插件的怪都不碰
+# Guards fight monsters that come near the caravan. Monsters with a name, in a boat or minecart, or from other plugins are left alone
+guard-monsters: true
+
 # 收購員：每批都有一位，可以把東西賣給他賺綠寶石
 # The buyer: comes with every visit and pays emeralds for things you bring
 buying: true
@@ -91,6 +109,10 @@ guests: true
 # 商人會講在線玩家的八卦，用的是遊戲統計，都是真的
 # Merchants gossip about players online. It comes from game statistics, so it is all true
 gossip: true
+
+# 超附魔：裝備的附魔可以比原版上限高 1 到 2 級，例如鋒利 7。關掉就最高到原版滿級
+# Enchantments one or two levels above the vanilla limit, such as Sharpness 7. Off means vanilla maximum at most
+over-enchants: false
 
 # 要賣哪些東西  What they sell
 sell:
@@ -128,6 +150,10 @@ sell:
   fakes: true
   # 怪物包和挑戰怪物包（苦力怕會炸壞建築）  Monster and challenge sacks (creepers can blow up builds)
   monster-sacks: true
+
+# 拿著怪物包按右鍵，裡面的怪直接出來。蹲下按右鍵是把蛋倒出來
+# Right-click a monster sack to release what is inside. Sneak and right-click to pour out the eggs instead
+open-sacks: true
 
 
 # 想加自己的商品？在遊戲裡拿著東西打 /caravan add 20 就好（20 是價格）

@@ -30,9 +30,19 @@ spawn:
   # 只在這些天然地面紮營，避免站到建築屋頂｜Only camps on natural ground, never on your roofs
   ground: [GRASS_BLOCK, DIRT, COARSE_DIRT, PODZOL, MYCELIUM, SAND, RED_SAND, STONE, SNOW_BLOCK, MOSS_BLOCK, PALE_MOSS_BLOCK, GRAVEL, DIRT_PATH, TERRACOTTA]
 
+# 趕路的商團。附近沒人時只是一個座標，不佔效能｜Caravans on the road. Only a pair of coordinates while nobody is near, so they cost nothing
+road:
+  speed: 0.11                # 每刻走幾格 0.03~0.3｜Blocks per tick, 0.03 to 0.3
+  appear-distance: 88        # 玩家靠近到幾格才真的出現，再遠 40 格就收起來｜They appear when a player is this close and fold away 40 blocks further out
+  farthest: 1400             # 目的地最遠幾格｜Farthest destination in blocks
+  villages: true             # 會往村莊走，停在村外｜They head for villages and stop just outside
+  boats: true                # 遇到河和海就搭船過去，關掉就繞路｜Cross rivers and seas by boat. Turn off to make them go around
+  legs: 3                    # 走過幾個地方才離開｜Destinations before they leave for good
+  camp-at-night: true        # 天黑紮營，天亮出發｜Camp after dark, set off at dawn
+
 announce:
   distance: 500              # 幾格內的人才會收到通知，0＝全世界｜Who hears about them, in blocks. 0 = the whole world
-  hints: true                # 順便提示特產、寵物、珍品｜Also hint at specialties, pets, and treasures
+  hints: true                # 詳情裡順便提示特產、寵物、珍品｜Also hint at specialties, pets, and treasures in the details
   sound: "minecraft:block.bell.use"   # 留空＝沒有聲音｜Empty = silent
 
 merchants:
@@ -98,12 +108,29 @@ merchants:
 # 營地布置，用不存檔的展示實體做成，離開就消失，不會改動地形
 # Camp scenery made of unsaved display entities. Nothing is built, and it vanishes with the caravan
 camp:
-  tents: 3                   # 帳篷數量 0~3｜Tents 0-3
+  tents: 3                   # 最多幾頂帳篷 0~3｜Tents at most, 0-3
   tent-cloth: [green_terracotta, brown_terracotta, light_gray_terracotta]   # 帳篷顏色，方塊 ID｜Tent colors, block ids
   wagon: true                # 貨車｜Supply wagon
   walk-speed: 0.11           # 走動速度，每刻幾格｜Walking speed in blocks per tick
-  animals: 5                 # 最多牽出幾隻正在賣的動物，買走就消失。0＝不牽｜Animals for sale shown on a lead. Bought ones leave. 0 = none
+  animals: 3                 # 最多牽出幾隻正在賣的動物，買走就消失。0＝不牽｜Animals for sale shown on a lead. Bought ones leave. 0 = none
   strollers: 2               # 同時最多幾位商人離開攤位｜Merchants away from their stalls at once
+  # 每座營地都是好幾個小角落現場拼起來的：有人睡覺、有人顧貨、有人煮飯，地形平的地方才放
+  # Every camp is put together on the spot from small corners: some sleep, some mind the goods, some cook
+  # 大件擺設，不喜歡的拿掉就好｜Big pieces for each size. Remove any you do not like
+  # tents 帳篷   wagons 篷車   leanto 斜棚和睡袋   cart 手推車
+  styles:
+    large: [tents, wagons, leanto, cart]
+    medium: [tents, wagons, leanto, cart]
+    small: [tents, leanto, cart]
+  # 小東西：pot 煮湯  line 晾衣繩  woodpile 柴堆  wheel 修車輪  table 看地圖的桌子  crates 木箱  bags 麻袋
+  # Small pieces: pot, clothesline, woodpile, wheel being fixed, map table, crates, sacks
+  corners: [pot, line, woodpile, wheel, table, crates, bags]
+  pieces: 170                # 大營的擺設最多用幾塊，小營自動減少｜Most display pieces in a large camp. Smaller camps use fewer
+  # 中營、小營最多來多少，不會超過大營的設定｜Most of each in a medium and a small camp. Never more than the full camp
+  # merchants 商人、llamas 羊駝、melee 近戰護衛、archers 弩手（隊長另外算）、animals 牽出來的動物、orders 收購員收幾樣，0＝收購員不來
+  # archers and melee do not count the captain. animals: shown for sale. orders: things the buyer wants, 0 = no buyer
+  medium: {merchants: 3, llamas: 1, melee: 2, archers: 1, animals: 3, orders: 5}
+  small: {merchants: 2, llamas: 1, melee: 0, archers: 1, animals: 2, orders: 0}
 
 
 # ==============================================================
@@ -115,8 +142,8 @@ camp:
 # lines: statistic | minimum | divide by | text. %1$s is the player, %2$s the number
 # 統計項目用 Bukkit 的 Statistic 名稱，冒號後面是方塊、物品或生物｜Bukkit Statistic names, with :block, :item, or :mob
 gossip-talk:
-  chance: 75                 # 打開交易時開口的機率 (%)｜Chance to talk when a shop opens (%)
-  quiet-seconds: 30          # 講完要安靜多久｜Quiet time after each line
+  chance: 50                 # 打開交易時開口的機率 (%)｜Chance to talk when a shop opens (%)
+  quiet-seconds: 60          # 講完要安靜多久｜Quiet time after each line
   lines:
     - 'deaths | 3 | 1 | lang:gossip.deaths'
     - 'entity_killed_by:creeper | 1 | 1 | lang:gossip.creeper'
@@ -176,7 +203,9 @@ gossip-talk:
     - 'target_hit | 10 | 1 | lang:gossip.target'
   # 商人聚在一起聊天時也會講，另一位會接話。0＝不講
   # Merchants also gossip when they meet, and the other one answers. 0 = never
-  chat-seconds: 40           # 至少隔幾秒講一次｜Seconds between overheard chats
+  chat-seconds: 75           # 至少隔幾秒講一次｜Seconds between overheard chats
+  reply-chance: 60           # 旁邊的人接話的機率 (%)｜Chance somebody answers (%)
+  gap-seconds: 15            # 不管誰講的，任兩段閒聊至少隔幾秒｜Seconds between any two bits of small talk
   replies: ["lang:gossip.reply1", "lang:gossip.reply2", "lang:gossip.reply3", "lang:gossip.reply4", "lang:gossip.reply5", "lang:gossip.reply6", "lang:gossip.reply7", "lang:gossip.reply8", "lang:gossip.reply9", "lang:gossip.reply10", "lang:gossip.reply11", "lang:gossip.reply12", "lang:gossip.reply13", "lang:gossip.reply14", "lang:gossip.reply15", "lang:gossip.reply16"]
   # 各種話題多常出現，0＝不聊。players 統計、compare 互比、now 現況、sky 天氣、goods 貨架行情、trip 旅途、tales 怪談、raid 搶過商團的人（沒人搶過就不會聊）、sale 賣不掉和特價的東西
   # How often each kind of talk comes up, 0 = never
@@ -196,6 +225,11 @@ gossip-talk:
   unsold: ["lang:gossip.unsold.1", "lang:gossip.unsold.2", "lang:gossip.unsold.3", "lang:gossip.unsold.4", "lang:gossip.unsold.5", "lang:gossip.unsold.6", "lang:gossip.unsold.7", "lang:gossip.unsold.8", "lang:gossip.unsold.9", "lang:gossip.unsold.10"]
   # 正在特價的，多了 %3$s 特價、%4$s 原價｜On sale, plus %3$s sale price, %4$s old price
   on-sale: ["lang:gossip.onsale.1", "lang:gossip.onsale.2", "lang:gossip.onsale.3", "lang:gossip.onsale.4", "lang:gossip.onsale.5", "lang:gossip.onsale.6", "lang:gossip.onsale.7"]
+  small-camp:                # 小營的商人才會講的｜Only heard in small camps
+    - "lang:gossip.small.tent"
+    - "lang:gossip.small.scout"
+    - "lang:gossip.small.boss"
+    - "lang:gossip.small.carry"
   # 剛打折時當場喊的｜Shouted when a sale starts
   shout: ["lang:gossip.shout.1", "lang:gossip.shout.2", "lang:gossip.shout.3", "lang:gossip.shout.4", "lang:gossip.shout.5", "lang:gossip.shout.6"]
   # 誰搶過商團：名字、次數｜About raiders: name, times
@@ -253,7 +287,7 @@ boss-bar-distance: 48
 # list 寫法：結構 | 地圖圖示 | 價格 | 名稱。資料包加的結構也可以，要寫完整 ID
 # list: structure | map icon | price | name. Datapack structures work too, with their full id
 treasure-map:
-  radius: 100                # 找多遠（區塊），越大越可能卡｜Search radius in chunks. Bigger is slower
+  radius: 100                # 只用在資料包加的結構，越大越可能卡｜Only for structures from datapacks. Bigger is slower
   list:
     - 'ancient_city | ancient_city | 44 | lang:map.ancient_city'
     - 'trial_chambers | trial_chambers | 26 | lang:map.trial_chambers'
@@ -321,36 +355,51 @@ guards:
   melee: 3                   # 近戰人數｜Melee guards
   archers: 2                 # 弩手人數｜Crossbow guards
   captain: true              # 護衛隊長｜Guard captain
-  health: 120                # 血量｜Health
+  health: 90                 # 血量｜Health
   captain-health: 2          # 隊長血量倍率｜Captain health multiplier
-  armor: 12                  # 護甲｜Armor
+  armor: 10                  # 護甲｜Armor
   toughness: 4               # 盔甲強度｜Armor toughness
   speed: 0.42                # 近戰移動速度，衛道士原版 0.35｜Melee speed, vanilla vindicator is 0.35
-  # 減傷前的傷害，不受難度影響。全套獄髓＋保護 IV 估算：38→3.4 心、30→2.4 心、55→6.3 心
-  # Damage before armor, ignores difficulty. Versus full netherite + Prot IV (estimate): 38 = 3.4 hearts, 30 = 2.4, 55 = 6.3
-  melee-damage: 38
-  archer-damage: 30
-  captain-damage: 55
-  hit-interval-ms: 450       # 同一名玩家最快多久被打一次｜Minimum time between hits on one player
+  # 減傷前的傷害，不受難度影響。全套獄髓＋保護 IV 估算：26→1.9 心、20→1.3 心、40→3.7 心
+  # Damage before armor, ignores difficulty. Versus full netherite + Prot IV (estimate): 26 = 1.9 hearts, 20 = 1.3, 40 = 3.7
+  melee-damage: 26
+  archer-damage: 20
+  captain-damage: 40
+  hit-interval-ms: 600       # 同一名玩家最快多久被打一次｜Minimum time between hits on one player
   leash: 64                  # 逃出幾格後放棄追擊｜Guards give up beyond this distance
-  reward-bags: 1             # 打贏所有護衛掉幾個福袋，裝備不掉｜Lucky bags dropped when every guard is beaten. Guard gear never drops
+  reward-bags: 0             # 打贏護衛另外再掉幾個福袋｜Extra lucky bags for beating every guard
+  # 靠近的怪物，護衛會去砍（總開關是 config.yml 的 guard-monsters）
+  # Guards deal with monsters that come close (switch: guard-monsters in config.yml)
+  watch:
+    reach: 8                 # 離營地或隊伍幾格內才管，最多 24｜How close to the camp or column, up to 24
+    seconds: 12              # 一隻最多追幾秒｜Longest chase in seconds
+    # 不去招惹的｜Never attacked
+    leave-alone: [WARDEN, WITHER, ENDER_DRAGON, ELDER_GUARDIAN]
   ban-attackers: true        # 動過手的人這趟不能再交易｜Attackers cannot trade for the rest of the visit
 
 # 搶劫商團：打倒所有護衛就算得手｜Raiding the caravan: beat every guard
 raid:
   loot: 20                   # 貨車掉多少貨，佔這批一般商品總價的百分比｜Share of the plain goods dropped (% of their value)
-  # 通緝：搶過的人買東西變貴，也會被懸賞。付贖金給商隊長（蹲下右鍵，或 /caravan pay）就全部勾銷
-  # Wanted: raiders pay more and have a bounty on them. Paying the leader clears everything (sneak and right-click the captain, or /caravan pay)
+  # 招牌貨：從架上還沒賣掉的特別商品掉一件，價值會算進贖金。下面寫每種營地最高掉到哪一級的詞條裝備
+  # none 只掉奇怪商品和寵物   junk fine rare epic legendary mythic 裝備等級   off 不掉
+  # Trophy: one special item still on the shelves, added to the ransom. Set the best affix gear each camp size may drop
+  # none: only oddities and pets   junk to mythic: gear tier   off: no trophy
+  trophy:
+    large: epic
+    medium: rare
+    small: none
+    gear-chance: 30          # 有合格的裝備時，抽到裝備的機率 (%)｜Chance to get gear when some qualifies (%)
+  # 通緝：搶過的人買東西變貴。付贖金給商隊長（蹲下右鍵，或 /caravan pay）就全部勾銷
+  # Wanted: raiders pay more. Paying the leader clears everything (sneak and right-click the captain, or /caravan pay)
   wanted-price: 50           # 貴幾 %。要用稀有物換的商品不變｜How much dearer (%). Goods that cost a rare item stay the same
   wanted-visits: 3           # 持續幾趟｜For how many visits
   ransom: 60                 # 贖金，佔搶到的貨的 %｜Ransom, as a share of the loot (%)
-  bounty: 50                 # 別的玩家打倒他能領贖金的 %｜Share of the ransom another player gets for beating the raider (%)
   # 復仇隊：下一趟會多帶護衛來找他，先給時間付贖金，不付就打。每多搶一次更強，最高 3 級。輸給他們，復仇隊就不再追，通緝還在
   # Avengers: extra guards come looking for the raider, give a moment to pay, then attack. Stronger each time, up to level 3.
   # Losing to them ends the hunt but not the wanted notice
   # 不想要就把 config.yml 的 bounty 或 revenge 關掉｜Turn either off with bounty or revenge in config.yml
   warning-seconds: 15        # 被認出來後幾秒內可以付贖金｜Seconds to pay once spotted
-  loot-revenge: 5            # 打贏復仇隊，每級多掉幾 %｜Extra loot per avenger level (%)
+  loot-revenge: 5            # 打贏復仇隊，每級多掉幾 %，招牌貨也多抽一次留最好的｜Extra loot per avenger level (%), plus one more trophy pick, keeping the best
   revenge-health: 0.4        # 每級血量多幾成｜Extra health per level
   revenge-damage: 0.1        # 每級傷害多幾成｜Extra damage per level
   notice-distance: 20        # 離營地幾格內會被認出來｜How close before they spot a raider
@@ -379,6 +428,7 @@ price:
     rare: [1, 2]
     epic: [1, 1]
   enchanted-gear-chance: 35  # 一般裝備帶附魔的機率 (%)｜Chance that plain gear is enchanted (%)
+  # 下面兩項要 config.yml 的 over-enchants 開著才有用｜The next two only matter when over-enchants is on in config.yml
   over-enchant-chance: 20    # 其中有一條高出原版 1 級的機率 (%)｜...with one enchant a level above vanilla (%)
   two-over-chance: 25        # 高出 1 級時，再多 1 級的機率 (%)｜When that happens, chance of a second extra level (%)
   enchant-value: 14          # 一條滿級附魔值多少｜Value of one max-level enchantment
@@ -666,15 +716,15 @@ themes:
 
 lucky-bag:
   count: 3                   # 每趟幾個｜Bags per visit
-  price: 16
+  price: 24
   # 各類內容的權重｜Weights of what is inside
-  trash: 45                  # 泥土、腐肉……｜Dirt, rotten flesh...
-  normal: 30                 # 少見級｜Uncommon goods
+  trash: 0                   # 泥土、腐肉……｜Dirt, rotten flesh...
+  normal: 0                  # 少見級｜Uncommon goods
   rare: 15                   # 稀有級｜Rare goods
   epic: 5                    # 極稀有級｜Epic goods
-  junk-gear: 4               # 廢品裝備｜Junk gear
-  affix-gear: 1              # 正常詞條裝備｜Proper affix gear
-  oddity: 10                 # 奇怪的商品｜Oddities
+  junk-gear: 5               # 廢品裝備｜Junk gear
+  affix-gear: 5              # 正常詞條裝備｜Proper affix gear
+  oddity: 70                 # 奇怪的商品｜Oddities
   # 「泥土、腐肉」那類會放什麼｜What counts as trash
   trash-items: [DIRT, ROTTEN_FLESH, DEAD_BUSH, POISONOUS_POTATO, COBBLESTONE, GRAVEL, STICK, BOWL, SPIDER_EYE, PUFFERFISH]
 
@@ -773,6 +823,7 @@ affix:
     epic:      {affixes: 4, over-enchants: 2, quality: [0.30, 0.80], price: 320, color: "#AE9CC2"}
     legendary: {affixes: 5, over-enchants: 2, quality: [0.50, 0.95], price: 600, color: "#CFB68A"}
     mythic:    {affixes: 6, over-enchants: 3, quality: [0.75, 1.00], price: 900, color: "#CB9494"}
+  # 要 config.yml 的 over-enchants 開著才有用｜Only matters when over-enchants is on in config.yml
   # 附魔突破上限時，再多 1 級的機率 (%)，例如鋒利 7。快速上弦除外，再高弩會拉不開
   # When an enchantment breaks its limit, chance of a second extra level (%), e.g. Sharpness 7. Not quick charge, crossbows stop working
   two-over-chance: {rare: 10, epic: 20, legendary: 35, mythic: 50}
@@ -981,7 +1032,7 @@ weights:
   - '.*AIR|EMERALD|EMERALD_BLOCK|.*EMERALD_ORE = 0'
   - 'BARRIER|LIGHT|BEDROCK|.*COMMAND_BLOCK.*|STRUCTURE_.*|JIGSAW|DEBUG_STICK|KNOWLEDGE_BOOK|TEST_.* = 0'
   - '.*SPAWNER|VAULT|END_PORTAL_FRAME|.*_SPAWN_EGG|INFESTED_.*|REINFORCED_DEEPSLATE|PETRIFIED_OAK_SLAB = 0'
-  - 'BUDDING_AMETHYST|FARMLAND|DIRT_PATH|CHORUS_PLANT|FROGSPAWN|PLAYER_HEAD|SUSPICIOUS_.*|WRITTEN_BOOK|FILLED_MAP = 0'
+  - 'BUDDING_AMETHYST|FARMLAND|DIRT_PATH|CHORUS_PLANT|FROGSPAWN|PLAYER_HEAD|SUSPICIOUS_.*|WRITTEN_BOOK|.*_MAP = 0'
   - 'FIREWORK_STAR|GOAT_HORN = 0'            # 空白的沒有用，會響的另外賣｜Blank ones are useless
   - 'COPPER_NUGGET = 113'
   - '(IRON|GOLD)_NUGGET = 90'          # 粒不能比錠還貴｜Nuggets must not cost more than ingots
@@ -993,6 +1044,8 @@ weights:
   - 'WITHER_SKELETON_SKULL = 3.7'
   - 'NETHERITE_SCRAP|ANCIENT_DEBRIS = 4.6'
   - 'ANVIL = 5'
+  - 'CHIPPED_ANVIL = 6.5'
+  - 'DAMAGED_ANVIL = 9'
   - 'GOLDEN_APPLE = 7'
   - 'ENDER_EYE|HOPPER_MINECART = 9'
   - 'ENDER_PEARL|CLOCK = 10.5'         # 牧師一顆珍珠賣 5｜Clerics sell a pearl for 5
@@ -1014,7 +1067,7 @@ weights:
   # --- 少見 (15~39)｜Uncommon (15-39) ---
   - '.*POTION|TIPPED_ARROW|OMINOUS_BOTTLE|GHAST_TEAR|BLAZE_ROD|OBSERVER|PISTON|STICKY_PISTON|CRAFTER|HOPPER.*|LAPIS_BLOCK|REDSTONE_BLOCK|IRON_(SWORD|AXE|PICKAXE|SHOVEL|HOE|SPEAR)|GOLDEN_(SWORD|AXE|PICKAXE|SHOVEL|HOE|SPEAR)|.*GOLD_ORE|.*IRON_ORE|SPYGLASS|BREWING_STAND|LAVA_BUCKET|WATER_BUCKET|MILK_BUCKET|POWDER_SNOW_BUCKET|.*FISH_BUCKET|COD_BUCKET|SALMON_BUCKET|TADPOLE_BUCKET|PHANTOM_MEMBRANE|ENDER_EYE|ENDER_PEARL|GOLDEN_CARROT|CRYING_OBSIDIAN|SEA_LANTERN|PRISMARINE_CRYSTALS|CROSSBOW|BUCKET|CAULDRON|MINECART|.*_MINECART = 18'
   - 'BOW|SHIELD|FISHING_ROD|.*_ON_A_STICK|SHEARS|FLINT_AND_STEEL|CLOCK|COMPASS|LEAD|IRON_INGOT|GOLD_INGOT|RAW_IRON|RAW_GOLD|COPPER_(SWORD|AXE|PICKAXE|SHOVEL|HOE|SPEAR|HELMET|CHESTPLATE|LEGGINGS|BOOTS|.*ARMOR)|LEATHER_.+|WOLF_ARMOR|ARMADILLO_SCUTE|ARMOR_STAND|OBSIDIAN|SLIME_BLOCK|HONEY_BLOCK|BOOKSHELF|CHISELED_BOOKSHELF|LECTERN|GLOWSTONE|SHROOMLIGHT|END_ROD|.*COPPER_BLOCK|.*CORAL.*|CAKE|TNT|.*BUNDLE|.*CANDLE.*|BLAZE_POWDER|MAGMA_CREAM|SLIME_BALL|.*REDSTONE_ORE|.*LAPIS_ORE|SPORE_BLOSSOM|TORCHFLOWER.*|PITCHER_.*|OPEN_EYEBLOSSOM|CLOSED_EYEBLOSSOM|CHORUS_FLOWER|WIND_CHARGE|AMETHYST_CLUSTER|FERMENTED_SPIDER_EYE = 24'
-  - '.*COPPER.*|.*RAIL|.*LANTERN|IRON_.*|CHAIN|REPEATER|COMPARATOR|DISPENSER|DROPPER|TARGET|DAYLIGHT_DETECTOR|LIGHTNING_ROD|.*SAPLING|MANGROVE_PROPAGULE|.*AMETHYST.*|.*QUARTZ.*|PRISMARINE.*|DARK_PRISMARINE.*|PURPUR.*|END_STONE.*|SEA_PICKLE|.*BANNER|PAINTING|.*ITEM_FRAME|DECORATED_POT|BEEHIVE|BEE_NEST|HONEY.*|LAPIS_LAZULI|REDSTONE.*|GUNPOWDER|FIREWORK.*|SPECTRAL_ARROW|BONE_BLOCK|HAY_BLOCK|COAL_BLOCK|.*COAL_ORE|RABBIT_FOOT|LILY_PAD|.*RESIN.*|SCULK.*|BLUE_ICE|PACKED_ICE|LOOM|SMOKER|BLAST_FURNACE|STONECUTTER|GRINDSTONE|SMITHING_TABLE|CARTOGRAPHY_TABLE|FLETCHING_TABLE|COOKED_.*|BAKED_POTATO|PUMPKIN_PIE|GLISTERING.*|RABBIT_STEW|.*_BED|BEDS?|.*SHELF = 32'
+  - '.*COPPER.*|.*RAIL|.*LANTERN|IRON_.*|CHAIN|REPEATER|COMPARATOR|DISPENSER|DROPPER|TARGET|DAYLIGHT_DETECTOR|.*LIGHTNING_ROD|.*SAPLING|MANGROVE_PROPAGULE|.*AMETHYST.*|.*QUARTZ.*|PRISMARINE.*|DARK_PRISMARINE.*|PURPUR.*|END_STONE.*|SEA_PICKLE|.*BANNER|PAINTING|.*ITEM_FRAME|DECORATED_POT|BEEHIVE|BEE_NEST|HONEY.*|LAPIS_LAZULI|REDSTONE.*|GUNPOWDER|FIREWORK.*|SPECTRAL_ARROW|BONE_BLOCK|HAY_BLOCK|COAL_BLOCK|.*COAL_ORE|RABBIT_FOOT|LILY_PAD|.*RESIN.*|SCULK.*|BLUE_ICE|PACKED_ICE|LOOM|SMOKER|BLAST_FURNACE|STONECUTTER|GRINDSTONE|SMITHING_TABLE|CARTOGRAPHY_TABLE|FLETCHING_TABLE|COOKED_.*|BAKED_POTATO|PUMPKIN_PIE|GLISTERING.*|RABBIT_STEW|.*_BED|BEDS?|.*SHELF = 32'
   # --- 普通 (40~100)｜Common (40-100) ---
   - '.*(CONCRETE|TERRACOTTA|WOOL|CARPET|GLASS|GLASS_PANE|CONCRETE_POWDER)|.*(LOG|WOOD|STEM|HYPHAE)|.*(CHERRY|PALE_OAK|MANGROVE|CRIMSON|WARPED|BAMBOO).*|.*BRICK.*|.*_TULIP|.*FLOWER|.*BOAT|.*RAFT|.*DYE|.*SIGN = 50'
   - 'DIRT|COBBLESTONE|STONE|SAND|GRAVEL|NETHERRACK|COBBLED_DEEPSLATE|DEEPSLATE|TUFF|ANDESITE|DIORITE|GRANITE|.*_SEEDS|STICK|BREAD|SHORT_GRASS|FERN|DEAD_BUSH|KELP|ROTTEN_FLESH|BOWL|SNOWBALL|WHEAT = 100'

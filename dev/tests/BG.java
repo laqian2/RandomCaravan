@@ -1,4 +1,4 @@
-package me.danny.caravan;
+package me.qian2.caravan;
 import mock.M;import org.bukkit.*;import org.bukkit.entity.*;import java.util.*;
 /** 大件只停在平地上，輪子底下不墊木樁。 */
 public class BG{static void ok(boolean b,String s){System.out.println((b?"PASS ":"FAIL ")+s);}

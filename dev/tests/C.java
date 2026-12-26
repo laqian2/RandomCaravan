@@ -1,4 +1,4 @@
-package me.danny.caravan;
+package me.qian2.caravan;
 import mock.M;import org.bukkit.*;import org.bukkit.entity.*;import java.util.*;import java.nio.file.*;
 public class C{static void ok(boolean b,String s){System.out.println((b?"PASS ":"FAIL ")+s);}
 public static void main(String[] z)throws Exception{U.clean();var p=new CaravanPlugin();p.onEnable();Player a=M.ent(Player.class,new Location(M.world,100,64,100));M.players.add(a);Path A=Path.of("/tmp/x/advanced.yml"),PT=Path.of("/tmp/x/items/potion.yml"),EX=Path.of("/tmp/x/items/example.yml");

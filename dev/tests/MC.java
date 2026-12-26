@@ -1,4 +1,4 @@
-package me.danny.caravan;
+package me.qian2.caravan;
 import mock.M;import org.bukkit.*;import org.bukkit.entity.*;import org.bukkit.inventory.*;import org.bukkit.event.player.*;import java.util.*;
 public class MC{static void ok(boolean b,String s){System.out.println((b?"PASS ":"FAIL ")+s);}static CaravanPlugin p;
 static Player who(double x,double z){Player a=M.ent(Player.class,new Location(M.world,x,64,z));M.players.add(a);return a;}

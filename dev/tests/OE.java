@@ -1,4 +1,4 @@
-package me.danny.caravan;
+package me.qian2.caravan;
 import mock.M;import org.bukkit.*;import org.bukkit.enchantments.Enchantment;import org.bukkit.entity.Player;import java.util.*;
 /** 超附魔開關。 */
 public class OE{static void ok(boolean b,String s){System.out.println((b?"PASS ":"FAIL ")+s);}

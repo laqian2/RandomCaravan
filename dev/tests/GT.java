@@ -1,4 +1,4 @@
-package me.danny.caravan;
+package me.qian2.caravan;
 import mock.M;import org.bukkit.*;import org.bukkit.entity.*;import java.util.*;
 public class GT{static void ok(boolean b,String s){System.out.println((b?"PASS ":"FAIL ")+s);}
 public static void main(String[] z)throws Exception{U.clean();var p=new CaravanPlugin();p.onEnable();Player a=M.ent(Player.class,new Location(M.world,100,64,100)),b=M.ent(Player.class,new Location(M.world,101,-20,100));M.players.clear();M.players.add(a);M.players.add(b);Map<String,Integer> st=new HashMap<>(),s2=new HashMap<>();for(var q:org.bukkit.Statistic.values()){st.put(q.toString(),5000000);s2.put(q.toString(),1000);}M.state.get(a.getUniqueId()).put("stats",st);M.state.get(b.getUniqueId()).put("stats",s2);M.state.get(b.getUniqueId()).put("level",55);M.state.get(a.getUniqueId()).put("food",4);

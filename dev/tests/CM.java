@@ -1,4 +1,4 @@
-package me.danny.caravan;
+package me.qian2.caravan;import me.qian2.shared.AutoUpdate;
 import mock.M;import org.bukkit.*;import org.bukkit.command.*;import org.bukkit.entity.*;import org.bukkit.inventory.*;import java.util.*;
 public class CM{static void ok(boolean b,String s){System.out.println((b?"PASS ":"FAIL ")+s);}static CaravanPlugin p;static Player a;
 static String run(CommandSender s,String l){M.log.clear();p.onCommand(s,null,"",l.isEmpty()?new String[0]:l.split(" "));return String.join(" / ",M.log.stream().map(String::valueOf).toList()).replaceAll("§.","");}

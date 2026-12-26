@@ -1,4 +1,4 @@
-package me.danny.caravan;
+package me.qian2.caravan;
 import mock.M;import org.bukkit.*;import org.bukkit.entity.Player;import java.util.*;import java.nio.file.*;
 public class S{public static void main(String[] x)throws Exception{CaravanPlugin p=new CaravanPlugin();p.onEnable();M.players.add(M.ent(Player.class,new Location(M.world,0,64,0)));M.players.add(M.ent(Player.class,new Location(M.world,3,64,3)));for(String k:p.oddities.kinds())for(int i=0;i<4000;i++){var g=p.oddities.make(k);if(g==null)throw new Error(k);if(i<1)pr(g);}
 for(int i=0;i<500;i++)p.oddities.souvenir(i%8,27);pr(p.oddities.souvenir(0,27));for(int i=0;i<4000;i++){p.extras.luckyBag();p.extras.pet();}pr(p.extras.luckyBag());pr(p.extras.pet());for(var t:Affix.Tier.values()){for(int i=0;i<8000;i++)p.items.affixed(t);pr(p.items.affixed(t));}

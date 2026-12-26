@@ -1,4 +1,4 @@
-package me.danny.caravan;
+package me.qian2.caravan;import me.qian2.shared.AutoUpdate;
 import mock.M;import com.sun.net.httpserver.HttpServer;import org.bukkit.*;import org.bukkit.entity.*;import java.io.*;import java.net.*;import java.nio.file.*;import java.util.*;import java.util.zip.*;
 public class UP{static void ok(boolean b,String s){System.out.println((b?"PASS ":"FAIL ")+s);}
 static String api="1.21";static int need=21;static byte[] jar(String n,String v)throws Exception{var o=new ByteArrayOutputStream();try(var z=new ZipOutputStream(o)){z.putNextEntry(new ZipEntry("plugin.yml"));z.write(("name: "+n+"\nversion: '"+v+"'\nmain: a.B\n"+(api==null?"":"api-version: '"+api+"'\n")).getBytes());z.putNextEntry(new ZipEntry("a/B.class"));z.write(new byte[]{(byte)0xCA,(byte)0xFE,(byte)0xBA,(byte)0xBE,0,0,0,(byte)(44+need)});}return o.toByteArray();}

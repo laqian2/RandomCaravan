@@ -1,4 +1,4 @@
-package me.danny.caravan;
+package me.qian2.caravan;
 import mock.M;import org.bukkit.*;import org.bukkit.entity.*;import org.bukkit.inventory.*;import org.bukkit.inventory.meta.*;import java.util.*;
 public class R{static void ok(boolean b,String s){System.out.println((b?"PASS ":"FAIL ")+s);}static CaravanPlugin p;static Player a;
 static String c(String... x){M.log.clear();p.onCommand(a,null,"",x);return String.join(" / ",M.log).replaceAll("§.","");}
