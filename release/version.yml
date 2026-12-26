@@ -1,7 +1,7 @@
 # 插件靠這個檔案知道有沒有新版｜The plugin reads this to find new versions
-version: '2.24.3'
+version: '2.24.4'
 needs: '26.3'
-sha256: 8569eeaaa33db37ea7b9b239fc54759e03180a3d063f3056445f495ea8ffffee
+sha256: 6d202ea37443736598c552e557f93111e7d60011a9114bb1ad72e53998334bfb
 notes:
-  zh: [商團抵達時伺服器不會再頓一下, 藏寶圖改用種子計算位置，不再卡住伺服器]
-  en: ["The server no longer hitches when a caravan arrives", "Treasure maps are worked out from the seed instead of searching"]
+  zh: ["/caravan help 最下面可以點開 GitHub 頁面"]
+  en: ["/caravan help now has a link to the GitHub page"]

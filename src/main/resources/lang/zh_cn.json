@@ -251,6 +251,7 @@
  "caravan.chat.help.price": "查价格，后面加数字就是改价格，off 是不卖",
  "caravan.chat.help.set": "看所有设置，或直接改，例如 set pets off",
  "caravan.chat.help.reload": "改完文件后重新加载",
+ "caravan.chat.help.github": "说明、更新内容、回报问题（点一下打开）",
  "caravan.chat.help.more": "少用的指令：/caravan help more",
  "caravan.chat.help.weight": "用权重调整物品，越低越稀有",
  "caravan.chat.help.cleanup": "清除残留的营地或商人",

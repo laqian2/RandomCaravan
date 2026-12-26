@@ -251,6 +251,7 @@
  "caravan.chat.help.price": "価格を確認。数字を付けると変更、off で販売停止",
  "caravan.chat.help.set": "設定の一覧と変更　例：set pets off",
  "caravan.chat.help.reload": "ファイル編集後に再読み込み",
+ "caravan.chat.help.github": "説明・更新内容・不具合報告（クリックで開く）",
  "caravan.chat.help.more": "その他：/caravan help more",
  "caravan.chat.help.weight": "重みで調整（低いほど希少）",
  "caravan.chat.help.cleanup": "残った野営や商人を片付ける",

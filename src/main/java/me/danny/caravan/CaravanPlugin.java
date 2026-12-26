@@ -817,7 +817,15 @@ public final class CaravanPlugin extends JavaPlugin {
         }
         if (admin && !more) s.sendMessage("§8" + Lang.chat(s, "help.more"));
         s.sendMessage("§8" + Lang.chat(s, "made_by", "qian2"));
+        if (s instanceof Player) {
+            // 點了打開 GitHub 頁面
+            var page = new net.md_5.bungee.api.chat.TextComponent("§b§nGitHub§r §7" + Lang.chat(s, "help.github"));
+            page.setClickEvent(new net.md_5.bungee.api.chat.ClickEvent(net.md_5.bungee.api.chat.ClickEvent.Action.OPEN_URL, PAGE));
+            s.spigot().sendMessage(page);
+        } else s.sendMessage(PAGE);
     }
+
+    private static final String PAGE = "https://github.com/laqian2/RandomCaravan";
 
     /** 依照原本的型別解讀輸入；看不懂回傳 null。清單用逗號分隔。 */
     static Object parse(Object now, String text) {

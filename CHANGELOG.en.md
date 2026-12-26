@@ -2,6 +2,10 @@
 
 [繁體中文](CHANGELOG.md) | **English**
 
+## 2.24.4
+
+- `/caravan help` now ends with a GitHub line. Click it to open this page
+
 ## 2.24.3
 
 - The server no longer hitches when a caravan arrives, restocks or appears on the road. Stocking and setting up are spread over many ticks and finish in under a second

@@ -251,6 +251,7 @@
  "caravan.chat.help.price": "Check a price. Add a number to change it, or off to never sell",
  "caravan.chat.help.set": "See all settings, or change one, e.g. set pets off",
  "caravan.chat.help.reload": "Reload after editing files",
+ "caravan.chat.help.github": "Guide, changes and bug reports (click to open)",
  "caravan.chat.help.more": "Rarely needed: /caravan help more",
  "caravan.chat.help.weight": "Tune an item by weight. Lower is rarer",
  "caravan.chat.help.cleanup": "Remove leftover camp pieces or merchants",
