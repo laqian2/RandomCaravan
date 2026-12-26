@@ -2,6 +2,11 @@
 
 [繁體中文](CHANGELOG.md) | **English**
 
+## 2.27.1
+
+- When a caravan arrives, restocks or picks its next stop, chat shows a single line. Hover over it for specialties, pets, treasures, what the buyer wants, wanted players and avengers
+- Caravans on the road no longer add a list of hints when they come close
+
 ## 2.27.0
 
 - Camps no longer bunch up. Each merchant keeps to a small corner with paths in between, and only the leader and a visitor or two sit by the fire. Guards walk a round along the edge

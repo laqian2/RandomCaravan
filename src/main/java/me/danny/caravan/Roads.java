@@ -371,7 +371,7 @@ final class Roads {
         t.tries = 0;
         if (!plugin.getConfig().getBoolean("show-message", true) || t.goal.name.equals("@chat.goal.far")) return;
         for (Player p : Bukkit.getOnlinePlayers()) if (plugin.hears(p, t.at()))
-            p.sendMessage("§e" + Lang.chat(p, "road_there", "@house." + t.house, t.goal.name, CaravanPlugin.where(p, ground(t, p)), minutes));
+            plugin.announce(p, "§e" + Lang.chat(p, "road_there", "@house." + t.house, t.goal.name, CaravanPlugin.where(p, ground(t, p)), minutes), t.here);
     }
 
     /** 這一站做完生意了。走過幾站就真的回去。 */
@@ -496,7 +496,6 @@ final class Roads {
 
     private void open(Trip t, Caravan c) {
         t.shelves = c.shelves();
-        for (Player p : Bukkit.getOnlinePlayers()) if (plugin.getConfig().getBoolean("show-message", true) && plugin.hears(p, c.center)) plugin.hints(p, c);
         if (t.counted) return;
         t.counted = true;
         plugin.trips++;

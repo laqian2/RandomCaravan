@@ -42,7 +42,7 @@ road:
 
 announce:
   distance: 500              # 幾格內的人才會收到通知，0＝全世界｜Who hears about them, in blocks. 0 = the whole world
-  hints: true                # 順便提示特產、寵物、珍品｜Also hint at specialties, pets, and treasures
+  hints: true                # 詳情裡順便提示特產、寵物、珍品｜Also hint at specialties, pets, and treasures in the details
   sound: "minecraft:block.bell.use"   # 留空＝沒有聲音｜Empty = silent
 
 merchants:

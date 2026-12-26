@@ -1,5 +1,10 @@
 package me.danny.caravan;
 
+import net.md_5.bungee.api.chat.BaseComponent;
+import net.md_5.bungee.api.chat.HoverEvent;
+import net.md_5.bungee.api.chat.TextComponent;
+import net.md_5.bungee.api.chat.TranslatableComponent;
+import net.md_5.bungee.api.chat.hover.content.Text;
 import org.bukkit.Bukkit;
 import org.bukkit.HeightMap;
 import org.bukkit.Location;
@@ -510,8 +515,7 @@ public final class CaravanPlugin extends JavaPlugin {
         saveDemand();
         for (Player p : Bukkit.getOnlinePlayers()) {
             if (!getConfig().getBoolean("show-message", true) || !hears(p, at)) continue;
-            p.sendMessage("§e" + Lang.chat(p, "arrive", "@house." + c.house, where(p, at), minutes));
-            hints(p, c);
+            announce(p, "§e" + Lang.chat(p, "arrive", "@house." + c.house, where(p, at), minutes), c);
             String sound = getConfig().getString("announce.sound");
             if (sound != null && !sound.isBlank()) p.playSound(p.getLocation(), sound, 1f, 1f);
         }
@@ -520,10 +524,7 @@ public final class CaravanPlugin extends JavaPlugin {
     /** 通知同一個世界的人；換貨和駐點用。 */
     void tell(Caravan c, String key, Object... args) {
         if (c == null || !getConfig().getBoolean("show-message", true)) return;
-        for (Player p : Bukkit.getOnlinePlayers()) if (hears(p, c.center)) {
-            p.sendMessage("§e" + Lang.chat(p, key, args));
-            hints(p, c);
-        }
+        for (Player p : Bukkit.getOnlinePlayers()) if (hears(p, c.center)) announce(p, "§e" + Lang.chat(p, key, args), c);
     }
 
     /** 給綠寶石，背包滿了就掉在腳邊。 */
@@ -556,18 +557,46 @@ public final class CaravanPlugin extends JavaPlugin {
         say(p, "ransom_paid", debt);
     }
 
-    void hints(Player p, Caravan c) {
-            for (Player x : Bukkit.getOnlinePlayers()) if (hears(x, c.center) && grudges.wanted(x.getUniqueId())) p.sendMessage("§e" + Lang.chat(p, "poster", x.getName(), grudges.debt(x.getUniqueId())));
-            if (c.size != CampSize.LARGE && c.road == null) p.sendMessage("§7" + Lang.chat(p, "camp_" + c.size.id()));
-            if (c.revenge > 0) p.sendMessage("§c" + Lang.chat(p, "revenge", String.join(Lang.chat(p, "and"), grudges.owing(c.center).stream().map(Player::getName).toList())));
-            if (c.wanted != null) say(p, "wanted", c.wanted.getType(), c.wanted.getAmount(), c.reward);
-            if (getConfig().getBoolean("announce.hints", true)) {
-                if (c.region != null) p.sendMessage("§7" + Lang.chat(p, "specialty", c.region.title()));
-                if (c.hasPet) p.sendMessage("§7" + Lang.chat(p, "pet"));
-                if (c.bestAffix == Affix.Tier.JUNK) p.sendMessage("§7" + Lang.chat(p, "junk"));
-                else if (c.bestAffix != null) p.sendMessage("§7" + Lang.chat(p, "gear", "@tier." + c.bestAffix.name().toLowerCase(Locale.ROOT)));
-                if (c.dragonEgg) p.sendMessage("§7" + Lang.chat(p, "egg"));
-            }
+    /** 聊天欄只說一行，其他的滑鼠停在上面才看得到。c 可以是 null。 */
+    void announce(Player p, String line, Caravan c) {
+        List<BaseComponent> more = c == null || !c.ready() ? List.of() : details(p, c);
+        if (more.isEmpty()) {
+            p.sendMessage(line);
+            return;
+        }
+        BaseComponent tip = new TextComponent("");
+        for (int i = 0; i < more.size(); i++) {
+            if (i > 0) tip.addExtra(new TextComponent("\n"));
+            tip.addExtra(more.get(i));
+        }
+        BaseComponent out = new TextComponent(line + " §7" + Lang.chat(p, "more"));
+        out.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new Text(tip)));
+        CommandSender to = p;
+        to.spigot().sendMessage(out);
+    }
+
+    /** 這支商團值得知道的事，一件一行。 */
+    private List<BaseComponent> details(Player p, Caravan c) {
+        List<BaseComponent> out = new ArrayList<>();
+        if (c.revenge > 0) out.add(new TextComponent("§c" + Lang.chat(p, "revenge", String.join(Lang.chat(p, "and"), grudges.owing(c.center).stream().map(Player::getName).toList()))));
+        for (Player x : Bukkit.getOnlinePlayers()) if (hears(x, c.center) && grudges.wanted(x.getUniqueId())) out.add(new TextComponent("§e" + Lang.chat(p, "poster", x.getName(), grudges.debt(x.getUniqueId()))));
+        if (c.wanted != null) {
+            // 物品名稱依玩家自己的語言顯示
+            String[] w = Lang.chat(p, "wanted", "\u0001", c.wanted.getAmount(), c.reward).split("\u0001", 2);
+            BaseComponent buy = new TextComponent("");
+            buy.addExtra(new TextComponent("§f" + w[0]));
+            buy.addExtra(new TranslatableComponent(Server.IT.nameKey(c.wanted.getType())));
+            if (w.length > 1) buy.addExtra(new TextComponent("§f" + w[1]));
+            out.add(buy);
+        }
+        if (c.size != CampSize.LARGE && c.road == null) out.add(new TextComponent("§7" + Lang.chat(p, "camp_" + c.size.id())));
+        if (!getConfig().getBoolean("announce.hints", true)) return out;
+        if (c.region != null) out.add(new TextComponent("§7" + Lang.chat(p, "specialty", c.region.title())));
+        if (c.hasPet) out.add(new TextComponent("§7" + Lang.chat(p, "pet")));
+        if (c.bestAffix == Affix.Tier.JUNK) out.add(new TextComponent("§7" + Lang.chat(p, "junk")));
+        else if (c.bestAffix != null) out.add(new TextComponent("§7" + Lang.chat(p, "gear", "@tier." + c.bestAffix.name().toLowerCase(Locale.ROOT))));
+        if (c.dragonEgg) out.add(new TextComponent("§7" + Lang.chat(p, "egg")));
+        return out;
     }
 
     /** 到一半出了沒料到的錯：收乾淨，當作沒來過。 */

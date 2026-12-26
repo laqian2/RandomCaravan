@@ -1305,6 +1305,7 @@
  "caravan.chat.no_ground_size": "近くにその野営が入る場所がありません。場所を変えるか、小さくしてください。",
  "caravan.chat.set.camp-on-paving": "舗装された広場にも野営する",
  "caravan.chat.camp_medium": "今回は半分だけの隊です。人も品も少なめです。",
+ "caravan.chat.more": "[詳細]",
  "caravan.chat.camp_small": "今回は小さな一隊だけ。数人と、背負える分の品です。",
  "caravan.chat.set.small-camps": "狭い場所や森では小さな野営にする",
  "caravan.chat.gossip.small.tent": "テントはひとつ。今夜だれが外で寝るか、まだ決まっていない。",

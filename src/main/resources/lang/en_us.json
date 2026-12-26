@@ -1305,6 +1305,7 @@
  "caravan.chat.no_ground_size": "There is no room nearby for that camp. Try another spot or a smaller one.",
  "caravan.chat.set.camp-on-paving": "Camp on paved ground too",
  "caravan.chat.camp_medium": "Half the caravan came this time, with fewer people and goods.",
+ "caravan.chat.more": "[details]",
  "caravan.chat.camp_small": "Just a small party this time: a few people and what they could carry.",
  "caravan.chat.set.small-camps": "Smaller camps where space is tight, even in forests",
  "caravan.chat.gossip.small.tent": "One tent. We have not agreed on who sleeps outside.",
