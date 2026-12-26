@@ -169,10 +169,39 @@ for x in [
  ('chat.help.come','再叫一支商團來，可加 large medium small 和樣子，或 road 讓他們趕路經過','Call one more caravan. Add large, medium or small and a look, or road to have one pass by','隊商をもう一隊呼ぶ。large medium small と見た目、または road で通りがかりの隊'),
  ('chat.set.on-the-road','趕路經過的商團佔百分之幾','Percent of caravans passing by on the road','通りがかる隊商は何パーセントか'),
 ]: T.pop(x[0],None); a(*x)
+for x in [
+ ('chat.help.update','下載新版，Random 系列一起','Download new versions of every Random plugin','Randomシリーズの新バージョンをまとめてダウンロード'),
+ ('chat.update.server_old','有新版，但這台伺服器太舊，需要 %s 以上。','There is a new version, but this server is too old. It needs %s or later.','新バージョンがありますが、このサーバーは古すぎます。%s以降が必要です。'),
+ ('chat.args.menu','[關鍵字]','[word]','[キーワード]'),
+ ('chat.help.menu','打開測試箱子，點了就拿；加關鍵字直接找，例如 menu 貓','Open the test chest and click to take things. Add a word to search, e.g. menu cat','テスト用チェストを開き、クリックで取り出す。menu 猫 のように検索もできる'),
+ ('chat.menu.title','測試箱子','Test chest','テスト用チェスト'),
+ ('chat.menu.how','怎麼用','How it works','使い方'),
+ ('chat.menu.before','上一頁','Previous page','前のページ'),
+ ('chat.menu.after','下一頁','Next page','次のページ'),
+ ('chat.menu.back','回上一層','Back','戻る'),
+ ('chat.menu.count','%d 種','%d kinds','%d 種類'),
+ ('chat.menu.full','背包放不下','Your inventory is full','インベントリがいっぱいです'),
+ ('chat.menu.nothing','現在做不出來','Not possible right now','今は作れません'),
+ ('chat.menu.none','找不到「%s」','Nothing called %s','「%s」は見つかりません'),
+ ('chat.menu.take','左鍵：拿走看到的這個','Left-click: take what you see','左クリック：見えているものを取る'),
+ ('chat.menu.stack','Shift 加左鍵：拿一整組','Shift-click: take a full stack','Shift＋クリック：1スタック取る'),
+ ('chat.menu.pick','點分類看裡面有什麼','Click a category to look inside','種類をクリックして中を見る'),
+ ('chat.menu.search','直接找：/caravan menu 貓','Search: /caravan menu cat','検索：/caravan menu 猫'),
+ ('chat.menu.fresh','拿走後會換一件新的','A new one appears when you take it','取ると新しいものに変わる'),
+ ('chat.menu.gear','裝備',' gear','装備'),
+ ('chat.menu.random','每次都不一樣的','Different every time','毎回変わるもの'),
+ ('menu.baby','長不大的動物','Forever babies','大きくならない動物'),('menu.banner','異國旗幟','Foreign banners','異国の旗'),('menu.box','盲盒','Blind boxes','ブラインドボックス'),
+ ('menu.brew','特製藥水','Special brews','特製ポーション'),('menu.challenge','挑戰怪物包','Challenge sacks','挑戦モンスター袋'),('menu.charm','護身符','Charms','お守り'),
+ ('menu.cocktail','極致雞尾酒','Ultimate cocktail','究極のカクテル'),('menu.decor','建築師小物','Builder trinkets','建築士の小物'),('menu.dive','潛水藥水','Diving potion','潜水ポーション'),
+ ('menu.fake','假貨','Fakes','偽物'),('menu.food','造型食物','Novelty food','変わった食べ物'),('menu.hat','造型帽子','Hats','帽子'),('menu.head','裝飾頭顱','Heads','飾り頭'),
+ ('menu.headset','頭顱組合包','Head sets','頭のセット'),('menu.horn','召團號角','Caravan horn','隊商の角笛'),('menu.horse','坐騎','Mounts','乗り物の動物'),('menu.kit','建材箱','Building crates','建材の箱'),
+ ('menu.outfit','造型盔甲座','Dressed armor stands','着飾った防具立て'),('menu.pet','怪寵物','Odd pets','変なペット'),('menu.sack','怪物包','Monster sacks','モンスター袋'),('menu.snack','管理員點心','Admin snacks','管理者のおやつ'),
+ ('menu.sound','怪聲音樂器','Odd instruments','変な音の楽器'),('menu.toss','丟丟樂','Things to throw','投げて遊ぶもの'),('menu.weapon','搞怪武器','Silly weapons','ふざけた武器'),('menu.added','自己上架的','Your own goods','自分で追加した品'),('menu.example','範例','Examples','例'),
+]: T.pop(x[0],None); a(*x)
 for k in ('chat.hunted','chat.exists','chat.restocked_now'): T.pop(k,None)
 FIX=[('终界使者','末影人'),('伏守者','监守者'),('史莱姆','黏液'),('猪布林','猪灵'),('末影人瞪视','末影人瞪视'),('远古深海守卫','远古守卫者'),('隐形展示框','隐形物品展示框'),('隐形萤光展示框','隐形荧光物品展示框'),('盔甲座','盔甲架'),('幽灵哭声','恶魂哭声'),('驴子','驴'),('神圣附魔','亡灵杀手附魔'),('不死族','亡灵'),('「','“'),('」','”'),('夜魅皮膜','幻翼膜'),('海磷碎片','海晶碎片'),('史莱姆','黏液'),('岩浆球','岩浆膏'),('苦力怕','苦力怕'),('哞菇','哞菇'),('地狱','下界'),('莽原','热带草原'),('萤石粉','荧石粉'),('烟火','烟花'),('平底锅','平底锅'),('马铃薯','马铃薯'),('可颂','可颂'),('全垒打','全垒打'),('棒球棒','棒球棍'),('权限','权限')]
 out={l:{} for l in('zh_tw','zh_cn','en_us','ja_jp')}
-ph=lambda s:sorted(set(re.findall(r'%(?:\d\$)?[s%]',s)))
+ph=lambda s:sorted(set(re.findall(r'%(?:\d\$)?[sd%]',s)))
 for k,(t,c,e,j) in T.items():
     c=c if c and (k[:5]in('baby.','thing')or k[:4]=='hat.') else cc.convert(t)
     for x,y in FIX: c=c.replace(x,y)
