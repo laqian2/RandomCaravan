@@ -134,6 +134,7 @@ for x in [
  ('chat.no_ground_size','附近沒有放得下這種營地的地方，換個地方或換小一點的。','There is no room nearby for that camp. Try another spot or a smaller one.','近くにその野営が入る場所がありません。場所を変えるか、小さくしてください。'),
  ('chat.set.camp-on-paving','廣場和路面也能紮營','Camp on paved ground too','舗装された広場にも野営する'),
  ('chat.camp_medium','這次來的是半隊人馬，人和貨少一點。','Half the caravan came this time, with fewer people and goods.','今回は半分だけの隊です。人も品も少なめです。'),
+ ('chat.more','[詳情]','[details]','[詳細]'),
  ('chat.camp_small','這次只來了一支小隊：幾個人，和背得動的貨。','Just a small party this time: a few people and what they could carry.','今回は小さな一隊だけ。数人と、背負える分の品です。'),
  ('chat.set.small-camps','地方不夠大時紮小營，樹林裡也能來','Smaller camps where space is tight, even in forests','狭い場所や森では小さな野営にする'),
  ('chat.gossip.small.tent','帳篷只有一頂，今晚誰睡外面還沒談好。','One tent. We have not agreed on who sleeps outside.','テントはひとつ。今夜だれが外で寝るか、まだ決まっていない。'),
