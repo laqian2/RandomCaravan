@@ -130,19 +130,77 @@ final class Caravan {
         this.secondsLeft = seconds;
         this.house = house < 0 ? rng.nextInt(8) : house;
         try {
-            plugin.oddities.mapMade = false;
-            plugin.oddities.mapFrom = center;
-            spawnAll(rng);
-            showAnimals();
-            if (saved == null && trip) plugin.grudges.visit(center);
-            if (road != null) road.line(this, stalls, merchants, llamas, guards, pets, camp);
-            else if (plugin.getConfig().getBoolean("lively", true)) life = new CampLife(plugin, this, center, merchants, llamas, posts(), guards, pets, this::role);
-            countTrades();
+            // 沒地方站的話現在就要講，不能等到一半
+            spot(0, 0);
+            plan(rng, trip);
+            while (atOnce && !ready()) next();
         } catch (RuntimeException | LinkageError e) {
+            todo.clear();
             remove();
             throw e;
+        }
+    }
+
+    // ==================== 分批到場 ====================
+
+    /** 一次做完，只有模擬測試會打開。 */
+    static boolean atOnce = Boolean.getBoolean("caravan.at-once");
+    /** 一刻最多花多久在準備上（奈秒）。做完一件還有時間才做下一件。 */
+    private static final long SLICE = 4_000_000;
+
+    /** 還沒做的事。進貨和擺營地很花時間，分散在好幾刻做，伺服器才不會頓一下。 */
+    private final java.util.ArrayDeque<Step> todo = new java.util.ArrayDeque<>();
+    /** 一小步。回傳 true 表示還沒做完，再來一次。 */
+    private interface Step { boolean run(); }
+
+    private static Step once(Runnable r) {
+        return () -> {
+            r.run();
+            return false;
+        };
+    }
+
+    private boolean working;
+    /** 全部到齊後要做的，例如通知玩家。 */
+    private final List<Runnable> after = new ArrayList<>();
+    /** 這批貨做過藏寶圖了沒。同時有兩支在進貨時要各記各的。 */
+    private boolean mapMade;
+
+    /** 貨進好、人也到齊了。 */
+    boolean ready() { return todo.isEmpty() && !working; }
+
+    /** 到齊後才做；已經到齊就馬上做。中途被收掉就不會做。 */
+    void whenReady(Runnable r) {
+        if (ready()) r.run();
+        else after.add(r);
+    }
+
+    private void next() {
+        Step job = todo.poll();
+        working = true;
+        plugin.oddities.mapMade = mapMade;
+        plugin.oddities.mapFrom = center;
+        try {
+            if (job.run()) todo.addFirst(job);
         } finally {
+            working = false;
+            mapMade = plugin.oddities.mapMade;
             plugin.oddities.mapFrom = null;
+        }
+        if (!ready()) return;
+        List<Runnable> last = new ArrayList<>(after);
+        after.clear();
+        last.forEach(Runnable::run);
+    }
+
+    private void prepare() {
+        long until = System.nanoTime() + SLICE;
+        try {
+            do next(); while (!ready() && System.nanoTime() < until);
+        } catch (RuntimeException | LinkageError e) {
+            todo.clear();
+            after.clear();
+            plugin.failed(this, e);
         }
     }
 
@@ -248,7 +306,11 @@ final class Caravan {
 
     // ==================== 生成 ====================
 
-    private void spawnAll(Random rng) {
+    /** 貨架備好、還沒站上去的商人。 */
+    private record Stand(double[] at, java.util.function.Consumer<WanderingTrader> look, List<MerchantRecipe> trades) {}
+
+    /** 排好要做的事：先一位一位進貨，全部備妥才讓人和帳篷出現，順序跟貨架一樣。 */
+    private void plan(Random rng, boolean trip) {
         ConfigurationSection c = plugin.getConfig();
         region = plugin.sells("specialties") ? plugin.extras.region(theme, rng) : null;
         if (saved == null && c.getBoolean("buying", true)) chooseWanted(c, rng);
@@ -274,42 +336,76 @@ final class Caravan {
             types.remove(t);
             if (rng.nextDouble() * 100 < comes) types.add(0, t);
         }
+        List<Stand> stands = new ArrayList<>();
         for (int i = 0, next = 0; i < n; i++) {
+            int me = i;
             boolean leader = i == n / 2;
             ConfigurationSection type = leader || types.isEmpty() ? null : all.getConfigurationSection(types.get(next++ % types.size()));
             String title = leader ? null : saved != null ? saved.get(i).name() : type == null ? null : type.getString("name");
-            WanderingTrader t = place(WanderingTrader.class, layout.merchant(i, n), Role.MERCHANT);
-            t.setAI(false);
-            t.setDespawnDelay(0);
-            if (leader) label(t, "leader", "house." + house);
-            else name(t, title);
-            t.setCustomNameVisible(true);
-            int before = offered.size();
-            if (saved != null) t.setRecipes(restore(saved.get(i)));
-            else stock(t, rng, leader, type, c.getInt("reroll.price", 10));
-            shelves.add(new Home.Shelf(title, List.of(), offered.subList(before, offered.size()).stream().map(ItemFactory.Goods::key).toList()));
-            merchants.add(t);
+            int[] from = {0};
+            List<MerchantRecipe> trades = new ArrayList<>();
+            todo.add(once(() -> from[0] = offered.size()));
+            if (saved != null) todo.add(once(() -> trades.addAll(restore(saved.get(me)))));
+            else stock(todo, trades, rng, leader, type, c.getInt("reroll.price", 10));
+            todo.add(once(() -> {
+                int before = from[0];
+                shelves.add(new Home.Shelf(title, List.of(), offered.subList(before, offered.size()).stream().map(ItemFactory.Goods::key).toList()));
+                stands.add(new Stand(layout.merchant(me, n), t -> {
+                    if (leader) label(t, "leader", "house." + house);
+                    else name(t, title);
+                }, trades));
+            }));
         }
-        if (buyerCame || saved == null && !orders.isEmpty()) {
+        if (buyerCame || saved == null && !orders.isEmpty()) todo.add(once(() -> {
             // 收購員站在貨車旁邊，買到的直接上車
-            WanderingTrader t = place(WanderingTrader.class, layout.buyer(), Role.MERCHANT);
-            t.setAI(false);
-            t.setDespawnDelay(0);
-            name(t, BUYER);
-            t.setCustomNameVisible(true);
             int before = offered.size();
-            t.setRecipes(buyerCame ? restore(saved.get(saved.size() - 1)) : orderBook(c));
+            List<MerchantRecipe> trades = buyerCame ? restore(saved.get(saved.size() - 1)) : orderBook(c);
             shelves.add(new Home.Shelf(BUYER, List.of(), offered.subList(before, offered.size()).stream().map(ItemFactory.Goods::key).toList()));
-            merchants.add(t);
-        }
-        invite(guests);
+            stands.add(new Stand(layout.buyer(), t -> name(t, BUYER), trades));
+        }));
+        todo.add(once(() -> invite(guests, stands)));
+        List<Runnable> show = new ArrayList<>();
         if (decorate) {
-            camp.fireside(spot(0, 1));
+            show.add(() -> camp.fireside(spot(0, 1)));
+            show.add(this::props);
             List<String> cloth = region == null || region.tents().isEmpty() ? c.getStringList("camp.tent-cloth") : region.tents();
             String[] cloths = cloth.isEmpty() ? new String[]{"brown_terracotta"} : cloth.toArray(new String[0]);
             int k = 0;
-            for (Layout.Prop p : props()) camp.put(p.kind(), turned(seat(p), p.yaw()), cloths[k++ % cloths.length]);
+            for (int i = wanted().size(); k < i; k++) {
+                int me = k;
+                show.add(() -> camp.put(props().get(me).kind(), turned(seat(props().get(me)), props().get(me).yaw()), cloths[me % cloths.length]));
+            }
         }
+        show.add(() -> {
+            for (Stand x : stands) {
+                WanderingTrader t = place(WanderingTrader.class, x.at, Role.MERCHANT);
+                t.setAI(false);
+                t.setDespawnDelay(0);
+                x.look.accept(t);
+                t.setCustomNameVisible(true);
+                t.setRecipes(x.trades);
+                merchants.add(t);
+            }
+        });
+        show.add(() -> animals(c, rng));
+        show.add(() -> guards(c));
+        // 收購員和客座商人不會帶動物
+        for (int i = 0; i < n; i++) {
+            int me = i;
+            show.add(() -> showAnimals(me));
+        }
+        show.add(() -> {
+            if (this.saved == null && trip) plugin.grudges.visit(center);
+            if (road != null) road.line(this, stalls, merchants, llamas, guards, pets, camp);
+            else if (plugin.getConfig().getBoolean("lively", true)) life = new CampLife(plugin, this, center, merchants, llamas, posts(), guards, pets, this::role);
+            countTrades();
+        });
+        // 路上的隊伍要排好才能讓人看到，所以同一刻全部出現
+        if (road != null) todo.add(once(() -> show.forEach(Runnable::run)));
+        else for (Runnable x : show) todo.add(once(x));
+    }
+
+    private void animals(ConfigurationSection c, Random rng) {
         TraderLlama.Color[] colors = TraderLlama.Color.values();
         int animals = fit(clamp(c.getInt("merchants.llamas", 2), 0, 4), "llamas", 1);
         for (int i = 0; i < animals; i++) {
@@ -320,6 +416,9 @@ final class Caravan {
             l.setCarryingChest(true);
             llamas.add(l);
         }
+    }
+
+    private void guards(ConfigurationSection c) {
         int melee = fit(clamp(c.getInt("guards.melee", 3), 0, 12), "melee", 0), archers = fit(clamp(c.getInt("guards.archers", 2), 0, 12), "archers", 1);
         double strength = plugin.level("guard-strength", 10), health = c.getDouble("guards.health", 90) * strength;
         if (strength <= 0 || peaceful) return;
@@ -354,7 +453,7 @@ final class Caravan {
     private static boolean guest(String shelf) { return shelf != null && shelf.startsWith("guest:"); }
 
     /** 其他插件的商人，例如釣魚插件的魚販。貨架名稱存成「guest:代號:名字」，駐點重開時才認得回來。 */
-    private void invite(List<Home.Shelf> before) {
+    private void invite(List<Home.Shelf> before, List<Stand> stands) {
         if (!plugin.getConfig().getBoolean("guests", true)) return;
         List<Home.Shelf> come = new ArrayList<>(before);
         if (saved == null) {
@@ -365,16 +464,12 @@ final class Caravan {
         for (int i = 0; i < come.size() && i < size.guests.length; i++) {
             Home.Shelf s = come.get(i);
             String[] p = s.name().split(":", 3);
-            WanderingTrader t = place(WanderingTrader.class, layout.guest(i), Role.MERCHANT);
-            t.setAI(false);
-            t.setDespawnDelay(0);
-            t.addScoreboardTag(me.danny.caravan.api.CaravanStockEvent.TAG + p[1]);
-            t.setCustomName(p[2]);
-            t.setCustomNameVisible(true);
-            t.setRecipes(s.trades());
+            stands.add(new Stand(layout.guest(i), t -> {
+                t.addScoreboardTag(me.danny.caravan.api.CaravanStockEvent.TAG + p[1]);
+                t.setCustomName(p[2]);
+            }, s.trades()));
             for (MerchantRecipe r : s.trades()) offered.add(new ItemFactory.Goods(r.getResult(), 0, null, 1, GUEST, null));
             shelves.add(new Home.Shelf(s.name(), List.of(), s.keys()));
-            merchants.add(t);
         }
     }
 
@@ -463,63 +558,78 @@ final class Caravan {
         if (i != null) i.setBaseValue(value);
     }
 
-    /** type 為 null 代表商隊長：賣特產、福袋、紀念品、寵物和龍蛋。 */
-    private void stock(WanderingTrader t, Random rng, boolean leader, ConfigurationSection type, int reroll) {
+    /** 進貨要做的事，一件商品一步，排進 to。type 為 null 代表商隊長：賣特產、福袋、紀念品、寵物和龍蛋。 */
+    private void stock(java.util.Collection<Step> to, List<MerchantRecipe> recipes, Random rng, boolean leader, ConfigurationSection type, int reroll) {
         ConfigurationSection c = plugin.getConfig();
-        List<MerchantRecipe> recipes = new ArrayList<>();
         if (leader) {
-            for (int i = 0; region != null && i < c.getInt("themes.leader", 6); i++) offer(recipes, () -> plugin.extras.specialty(region, used, null));
-            if (region != null && plugin.sells("odd-items")) for (String kind : region.also()) {
+            for (int i = 0; region != null && i < c.getInt("themes.leader", 6); i++) to.add(once(() -> offer(recipes, () -> plugin.extras.specialty(region, used, null))));
+            if (region != null && plugin.sells("odd-items")) for (String kind : region.also()) to.add(once(() -> {
                 for (SpecialItems.Entry e : plugin.special.pickSeveral(kind, 1)) offer(recipes, () -> plugin.special.build(e));
-            }
+            }));
         }
         int[] range = leader ? plugin.intRange("merchants.leader-goods", 3, 6) : plugin.intRange("merchants.goods", 9, 14);
-        int count = range[0] + rng.nextInt(Math.max(1, range[1] - range[0] + 1));
+        int[] count = {range[0] + rng.nextInt(Math.max(1, range[1] - range[0] + 1))};
         String theme = type == null ? null : type.getString("goods");
         double loyal = c.getDouble("merchants.theme-share", 85);
         if (!leader && region != null) {
             // 特產算在一般商品裡，貨架不會變長
             int[] local = plugin.intRange("themes.per-merchant", 4, 6);
-            int n = Math.min(count, local[0] + rng.nextInt(Math.max(1, local[1] - local[0] + 1)));
-            for (int i = 0; i < n; i++) if (offer(recipes, () -> plugin.extras.specialty(region, used, theme))) count--;
+            int n = Math.min(count[0], local[0] + rng.nextInt(Math.max(1, local[1] - local[0] + 1)));
+            for (int i = 0; i < n; i++) to.add(once(() -> { if (offer(recipes, () -> plugin.extras.specialty(region, used, theme))) count[0]--; }));
         }
-        for (int i = 0; i < count; i++) offer(recipes, () -> plugin.items.random(used, rng.nextDouble() * 100 < loyal ? theme : null));
+        to.add(() -> {
+            if (count[0]-- <= 0) return false;
+            offer(recipes, () -> plugin.items.random(used, rng.nextDouble() * 100 < loyal ? theme : null));
+            return count[0] > 0;
+        });
         if (plugin.sells("affix-gear") && type != null) {
             // pieces 是專門賣裝備的；gear: true 的偶爾帶一件
-            int pieces = 0;
+            int[] pieces = {0, 0};
             if (type.contains("pieces")) {
                 List<Double> p = type.getDoubleList("pieces");
-                pieces = p.isEmpty() ? type.getInt("pieces", 0) : p.get(0).intValue() + rng.nextInt(Math.max(1, p.get(p.size() - 1).intValue() - p.get(0).intValue() + 1));
-            } else if (type.getBoolean("gear", false) && rng.nextDouble() * 100 < c.getDouble("affix.chance", 25)) pieces = 1;
+                pieces[0] = p.isEmpty() ? type.getInt("pieces", 0) : p.get(0).intValue() + rng.nextInt(Math.max(1, p.get(p.size() - 1).intValue() - p.get(0).intValue() + 1));
+            } else if (type.getBoolean("gear", false) && rng.nextDouble() * 100 < c.getDouble("affix.chance", 25)) pieces[0] = 1;
             // 撞到收購員正在收的東西就重抽
-            for (int tries = pieces * 4; pieces > 0 && tries > 0; tries--) {
+            pieces[1] = pieces[0] * 4;
+            to.add(() -> {
+                if (pieces[0] <= 0 || pieces[1]-- <= 0) return false;
                 Affix.Tier tier = plugin.items.randomTier();
-                if (!offer(recipes, () -> plugin.items.affixed(tier))) continue;
-                pieces--;
+                if (!offer(recipes, () -> plugin.items.affixed(tier))) return true;
+                pieces[0]--;
                 if (bestAffix == null || tier.ordinal() > bestAffix.ordinal()) bestAffix = tier;
-            }
+                return true;
+            });
         }
         // 招牌商品，例如建築師固定賣 2 種頭顱組合包和 4 種單顆：「類別 數量」
         for (String known : type == null || !plugin.sells("odd-items") ? List.<String>of() : type.getStringList("specialty")) {
             String[] k = known.trim().split("\\s+");
             if (k[0].startsWith("head") && !plugin.sells("heads")) continue;
-            for (SpecialItems.Entry e : plugin.special.pickSeveral(k[0], k.length > 1 ? Integer.parseInt(k[1]) : 3)) offer(recipes, () -> plugin.special.build(e));
+            List<SpecialItems.Entry> picked = new ArrayList<>();
+            to.add(once(() -> picked.addAll(plugin.special.pickSeveral(k[0], k.length > 1 ? Integer.parseInt(k[1]) : 3))));
+            to.add(() -> {
+                if (picked.isEmpty()) return false;
+                SpecialItems.Entry e = picked.remove(0);
+                offer(recipes, () -> plugin.special.build(e));
+                return !picked.isEmpty();
+            });
         }
         Set<String> kinds = new HashSet<>();
         int odd = c.getInt("oddities.per-merchant", 3);
-        for (int i = 0, got = 0; i < odd * 3 && got < odd; i++) {
-            if (offer(recipes, () -> plugin.oddities.random(kinds, type == null ? List.of() : type.getStringList("oddities")))) got++;
-        }
+        int[] done = {0, 0};
+        to.add(() -> {
+            if (done[0]++ >= odd * 3 || done[1] >= odd) return false;
+            if (offer(recipes, () -> plugin.oddities.random(kinds, type == null ? List.of() : type.getStringList("oddities")))) done[1]++;
+            return true;
+        });
         if (leader) {
-            if (plugin.sells("pets") && rng.nextDouble() * 100 < c.getDouble("pets.chance", 50)) hasPet = offer(recipes, () -> plugin.extras.pet());
-            if (plugin.sells("souvenirs")) offer(recipes, () -> plugin.oddities.souvenir(house, plugin.trips + 1));
+            if (plugin.sells("pets") && rng.nextDouble() * 100 < c.getDouble("pets.chance", 50)) to.add(once(() -> hasPet = offer(recipes, () -> plugin.extras.pet())));
+            if (plugin.sells("souvenirs")) to.add(once(() -> offer(recipes, () -> plugin.oddities.souvenir(house, plugin.trips + 1))));
             int bags = plugin.sells("lucky-bags") ? c.getInt("lucky-bag.count", 3) : 0;
-            for (int i = 0; i < bags; i++) offer(recipes, () -> plugin.extras.luckyBag());
-            if (plugin.sells("dragon-egg") && rng.nextDouble() * 100 < c.getDouble("barter.dragon-egg-chance", 3)) dragonEgg = offer(recipes, () -> plugin.items.treasure(Material.DRAGON_EGG));
+            for (int i = 0; i < bags; i++) to.add(once(() -> offer(recipes, () -> plugin.extras.luckyBag())));
+            if (plugin.sells("dragon-egg") && rng.nextDouble() * 100 < c.getDouble("barter.dragon-egg-chance", 3)) to.add(once(() -> dragonEgg = offer(recipes, () -> plugin.items.treasure(Material.DRAGON_EGG))));
         }
         // 貴到這個程度就不再換了
-        if (plugin.sells("reroll") && reroll > 0 && reroll <= c.getInt("reroll.max", 200)) recipes.add(reroll(reroll));
-        t.setRecipes(recipes);
+        if (plugin.sells("reroll") && reroll > 0 && reroll <= c.getInt("reroll.max", 200)) to.add(once(() -> recipes.add(reroll(reroll))));
     }
 
     private List<MerchantRecipe> restore(Home.Shelf s) {
@@ -534,8 +644,9 @@ final class Caravan {
         return s.trades();
     }
 
-    /** 目前貨架的樣子，包含已經賣掉幾個。 */
+    /** 目前貨架的樣子，包含已經賣掉幾個。貨還沒進好就是上次存的那份，新的一批是 null。 */
     List<Home.Shelf> shelves() {
+        if (!ready()) return saved;
         List<Home.Shelf> out = new ArrayList<>();
         for (int i = 0; i < merchants.size(); i++) out.add(new Home.Shelf(shelves.get(i).name(), merchants.get(i).getRecipes(), shelves.get(i).keys()));
         return out;
@@ -623,7 +734,12 @@ final class Caravan {
         int from = offered.size(), next = (int) Math.ceil(cost(ticket) * Math.max(1, plugin.getConfig().getDouble("reroll.raise", 2)));
         plugin.oddities.mapFrom = center;
         try {
-            stock(t, plugin.rng, leader, type, next);
+            // 換貨是玩家當場買的，馬上要看到
+            List<Step> steps = new ArrayList<>();
+            List<MerchantRecipe> fresh = new ArrayList<>();
+            stock(steps, fresh, plugin.rng, leader, type, next);
+            for (Step x : steps) while (x.run()) { }
+            t.setRecipes(fresh);
         } finally {
             plugin.oddities.mapFrom = null;
         }
@@ -756,10 +872,6 @@ final class Caravan {
     private static final Set<String> ANIMALS = Set.of("PET", "ODD_BABY", "ODD_HORSE");
 
     /** 把貨架上的動物牽出來給人看。用生怪蛋裡的資料生出來，所以體型和樣子跟買到的一樣。 */
-    private void showAnimals() {
-        for (int i = 0; i < merchants.size(); i++) showAnimals(i);
-    }
-
     private void showAnimals(int i) {
         int most = fit(clamp(plugin.getConfig().getInt("camp.animals", 5), 0, 12), "animals", 2);
         if (most > 0) {
@@ -854,6 +966,7 @@ final class Caravan {
 
     /** 回傳 true 表示該離開了。 */
     boolean tick() {
+        if (!ready()) return false;
         countTrades();
         soldAnimals();
         if (++open % 60 == 0) markDown();
@@ -869,6 +982,10 @@ final class Caravan {
 
     /** 每刻一次。 */
     void step() {
+        if (!ready()) {
+            prepare();
+            return;
+        }
         checkRerolls();
         if (life != null) life.tick(!hostile.isEmpty());
         if (road != null) road.tick(!hostile.isEmpty());
@@ -1243,11 +1360,15 @@ final class Caravan {
     // ==================== 離開 ====================
 
     void settleDemand() {
+        // 還沒開張，不能算滯銷
+        if (!ready()) return;
         countTrades();
         for (String k : goodsKeys) if (!soldKeys.contains(k)) plugin.demand.unsold(k);
     }
 
     void remove() {
+        todo.clear();
+        after.clear();
         pets.forEach(this::release);
         pets.clear();
         // 先解繩再拆樁，才不會掉拴繩

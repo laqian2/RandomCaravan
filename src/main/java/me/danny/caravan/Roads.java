@@ -490,7 +490,11 @@ final class Roads {
         t.shy = 0;
         t.theme = c.region == null ? null : c.region.id();
         plugin.camps.add(c);
-        if (!first) return;
+        // 第一次出現要等貨進好，才知道架上有什麼
+        if (first) c.whenReady(() -> open(t, c));
+    }
+
+    private void open(Trip t, Caravan c) {
         t.shelves = c.shelves();
         for (Player p : Bukkit.getOnlinePlayers()) if (plugin.getConfig().getBoolean("show-message", true) && plugin.hears(p, c.center)) plugin.hints(p, c);
         if (t.counted) return;
@@ -505,7 +509,7 @@ final class Roads {
         if (c == null) return;
         List<Home.Shelf> now = c.shelves();
         // 小營放不下的客座商人這次沒出場，貨架先幫他留著
-        if (t.shelves != null) for (Home.Shelf s : t.shelves) if (s.name() != null && s.name().startsWith("guest:") && now.stream().noneMatch(n -> s.name().equals(n.name()))) now.add(s);
+        if (t.shelves != null && now != null) for (Home.Shelf s : t.shelves) if (s.name() != null && s.name().startsWith("guest:") && now.stream().noneMatch(n -> s.name().equals(n.name()))) now.add(s);
         t.shelves = now;
         t.x = c.center.getX();
         t.z = c.center.getZ();

@@ -164,7 +164,13 @@ final class Oddities {
         MapCursor.Type icon = Registry.MAP_DECORATION_TYPE.get(key(p[1]));
         if (place == null || icon == null) throw new IllegalArgumentException("treasure-map.list: unknown structure or icon: " + p[0].trim() + ", " + p[1].trim());
         long start = System.currentTimeMillis();
-        ItemStack item = Server.IT.map(from, place, icon, p[1].trim().toLowerCase(Locale.ROOT), Math.max(1, plugin.getConfig().getInt("treasure-map.radius", 100)), p[3].trim(), "lang:map.lore");
+        Location at;
+        if (Spots.knows(key(p[0]))) at = Spots.fresh(key(p[0]), from);
+        else {
+            var found = from.getWorld().locateNearestStructure(from, place, Math.max(1, plugin.getConfig().getInt("treasure-map.radius", 100)), true);
+            at = found == null ? null : found.getLocation();
+        }
+        ItemStack item = at == null ? null : Server.IT.map(at, p[1].trim().toLowerCase(Locale.ROOT), p[3].trim(), "lang:map.lore");
         long took = System.currentTimeMillis() - start;
         if (took > 1000) plugin.getLogger().info("藏寶圖找了 " + took + " 毫秒。覺得卡就把 treasure-maps 關掉｜Finding a structure took " + took + " ms. Turn treasure-maps off if this bothers you");
         if (item == null) return null;

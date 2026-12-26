@@ -1,13 +1,13 @@
 package me.danny.caravan;
 
+import java.util.Locale;
+import org.bukkit.map.MapView;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Mob;
-import org.bukkit.generator.structure.Structure;
 import org.bukkit.inventory.ItemStack;
-import org.bukkit.map.MapCursor;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
@@ -41,8 +41,20 @@ abstract class Server {
     /** 藏住束口袋的內容，買之前看不到。 */
     abstract void conceal(ItemStack bag);
 
-    /** 標出結構位置的地圖，附近沒有就回傳 null。name 和 lore 可以寫 lang:代號。 */
-    abstract ItemStack map(Location from, Structure place, MapCursor.Type icon, String iconId, int radius, String name, String lore);
+    /** 標出這個位置的地圖。name 和 lore 可以寫 lang:代號。 */
+    ItemStack map(Location at, String iconId, String name, String lore) {
+        MapView view = Bukkit.createMap(at.getWorld());
+        view.setScale(MapView.Scale.NORMAL);
+        view.setCenterX(at.getBlockX());
+        view.setCenterZ(at.getBlockZ());
+        view.setTrackingPosition(true);
+        view.setUnlimitedTracking(true);
+        String id = iconId.contains(":") ? iconId : "minecraft:" + iconId;
+        return Oddities.give("filled_map", Lang.style(words(name), null), null, List.of(Lang.style(words(lore), "gray")), "map_id=" + view.getId(),
+                String.format(Locale.ROOT, "map_decorations={\"+\":{type:\"%s\",x:%.1fd,z:%.1fd,rotation:180.0f}}", id, at.getX(), at.getZ()));
+    }
+
+    private static String words(String key) { return key.startsWith("lang:") ? Lang.tr(key.substring(5)) : Lang.plain(key); }
 
     abstract void listen(CaravanPlugin plugin);
 

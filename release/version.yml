@@ -1,7 +1,7 @@
 # 插件靠這個檔案知道有沒有新版｜The plugin reads this to find new versions
-version: '2.24.2'
+version: '2.24.3'
 needs: '26.3'
-sha256: 5b46c658016a8700033883d11e0ef3e3ad50a4c299dd1b0be2b84d64a3af2508
+sha256: 8569eeaaa33db37ea7b9b239fc54759e03180a3d063f3056445f495ea8ffffee
 notes:
-  zh: [斜棚和帳篷會碰到地面，坡地上也不再懸空]
-  en: ["Lean-tos and tents now touch the ground, even on slopes"]
+  zh: [商團抵達時伺服器不會再頓一下, 藏寶圖改用種子計算位置，不再卡住伺服器]
+  en: ["The server no longer hitches when a caravan arrives", "Treasure maps are worked out from the seed instead of searching"]

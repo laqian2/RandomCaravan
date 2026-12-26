@@ -561,6 +561,11 @@ public final class CaravanPlugin extends JavaPlugin {
         int minutes = Math.max(1, getConfig().getInt("stay-minutes", 12) - 2 + rng.nextInt(5));
         Caravan c = new Caravan(this, at, site.layout, minutes, rng);
         camps.add(c);
+        c.whenReady(() -> arrived(c, minutes));
+    }
+
+    private void arrived(Caravan c, int minutes) {
+        Location at = c.center;
         trips++;
         saveDemand();
         for (Player p : Bukkit.getOnlinePlayers()) {
@@ -623,6 +628,15 @@ public final class CaravanPlugin extends JavaPlugin {
                 else if (c.bestAffix != null) p.sendMessage("§7" + Lang.chat(p, "gear", "@tier." + c.bestAffix.name().toLowerCase(Locale.ROOT)));
                 if (c.dragonEgg) p.sendMessage("§7" + Lang.chat(p, "egg"));
             }
+    }
+
+    /** 到一半出了沒料到的錯：收乾淨，當作沒來過。 */
+    void failed(Caravan c, Throwable e) {
+        getLogger().log(java.util.logging.Level.WARNING, "商團擺到一半出錯，先收起來，請把這段貼給作者｜A caravan failed while setting up and was removed", e);
+        camps.remove(c);
+        c.remove();
+        roads.gone(c);
+        if (c == home.here) home.lost();
     }
 
     void leave(Caravan c, String color, String key) {

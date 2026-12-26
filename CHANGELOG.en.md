@@ -2,6 +2,12 @@
 
 [繁體中文](CHANGELOG.md) | **English**
 
+## 2.24.3
+
+- The server no longer hitches when a caravan arrives, restocks or appears on the road. Stocking and setting up are spread over many ticks and finish in under a second
+- Treasure maps work out the spot from the world seed instead of making the server search for it. They only mark places nobody has been to, and nothing is sold when the nearest one is too far
+- `treasure-map.radius` in `advanced.yml` now only applies to structures from datapacks
+
 ## 2.24.2
 
 - The lean-to canvas now reaches the ground and is pegged down at the back instead of stopping in mid-air

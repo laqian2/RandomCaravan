@@ -6,7 +6,6 @@ import io.papermc.paper.event.player.PlayerTradeEvent;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextDecoration;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
@@ -14,10 +13,8 @@ import org.bukkit.entity.Mob;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.generator.structure.Structure;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.map.MapCursor;
 
 import java.util.List;
 
@@ -45,9 +42,8 @@ final class PaperServer extends Server {
     }
 
     @Override
-    ItemStack map(Location from, Structure place, MapCursor.Type icon, String iconId, int radius, String name, String lore) {
-        ItemStack item = Bukkit.createExplorerMap(from.getWorld(), from, place, icon, radius, true);
-        if (item == null) return null;
+    ItemStack map(Location at, String iconId, String name, String lore) {
+        ItemStack item = super.map(at, iconId, name, lore);
         ItemMeta meta = item.getItemMeta();
         meta.displayName(text(name, null));
         meta.lore(List.of(text(lore, NamedTextColor.GRAY)));

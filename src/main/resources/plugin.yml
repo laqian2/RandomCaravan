@@ -1,5 +1,5 @@
 name: RandomCaravan
-version: '2.24.2'
+version: '2.24.3'
 author: qian2
 main: me.danny.caravan.CaravanPlugin
 api-version: '1.21'

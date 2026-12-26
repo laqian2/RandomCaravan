@@ -279,7 +279,7 @@ boss-bar-distance: 48
 # list 寫法：結構 | 地圖圖示 | 價格 | 名稱。資料包加的結構也可以，要寫完整 ID
 # list: structure | map icon | price | name. Datapack structures work too, with their full id
 treasure-map:
-  radius: 100                # 找多遠（區塊），越大越可能卡｜Search radius in chunks. Bigger is slower
+  radius: 100                # 只用在資料包加的結構，越大越可能卡｜Only for structures from datapacks. Bigger is slower
   list:
     - 'ancient_city | ancient_city | 44 | lang:map.ancient_city'
     - 'trial_chambers | trial_chambers | 26 | lang:map.trial_chambers'

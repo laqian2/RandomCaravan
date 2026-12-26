@@ -112,6 +112,12 @@ final class Home {
         }
     }
 
+    /** 擺到一半失敗：一分鐘後再試。 */
+    void lost() {
+        here = null;
+        wait = 60;
+    }
+
     /** 護衛全滅：商人逃走，下次換貨時才回來。 */
     void fled() {
         here = null;
@@ -174,9 +180,12 @@ final class Home {
             plugin.trips++;
             left = period();
             plugin.saveDemand();
-            if (tell) plugin.tell(here, "restocked", "@house." + house);
+            Caravan c = here;
+            if (tell) c.whenReady(() -> plugin.tell(c, "restocked", "@house." + house));
         }
-        save();
+        // 貨進好了才知道架上有什麼。新的一批先記下位置，免得中途關服
+        if (fresh && !here.ready()) save();
+        here.whenReady(this::save);
         return true;
     }
 
