@@ -105,6 +105,8 @@ final class Sacks implements Listener {
             try {
                 Entity mob = hatch(egg, at);
                 if (mob == null || !mob.isValid()) continue;
+                // 這是玩家自己要打的，護衛不要搶
+                mob.addScoreboardTag("caravan_released");
                 out++;
                 w.spawnParticle(Particle.CLOUD, at.clone().add(0, 0.6, 0), 6, 0.3, 0.4, 0.3, 0.02);
             } catch (RuntimeException | LinkageError x) {

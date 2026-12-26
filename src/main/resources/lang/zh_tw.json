@@ -1242,6 +1242,7 @@
  "caravan.chat.update.failed": "沒辦法檢查或下載新版，現在的版本照常運作（%s）",
  "caravan.chat.set.updates": "有新版時怎麼辦",
  "caravan.chat.set.guests": "其他插件的商人",
+ "caravan.chat.set.guard-monsters": "護衛砍靠近的怪物",
  "caravan.chat.bad_gear": "沒有這種裝備，可以填：%s",
  "caravan.chat.bad_number": "不能填這個，要像這樣：%s",
  "caravan.chat.weight_how": "要加東西的英文代號，例如 /caravan weight diamond 5",

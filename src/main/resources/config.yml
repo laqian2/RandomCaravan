@@ -94,6 +94,10 @@ updates: notify
 # Merchants stroll, warm up by the fire and chat, and guards patrol. Turn off to keep them still
 lively: true
 
+# 護衛會砍靠近商隊的怪物。取過名字的、坐在船或礦車裡的、別的插件的怪都不碰
+# Guards fight monsters that come near the caravan. Monsters with a name, in a boat or minecart, or from other plugins are left alone
+guard-monsters: true
+
 # 收購員：每批都有一位，可以把東西賣給他賺綠寶石
 # The buyer: comes with every visit and pays emeralds for things you bring
 buying: true

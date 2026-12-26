@@ -112,15 +112,21 @@ camp:
   tent-cloth: [green_terracotta, brown_terracotta, light_gray_terracotta]   # 帳篷顏色，方塊 ID｜Tent colors, block ids
   wagon: true                # 貨車｜Supply wagon
   walk-speed: 0.11           # 走動速度，每刻幾格｜Walking speed in blocks per tick
-  animals: 5                 # 最多牽出幾隻正在賣的動物，買走就消失。0＝不牽｜Animals for sale shown on a lead. Bought ones leave. 0 = none
+  animals: 3                 # 最多牽出幾隻正在賣的動物，買走就消失。0＝不牽｜Animals for sale shown on a lead. Bought ones leave. 0 = none
   strollers: 2               # 同時最多幾位商人離開攤位｜Merchants away from their stalls at once
-  # 每種大小會用哪些樣子，隨機挑一種，不喜歡的拿掉就好｜Looks for each size, picked at random. Remove any you do not like
+  # 每座營地都是好幾個小角落現場拼起來的：有人睡覺、有人顧貨、有人煮飯，地形平的地方才放
+  # Every camp is put together on the spot from small corners: some sleep, some mind the goods, some cook
+  # 大件擺設，不喜歡的拿掉就好｜Big pieces for each size. Remove any you do not like
   # tents 帳篷   wagons 篷車   leanto 斜棚和睡袋   cart 手推車
   styles:
-    large: [tents, wagons, leanto]
-    medium: [tents, wagons, leanto]
+    large: [tents, wagons, leanto, cart]
+    medium: [tents, wagons, leanto, cart]
     small: [tents, leanto, cart]
-  # 中營 13×11、小營 9×9 最多來多少，不會超過大營的設定｜Most of each in a 13x11 medium and a 9x9 small camp. Never more than the full camp
+  # 小東西：pot 煮湯  line 晾衣繩  woodpile 柴堆  wheel 修車輪  table 看地圖的桌子  crates 木箱  bags 麻袋
+  # Small pieces: pot, clothesline, woodpile, wheel being fixed, map table, crates, sacks
+  corners: [pot, line, woodpile, wheel, table, crates, bags]
+  pieces: 170                # 大營的擺設最多用幾塊，小營自動減少｜Most display pieces in a large camp. Smaller camps use fewer
+  # 中營、小營最多來多少，不會超過大營的設定｜Most of each in a medium and a small camp. Never more than the full camp
   # merchants 商人、llamas 羊駝、melee 近戰護衛、archers 弩手（隊長另外算）、animals 牽出來的動物、orders 收購員收幾樣，0＝收購員不來
   # archers and melee do not count the captain. animals: shown for sale. orders: things the buyer wants, 0 = no buyer
   medium: {merchants: 3, llamas: 1, melee: 2, archers: 1, animals: 3, orders: 5}
@@ -362,6 +368,13 @@ guards:
   hit-interval-ms: 600       # 同一名玩家最快多久被打一次｜Minimum time between hits on one player
   leash: 64                  # 逃出幾格後放棄追擊｜Guards give up beyond this distance
   reward-bags: 0             # 打贏護衛另外再掉幾個福袋｜Extra lucky bags for beating every guard
+  # 靠近的怪物，護衛會去砍（總開關是 config.yml 的 guard-monsters）
+  # Guards deal with monsters that come close (switch: guard-monsters in config.yml)
+  watch:
+    reach: 8                 # 離營地或隊伍幾格內才管，最多 24｜How close to the camp or column, up to 24
+    seconds: 12              # 一隻最多追幾秒｜Longest chase in seconds
+    # 不去招惹的｜Never attacked
+    leave-alone: [WARDEN, WITHER, ENDER_DRAGON, ELDER_GUARDIAN]
   ban-attackers: true        # 動過手的人這趟不能再交易｜Attackers cannot trade for the rest of the visit
 
 # 搶劫商團：打倒所有護衛就算得手｜Raiding the caravan: beat every guard

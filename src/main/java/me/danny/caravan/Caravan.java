@@ -88,6 +88,7 @@ final class Caravan {
     private final Set<Long> chunks = new HashSet<>();
     /** 仇恨名單 → 已脫離範圍幾秒 */
     private final Map<UUID, Integer> hostile = new HashMap<>();
+    private Watch watch;
     private final Map<UUID, Long> lastHit = new HashMap<>();
     /** 這趟動過手的人，之後不能再交易 */
     private final Set<UUID> banned = new HashSet<>();
@@ -124,8 +125,9 @@ final class Caravan {
         this.saved = saved;
         this.center = center;
         this.world = center.getWorld();
-        this.layout = layout;
-        this.size = layout.size();
+        // 駐點重開時只存了種子，到這裡才看地形
+        this.layout = road != null || layout.planned ? layout : Planner.here(plugin, center, layout);
+        this.size = layout.size;
         this.peaceful = peaceful(world);
         this.secondsLeft = seconds;
         this.house = house < 0 ? rng.nextInt(8) : house;
@@ -226,78 +228,22 @@ final class Caravan {
         return out;
     }
 
-    private List<Layout.Prop> props;
-
-    /** 真的會擺出來的東西。地面不平就往旁邊挪一格，找平一點的地方。 */
-    List<Layout.Prop> props() {
-        if (props != null) return props;
-        List<Layout.Prop> out = wanted();
-        List<double[]> taken = new ArrayList<>();
-        for (int i = 0; i < stalls; i++) taken.add(layout.merchant(i, stalls));
-        for (int i = 0; i < layout.size().guests.length; i++) taken.add(layout.guest(i));
-        for (int i = 0; i < 4; i++) { taken.add(layout.post(i)); taken.add(layout.llama(i)); }
-        taken.add(layout.buyer());
-        taken.add(layout.captain());
-        for (int i = 0; i < out.size(); i++) {
-            Layout.Prop p = out.get(i), best = p;
-            double rough = rough(p);
-            for (int dx = -1; dx <= 1; dx++) for (int dz = -1; dz <= 1; dz++) {
-                if (rough == 0 || dx == 0 && dz == 0) continue;
-                Layout.Prop q = new Layout.Prop(p.kind(), p.x() + dx, p.z() + dz, p.yaw());
-                double r = rough(q);
-                if (r < rough && free(q, i, out, taken)) { best = q; rough = r; }
-            }
-            out.set(i, best);
-        }
-        return props = out;
-    }
-
-    /** 擺設底下的地面，最高和最低：{低, 高}。有站不了的格子就算很不平。 */
-    private double[] ground(Layout.Prop p) {
-        double lo = Double.MAX_VALUE, hi = -Double.MAX_VALUE;
-        for (int x = (int) Math.floor(p.x()) - 2; x <= p.x() + 3; x++) for (int z = (int) Math.floor(p.z()) - 2; z <= p.z() + 3; z++) {
-            if (!p.covers(x, z)) continue;
-            Location g = CaravanPlugin.surface(world, center.getX() + x, center.getZ() + z, center.getY());
-            if (g == null) return null;
-            lo = Math.min(lo, g.getY());
-            hi = Math.max(hi, g.getY());
-        }
-        return lo > hi ? null : new double[]{lo, hi};
-    }
-
-    private double rough(Layout.Prop p) {
-        double[] g = ground(p);
-        return g == null ? 99 : g[1] - g[0];
-    }
-
-    private boolean free(Layout.Prop q, int me, List<Layout.Prop> all, List<double[]> taken) {
-        for (double[] t : taken) if (q.covers((int) Math.round(t[0]), (int) Math.round(t[1]))) return false;
-        for (int x = (int) Math.floor(q.x()) - 2; x <= q.x() + 3; x++) for (int z = (int) Math.floor(q.z()) - 2; z <= q.z() + 3; z++) {
-            if (!q.covers(x, z)) continue;
-            if (Layout.fire(x, z)) return false;
-            for (int i = 0; i < all.size(); i++) if (i != me && all.get(i).covers(x, z)) return false;
-        }
-        return true;
-    }
+    /** 真的會擺出來的東西。 */
+    List<Layout.Prop> props() { return plugin.getConfig().getBoolean("show-camp", true) ? layout.props : List.of(); }
 
     /** 擺設的錨點：放在底下最高的那格，低的那側由腳和布補到地上。 */
     private Location seat(Layout.Prop p) {
         Location at = spot(p.x(), p.z());
-        double[] g = ground(p);
-        if (g != null && g[1] - at.getY() <= 1.01) at.setY(Math.max(at.getY(), g[1]));
-        return at;
-    }
-
-    /** 照設定拿掉帳篷或貨車。 */
-    private List<Layout.Prop> wanted() {
-        ConfigurationSection c = plugin.getConfig();
-        int tents = clamp(c.getInt("camp.tents", 3), 0, 3);
-        List<Layout.Prop> out = new ArrayList<>();
-        for (Layout.Prop p : layout.props()) {
-            if (p.kind() == Layout.Kind.TENT && tents-- <= 0 || p.kind() == Layout.Kind.WAGON && !c.getBoolean("camp.wagon", true)) continue;
-            out.add(p);
+        double hi = at.getY();
+        for (int x = (int) Math.floor(p.x()) - 3; x <= p.x() + 3; x++) for (int z = (int) Math.floor(p.z()) - 3; z <= p.z() + 3; z++) {
+            Location g = p.covers(x, z) ? CaravanPlugin.surface(world, center.getX() + x, center.getZ() + z, at.getY()) : null;
+            if (g != null && g.getY() - at.getY() <= 1.01) hi = Math.max(hi, g.getY());
         }
-        return out;
+        // 錨點在格子中央，擺設可能放在兩格之間
+        at.setX(center.getX() + p.x());
+        at.setZ(center.getZ() + p.z());
+        at.setY(hi);
+        return at;
     }
 
     private Location spot(double[] at) { return spot(at[0], at[1]); }
@@ -361,19 +307,18 @@ final class Caravan {
             int before = offered.size();
             List<MerchantRecipe> trades = buyerCame ? restore(saved.get(saved.size() - 1)) : orderBook(c);
             shelves.add(new Home.Shelf(BUYER, List.of(), offered.subList(before, offered.size()).stream().map(ItemFactory.Goods::key).toList()));
-            stands.add(new Stand(layout.buyer(), t -> name(t, BUYER), trades));
+            stands.add(new Stand(layout.buyer(n), t -> name(t, BUYER), trades));
         }));
         todo.add(once(() -> invite(guests, stands)));
         List<Runnable> show = new ArrayList<>();
         if (decorate) {
             show.add(() -> camp.fireside(spot(0, 1)));
-            show.add(this::props);
             List<String> cloth = region == null || region.tents().isEmpty() ? c.getStringList("camp.tent-cloth") : region.tents();
             String[] cloths = cloth.isEmpty() ? new String[]{"brown_terracotta"} : cloth.toArray(new String[0]);
             int k = 0;
-            for (int i = wanted().size(); k < i; k++) {
-                int me = k;
-                show.add(() -> camp.put(props().get(me).kind(), turned(seat(props().get(me)), props().get(me).yaw()), cloths[me % cloths.length]));
+            for (Layout.Prop p : props()) {
+                String color = cloths[Math.floorMod(k++ * 3 + (int) layout.seed, cloths.length)];
+                show.add(() -> camp.put(p.kind(), turned(seat(p), p.yaw()), color, new Random(layout.seed + p.hashCode())));
             }
         }
         show.add(() -> {
@@ -430,7 +375,7 @@ final class Caravan {
             archers = clamp(archers + revenge / 2, 0, 12);
         }
         if (c.getBoolean("guards.captain", true)) {
-            Mob boss = place(Vindicator.class, layout.captain(), Role.CAPTAIN);
+            Mob boss = place(Vindicator.class, layout.captain, Role.CAPTAIN);
             guard(boss, revenge > 0 ? "avenger" : "captain", health * c.getDouble("guards.captain-health", 2), Material.NETHERITE_AXE);
             if (revenge > 0) {
                 attr(boss, "scale", 1.2 + 0.1 * revenge);
@@ -439,10 +384,10 @@ final class Caravan {
         }
         for (int i = 0; i < melee; i++) {
             // 站在兩側，不擋客人
-            guard(place(Vindicator.class, layout.melee(i), Role.MELEE), "guard", health, Material.IRON_AXE);
+            guard(place(Vindicator.class, layout.guard(i, melee + archers), Role.MELEE), "guard", health, Material.IRON_AXE);
         }
         for (int i = 0; i < archers; i++) {
-            guard(place(Pillager.class, layout.archer(i, archers), Role.ARCHER), "archer", health, Material.CROSSBOW);
+            guard(place(Pillager.class, layout.guard(melee + i, melee + archers), Role.ARCHER), "archer", health, Material.CROSSBOW);
         }
     }
 
@@ -461,10 +406,10 @@ final class Caravan {
             Bukkit.getPluginManager().callEvent(e);
             for (var s : e.getStalls()) come.add(new Home.Shelf("guest:" + s.id() + ":" + s.name(), s.trades(), java.util.Collections.nCopies(s.trades().size(), GUEST)));
         }
-        for (int i = 0; i < come.size() && i < size.guests.length; i++) {
+        for (int i = 0; i < come.size() && i < size.guests; i++) {
             Home.Shelf s = come.get(i);
             String[] p = s.name().split(":", 3);
-            stands.add(new Stand(layout.guest(i), t -> {
+            stands.add(new Stand(layout.guest(i, stalls), t -> {
                 t.addScoreboardTag(me.danny.caravan.api.CaravanStockEvent.TAG + p[1]);
                 t.setCustomName(p[2]);
             }, s.trades()));
@@ -894,10 +839,15 @@ final class Caravan {
         // 水裡的動物離開水會死，就不牽出來
         if (look == null || r(merchant, trade).getResult().getType().name().contains("NAUTILUS")) return false;
         Location by = merchants.get(merchant).getLocation();
-        // 站在商人的外側後方，不擋客人
-        double side = by.getX() < center.getX() ? -1 : 1;
-        Location at = CaravanPlugin.surface(world, by.getX() + side * (1.3 + nth * 0.5), by.getZ() - 0.9 - nth * 0.9, by.getY());
-        if (at == null) at = by;
+        // 站在商人旁邊空著的地方，不擠進帳篷和貨堆；第二隻站另一邊
+        Location at = by;
+        for (int i = 0; i < 8 && at == by && road == null; i++) {
+            double a = Math.toRadians(nth * 180 + (i % 2 == 0 ? 1 : -1) * (i + 1) / 2 * 45), x = by.getX() + Math.cos(a) * 1.4, z = by.getZ() + Math.sin(a) * 1.4;
+            int cx = (int) Math.round(x - center.getX()), cz = (int) Math.round(z - center.getZ());
+            if (Layout.fire(cx, cz) || props().stream().anyMatch(p -> p.covers(cx, cz))) continue;
+            Location free = CaravanPlugin.surface(world, x, z, by.getY());
+            if (free != null && Math.abs(free.getY() - by.getY()) <= 1.01) at = free;
+        }
         plugin.spawning = true;
         org.bukkit.entity.Entity e;
         try {
@@ -971,14 +921,36 @@ final class Caravan {
         soldAnimals();
         if (++open % 60 == 0) markDown();
         if (revenge > 0) hunt();
-        if (hostile.isEmpty()) secondsLeft--;
-        else fight();
+        if (hostile.isEmpty()) {
+            secondsLeft--;
+            if (armed && !guards.isEmpty()) guardMonsters();
+        } else fight();
         if (life == null && road == null) for (WanderingTrader t : merchants) face(t);
         camp.tick();
         for (TraderLlama l : llamas) if (!l.isValid()) return true;
         for (WanderingTrader t : merchants) if (!t.isValid()) return true;
         return secondsLeft <= 0;
     }
+
+    /** 靠近的怪物交給護衛。 */
+    private void guardMonsters() {
+        if (watch == null) watch = new Watch(plugin, world);
+        guards.removeIf(g -> !g.isValid());
+        boolean marching = road != null;
+        watch.tick(center, marching ? 6 : size.w, marching ? 6 : size.d, !marching || !road.afloat(), guards, g -> {
+            if (life != null) life.back(g);
+            else if (!marching && posts.get(g.getUniqueId()) != null) g.teleport(posts.get(g.getUniqueId()));
+        });
+    }
+
+    /** 這個護衛正在追怪物，先別帶著他走。 */
+    boolean chasing(UUID guard) { return watch != null && watch.busy(guard); }
+
+    /** 有護衛正在打怪。 */
+    boolean chasing() { return watch != null && watch.active(); }
+
+    /** 這隻怪物是護衛正要對付的。 */
+    boolean prey(Entity e) { return watch != null && watch.prey(e); }
 
     /** 每刻一次。 */
     void step() {
@@ -1133,10 +1105,10 @@ final class Caravan {
         loot = 0;
         try {
             ItemStack crate = plunder();
-            if (crate != null) world.dropItem(spot(layout.buyer()).add(0, 0.6, 0), crate);
+            if (crate != null) world.dropItem(spot(0, 5).add(0, 0.6, 0), crate);
             ItemStack prize = trophy();
             if (prize != null) {
-                world.dropItem(spot(layout.buyer()).add(0, 0.6, 0), prize);
+                world.dropItem(spot(0, 5).add(0, 0.6, 0), prize);
                 for (UUID id : banned) if (Bukkit.getPlayer(id) instanceof Player p) p.sendMessage("§e" + Lang.chat(p, "trophy"));
             }
         } catch (RuntimeException | LinkageError e) {
@@ -1296,6 +1268,7 @@ final class Caravan {
             p.sendMessage("§c" + Lang.chat(p, "provoke", "@house." + house));
         }
         if (!fresh) return;
+        if (watch != null) watch.drop();
         world.playSound(center, "minecraft:event.raid.horn", 8f, 1f);
         for (Mob g : guards) {
             if (!g.isValid()) continue;

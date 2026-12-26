@@ -26,6 +26,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -313,20 +314,13 @@ public final class CaravanPlugin extends JavaPlugin {
     record Site(Location at, Layout layout) {}
 
     /** 怎麼挑地方：野外的天然地面、鋪過的廣場、玩家指定的地方。 */
-    private enum Pick { NATURAL, PAVED, CHOSEN }
+    enum Pick { NATURAL, PAVED, CHOSEN }
 
     /** 會試哪幾種大小，由大到小。 */
     private List<CampSize> sizes() { return getConfig().getBoolean("small-camps", true) ? List.of(CampSize.values()) : List.of(CampSize.LARGE); }
 
     /** 這個大小隨機挑一種樣子。want 是指定的樣式，這個大小沒有就回傳 null。 */
-    private Layout dress(CampSize size, Layout.Style want) {
-        List<Layout.Style> all = Layout.styles(size);
-        if (want != null) return all.contains(want) ? new Layout(size, want, rng.nextBoolean()) : null;
-        List<String> on = getConfig().getStringList("camp.styles." + size.id());
-        List<Layout.Style> ok = all.stream().filter(x -> on.isEmpty() || on.contains(x.id())).toList();
-        if (ok.isEmpty()) ok = all;
-        return new Layout(size, ok.get(rng.nextInt(ok.size())), rng.nextBoolean());
-    }
+    private Layout dress(CampSize size, Layout.Style want) { return new Layout(size, want, rng.nextLong()); }
 
     /** 自己來的：跟別支離遠一點。先找放得下大營的，沒有才縮小；天然地面優先，再來是廣場。 */
     Site findCamp(Location near, double min, double max) { return findCamp(near, min, max, sizes(), null, false); }
@@ -334,23 +328,23 @@ public final class CaravanPlugin extends JavaPlugin {
     /** close：用指令叫的，只要不跟別支疊在一起就好。 */
     private Site findCamp(Location near, double min, double max, List<CampSize> sizes, Layout.Style want, boolean close) {
         boolean paved = getConfig().getBoolean("camp-on-paving", true);
+        List<String> ground = getConfig().getStringList("spawn.ground");
         for (CampSize size : sizes) for (Pick pick : paved ? new Pick[]{Pick.NATURAL, Pick.PAVED} : new Pick[]{Pick.NATURAL}) {
-            Layout layout = dress(size, want);
-            if (layout == null) continue;
-            boolean[][] needs = needs(layout);
-            for (int i = 0; i < 150; i++) {
+            // 只看營火那一小塊很便宜；整座營地都規劃一遍的次數要有上限
+            int[] tries = {24};
+            for (int i = 0; i < 150 && tries[0] > 0; i++) {
                 double a = rng.nextDouble() * Math.PI * 2, d = min + rng.nextDouble() * (max - min);
-                Location at = campAt(near.getWorld(), (int) Math.floor(near.getX() + Math.cos(a) * d), (int) Math.floor(near.getZ() + Math.sin(a) * d), size, needs, pick);
-                if (at != null && !villagersNear(at) && (close ? !overlaps(at, size) : near(at, 64) == null)) return new Site(at, layout);
+                int x = (int) Math.floor(near.getX() + Math.cos(a) * d), z = (int) Math.floor(near.getZ() + Math.sin(a) * d);
+                Location about = new Location(near.getWorld(), x, near.getY(), z);
+                if (close ? overlaps(about, size) : near(about, 64) != null) continue;
+                // 就在建築旁邊的先跳過，不要浪費規劃的次數
+                if (pick == Pick.NATURAL && built(near.getWorld(), x, z, new double[]{-3, 3, -3, 4}, ground)) continue;
+                Planner.Plan p = Planner.at(this, near.getWorld(), x, z, dress(size, want), pick, ground, tries);
+                if (p == null || villagersNear(p.at()) || pick == Pick.NATURAL && built(p, ground)) continue;
+                return new Site(p.at(), p.layout());
             }
         }
         return null;
-    }
-
-    private boolean[][] needs(Layout layout) {
-        int n = Math.max(1, Math.min(5, getConfig().getInt("merchant-count", 4)));
-        if (layout.size() != CampSize.LARGE) n = Math.max(1, Math.min(n, getConfig().getInt("camp." + layout.size().id() + ".merchants", 2)));
-        return layout.needs(n);
     }
 
     /** 會不會跟已經在的商團疊到，中間留兩格走道。 */
@@ -362,13 +356,12 @@ public final class CaravanPlugin extends JavaPlugin {
     /** 玩家指定的地方：腳下放不下，最多往旁邊挪 6 格。apart：不能跟別支疊到。 */
     private Site roomAround(Location at, List<CampSize> sizes, Layout.Style want, boolean apart) {
         for (CampSize size : sizes) {
-            Layout layout = dress(size, want);
-            if (layout == null) continue;
-            boolean[][] needs = needs(layout);
+            int[] tries = {40};
             for (int r = 0; r <= 6; r++) for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
-                if (Math.max(Math.abs(dx), Math.abs(dz)) != r) continue;
-                Location here = campAt(at.getWorld(), at.getBlockX() + dx, at.getBlockZ() + dz, size, needs, Pick.CHOSEN);
-                if (here != null && Math.abs(here.getY() - at.getY()) <= 3 && !(apart && overlaps(here, size))) return new Site(here, layout);
+                if (Math.max(Math.abs(dx), Math.abs(dz)) != r || tries[0] <= 0) continue;
+                if (apart && overlaps(at.clone().add(dx, 0, dz), size)) continue;
+                Planner.Plan p = Planner.at(this, at.getWorld(), at.getBlockX() + dx, at.getBlockZ() + dz, dress(size, want), Pick.CHOSEN, getConfig().getStringList("spawn.ground"), tries);
+                if (p != null && Math.abs(p.at().getY() - at.getY()) <= 3) return new Site(p.at(), p.layout());
             }
         }
         return null;
@@ -380,91 +373,8 @@ public final class CaravanPlugin extends JavaPlugin {
         return false;
     }
 
-    /**
-     * 這裡放不放得下整個營地。放得下就回傳中心點，否則 null。
-     * natural：地面必須是天然方塊，而且附近不能有建築；手動召喚時不要求，但仍然必須平坦、露天。
-     */
-    private Location campAt(World w, int x, int z, CampSize size, boolean[][] needs, Pick pick) {
-        if (size != CampSize.LARGE || pick == Pick.PAVED) return nook(w, x, z, size, needs, pick);
-        Location open = field(w, x, z, pick == Pick.NATURAL);
-        return open != null || pick == Pick.NATURAL ? open : nook(w, x, z, size, needs, pick);
-    }
-
-    /** 大營在野外的標準：整片平坦露天。 */
-    private Location field(World w, int x, int z, boolean natural) {
-        // 地獄和終界不紮營
-        if (w.getEnvironment() != World.Environment.NORMAL) return null;
-        if (!w.isChunkLoaded(x >> 4, z >> 4)) return null;
-        List<String> ground = getConfig().getStringList("spawn.ground");
-        int y = w.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING);
-        for (int dx = -9; dx <= 9; dx++) for (int dz = -7; dz <= 7; dz++) {
-            if (!w.isChunkLoaded((x + dx) >> 4, (z + dz) >> 4)) return null;
-            // 最高的方塊就是地面，代表頭上沒有屋頂、樹葉或屋簷
-            int h = w.getHighestBlockYAt(x + dx, z + dz, HeightMap.MOTION_BLOCKING);
-            if (Math.abs(h - y) > (dz >= -1 && dz <= 2 ? 1 : 2)) return null;
-            Material top = w.getBlockAt(x + dx, h, z + dz).getType();
-            if (natural ? !ground.contains(top.name()) : !top.isSolid()) return null;
-            // 草皮屋頂：往下幾格是空的，或是人造方塊
-            if (natural && dx % 3 == 0 && dz % 3 == 0) {
-                for (int down = 1; down <= 4; down++) if (!earthy(w.getBlockAt(x + dx, h - down, z + dz).getType(), ground)) return null;
-            }
-        }
-        if (natural && built(w, x, z, 9, 7, HeightMap.MOTION_BLOCKING, ground)) return null;
-        return new Location(w, x + 0.5, y + 1, z + 0.5);
-    }
-
-    /**
-     * 比較寬鬆的標準：可以在樹下、在鋪過的廣場上，也可以有幾棵樹、路燈、長椅留在營地裡，
-     * 但帳篷、營火、攤位要空著，而且不能在屋裡或屋頂上。
-     * 先看一定要空的格子，不行就馬上放棄，所以樹很密的地方也不花時間。
-     */
-    private Location nook(World w, int x, int z, CampSize size, boolean[][] needs, Pick pick) {
-        if (w.getEnvironment() != World.Environment.NORMAL || !w.isChunkLoaded(x >> 4, z >> 4)) return null;
-        List<String> ground = getConfig().getStringList("spawn.ground");
-        int y = w.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING_NO_LEAVES), cells = (2 * size.w + 1) * (2 * size.d + 1);
-        // 中間剛好在樹枝底下：往下找地面
-        for (int down = 0; down < 24 && wild(w.getBlockAt(x, y, z).getType()); down++) y--;
-        // 半磚、地毯是鋪在地面上的
-        if (low(w.getBlockAt(x, y, z))) y--;
-        int bad = 0, covered = 0, paved = 0, hollow = 0, walls = 0;
-        // 路燈和柱子可以，一整道牆穿過營地不行；玩家指定的小地方，邊上可以貼著牆
-        int wall = pick == Pick.CHOSEN && size != CampSize.LARGE ? 12 : 5;
-        for (boolean must : new boolean[]{true, false}) for (int dx = -size.w; dx <= size.w; dx++) for (int dz = -size.d; dz <= size.d; dz++) {
-            if (needs[dx + size.w][dz + size.d] != must) continue;
-            if (!w.isChunkLoaded((x + dx) >> 4, (z + dz) >> 4)) return null;
-            int top = w.getHighestBlockYAt(x + dx, z + dz, HeightMap.MOTION_BLOCKING_NO_LEAVES), floor = Integer.MIN_VALUE;
-            for (int off : new int[]{0, 1, -1}) if (stands(w, x + dx, y + off, z + dz, ground, pick)) { floor = y + off; break; }
-            boolean stood = floor != Integer.MIN_VALUE;
-            Material roof = top > y + 2 ? w.getBlockAt(x + dx, top, z + dz).getType() : Material.AIR;
-            if (!wild(roof)) {
-                // 天然地面：頭上有屋頂或山洞不行，旁邊有土坡只算一格不能走
-                if (pick == Pick.NATURAL && (stood || !earthy(roof, ground))) return null;
-                // 廣場：路燈、招牌伸出來沒關係，一整片就是在屋裡
-                if (stood && ++covered * 10 > cells) return null;
-            }
-            if (!stood) {
-                // 最多三成的格子有樹、水、擺設或落差；大營要像個樣子，只給一成五
-                if (must || ++bad * 100 > cells * (size == CampSize.LARGE ? 15 : 30)) return null;
-                if (pick != Pick.NATURAL && !wild(roof) && ++walls * 100 > cells * wall) return null;
-                continue;
-            }
-            if (pick != Pick.PAVED) continue;
-            if (!ground.contains(w.getBlockAt(x + dx, floor, z + dz).getType().name()) || low(w.getBlockAt(x + dx, floor + 1, z + dz))) paved++;
-            // 屋頂和橋：底下是空的
-            if (dx % 3 == 0 && dz % 3 == 0) for (int down = 1; down <= 3; down++)
-                if (w.getBlockAt(x + dx, floor - down, z + dz).isPassable() && ++hollow > 4) return null;
-        }
-        if (pick == Pick.NATURAL && built(w, x, z, size.w, size.d, HeightMap.MOTION_BLOCKING_NO_LEAVES, ground)) return null;
-        // 幾乎沒有鋪面，就該照野外的標準
-        if (pick == Pick.PAVED && paved * 100 < cells * 3) return null;
-        // 有鋪面才算廣場；只是草地上有條小路的話，照樣要離建築遠一點
-        if (pick == Pick.PAVED && paved * 10 < cells * 4 && towers(w, x, y, z, size, ground)) return null;
-        double top = level(w, x, y + 1, z);
-        return new Location(w, x + 0.5, Double.isNaN(top) ? y + 1 : top, z + 0.5);
-    }
-
     /** 不高過半格、擋得到腳的東西：地毯、下半磚。 */
-    private static boolean low(Block b) { return !b.isPassable() && !b.isLiquid() && b.getBoundingBox().getMaxY() - b.getY() <= 0.5; }
+    static boolean low(Block b) { return !b.isPassable() && !b.isLiquid() && b.getBoundingBox().getMaxY() - b.getY() <= 0.5; }
 
     /** 踩在這格，腳底實際多高；這格站不了就是 NaN。 */
     static double level(World w, int x, int y, int z) {
@@ -480,7 +390,7 @@ public final class CaravanPlugin extends JavaPlugin {
     private static final Pattern FRAGILE = Pattern.compile(".*RAIL|REDSTONE.*|REPEATER|COMPARATOR|TRIPWIRE|.*_PLATE|WHEAT|CARROTS|POTATOES|BEETROOTS|.*_STEM|NETHER_WART|SWEET_BERRY.*|.*TORCH|.*FIRE|LADDER|SCULK.*");
 
     /** 這格踩得上去，而且上面有三格高的空間。 */
-    private static boolean stands(World w, int x, int y, int z, List<String> ground, Pick pick) {
+    static boolean stands(World w, int x, int y, int z, List<String> ground, Pick pick) {
         Material floor = w.getBlockAt(x, y, z).getType();
         int from = 1;
         if (pick == Pick.NATURAL) {
@@ -499,7 +409,7 @@ public final class CaravanPlugin extends JavaPlugin {
     }
 
     /** 附近有沒有高出地面三格以上、人蓋的東西。 */
-    private boolean towers(World w, int x, int y, int z, CampSize size, List<String> ground) {
+    boolean towers(World w, int x, int y, int z, CampSize size, List<String> ground) {
         int margin = getConfig().getInt("spawn.avoid-buildings", 8);
         for (int dx = -size.w - margin; dx <= size.w + margin; dx += 2) for (int dz = -size.d - margin; dz <= size.d + margin; dz += 2) {
             if (!w.isChunkLoaded((x + dx) >> 4, (z + dz) >> 4)) continue;
@@ -511,14 +421,41 @@ public final class CaravanPlugin extends JavaPlugin {
         return false;
     }
 
+    /** 四周大多低了一大截：這裡是屋頂或高台，不是廣場。 */
+    static boolean raised(World w, int x, int y, int z, CampSize size) {
+        int low = 0, all = 0;
+        for (int i = 0; i < 16; i++) {
+            double a = Math.PI * i / 8;
+            int px = x + (int) Math.round(Math.cos(a) * (size.w + 2)), pz = z + (int) Math.round(Math.sin(a) * (size.d + 2));
+            if (!w.isChunkLoaded(px >> 4, pz >> 4)) continue;
+            all++;
+            if (w.getHighestBlockYAt(px, pz, HeightMap.MOTION_BLOCKING_NO_LEAVES) < y - 4) low++;
+        }
+        return low * 2 > all;
+    }
+
     static boolean wild(Material m) { return m.isAir() || WILD.matcher(m.name()).matches() && !m.name().contains("WATER") && !m.name().contains("LAVA"); }
 
-    /** 外圍有沒有人蓋的東西。 */
-    private boolean built(World w, int x, int z, int wide, int deep, HeightMap map, List<String> ground) {
+    /** 有放東西的範圍，再往外幾格，有沒有人蓋的東西。 */
+    private boolean built(Planner.Plan p, List<String> ground) {
+        double[] box = {-3, 3, -3, 4};
+        List<double[]> used = new ArrayList<>(p.layout().nooks);
+        used.addAll(p.layout().posts);
+        for (int[] r : p.layout().rounds) used.add(new double[]{r[0], r[1]});
+        for (double[] n : used) {
+            box[0] = Math.min(box[0], n[0] - 2);
+            box[1] = Math.max(box[1], n[0] + 2);
+            box[2] = Math.min(box[2], n[1] - 2);
+            box[3] = Math.max(box[3], n[1] + 2);
+        }
+        return built(p.at().getWorld(), p.at().getBlockX(), p.at().getBlockZ(), box, ground);
+    }
+
+    private boolean built(World w, int x, int z, double[] box, List<String> ground) {
         int margin = getConfig().getInt("spawn.avoid-buildings", 8);
-        if (margin > 0) for (int dx = -wide - margin; dx <= wide + margin; dx += 2) for (int dz = -deep - margin; dz <= deep + margin; dz += 2) {
-            if (Math.abs(dx) <= wide && Math.abs(dz) <= deep || !w.isChunkLoaded((x + dx) >> 4, (z + dz) >> 4)) continue;
-            Material top = w.getBlockAt(x + dx, w.getHighestBlockYAt(x + dx, z + dz, map), z + dz).getType();
+        if (margin > 0) for (int dx = (int) box[0] - margin; dx <= box[1] + margin; dx += 2) for (int dz = (int) box[2] - margin; dz <= box[3] + margin; dz += 2) {
+            if (!w.isChunkLoaded((x + dx) >> 4, (z + dz) >> 4)) continue;
+            Material top = w.getBlockAt(x + dx, w.getHighestBlockYAt(x + dx, z + dz, HeightMap.MOTION_BLOCKING_NO_LEAVES), z + dz).getType();
             if (!earthy(top, ground) && !WILD.matcher(top.name()).matches()) return true;
         }
         return false;
@@ -751,7 +688,8 @@ public final class CaravanPlugin extends JavaPlugin {
     /** 可以填的大小和樣式；給了大小就只列它有的樣式。 */
     private static String looks(CampSize size) {
         List<String> out = new ArrayList<>();
-        for (CampSize x : CampSize.values()) if (size == null || size == x) out.add(x.id() + " (" + String.join(", ", Layout.styles(x).stream().map(Layout.Style::id).toList()) + ")");
+        for (CampSize x : CampSize.values()) if (size == null || size == x) out.add(x.id());
+        for (Layout.Style x : Layout.Style.values()) out.add(x.id());
         if (size == null) out.add("road");
         return String.join("  ", out);
     }
@@ -953,7 +891,6 @@ public final class CaravanPlugin extends JavaPlugin {
                     else if (CampSize.of(word).id().equals(word)) size = CampSize.of(word);
                     else { say(s, "bad_value", looks(null)); return true; }
                 }
-                if (size != null && style != null && !Layout.styles(size).contains(style)) { say(s, "bad_value", looks(size)); return true; }
                 if (visits.full()) { say(s, "full", wandering()); return true; }
                 if (road) {
                     if (!roads.start(p, true)) say(s, "only_overworld");
@@ -1176,7 +1113,7 @@ public final class CaravanPlugin extends JavaPlugin {
         } else if (admin && sub.equals("spawn") && args.length == 2) {
             all = List.of("large", "medium", "small", "road");
         } else if (admin && sub.equals("spawn") && args.length == 3) {
-            all = Layout.styles(CampSize.of(LOOKS.getOrDefault(args[1].toLowerCase(Locale.ROOT), args[1].toLowerCase(Locale.ROOT)))).stream().map(Layout.Style::id).toList();
+            all = Arrays.stream(Layout.Style.values()).map(Layout.Style::id).toList();
         } else if (admin && sub.equals("stop") && args.length == 2) {
             all = List.of("add", "remove");
         } else if (admin && sub.equals("stop") && args.length == 3 && args[1].equalsIgnoreCase("remove")) {

@@ -207,9 +207,9 @@ final class Home {
         y.set("seconds-left", left);
         y.set("house", house);
         y.set("theme", theme);
-        y.set("size", layout.size().id());
-        y.set("style", layout.style().id());
-        y.set("flip", layout.flip());
+        y.set("size", layout.size.id());
+        y.set("style", layout.style == null ? null : layout.style.id());
+        y.set("seed", layout.seed);
         y.set("beaten", beaten);
         for (int i = 0; shelves != null && i < shelves.size(); i++) {
             Shelf s = shelves.get(i);
@@ -258,8 +258,9 @@ final class Home {
         left = y.getLong("seconds-left", 0);
         house = y.getInt("house", 0);
         theme = y.getString("theme");
-        Layout.Style style = Layout.Style.of(y.getString("style"));
-        layout = new Layout(CampSize.of(y.getString("size")), style == null ? Layout.Style.TENTS : style, y.getBoolean("flip", false));
+        // 2.27 以前沒有種子，改成混搭
+        boolean old = !y.isSet("seed");
+        layout = new Layout(CampSize.of(y.getString("size")), old ? null : Layout.Style.of(y.getString("style")), old ? Math.round(x) * 31L + Math.round(z) : y.getLong("seed", 0));
         beaten = y.getBoolean("beaten", false);
         // 等世界都載好再開張
         wait = 3;

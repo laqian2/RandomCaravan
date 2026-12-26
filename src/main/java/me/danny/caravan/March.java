@@ -23,6 +23,9 @@ final class March {
         float yaw;
         int cx = Integer.MIN_VALUE, cz;
         boolean room = true;
+        /** 追怪物離隊了，正在走回來；fuse 是最多再走幾刻。 */
+        boolean away;
+        int fuse;
         /** 正在搭的船。 */
         List<Entity> boat;
 
@@ -180,6 +183,8 @@ final class March {
         search();
         if (age % 5 == 0) watch();
         if (caravan.trading()) halt = Math.max(halt, 100);
+        // 護衛在打怪，等他們回來再走
+        if (caravan.chasing()) halt = Math.max(halt, 40);
         if (halt > 0) halt--;
         boolean go = halt == 0 && !hold && patience <= 0 && head < end() - 0.05;
         if (go) {
@@ -189,8 +194,18 @@ final class March {
             blocked();
         }
         for (Member m : members) if (m.mob.isValid()) {
+            if (caravan.chasing(m.mob.getUniqueId())) {
+                m.away = true;
+                m.fuse = 200;
+                continue;
+            }
+            if (m.away) {
+                halt = Math.max(halt, 10);
+                comeBack(m);
+                continue;
+            }
             // 停在水上時也要扶著，護衛才不會掉下水
-            if (go || m.boat != null || off(m)) put(m, false);
+            if (go || sailing > 0 || m.boat != null || off(m)) put(m, false);
             else if (age % 10 == 0) look(m);
         }
         if (go && cart != null && age % 3 == 0) cart.drive(axle(), rolled / 0.32);
@@ -316,6 +331,23 @@ final class March {
         m.mob.teleport(new Location(world, x, m.y, z, m.yaw, 0));
     }
 
+    /** 用走的歸隊，走不到才直接排回去。 */
+    private void comeBack(Member m) {
+        double[] p = spot(head - m.gap), f = facing(head - m.gap);
+        Location at = m.mob.getLocation();
+        double dx = p[0] - f[1] * m.side - at.getX(), dz = p[2] + f[0] * m.side - at.getZ(), len = Math.hypot(dx, dz);
+        Location next = len > 0.5 && --m.fuse > 0 ? Watch.stride(at, dx, dz, 0.22) : null;
+        if (next != null) {
+            m.y = next.getY();
+            m.yaw = next.getYaw();
+            m.mob.teleport(next);
+            return;
+        }
+        m.away = false;
+        m.y = at.getY();
+        put(m, len > 2);
+    }
+
     private boolean clear(double x, double y, double z) {
         int bx = (int) Math.floor(x), bz = (int) Math.floor(z);
         return world.isChunkLoaded(bx >> 4, bz >> 4) && !Double.isNaN(Route.foot(world, bx, y, bz));
@@ -339,6 +371,9 @@ final class March {
         }
         if (sailing > was && was == 0) world.playSound(leader.mob.getLocation(), "minecraft:entity.generic.splash", 0.4f, 1.1f);
     }
+
+    /** 有人在船上。 */
+    boolean afloat() { return sailing > 0; }
 
     private List<Entity> ferry(List<Entity> boat, boolean wet, Location at, double w, double len) {
         if (wet) {

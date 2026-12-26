@@ -61,8 +61,12 @@ final class CaravanListener implements Listener {
         Caravan.Role victim = role(e.getEntity()), hitter = role(attacker);
         if (victim == null) {
             if (hitter == null) return;
-            // 護衛只傷害仇恨名單上的玩家
+            // 護衛只傷害仇恨名單上的玩家，和正在趕的怪物
             Caravan c = plugin.of(attacker);
+            if (c.prey(e.getEntity())) {
+                e.setDamage(power(c, hitter));
+                return;
+            }
             if (!(e.getEntity() instanceof Player p) || !c.isHostile(p.getUniqueId())) {
                 e.setCancelled(true);
                 return;
@@ -72,12 +76,7 @@ final class CaravanListener implements Listener {
                 e.setCancelled(true);
                 return;
             }
-            String key = switch (hitter) {
-                case CAPTAIN -> "guards.captain-damage";
-                case ARCHER -> "guards.archer-damage";
-                default -> "guards.melee-damage";
-            };
-            e.setDamage(plugin.getConfig().getDouble(key, 26) * plugin.level("guard-strength", 10) * (1 + plugin.getConfig().getDouble("raid.revenge-damage", 0.1) * c.revenge));
+            e.setDamage(power(c, hitter));
             return;
         }
         Player player = attacker instanceof Player p ? p
@@ -88,6 +87,15 @@ final class CaravanListener implements Listener {
         EntityDamageEvent.DamageCause cause = e.getCause();
         if (cause == EntityDamageEvent.DamageCause.KILL || cause == EntityDamageEvent.DamageCause.VOID) return;
         if (!guard || player == null) e.setCancelled(true);
+    }
+
+    private double power(Caravan c, Caravan.Role who) {
+        String key = switch (who) {
+            case CAPTAIN -> "guards.captain-damage";
+            case ARCHER -> "guards.archer-damage";
+            default -> "guards.melee-damage";
+        };
+        return plugin.getConfig().getDouble(key, 26) * plugin.level("guard-strength", 10) * (1 + plugin.getConfig().getDouble("raid.revenge-damage", 0.1) * c.revenge);
     }
 
     /** 對商團丟藥水等於動手，而且沒有效果，免得把護衛送上天。 */
@@ -108,9 +116,15 @@ final class CaravanListener implements Listener {
 
     @EventHandler(ignoreCancelled = true)
     public void onTarget(EntityTargetEvent e) {
-        if (plugin.camps.isEmpty() || e.getTarget() == null) return;
+        if (plugin.camps.isEmpty()) return;
+        if (e.getTarget() == null) {
+            // 原版 AI 找不到玩家可打時會把目標清掉，護衛就會打一下停一下
+            Caravan c = plugin.of(e.getEntity());
+            if (c != null && c.chasing(e.getEntity().getUniqueId())) e.setCancelled(true);
+            return;
+        }
         if (role(e.getTarget()) != null) e.setCancelled(true);
-        else if (role(e.getEntity()) != null && !plugin.of(e.getEntity()).isHostile(e.getTarget().getUniqueId())) e.setCancelled(true);
+        else if (role(e.getEntity()) != null && !plugin.of(e.getEntity()).isHostile(e.getTarget().getUniqueId()) && !plugin.of(e.getEntity()).prey(e.getTarget())) e.setCancelled(true);
     }
 
     @EventHandler

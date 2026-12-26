@@ -41,13 +41,14 @@ Everything uses vanilla mechanics. Players install nothing, and items keep worki
 - Merchants stroll around, sit by the fire and gossip about what players really did
 - Meet caravans on the road, bound for villages or stops you set. They cross water by boat, and you can flag them down to trade
 - Visits at random, or settles in one spot and restocks regularly
-- Three camp sizes with three looks each, even in forests and on paved squares
+- Three camp sizes, each put together at random from small corners with tents, wagons, a stew pot or a clothesline, even in forests and on paved squares
 - When players are spread out, several places can have a caravan at once
 - Blow the Caravan Horn and one comes to you
 
 **Raiding**
 
 - Hurt a merchant and every guard fights back
+- Guards take on monsters that come near the caravan
 - Win and you get a crate of goods, but you become wanted: higher prices, and avengers on the next visit
 - Pay the ransom to make peace
 
@@ -113,6 +114,7 @@ The ones people change most. `/caravan set` works too:
 | `stay-minutes` | Minutes they stay | 12 |
 | `price-level` | Price multiplier, 0.5 is half price | 1 |
 | `guard-strength` | How tough guards are, 0 for no guards | 1 |
+| `guard-monsters` | Whether guards fight monsters that come near | true |
 | `over-enchants` | Gear enchantments one or two levels above the vanilla limit | off |
 | `bounty`, `revenge` | Wanted prices and avengers | on |
 

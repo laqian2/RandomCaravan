@@ -24,12 +24,22 @@ final class Camp {
     private final List<BlockDisplay> wheels = new ArrayList<>();
     private Location fire;
 
-    void put(Layout.Kind kind, Location at, String cloth) {
+    /** rng 決定小地方的變化，同一座營地每次都一樣。 */
+    void put(Layout.Kind kind, Location at, String cloth, java.util.Random rng) {
         switch (kind) {
             case TENT -> tent(at, cloth);
             case WAGON -> wagon(at);
             case LEANTO -> leanTo(at, cloth);
             case CART -> cart(at, cloth);
+            case BEDROLLS -> bedrolls(at, cloth, rng);
+            case CRATES -> crates(at, rng);
+            case BAGS -> bags(at, rng);
+            case POT -> pot(at, rng);
+            case LINE -> line(at, cloth, rng);
+            case WOODPILE -> woodpile(at, rng);
+            case WHEEL -> wheel(at, rng);
+            case TABLE -> table(at, rng);
+            case TROUGH -> trough(at);
         }
     }
 
@@ -64,6 +74,131 @@ final class Camp {
     private void chock(Location at, double x, double z) {
         double down = gap(at, x, z);
         if (down > 0.05) box(at, "spruce_log", x, -down / 2, z, 0.44, down, 0.44);
+    }
+
+    // ==================== 小東西 ====================
+
+    /** 直接放在地上的一塊，lift 是墊高多少。 */
+    private void on(Location at, String block, double x, double z, double sx, double sy, double sz, double lift) {
+        box(at, block, x, sy / 2 + lift - gap(at, x, z), z, sx, sy, sz);
+    }
+
+    /** 麻袋：袋身和綁起來的袋口。 */
+    private void sack(Location at, double x, double z, double size) {
+        on(at, "packed_mud", x, z, size, size * 1.05, size * 0.9, 0);
+        on(at, "packed_mud", x, z, size * 0.4, size * 0.24, size * 0.36, size * 1.05);
+    }
+
+    private void bags(Location at, java.util.Random rng) {
+        double m = rng.nextBoolean() ? 1 : -1;
+        sack(at, m * -0.3, 0.05, 0.52);
+        sack(at, m * 0.28, -0.12, 0.44);
+        sack(at, m * 0.1, 0.42, 0.36);
+    }
+
+    private static final String[] ROLLS = {"gray_wool", "brown_wool", "light_gray_wool"};
+
+    /** 露天睡袋，兩三個並排，旁邊一個收起來的捲。 */
+    private void bedrolls(Location at, String cloth, java.util.Random rng) {
+        int n = 2 + rng.nextInt(2);
+        for (int i = 0; i < n; i++) {
+            double x = (i - (n - 1) / 2.0) * 1.0, z = rng.nextDouble() * 0.3 - 0.15;
+            on(at, i == 0 ? cloth : ROLLS[rng.nextInt(ROLLS.length)], x, z, 0.72, 0.14, 1.6, 0.01);
+            // 枕頭跟著睡袋，不看自己底下的地面
+            box(at, "white_wool", x, 0.2 - gap(at, x, z), z - 0.62, 0.56, 0.12, 0.3);
+        }
+        if (n == 2) on(at, "brown_wool", 1.25, -0.5, 0.34, 0.34, 0.7, 0);
+    }
+
+    /** 卸下來的貨：木桶、木箱和麻袋。 */
+    private void crates(Location at, java.util.Random rng) {
+        double m = rng.nextBoolean() ? 1 : -1;
+        on(at, "barrel[facing=up]", m * -0.75, -0.2, 0.78, 0.8, 0.78, 0);
+        on(at, WOOD, m * 0.2, -0.3, 0.86, 0.62, 0.72, 0);
+        on(at, DARK, m * 0.2, -0.3, 0.9, 0.07, 0.76, 0.28);
+        if (rng.nextBoolean()) on(at, "barrel[facing=south]", m * 0.15, -0.3, 0.6, 0.6, 0.6, 0.63);
+        else on(at, "hay_block", m * 0.2, -0.3, 0.62, 0.5, 0.6, 0.63);
+        sack(at, m * 0.98, 0.1, 0.46);
+        if (rng.nextInt(3) > 0) on(at, "barrel[facing=east]", m * -0.55, 0.62, 0.62, 0.6, 0.56, 0);
+    }
+
+    /** 三腳架吊著一鍋湯。 */
+    private void pot(Location at, java.util.Random rng) {
+        double tilt = Math.toRadians(19);
+        for (int side = -1; side <= 1; side += 2) piece(at, POST, side * 0.29, 0.82, 0.12, 0.08, 1.75, 0.08, 0, side * tilt, false);
+        piece(at, POST, 0, 0.82, -0.28, 0.08, 1.75, 0.08, tilt, 0, false);
+        // 哪隻腳踩空就接長
+        for (double[] foot : new double[][]{{-0.58, 0.12}, {0.58, 0.12}, {0, -0.57}}) if (deepest(at, foot[0], foot[1], 0.08, 0.08) > 0.05) leg(at, foot[0], 0.04, foot[1], 0.08);
+        piece(at, "campfire[lit=true]", 0, 0.28 - gap(at, 0, 0), 0, 0.56, 0.56, 0.56, 0, 0, true);
+        box(at, "cauldron", 0, 0.72, 0, 0.5, 0.5, 0.5);
+        box(at, rng.nextBoolean() ? "brown_mushroom_block" : "orange_terracotta", 0, 0.86, 0, 0.36, 0.03, 0.36);
+        box(at, DARK, 0, 1.22, 0, 0.035, 0.6, 0.035);
+        double m = rng.nextBoolean() ? 1 : -1;
+        on(at, "spruce_log", m * 0.86, 0.35, 0.4, 0.36, 0.4, 0);
+    }
+
+    /** 兩根木桿拉一條繩，晾著毯子和衣服。 */
+    private void line(Location at, String cloth, java.util.Random rng) {
+        for (int side = -1; side <= 1; side += 2) leg(at, side * 1.7, 1.75, 0, 0.1);
+        box(at, "white_wool", 0, 1.64, 0, 3.4, 0.03, 0.03);
+        String[] hang = {cloth, "white_wool", ROLLS[rng.nextInt(ROLLS.length)]};
+        int from = rng.nextInt(3);
+        double x = -1.1;
+        for (int i = 0; i < 3; i++) {
+            double w = 0.45 + rng.nextDouble() * 0.35, h = 0.5 + rng.nextDouble() * 0.4;
+            box(at, hang[(from + i) % 3], x, 1.65 - h / 2, 0, w, h, 0.05);
+            x += 1.0 + rng.nextDouble() * 0.15;
+        }
+    }
+
+    /** 劈好的柴，和砍到一半的木墩。 */
+    private void woodpile(Location at, java.util.Random rng) {
+        double m = rng.nextBoolean() ? 1 : -1;
+        String log = rng.nextBoolean() ? "spruce_log[axis=z]" : "oak_log[axis=z]";
+        for (int row = 0; row < 3; row++) for (int i = 0; i < 3 - row; i++) {
+            double x = m * (-0.7 + (i - (2 - row) / 2.0) * 0.36);
+            // 上面的木頭靠在下面比較高的那根
+            double low = row == 0 ? gap(at, x, 0) : Math.min(gap(at, x - 0.18 * row, 0), gap(at, x + 0.18 * row, 0));
+            box(at, log, x, 0.16 + row * 0.31 - low, 0, 0.33, 0.32, 1.0);
+        }
+        on(at, "oak_log", m * 0.75, 0.1, 0.52, 0.44, 0.52, 0);
+        double down = gap(at, m * 0.75, 0.1);
+        piece(at, POST, m * 0.92, 0.72 - down, 0.1, 0.06, 0.7, 0.06, 0, -m * Math.toRadians(35), false);
+        box(at, "iron_block", m * 0.76, 0.49 - down, 0.1, 0.26, 0.16, 0.05);
+    }
+
+    /** 修到一半的車輪，靠在木箱上。 */
+    private void wheel(Location at, java.util.Random rng) {
+        double m = rng.nextBoolean() ? 1 : -1;
+        on(at, WOOD, m * -0.35, -0.3, 0.7, 0.55, 0.5, 0);
+        double down = gap(at, m * -0.2, 0.05);
+        for (int k = 0; k < 2; k++) piece(at, DARK, m * -0.2, 0.44 - down, 0.03 + k * 0.005, 0.62, 0.62, 0.09, 0, k * Math.PI / 4, false);
+        box(at, POST, m * -0.2, 0.44 - down, 0.08, 0.15, 0.15, 0.12);
+        on(at, "spruce_log", m * 0.75, 0.1, 0.42, 0.38, 0.42, 0);
+        for (int i = 0; i < 2; i++) on(at, WOOD, m * 0.25 + i * 0.05, 0.55 - i * 0.12, 1.1, 0.06, 0.16, i * 0.06);
+        box(at, "iron_block", m * 0.75, 0.42 - gap(at, m * 0.75, 0.1), 0.1, 0.24, 0.08, 0.1);
+    }
+
+    /** 木箱當桌子，攤著一張地圖，點一根蠟燭，兩邊是木墩。 */
+    private void table(Location at, java.util.Random rng) {
+        on(at, "barrel[facing=up]", 0, 0, 0.6, 0.52, 0.6, 0);
+        double down = gap(at, 0, 0);
+        box(at, WOOD, 0, 0.55 - down, 0, 1.15, 0.07, 0.8);
+        box(at, CANVAS, -0.12, 0.592 - down, 0.04, 0.62, 0.012, 0.5);
+        piece(at, "candle[candles=" + (1 + rng.nextInt(3)) + ",lit=true]", 0.4, 0.835 - down, -0.2, 0.5, 0.5, 0.5, 0, 0, true);
+        for (int side = -1; side <= 1; side += 2) on(at, "spruce_log", side * 1.02, 0.1 * side, 0.42, 0.38, 0.42, 0);
+    }
+
+    /** 水槽和一捆乾草。 */
+    private void trough(Location at) {
+        on(at, WOOD, -0.45, 0, 1.4, 0.12, 0.6, 0.06);
+        double down = gap(at, -0.45, 0);
+        for (int side = -1; side <= 1; side += 2) {
+            box(at, DARK, -0.45, 0.28 - down, side * 0.28, 1.4, 0.36, 0.07);
+            box(at, DARK, -0.45 + side * 0.68, 0.24 - down, 0, 0.07, 0.48, 0.6);
+        }
+        box(at, "light_blue_stained_glass", -0.45, 0.36 - down, 0, 1.3, 0.02, 0.5);
+        on(at, "hay_block", 0.85, 0, 0.8, 0.7, 0.8, 0);
     }
 
     private Entity post;

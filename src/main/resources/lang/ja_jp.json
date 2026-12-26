@@ -1242,6 +1242,7 @@
  "caravan.chat.update.failed": "新バージョンを確認またはダウンロードできませんでした。今のバージョンはそのまま動きます（%s）",
  "caravan.chat.set.updates": "新バージョンが出た時",
  "caravan.chat.set.guests": "他のプラグインの商人",
+ "caravan.chat.set.guard-monsters": "護衛が近づくモンスターを倒す",
  "caravan.chat.bad_gear": "その装備はありません。使えるもの：%s",
  "caravan.chat.bad_number": "その値は使えません。例：%s",
  "caravan.chat.weight_how": "アイテム名を付けてください。例：/caravan weight diamond 5",

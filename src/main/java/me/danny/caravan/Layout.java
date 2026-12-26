@@ -4,13 +4,18 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 
-/** 一座營地的擺法：大小、樣式，還有左右要不要對調。所有位置都從這裡拿，對調只在這裡處理。 */
-record Layout(CampSize size, Style style, boolean flip) {
+/** 一座營地的擺法。大小、指定的樣式和種子存進檔案；其他是 Planner 看過地形後填的，同一個種子在同一塊地上會擺得一樣。 */
+final class Layout {
+    /** 可以指定的樣式。沒指定就混著擺。 */
     enum Style {
-        /** 帳篷圈。 */ TENTS,
-        /** 篷車圈。 */ WAGONS,
-        /** 斜棚和睡袋。 */ LEANTO,
-        /** 手推車。 */ CART;
+        /** 帳篷。 */ TENTS(Kind.TENT),
+        /** 篷車。 */ WAGONS(Kind.WAGON),
+        /** 斜棚和睡袋。 */ LEANTO(Kind.LEANTO),
+        /** 手推車。 */ CART(Kind.CART);
+
+        final Kind kind;
+
+        Style(Kind kind) { this.kind = kind; }
 
         String id() { return name().toLowerCase(Locale.ROOT); }
 
@@ -20,7 +25,26 @@ record Layout(CampSize size, Style style, boolean flip) {
         }
     }
 
-    enum Kind { TENT, WAGON, LEANTO, CART }
+    /** 積木：左右半寬、前後半深、大約幾塊方塊展示。 */
+    enum Kind {
+        TENT(1.9, 1.9, 22), WAGON(2.2, 1.6, 40), LEANTO(1.9, 1.7, 16), CART(1.7, 1.7, 22),
+        BEDROLLS(1.5, 1.3, 7), CRATES(1.4, 1.1, 8), BAGS(0.7, 0.7, 6), POT(0.9, 0.9, 8), LINE(1.9, 0.5, 6),
+        WOODPILE(1.6, 0.8, 9), WHEEL(1.2, 0.8, 8), TABLE(1.4, 0.9, 7), TROUGH(1.5, 0.6, 7);
+
+        final double w, d;
+        final int cost;
+
+        Kind(double w, double d, int cost) {
+            this.w = w;
+            this.d = d;
+            this.cost = cost;
+        }
+
+        String id() { return name().toLowerCase(Locale.ROOT); }
+
+        /** 商人會去翻的。 */
+        boolean cargo() { return this == WAGON || this == CART || this == CRATES; }
+    }
 
     /** 一件擺設：位置和朝向。 */
     record Prop(Kind kind, double x, double z, double yaw) {
@@ -28,119 +52,75 @@ record Layout(CampSize size, Style style, boolean flip) {
         boolean covers(int cx, int cz) {
             double dx = cx - x, dz = cz - z, t = Math.toRadians(yaw);
             double lx = dx * Math.cos(t) + dz * Math.sin(t), lz = -dx * Math.sin(t) + dz * Math.cos(t);
-            return switch (kind) {
-                case TENT -> yaw == 0 ? Math.abs(dx) <= 1 && Math.abs(dz) <= 1 : Math.hypot(dx, dz) < 2;
-                case WAGON -> Math.hypot(dx, dz) < 2.2;
-                case LEANTO -> Math.abs(lx) < 1.9 && lz > -1.7 && lz < 1.5;
-                // 後面還鋪著一個睡袋
-                case CART -> Math.abs(lx) < 1.6 && lz > -1.6 && lz < 1.1;
-            };
+            return Math.abs(lx) <= kind.w + 0.25 && Math.abs(lz) <= kind.d + 0.25;
         }
     }
 
-    static Layout of(CampSize size) { return new Layout(size, Style.TENTS, false); }
+    final CampSize size;
+    /** null 是混搭。 */
+    final Style style;
+    final long seed;
 
-    /** 這個大小有哪些樣式。 */
-    static List<Style> styles(CampSize size) {
-        return switch (size) {
-            case LARGE -> List.of(Style.TENTS, Style.WAGONS, Style.LEANTO);
-            case MEDIUM -> List.of(Style.TENTS, Style.WAGONS, Style.LEANTO);
-            case SMALL -> List.of(Style.TENTS, Style.LEANTO, Style.CART);
-        };
+    // ==================== Planner 填的 ====================
+
+    boolean planned;
+    final List<Prop> props = new ArrayList<>();
+    /** 商人站的地方，每個角落先放一位，再放第二位。 */
+    final List<double[]> stands = new ArrayList<>();
+    final List<double[]> posts = new ArrayList<>(), llamas = new ArrayList<>();
+    /** 護衛巡邏的點，和打架時商人躲的地方。 */
+    final List<int[]> rounds = new ArrayList<>(), hide = new ArrayList<>();
+    /** 角落的中心，測試和避開別支商團用。 */
+    final List<double[]> nooks = new ArrayList<>();
+    double[] buyer, captain = {3, 5}, leader = {2.4, -1.4};
+
+    Layout(CampSize size, Style style, long seed) {
+        this.size = size;
+        this.style = style;
+        this.seed = seed;
     }
 
-    private double[] turn(double[] at) {
-        if (!flip) return at;
-        double[] out = at.clone();
-        out[0] = -out[0];
-        return out;
+    static Layout of(CampSize size) { return new Layout(size, null, 0); }
+
+    // 沒地方站的人圍在營火邊
+    private static double[] around(int i) {
+        double a = Math.toRadians(200 + i * 47);
+        return new double[]{Math.cos(a) * 3.6, 1 + Math.sin(a) * 3.2};
     }
 
-    int[] turn(int[] at) { return flip ? new int[]{-at[0], at[1]} : at; }
+    /** 第 i 位商人，共 n 位。中間那位是商隊長，待在營火邊。 */
+    double[] merchant(int i, int n) {
+        if (i == n / 2) return leader;
+        int k = i < n / 2 ? i : i - 1;
+        return k < stands.size() ? stands.get(k) : around(k);
+    }
 
-    double[] merchant(int i, int n) { return turn(size.merchant(i, n)); }
-    double[] buyer() { return turn(size.buyer()); }
-    double[] guest(int i) { return turn(size.guests[i]); }
-    double[] captain() { return turn(size.captain); }
+    double[] buyer(int n) { return buyer != null ? buyer : guest(0, n); }
+
+    /** 第 i 位客座商人，接在 n 位商人後面。 */
+    double[] guest(int i, int n) {
+        int k = n - 1 + i;
+        return k < stands.size() ? stands.get(k) : around(k);
+    }
+
     /** 第 i 隻羊駝綁在哪根樁，兩隻共用一根。 */
-    double[] post(int i) {
-        return turn(switch (size) {
-            case LARGE -> new double[]{-6 + i / 2 * 2, 4};
-            case MEDIUM -> new double[]{-5, 3};
-            case SMALL -> new double[]{-3, -3};
-        });
+    double[] post(int i) { return posts.isEmpty() ? new double[]{-4, 3} : posts.get(i / 2 % posts.size()); }
+
+    double[] llama(int i) { return llamas.isEmpty() ? new double[]{-4 + i % 2 * 1.6, 4.4} : llamas.get(i % llamas.size()); }
+
+    /** 護衛平均散在外圍，弩手補在中間。 */
+    double[] guard(int i, int n) {
+        if (rounds.isEmpty()) return around(i + 3);
+        int[] r = rounds.get((int) ((long) i * rounds.size() / Math.max(1, n)) % rounds.size());
+        return new double[]{r[0], r[1]};
     }
 
-    double[] llama(int i) { return turn(size.llama(i)); }
-    double[] melee(int i) { return turn(size.melee(i)); }
-    double[] archer(int i, int n) { return turn(size.archer(i, n)); }
-
-    /** 全部的擺設。 */
-    List<Prop> props() {
-        List<Prop> out = new ArrayList<>();
-        switch (style) {
-            case TENTS -> {
-                for (double[] t : size.tents) out.add(prop(Kind.TENT, t[0], t[1], t[2]));
-                if (size.wagon) out.add(prop(Kind.WAGON, 6, 4, 105));
-            }
-            case WAGONS -> {
-                if (size == CampSize.LARGE) {
-                    out.add(prop(Kind.WAGON, 0, -5, 0));
-                    out.add(prop(Kind.WAGON, -6, -3, -50));
-                    out.add(prop(Kind.WAGON, 6, 4, 105));
-                    out.add(prop(Kind.LEANTO, 5.6, -3.4, 42));
-                } else {
-                    out.add(prop(Kind.WAGON, -4, -3, -40));
-                    out.add(prop(Kind.LEANTO, 4, -3, 40));
-                }
-            }
-            case LEANTO -> {
-                switch (size) {
-                    case LARGE -> {
-                        out.add(prop(Kind.LEANTO, 0, -5, 0));
-                        out.add(prop(Kind.LEANTO, -5, -3, -42));
-                        out.add(prop(Kind.CART, 5, -3, 35));
-                        out.add(prop(Kind.WAGON, 6, 4, 105));
-                    }
-                    case MEDIUM -> {
-                        out.add(prop(Kind.LEANTO, -4, -3, -40));
-                        out.add(prop(Kind.CART, 4, -3, 35));
-                    }
-                    case SMALL -> out.add(prop(Kind.LEANTO, 0, -3, 0));
-                }
-            }
-            case CART -> out.add(prop(Kind.CART, 0, -3, 0));
-        }
-        return out;
-    }
-
-    private Prop prop(Kind k, double x, double z, double yaw) { return flip ? new Prop(k, -x, z, -yaw) : new Prop(k, x, z, yaw); }
-
-    /** 商人會去翻的貨車或推車，沒有就是 null。 */
+    /** 商人會去翻的貨，沒有就是 null。 */
     static Prop cargo(List<Prop> props) {
-        Prop best = null;
-        for (Prop p : props) if (p.kind == Kind.WAGON || p.kind == Kind.CART && best == null) best = p;
-        return best;
+        for (Prop p : props) if (p.kind.cargo()) return p;
+        return null;
     }
 
     /** 營火和圓木座椅。 */
     static boolean fire(int x, int z) { return Math.abs(x) <= 1 && z >= 0 && z <= 3 || Math.abs(x) == 2 && z >= 0 && z <= 2; }
-
-    /** 一定要空出來的格子：擺設、營火、商人和他前面那格。其他地方有樹、路燈沒關係。 */
-    boolean[][] needs(int n) {
-        boolean[][] out = new boolean[2 * size.w + 1][2 * size.d + 1];
-        List<Prop> props = props();
-        for (int x = -size.w; x <= size.w; x++) for (int z = -size.d; z <= size.d; z++) {
-            boolean must = fire(x, z);
-            for (Prop p : props) must |= p.covers(x, z);
-            out[x + size.w][z + size.d] = must;
-        }
-        for (int i = 0; i < n; i++) {
-            double[] m = merchant(i, n);
-            int x = (int) Math.round(m[0]) + size.w, z = (int) Math.round(m[1]) + size.d;
-            out[x][z] = true;
-            if (z + 1 < out[x].length) out[x][z + 1] = true;
-        }
-        return out;
-    }
 }

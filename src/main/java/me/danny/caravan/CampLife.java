@@ -45,6 +45,9 @@ final class CampLife {
         boolean arrived = true;
         Doing doing = Doing.HOME;
         Walker friend;
+        /** 追怪物追出去了，要走回哪一格；fuse 是最多再走幾刻。 */
+        int[] back;
+        int fuse;
 
         Walker(Mob mob, Caravan.Role role, int index) {
             this.mob = mob;
@@ -52,9 +55,10 @@ final class CampLife {
             Location at = mob.getLocation();
             homeX = at.getX() - center.getX();
             homeZ = at.getZ() - center.getZ();
-            yaw = look = angle(homeX, homeZ, 0, 6);
+            // 角落的人看著營火那邊，營火邊的商隊長看著正面
+            yaw = look = angle(homeX, homeZ, 0, Math.hypot(homeX, homeZ - 1) < 4 ? 6 : 1);
             wait = 40 + rng.nextInt(200);
-            round = index % 2 == 0 ? 0 : size.rounds.length / 2;
+            round = Math.max(0, near(homeX, homeZ));
         }
 
         boolean merchant() { return role == Caravan.Role.MERCHANT; }
@@ -218,6 +222,7 @@ final class CampLife {
                     else home(w);
                 } else {
                     // 護衛打完會被送回崗位
+                    w.back = null;
                     w.path = List.of();
                     w.arrived = true;
                     w.doing = Doing.HOME;
@@ -225,7 +230,10 @@ final class CampLife {
                 }
             }
         }
-        for (Walker w : walkers) if (w.mob.isValid() && (!fight || w.merchant())) step(w, near);
+        for (Walker w : walkers) if (w.mob.isValid() && (!fight || w.merchant()) && !caravan.chasing(w.mob.getUniqueId())) {
+            if (w.back != null && !w.merchant()) comeBack(w);
+            else step(w, near);
+        }
         followers.removeIf(f -> !f.mob.isValid());
         for (Follower f : followers) follow(f);
         if (!fight) for (Grazer g : grazers) if (g.mob.isValid()) graze(g);
@@ -238,6 +246,9 @@ final class CampLife {
         w.z = at.getZ() - center.getZ();
         if (!fighting) {
             Player guest = guest(w, at, near);
+            // 走到一半被人看著：護衛照走；商人旁邊已經有人就先走開，不然大家會一個接一個停在同一處
+            if (guest != null && w.step < w.path.size() && !(w.mob instanceof WanderingTrader t && t.isTrading())
+                    && (!w.merchant() || guest.getLocation().distanceSquared(at) > 6.25 && beside(w))) guest = null;
             // 站著發呆的客人招呼 10 秒就好，盯著看的等 1 分鐘，交易中一直等
             if (guest == null) w.patience = Math.max(0, w.patience - 3);
             else if (!(w.mob instanceof WanderingTrader t && t.isTrading())) w.patience = Math.min(w.patience + 1, 1300);
@@ -263,6 +274,53 @@ final class CampLife {
             return;
         }
         idle(w);
+    }
+
+    /** 護衛打完怪物：走回最近一格能走的地方，再接著巡邏。 */
+    void back(Mob guard) {
+        for (Walker w : walkers) if (w.mob.equals(guard)) {
+            Location at = guard.getLocation();
+            double x = at.getX() - center.getX(), z = at.getZ() - center.getZ(), best = 1e9;
+            w.yaw = at.getYaw();
+            w.friend = null;
+            w.path = List.of();
+            w.step = 0;
+            w.arrived = true;
+            w.wait = 20 + rng.nextInt(30);
+            w.back = null;
+            for (int i = -W; i <= W; i++) for (int j = -D; j <= D; j++) {
+                double far = Math.hypot(i - x, j - z);
+                if (far >= best || !open(i, j)) continue;
+                best = far;
+                w.back = new int[]{i, j};
+            }
+            w.fuse = 200;
+        }
+    }
+
+    private void comeBack(Walker w) {
+        Location at = w.mob.getLocation();
+        double x = at.getX() - center.getX(), z = at.getZ() - center.getZ(), dx = w.back[0] - x, dz = w.back[1] - z, len = Math.hypot(dx, dz);
+        if (len < 0.2 && Math.abs(at.getY() - ground[w.back[0] + W][w.back[1] + D]) < 0.6) {
+            w.back = null;
+            w.look = w.yaw;
+            return;
+        }
+        Location next = --w.fuse > 0 ? Watch.stride(at, dx, dz, 0.2) : null;
+        if (next != null) {
+            turn(w, next.getYaw(), 25);
+            next.setYaw(w.yaw);
+            w.mob.teleport(next);
+            return;
+        }
+        // 真的回不來，例如掉進坑裡
+        w.mob.teleport(new Location(world, center.getX() + w.back[0], ground[w.back[0] + W][w.back[1] + D], center.getZ() + w.back[1], w.yaw, 0));
+    }
+
+    /** 旁邊一格半內已經站了人。 */
+    private boolean beside(Walker me) {
+        for (Walker o : walkers) if (o != me && o.mob.isValid() && Math.hypot(o.x - me.x, o.z - me.z) < 1.8) return true;
+        return false;
     }
 
     /** 正在交易、站得很近，或是正看著他的客人：停下來招呼，不然點不到。 */
@@ -293,9 +351,12 @@ final class CampLife {
         double[] to = w.path.get(w.step);
         double dx = to[0] - w.x, dz = to[1] - w.z, len = Math.hypot(dx, dz);
         double speed = plugin.getConfig().getDouble("camp.walk-speed", 0.11) * (fighting ? 2 : w.merchant() ? 1 : 0.85);
-        if (len <= speed) {
-            w.step++;
-            if (len < 0.01) return;
+        boolean last = len <= speed;
+        if (last) {
+            if (len < 0.01) {
+                w.step++;
+                return;
+            }
             speed = len;
         } else {
             float off = turn(w, angle(0, 0, dx, dz), fighting ? 40 : 20);
@@ -305,8 +366,14 @@ final class CampLife {
                 return;
             }
         }
-        double x = w.x + dx / len * speed, z = w.z + dz / len * speed, floor = height(x, z);
+        double x = w.x + dx / len * speed, z = w.z + dz / len * speed, floor = height(x, z), ahead = height(x + dx / len * 0.35, z + dz / len * 0.35);
         if (Double.isNaN(floor)) floor = w.y;
+        if (ahead > floor && ahead - floor <= 1.01) floor = ahead;
+        // 高一格的先抬腳再跨過去，身體才不會埋進土裡
+        if (floor > w.y + 0.35) {
+            x = w.x;
+            z = w.z;
+        } else if (last) w.step++;
         double y = floor > w.y ? Math.min(floor, w.y + 0.34) : Math.max(floor, w.y - 0.34);
         w.mob.teleport(new Location(world, center.getX() + x, y, center.getZ() + z, w.yaw, 0));
     }
@@ -414,7 +481,7 @@ final class CampLife {
     private boolean go(Walker w, Doing d) {
         double x = 0, z = 1, from = 2.3, to = 3.4;
         Walker friend = null;
-        if (d == Doing.WAGON) { x = cargo.x(); z = cargo.z(); from = 1.7; to = 3.4; }
+        if (d == Doing.WAGON) { x = cargo.x(); z = cargo.z(); from = 1.7; to = 3.6; }
         if (d == Doing.LLAMA) {
             Mob l = llamas.get(rng.nextInt(llamas.size()));
             if (!l.isValid()) return false;
@@ -472,22 +539,31 @@ final class CampLife {
 
     private void home(Walker w) {
         w.faceX = 0;
-        w.faceZ = 6;
+        w.faceZ = Math.hypot(w.homeX, w.homeZ - 1) < 4 ? 6 : 1;
         if (!send(w, w.homeX, w.homeZ, Doing.HOME)) w.wait = 100;
     }
 
+    /** 離這裡最近的巡邏點。 */
+    private int near(double x, double z) {
+        int best = -1;
+        for (int i = 0; i < layout.rounds.size(); i++) if (best < 0 || far(i, x, z) < far(best, x, z)) best = i;
+        return best;
+    }
+
+    private double far(int i, double x, double z) { return Math.hypot(layout.rounds.get(i)[0] - x, layout.rounds.get(i)[1] - z); }
+
+    /** 護衛沿著營地外圍一站一站走；弩手守自己那一帶；隊長在正面。 */
     private void patrol(Walker w) {
-        boolean captain = w.role == Caravan.Role.CAPTAIN;
-        for (int tries = 0; tries < size.rounds.length; tries++) {
+        int n = layout.rounds.size();
+        for (int tries = 0; tries < Math.max(4, n); tries++) {
             int[] r;
-            if (w.role == Caravan.Role.ARCHER) {
-                // 弩手只守後方
-                r = new int[]{rng.nextInt(2 * size.back + 1) - size.back, -D + rng.nextInt(2)};
-            } else if (captain) {
-                r = new int[]{rng.nextInt(2 * size.front + 1) - size.front, 4 + rng.nextInt(size.rows)};
+            if (w.role == Caravan.Role.CAPTAIN || n == 0) {
+                r = new int[]{(int) Math.round(w.homeX) + rng.nextInt(7) - 3, (int) Math.round(w.homeZ) + rng.nextInt(5) - 2};
+            } else if (w.role == Caravan.Role.ARCHER) {
+                r = layout.rounds.get(Math.floorMod(near(w.homeX, w.homeZ) + rng.nextInt(3) - 1, n));
             } else {
-                w.round = (w.round + 1) % size.rounds.length;
-                r = layout.turn(size.rounds[w.round]);
+                w.round = (w.round + 1) % n;
+                r = layout.rounds.get(w.round);
             }
             if (!open(r[0], r[1]) || taken(w, r[0], r[1]) || !send(w, r[0], r[1], Doing.PATROL)) continue;
             // 背對營地往外看
@@ -504,10 +580,11 @@ final class CampLife {
         w.faceX = 0;
         w.faceZ = 0;
         sound(w, "entity.wandering_trader.no", 1f);
-        List<int[]> all = new ArrayList<>(Arrays.asList(size.hide));
+        // 先躲自己這個角落後面
+        List<int[]> all = new ArrayList<>(layout.hide);
         Collections.shuffle(all, rng);
-        for (int[] at : all) {
-            int[] h = layout.turn(at);
+        all.sort(java.util.Comparator.comparingInt(h -> (int) (Math.hypot(h[0] - w.x, h[1] - w.z) / 5)));
+        for (int[] h : all) {
             if (open(h[0], h[1]) && !crowded(w, h) && send(w, h[0], h[1], Doing.HIDE)) return;
         }
     }

@@ -2,6 +2,17 @@
 
 [繁體中文](CHANGELOG.md) | **English**
 
+## 2.27.0
+
+- Camps no longer bunch up. Each merchant keeps to a small corner with paths in between, and only the leader and a visitor or two sit by the fire. Guards walk a round along the edge
+- Fixed: when you stood in a camp and watched, passing merchants and guards stopped in front of you one after another until they formed a crowd. Guards now keep walking, and merchants move on before stopping if somebody is already there
+- Guards fight monsters that come near the caravan, in camp and on the road, then walk back to their round. At most two go after one monster. Monsters with a name, in a boat or minecart, from other plugins or from a monster sack are left alone, and so are wardens and bosses. Set `guard-monsters` in `config.yml` to `false` to turn it off; details are under `guards.watch` in `advanced.yml`
+- Every camp is put together on the spot: tents, lean-tos, wagons and carts, plus open bedrolls, crates, a stew pot, a clothesline, a woodpile, a wheel being fixed, a map table and a trough. Pieces, directions and shape (ring, two rows, two groups) are random
+- Each corner finds its own flat spot, so slopes and wooded places are easier to camp on
+- At most 3 animals are shown on a lead, down from 5. Change it with `camp.animals`. Merchants and goods are the same as before
+- `camp.styles` in `advanced.yml` now picks the big pieces, the new `corners` picks the small ones, and `pieces` sets the limit. Looks in `/caravan come` work with every size, e.g. `come small wagons`
+- A settled caravan gets the new arrangement after updating and keeps its shelves
+
 ## 2.26.2
 
 - Fixed: every description in the test chest was hidden

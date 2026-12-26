@@ -1,7 +1,7 @@
 # 插件靠這個檔案知道有沒有新版｜The plugin reads this to find new versions
-version: '2.26.2'
+version: '2.27.0'
 needs: '26.3'
-sha256: 4ec90d66111e325bd7edd45630ec6b90b5ce492f39c125d85ff6ba7ea54fdebd
+sha256: 5da1b5516145e0758024e21fd152655857a435ec81a44ffc5e984395ee790fd9
 notes:
-  zh: ["測試箱子的說明看得到了", "自訂說明補上所有欄位"]
-  en: ["Test chest descriptions show again", "The guide lists every field"]
+  zh: [營地拆成好幾個小角落，不再擠成一團, 護衛會砍靠近商隊的怪物, 每座營地隨機拼裝，多了湯鍋、晾衣繩、柴堆等小東西]
+  en: ["Camps spread out into small corners instead of bunching up", "Guards fight monsters that come near the caravan", "Every camp is put together at random, with new pieces such as a stew pot and a clothesline"]

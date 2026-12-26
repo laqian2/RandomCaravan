@@ -1242,6 +1242,7 @@
  "caravan.chat.update.failed": "Could not check for or download a new version. The current one keeps working (%s)",
  "caravan.chat.set.updates": "When a new version comes out",
  "caravan.chat.set.guests": "Merchants from other plugins",
+ "caravan.chat.set.guard-monsters": "Guards fight monsters that come near",
  "caravan.chat.bad_gear": "No such gear. You can use: %s",
  "caravan.chat.bad_number": "That does not work here. Use something like: %s",
  "caravan.chat.weight_how": "Add an item, e.g. /caravan weight diamond 5",
