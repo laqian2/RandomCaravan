@@ -1,7 +1,7 @@
 package me.danny.caravan;
 import mock.M;import com.sun.net.httpserver.HttpServer;import org.bukkit.*;import org.bukkit.entity.*;import java.io.*;import java.net.*;import java.nio.file.*;import java.util.*;import java.util.zip.*;
 public class UP{static void ok(boolean b,String s){System.out.println((b?"PASS ":"FAIL ")+s);}
-static byte[] jar(String n,String v)throws Exception{var o=new ByteArrayOutputStream();try(var z=new ZipOutputStream(o)){z.putNextEntry(new ZipEntry("plugin.yml"));z.write(("name: "+n+"\nversion: '"+v+"'\n").getBytes());}return o.toByteArray();}
+static String api="1.21";static int need=21;static byte[] jar(String n,String v)throws Exception{var o=new ByteArrayOutputStream();try(var z=new ZipOutputStream(o)){z.putNextEntry(new ZipEntry("plugin.yml"));z.write(("name: "+n+"\nversion: '"+v+"'\nmain: a.B\n"+(api==null?"":"api-version: '"+api+"'\n")).getBytes());z.putNextEntry(new ZipEntry("a/B.class"));z.write(new byte[]{(byte)0xCA,(byte)0xFE,(byte)0xBA,(byte)0xBE,0,0,0,(byte)(44+need)});}return o.toByteArray();}
 static Map<String,byte[]> web=new HashMap<>();static int hits;
 static void pub(String v,String needs,byte[] j,String sha){web.put("/version.yml",("version: '"+v+"'\nneeds: '"+needs+"'\nsha256: "+sha+"\nnotes:\n  zh: [新東西, 又一個]\n  en: [New thing]\n").getBytes(java.nio.charset.StandardCharsets.UTF_8));web.put("/RandomCaravan.jar",j);}
 static CaravanPlugin fresh(String mode)throws Exception{U.clean();var p=new CaravanPlugin();p.onEnable();if(mode!=null)p.onCommand(a,null,"",new String[]{"set","updates",mode});M.log.clear();return p;}static Player a;
@@ -16,6 +16,8 @@ p=fresh("off");h=hits;p.updater.check();ok(hits==h&&!Files.exists(up),"update: o
 p=fresh("auto");pub("2.19.0","26.3",j,"00");p.updater.check();ok(!Files.exists(up),"update: broken download refused");
 byte[] w=jar("Other","2.19.0");pub("2.19.0","26.3",w,AutoUpdate.hash(w));p.onCommand(a,null,"",new String[]{"update"});ok(!Files.exists(up),"update: another plugin refused "+M.log);
 M.log.clear();pub("2.19.0","26.4",j,AutoUpdate.hash(j));p.onCommand(a,null,"",new String[]{"update"});ok(!Files.exists(up)&&M.log.toString().contains("26.4"),"update: waits for a newer server "+M.log);
+need=99;byte[] jj=jar("RandomCaravan","2.19.0");need=21;M.log.clear();pub("2.19.0","26.3",jj,AutoUpdate.hash(jj));p.onCommand(a,null,"",new String[]{"update","only"});ok(!Files.exists(up)&&M.log.toString().contains("Java 99")&&M.log.size()==1,"update: jar for a newer Java refused "+M.log);
+api="27.1";jj=jar("RandomCaravan","2.19.0");api="1.21";M.log.clear();pub("2.19.0","26.3",jj,AutoUpdate.hash(jj));p.onCommand(a,null,"",new String[]{"update"});ok(!Files.exists(up)&&M.log.toString().contains("Minecraft 27.1"),"update: jar for a newer Minecraft refused even if version.yml is wrong "+M.log);
 M.log.clear();pub("2.18.0","26.3",j,AutoUpdate.hash(j));p.onCommand(a,null,"",new String[]{"update"});ok(!Files.exists(up)&&M.log.toString().contains("最新"),"update: already latest "+M.log);
 M.log.clear();web.clear();p.onCommand(a,null,"",new String[]{"update"});ok(M.log.toString().contains("404"),"update: missing page is only a message "+M.log);M.log.clear();p.onCommand(a,null,"",new String[]{"set","updates","yes"});ok(M.log.toString().contains("notify"),"update: wrong setting explained");
 s.stop(0);U.clean();}}
