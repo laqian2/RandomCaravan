@@ -155,11 +155,12 @@ final class Camp {
     private void woodpile(Location at, java.util.Random rng) {
         double m = rng.nextBoolean() ? 1 : -1;
         String log = rng.nextBoolean() ? "spruce_log[axis=z]" : "oak_log[axis=z]";
+        double[] low = new double[3];
         for (int row = 0; row < 3; row++) for (int i = 0; i < 3 - row; i++) {
             double x = m * (-0.7 + (i - (2 - row) / 2.0) * 0.36);
             // 上面的木頭靠在下面比較高的那根
-            double low = row == 0 ? gap(at, x, 0) : Math.min(gap(at, x - 0.18 * row, 0), gap(at, x + 0.18 * row, 0));
-            box(at, log, x, 0.16 + row * 0.31 - low, 0, 0.33, 0.32, 1.0);
+            low[i] = row == 0 ? gap(at, x, 0) : Math.min(low[i], low[i + 1]);
+            box(at, log, x, 0.16 + row * 0.31 - low[i], 0, 0.33, 0.32, 1.0);
         }
         on(at, "oak_log", m * 0.75, 0.1, 0.52, 0.44, 0.52, 0);
         double down = gap(at, m * 0.75, 0.1);

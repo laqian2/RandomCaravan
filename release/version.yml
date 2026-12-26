@@ -1,7 +1,7 @@
 # 插件靠這個檔案知道有沒有新版｜The plugin reads this to find new versions
-version: '2.27.1'
+version: '2.27.2'
 needs: '26.3'
-sha256: 5f8aab31242001e921d25817a45642bd8489a9f48b8d0885d9ca0d0cc4a546fd
+sha256: 4eac8cff19bc2c64fae5adba94e2a95d816b37b6bd2f69b3f0392ef439a4a9bf
 notes:
-  zh: [商團抵達只跳一行，其他滑鼠停上去看]
-  en: ["One chat line when a caravan arrives, hover for the rest"]
+  zh: [篷車和帳篷只停在平地，不再架在木樁上, 修正柴堆的木頭偶爾懸空]
+  en: ["Wagons and tents only stand on level ground, no more log stilts", "Fixed a log that could float above a woodpile"]

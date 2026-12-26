@@ -2,6 +2,11 @@
 
 [繁體中文](CHANGELOG.md) | **English**
 
+## 2.27.2
+
+- Fixed: wagons, carts, tents and lean-tos only stand on level ground instead of being propped up on logs. Where there is none, bedrolls and small things take their place
+- Fixed: on bumpy ground, the top log of a woodpile could float
+
 ## 2.27.1
 
 - When a caravan arrives, restocks or picks its next stop, chat shows a single line. Hover over it for specialties, pets, treasures, what the buyer wants, wanted players and avengers

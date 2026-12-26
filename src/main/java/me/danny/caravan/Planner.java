@@ -169,7 +169,8 @@ final class Planner {
             lo = Math.min(lo, look(x, z));
             hi = Math.max(hi, look(x, z));
         }
-        return lo > hi || hi - lo > 1.01 ? 99 : hi - lo;
+        // 大件要停在平地上，不然得架在木樁上；小東西各自貼地，差一格沒關係
+        return lo > hi || hi - lo > (p.kind().big() ? 0.51 : 1.01) ? 99 : hi - lo;
     }
 
     // ==================== 放角落 ====================
@@ -313,8 +314,9 @@ final class Planner {
     private Nook nook(Layout.Kind main, double[] ideal, List<Layout.Kind> small, int budget, List<Nook> done) {
         Nook best = null;
         double turn = rng.nextInt(81) - 40;
-        for (int t = 0; t < 26; t++) {
-            double a = rng.nextDouble() * Math.PI * 2, r = t == 0 ? 0 : rng.nextDouble() * 4.5;
+        // 大件多找幾次平地，也可以離理想位置遠一點
+        for (int t = 0; t < (main.big() ? 70 : 26); t++) {
+            double a = rng.nextDouble() * Math.PI * 2, r = t == 0 ? 0 : rng.nextDouble() * (t < 26 ? 4.5 : 9);
             int x = (int) Math.round(ideal[0] + Math.cos(a) * r), z = (int) Math.round(ideal[1] + Math.sin(a) * r);
             if (Math.abs(x) > W - 2 || Math.abs(z) > D - 2 || Math.hypot(x, z - 1) < size.clear || done.stream().anyMatch(n -> Math.hypot(n.x - x, n.z - z) < size.apart)) continue;
             // 大致面向營火，但每個角落歪一點

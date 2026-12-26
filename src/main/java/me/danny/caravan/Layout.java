@@ -42,6 +42,9 @@ final class Layout {
 
         String id() { return name().toLowerCase(Locale.ROOT); }
 
+        /** 要整塊平地才放得下的。 */
+        boolean big() { return this == TENT || this == WAGON || this == LEANTO || this == CART; }
+
         /** 商人會去翻的。 */
         boolean cargo() { return this == WAGON || this == CART || this == CRATES; }
     }
