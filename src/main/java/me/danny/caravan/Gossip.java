@@ -70,7 +70,7 @@ final class Gossip {
     /** 打開交易時偶爾聊兩句。附近的人都聽得到，這樣才好笑。 */
     void maybe(Player listener, String merchant, Caravan c) {
         long now = System.currentTimeMillis();
-        if (now < quietUntil || !plugin.getConfig().getBoolean("gossip", true) || rng.nextInt(100) >= plugin.getConfig().getInt("gossip-talk.chance", 60)) return;
+        if (now < quietUntil || justSpoke(now) || !plugin.getConfig().getBoolean("gossip", true) || rng.nextInt(100) >= plugin.getConfig().getInt("gossip-talk.chance", 60)) return;
         quietUntil = now + plugin.getConfig().getInt("gossip-talk.quiet-seconds", 45) * 1000L;
         tell(listener, merchant, c);
     }
@@ -83,27 +83,36 @@ final class Gossip {
     }
 
     private long chatAt;
+    /** 上一句是什麼時候，不管是誰講的。閒聊之間要隔開，不要搶話。 */
+    private long spoke;
+    /** 還沒用過的接話，用完才重來。 */
+    private final List<String> unused = new ArrayList<>();
+
+    private boolean justSpoke(long now) { return now < spoke + plugin.getConfig().getInt("gossip-talk.gap-seconds", 15) * 1000L; }
 
     /** 商人彼此閒聊，附近有人才講。回傳有沒有真的開口。 */
     boolean overheard(Location at, String merchant, Caravan c) {
         long now = System.currentTimeMillis();
         int gap = plugin.getConfig().getInt("gossip-talk.chat-seconds", 40);
-        if (gap <= 0 || now < chatAt || !plugin.getConfig().getBoolean("gossip", true)) return false;
+        if (gap <= 0 || now < chatAt || justSpoke(now) || !plugin.getConfig().getBoolean("gossip", true)) return false;
         List<Player> about = new ArrayList<>(Bukkit.getOnlinePlayers());
         if (about.isEmpty() || !speak(at, about, merchant, c, false)) return false;
         chatAt = now + gap * 1000L;
         return true;
     }
 
-    /** 接一句話。 */
+    /** 接一句話。不是每次都有人接，也不會一直用同一句。 */
     void reply(Location at, String merchant, Caravan c) {
         List<String> all = plugin.getConfig().getStringList("gossip-talk.replies");
-        if (all.isEmpty()) return;
-        String line = all.get(rng.nextInt(all.size()));
+        if (all.isEmpty() || rng.nextInt(100) >= plugin.getConfig().getInt("gossip-talk.reply-chance", 60)) return;
+        unused.retainAll(all);
+        if (unused.isEmpty()) unused.addAll(all);
+        String line = unused.remove(rng.nextInt(unused.size()));
         say(at, merchant, c, p -> line.startsWith("lang:") ? Lang.chat(p, line.substring(5)) : line);
     }
 
     private void say(Location at, String merchant, Caravan c, Function<Player, String> words) {
+        spoke = System.currentTimeMillis();
         for (Player p : at.getWorld().getPlayers()) {
             if (p.getLocation().distanceSquared(at) > 16 * 16) continue;
             String speaker = merchant == null ? Lang.chat(p, "leader_name", "@house." + c.house) : merchant.startsWith("lang:") ? Lang.chat(p, "speaker", "@" + merchant.substring(5)) : merchant;

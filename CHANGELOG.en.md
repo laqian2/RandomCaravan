@@ -2,6 +2,12 @@
 
 [繁體中文](CHANGELOG.md) | **English**
 
+## 2.26.1
+
+- Merchants chat less: the chance to talk when a shop opens goes from 75% to 50%, quiet times are about twice as long, and they no longer talk over each other
+- Not every remark gets an answer, and answers only repeat after all have been used
+- Tune it under `gossip-talk` in `advanced.yml`, with the new `reply-chance` and `gap-seconds`. Numbers you changed are kept
+
 ## 2.26.0
 
 - New test chest for admins: type `/caravan menu`, or just `/caravan give`, and click goods to take them, like opening a chest

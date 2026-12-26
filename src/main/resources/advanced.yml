@@ -136,8 +136,8 @@ camp:
 # lines: statistic | minimum | divide by | text. %1$s is the player, %2$s the number
 # 統計項目用 Bukkit 的 Statistic 名稱，冒號後面是方塊、物品或生物｜Bukkit Statistic names, with :block, :item, or :mob
 gossip-talk:
-  chance: 75                 # 打開交易時開口的機率 (%)｜Chance to talk when a shop opens (%)
-  quiet-seconds: 30          # 講完要安靜多久｜Quiet time after each line
+  chance: 50                 # 打開交易時開口的機率 (%)｜Chance to talk when a shop opens (%)
+  quiet-seconds: 60          # 講完要安靜多久｜Quiet time after each line
   lines:
     - 'deaths | 3 | 1 | lang:gossip.deaths'
     - 'entity_killed_by:creeper | 1 | 1 | lang:gossip.creeper'
@@ -197,7 +197,9 @@ gossip-talk:
     - 'target_hit | 10 | 1 | lang:gossip.target'
   # 商人聚在一起聊天時也會講，另一位會接話。0＝不講
   # Merchants also gossip when they meet, and the other one answers. 0 = never
-  chat-seconds: 40           # 至少隔幾秒講一次｜Seconds between overheard chats
+  chat-seconds: 75           # 至少隔幾秒講一次｜Seconds between overheard chats
+  reply-chance: 60           # 旁邊的人接話的機率 (%)｜Chance somebody answers (%)
+  gap-seconds: 15            # 不管誰講的，任兩段閒聊至少隔幾秒｜Seconds between any two bits of small talk
   replies: ["lang:gossip.reply1", "lang:gossip.reply2", "lang:gossip.reply3", "lang:gossip.reply4", "lang:gossip.reply5", "lang:gossip.reply6", "lang:gossip.reply7", "lang:gossip.reply8", "lang:gossip.reply9", "lang:gossip.reply10", "lang:gossip.reply11", "lang:gossip.reply12", "lang:gossip.reply13", "lang:gossip.reply14", "lang:gossip.reply15", "lang:gossip.reply16"]
   # 各種話題多常出現，0＝不聊。players 統計、compare 互比、now 現況、sky 天氣、goods 貨架行情、trip 旅途、tales 怪談、raid 搶過商團的人（沒人搶過就不會聊）、sale 賣不掉和特價的東西
   # How often each kind of talk comes up, 0 = never

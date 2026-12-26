@@ -1,7 +1,7 @@
 # 插件靠這個檔案知道有沒有新版｜The plugin reads this to find new versions
-version: '2.26.0'
+version: '2.26.1'
 needs: '26.3'
-sha256: 33c34b5124e566baf02c7c52d245d5e1a33f075fbaa05dff50c6b4661696ae8f
+sha256: a6a15056b8d0c09a1aa633aa8e08d3c9c7c89a2ec4259a5936879b5907a9d5d5
 notes:
-  zh: ["管理員測試箱子：/caravan menu，點了就拿", "新增的內容 reload 後會自己出現在箱子裡"]
-  en: ["Test chest for admins: /caravan menu, click to take", "Anything you add shows up in it after a reload"]
+  zh: ["商人沒那麼愛聊了，接話也不會一直重複"]
+  en: ["Merchants chat less, and their answers no longer repeat"]

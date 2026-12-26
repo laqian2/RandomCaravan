@@ -2,6 +2,12 @@
 
 **繁體中文** | [English](CHANGELOG.en.md)
 
+## 2.26.1
+
+- 商人沒那麼愛聊了：打開交易時開口的機率 75% → 50%，各種閒聊的間隔拉長約一倍，也不會搶著講話
+- 旁邊的人不再每次都接話，接話用完一輪才會重複
+- 想調就改 `advanced.yml` 的 `gossip-talk`，新增 `reply-chance` 和 `gap-seconds`。你自己改過的數字會保留
+
 ## 2.26.0
 
 - 新增管理員的測試箱子：打 `/caravan menu`，或只打 `/caravan give`，像開箱子一樣直接點商品拿
