@@ -10,7 +10,7 @@ public class Driver extends JavaPlugin {
   void log(String s){ getLogger().info(s); }
   class Conn extends Connection {
     String n; Conn(String n){ super(PacketFlow.SERVERBOUND); this.n=n; channel=new EmbeddedChannel(new ChannelInboundHandlerAdapter()); address=new InetSocketAddress("127.0.0.1",1); }
-    void see(Packet<?> p){ if(p instanceof ClientboundSystemChatPacket c && !quiet) log("CHAT "+n+": "+c.content().getString());
+    void see(Packet<?> p){ if(p instanceof net.minecraft.network.protocol.common.ClientboundResourcePackPushPacket rp) log("PACK "+rp.url()+" "+rp.hash()); if(p instanceof net.minecraft.network.protocol.game.ClientboundSystemChatPacket lk&&lk.content().toString().toLowerCase().contains("github.com/")) log("LINK "+lk.content().getString()+" >> "+lk.content().toString().replaceAll("(?s).*(OpenUrl.{0,90}).*","$1")); if(p instanceof ClientboundSystemChatPacket c && !quiet) log("CHAT "+n+": "+c.content().getString());
       if(p instanceof ClientboundBundlePacket b) for(var x:b.subPackets()) see(x); }
     @Override public void send(Packet<?> p){ see(p); } @Override public void send(Packet<?> p, ChannelFutureListener l){ see(p); } @Override public void send(Packet<?> p, ChannelFutureListener l, boolean f){ see(p); }
     @Override public boolean isConnected(){ return true; } @Override public void tick(){} @Override public void flushChannel(){}
