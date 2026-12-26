@@ -1,7 +1,7 @@
 # 插件靠這個檔案知道有沒有新版｜The plugin reads this to find new versions
-version: '2.24.4'
+version: '2.25.0'
 needs: '26.3'
-sha256: 6d202ea37443736598c552e557f93111e7d60011a9114bb1ad72e53998334bfb
+sha256: 70dd2f15538a17af9430307e6c684ff67a26e1756f303aeaa384c725009ab9f9
 notes:
-  zh: ["/caravan help 最下面可以點開 GitHub 頁面"]
-  en: ["/caravan help now has a link to the GitHub page"]
+  zh: ["/caravan update 一次更新所有已安裝的 Random 系列", "不會下載這台伺服器跑不動的版本"]
+  en: ["/caravan update now covers every installed Random plugin", "Never downloads a version this server cannot run"]

@@ -8,7 +8,7 @@ Minecraft 伺服器插件，支援 Paper、Spigot 26.3
 
 作者：qian2
 
-![營地示意圖](docs/camp.png)
+![示意圖，不是遊戲截圖](docs/cover.png)
 
 在 Minecraft 裡隨機出現的旅行商團：帳篷、營火、一群商人，每次帶來的貨物和價格都不一樣。
 
@@ -63,7 +63,7 @@ Minecraft 伺服器插件，支援 Paper、Spigot 26.3
 
 ## 更新
 
-有新版時會通知管理員。打 `/caravan update` 下載，重開伺服器就會換上。設定檔會自動更新，你改過的地方會保留。
+有新版時會通知管理員。打 `/caravan update` 下載，重開伺服器就會換上，其他 Random 系列也會一起更新。伺服器版本太舊時不會下載。設定檔會自動更新，你改過的地方會保留。
 
 想全自動就打 `/caravan set updates auto`，不想連網檢查就設成 `off`。檢查時只會連到 GitHub，不會傳送伺服器的資料。
 
@@ -90,7 +90,7 @@ Minecraft 伺服器插件，支援 Paper、Spigot 26.3
 | `/caravan price <物品> [綠寶石]` | 查價格或改價格 |
 | `/caravan add <綠寶石>` | 把手上的東西加進商品 |
 | `/caravan set [設定] [新的值]` | 看設定或改設定 |
-| `/caravan update` | 檢查並下載新版 |
+| `/caravan update` | 檢查並下載新版，其他 Random 系列一起。只更新這個就加 `only` |
 | `/caravan reload` | 重新載入設定檔 |
 
 ## 設定檔

@@ -1136,7 +1136,7 @@ public final class CaravanPlugin extends JavaPlugin {
                 }
                 showPrice(s, m);
             }
-            case "update" -> updater.now(s);
+            case "update" -> updater.all(s, args);
             case "reload" -> {
                 try {
                     load();

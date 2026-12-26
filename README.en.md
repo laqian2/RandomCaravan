@@ -8,7 +8,7 @@ A Minecraft server plugin for Paper and Spigot 26.3
 
 Author: qian2
 
-![Camp](docs/camp.png)
+![Illustration, not a screenshot](docs/cover.png)
 
 A travelling caravan that shows up at random in your Minecraft world: tents, a campfire and a group of merchants, with different goods and prices every time.
 
@@ -63,7 +63,7 @@ The default language is Traditional Chinese. For English, set `language: en_us` 
 
 ## Updating
 
-Admins are told when a new version comes out. Type `/caravan update` to download it, then restart the server. Settings update themselves and keep your changes.
+Admins are told when a new version comes out. Type `/caravan update` to download it, then restart the server. Your other Random plugins are updated too, and nothing is downloaded that this server is too old to run. Settings update themselves and keep your changes.
 
 For fully automatic downloads, type `/caravan set updates auto`. Set it to `off` to never check. Checking only contacts GitHub and sends nothing about your server.
 
@@ -90,7 +90,7 @@ For admins (permission `caravan.admin`, ops by default):
 | `/caravan price <item> [emeralds]` | Check or change a price |
 | `/caravan add <emeralds>` | Sell the item in your hand |
 | `/caravan set [setting] [value]` | See or change settings |
-| `/caravan update` | Check for and download a new version |
+| `/caravan update` | Check for and download new versions of every Random plugin. Add `only` for just this one |
 | `/caravan reload` | Reload the settings files |
 
 ## Settings

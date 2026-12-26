@@ -2,6 +2,11 @@
 
 **繁體中文** | [English](CHANGELOG.en.md)
 
+## 2.25.0
+
+- `/caravan update` 會連同其他已安裝的 Random 系列插件一起檢查、下載，不用一個一個打。只想更新這一個就打 `/caravan update only`
+- 下載前多檢查兩件事：新版需要的 Minecraft 和 Java 這台伺服器跑不跑得動。跑不動就留在現在的版本，並告訴你差什麼
+
 ## 2.24.4
 
 - `/caravan help` 最下面多一行 GitHub，點一下就打開這個插件的頁面
