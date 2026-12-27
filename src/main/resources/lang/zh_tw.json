@@ -165,7 +165,6 @@
  "caravan.firework": "慶典煙火",
  "caravan.firework.lore": "請勿搭配鞘翅使用",
  "caravan.charm": "鹹魚",
- "caravan.charm.lore": "拿在手上可免於一死",
  "caravan.charm.lore2": "翻身的機會只有一次",
  "caravan.weapon.bat": "棒球棒",
  "caravan.weapon.bat.lore": "全壘打專用",
@@ -1290,6 +1289,10 @@
  "caravan.chat.gossip.shout.4": "清倉！%1$s剩 %3$s 綠寶石，背回去太重了！",
  "caravan.chat.gossip.shout.5": "隊長不在，%1$s偷偷賣你 %3$s 綠寶石！",
  "caravan.chat.gossip.shout.6": "%1$s從 %4$s 降到 %3$s，我的心也跟著降了！",
+ "caravan.compass.caravan": "行商羅盤",
+ "caravan.compass.caravan.lore": "拿在手上，指針會指向最近的商團",
+ "caravan.chat.compass.far": "%1$s，約 %2$s 格",
+ "caravan.chat.compass.none": "指針一直轉，現在沒有商團",
  "caravan.chat.no_ground": "附近連一頂帳篷都放不下，請換個地方再試。",
  "caravan.chat.home_no_room": "這裡放不下。最少要長寬各 9 格、稍微平坦的空地。",
  "caravan.sack.how": "按右鍵打開",
@@ -1384,5 +1387,10 @@
  "caravan.menu.toss": "丟丟樂",
  "caravan.menu.weapon": "搞怪武器",
  "caravan.menu.added": "自己上架的",
- "caravan.menu.example": "範例"
+ "caravan.menu.example": "範例",
+ "caravan.how.save": "拿在手上，快死的時候救你一次",
+ "caravan.how.box": "按右鍵打開，隨機拿到一樣",
+ "caravan.how.teleport": "吃完會被傳送到附近",
+ "caravan.how.fake": "只有外觀，沒有功能",
+ "caravan.chat.road_hint": "右鍵商隊長：買東西、問他們要去哪"
 }

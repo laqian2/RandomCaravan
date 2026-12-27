@@ -23,7 +23,7 @@ a('song','會唱歌的馬鈴薯','Singing Potato','歌うジャガイモ');a('so
 for i,(t,e,j) in enumerate([('混濁的藥水','Murky Potion','濁ったポーション'),('苦澀的藥水','Bitter Potion','苦いポーション'),('冒泡的藥水','Bubbling Potion','泡立つポーション'),('濃稠的藥水','Gloopy Potion','どろりとしたポーション'),('走味的藥水','Stale Potion','気の抜けたポーション'),('刺鼻的藥水','Pungent Potion','鼻をつくポーション'),('結塊的藥水','Lumpy Potion','ダマになったポーション'),('來路不明的藥水','Dubious Potion','出どころ不明のポーション')]): a(f'potion.{i}',t,e,j)
 a('potion.splash','飛濺%s','Splash %s','スプラッシュ%s')
 a('firework','慶典煙火','Festival Firework','祭りの花火');a('firework.lore','請勿搭配鞘翅使用','Not for use with elytra','エリトラとの併用厳禁')
-a('charm','鹹魚','Salted Fish','塩漬けの魚');a('charm.lore','拿在手上可免於一死','Hold it to cheat death','手に持つと死を免れる');a('charm.lore2','翻身的機會只有一次','You only get one second chance','逆転のチャンスは一度きり')
+a('charm','鹹魚','Salted Fish','塩漬けの魚');a('charm.lore2','翻身的機會只有一次','You only get one second chance','逆転のチャンスは一度きり')
 W=dict(bat=('棒球棒','全壘打專用','Baseball Bat','For home runs only','野球バット','ホームラン専用'),pan=('平底鍋','可攻可煎','Frying Pan','Fights and fries','フライパン','攻めても焼いてもよし'),duster=('雞毛撣子','媽媽的最愛','Feather Duster',"Mom's favorite",'羽根ばたき','お母さんの愛用品'),slipper=('拖鞋','射程比想像中遠','Slipper','Longer range than you think','スリッパ','思ったより届く'),salmon=('冷凍鮭魚','還沒退冰','Frozen Salmon','Not thawed yet','冷凍サケ','まだ解凍していない'),baguette=('隔夜法國麵包','可食用，如果咬得動','Day-Old Baguette','Edible, if you can bite it','一晩置いたバゲット','噛めるなら食べられる'),swatter=('蒼蠅拍','對蟲子特別有效','Fly Swatter','Very effective on bugs','ハエたたき','虫によく効く'),skewer=('烤肉叉','獵物直接熟了','BBQ Skewer','Dinner is already cooked','バーベキュー串','獲物がそのまま焼ける'),glove=('彈簧拳套','收得回來才算彈簧','Spring Boxing Glove','Boing','バネ付きグローブ','びよーん'),brick=('板磚','一次就好','Trusty Brick','Once is enough','ただのレンガ','一発で十分'),hand=('愛的小手','打在你身，痛在我心','Hand of Discipline','This hurts me more than it hurts you','愛のムチ','叩くほうも心が痛い'),broom=('竹掃把','一次掃一片','Bamboo Broom','Sweeps a whole crowd','竹ぼうき','まとめて一掃'),cactus=('仙人掌手套','握的人也會痛','Cactus Mitt','Hurts to hold','サボテンの手袋','持つほうも痛い'),bone=('狗狗的骨頭','請勿丟向狼群',"Good Boy's Bone",'Do not throw at wolves','ワンちゃんの骨','オオカミに投げないこと'))
 for k,v in W.items(): a('weapon.'+k,v[0],v[2],v[4]);a('weapon.'+k+'.lore',v[1],v[3],v[5])
 S=dict(novice=('新手怪物包','適合熱身','Novice Monster Sack','Good for a warm-up','初心者モンスター袋','準備運動に最適'),creeper=('苦力怕怪物包','請遠離建築使用','Creeper Monster Sack','Keep away from buildings','クリーパー袋','建物から離れて使うこと'),undead=('不死族怪物包','建議帶上神聖附魔','Undead Monster Sack','Bring Smite','アンデッド袋','アンデッド特効の用意を'),nether=('地獄怪物包','內容物高溫','Nether Monster Sack','Contents are hot','ネザーモンスター袋','中身は高温です'),bug=('蟲蟲怪物包','建議搭配蒼蠅拍','Creepy-Crawly Sack','Pairs well with a fly swatter','虫モンスター袋','ハエたたきとご一緒に'),mini=('迷你怪物包','小歸小，還是會咬人','Mini Monster Sack','Small, but they still bite','ミニモンスター袋','小さくても噛みます'),giant=('巨大怪物包','開封前請預留空間','Giant Monster Sack','Make room before opening','巨大モンスター袋','開封前に場所を確保'),boss=('魔王怪物包','擊敗後會掉落寶藏','Boss Monster Sack','Drops treasure when defeated','魔王袋','倒すと宝を落とす'))
@@ -201,6 +201,13 @@ for x in [
  ('menu.outfit','造型盔甲座','Dressed armor stands','着飾った防具立て'),('menu.pet','怪寵物','Odd pets','変なペット'),('menu.sack','怪物包','Monster sacks','モンスター袋'),('menu.snack','管理員點心','Admin snacks','管理者のおやつ'),
  ('menu.sound','怪聲音樂器','Odd instruments','変な音の楽器'),('menu.toss','丟丟樂','Things to throw','投げて遊ぶもの'),('menu.weapon','搞怪武器','Silly weapons','ふざけた武器'),('menu.added','自己上架的','Your own goods','自分で追加した品'),('menu.example','範例','Examples','例'),
 ]: T.pop(x[0],None); a(*x)
+for x in [
+ ('how.save','拿在手上，快死的時候救你一次','Hold it. It saves you once from dying','手に持つと、一度だけ死を防ぐ'),
+ ('how.box','按右鍵打開，隨機拿到一樣','Right-click to open. You get one thing at random','右クリックで開けて、ひとつランダムにもらえる'),
+ ('how.teleport','吃完會被傳送到附近','Eating it teleports you nearby','食べると近くへ飛ばされる'),
+ ('how.fake','只有外觀，沒有功能','Looks only. It does nothing','見た目だけで、効果はない'),
+ ('chat.road_hint','右鍵商隊長：買東西、問他們要去哪','Right-click the caravan leader to trade and ask where they are going','隊長を右クリック：買い物、行き先を聞く'),
+]: a(*x)
 for k in ('chat.hunted','chat.exists','chat.restocked_now'): T.pop(k,None)
 FIX=[('终界使者','末影人'),('伏守者','监守者'),('史莱姆','黏液'),('猪布林','猪灵'),('末影人瞪视','末影人瞪视'),('远古深海守卫','远古守卫者'),('隐形展示框','隐形物品展示框'),('隐形萤光展示框','隐形荧光物品展示框'),('盔甲座','盔甲架'),('幽灵哭声','恶魂哭声'),('驴子','驴'),('神圣附魔','亡灵杀手附魔'),('不死族','亡灵'),('「','“'),('」','”'),('夜魅皮膜','幻翼膜'),('海磷碎片','海晶碎片'),('史莱姆','黏液'),('岩浆球','岩浆膏'),('苦力怕','苦力怕'),('哞菇','哞菇'),('地狱','下界'),('莽原','热带草原'),('萤石粉','荧石粉'),('烟火','烟花'),('平底锅','平底锅'),('马铃薯','马铃薯'),('可颂','可颂'),('全垒打','全垒打'),('棒球棒','棒球棍'),('权限','权限')]
 out={l:{} for l in('zh_tw','zh_cn','en_us','ja_jp')}

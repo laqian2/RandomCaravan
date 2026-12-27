@@ -51,59 +51,7 @@ merchants:
   min-price: 3               # 整份低於這個價錢的雜物，十次有九次換別的｜Goods cheaper than this are mostly skipped
   leader-goods: [3, 6]       # 商隊長另外賣特產、福袋、紀念品、寵物｜The leader also sells specialties, bags, souvenirs, and pets
   theme-share: 85            # 商品符合商人身分的比例 (%)｜How often goods match the merchant (%)
-  # 商人種類，每趟隨機挑，可以自己增加｜Merchant types, picked at random. Add your own
-  # name 名稱、goods 物品ID正則、oddities 會賣的奇怪商品（空＝全部）、gear 會不會賣詞條裝備
-  # specialty 招牌：固定多賣某一類幾件，例如 [head 5]｜specialty: always sells this many of one category
-  # name: what players see. goods: item regex. oddities: categories sold (empty = all). gear: sells affix gear
-  types:
-    sundries:   # 雜貨郎：什麼都賣｜Sundries: anything
-      name: "lang:merchant.0"
-      goods: '.*'
-      oddities: []
-      gear: false
-    potion:   # 藥販｜Potion seller
-      name: "lang:merchant.1"
-      goods: '.*POTION|TIPPED_ARROW|BREWING_STAND|GLASS_BOTTLE|NETHER_WART|BLAZE_(POWDER|ROD)|GHAST_TEAR|MAGMA_CREAM|.*SPIDER_EYE|PHANTOM_MEMBRANE|RABBIT_FOOT|GLISTERING_MELON_SLICE|GOLDEN_(CARROT|APPLE)|ENCHANTED_GOLDEN_APPLE|SUGAR|REDSTONE|GLOWSTONE_DUST|GUNPOWDER|DRAGON_BREATH|TURTLE_(SCUTE|HELMET)|EXPERIENCE_BOTTLE|OMINOUS_BOTTLE|CAULDRON|HONEY_BOTTLE|MILK_BUCKET|(RED|BROWN)_MUSHROOM|TOTEM_OF_UNDYING'
-      oddities: [potion, food, charm, cocktail, brew, toss]
-      gear: false
-    antique:   # 古物商｜Antique dealer
-      name: "lang:merchant.2"
-      goods: '.*POTTERY_SHERD|DECORATED_POT|MUSIC_DISC_.*|DISC_FRAGMENT.*|JUKEBOX|PAINTING|.*ITEM_FRAME|CLOCK|.*COMPASS|SPYGLASS|BELL|GOAT_HORN|.*ARMOR_TRIM.*|NETHERITE_UPGRADE.*|BRUSH|.*BANNER_PATTERN|BOOK|ENCHANTED_BOOK|LECTERN|.*BOOKSHELF|LODESTONE|.*_HEAD|.*_SKULL|ENDER_CHEST|HEART_OF_THE_SEA|NAUTILUS_SHELL|CONDUIT|SPONGE|SNIFFER_EGG|TORCHFLOWER.*|PITCHER_.*|ECHO_SHARD'
-      oddities: [horn, diary, fake, song, sound, friend, box, map, charm]
-      gear: true
-    armorer:   # 裝備商，專賣詞條裝備｜Armorer, sells gear with bonuses
-      name: "lang:merchant.11"
-      comes: 65              # 每趟有多少機率會來 (%)，沒寫的商人平分剩下的位子｜Chance to come each visit (%). The rest share the other places
-      pieces: [4, 6]         # 帶幾件詞條裝備｜Pieces of gear with bonuses
-      goods: '(IRON|DIAMOND|CHAINMAIL|COPPER)_(HELMET|CHESTPLATE|LEGGINGS|BOOTS|SWORD|AXE|SPEAR|PICKAXE)|SHIELD|BOW|CROSSBOW|ARROW|SPECTRAL_ARROW|TIPPED_ARROW|MACE|TRIDENT|TURTLE_HELMET|WOLF_ARMOR|.*_HORSE_ARMOR|.*ARMOR_TRIM.*|NETHERITE_UPGRADE.*|ENCHANTED_BOOK|EXPERIENCE_BOTTLE|ANVIL|SMITHING_TABLE|GRINDSTONE|IRON_INGOT|DIAMOND|LEATHER|STRING|FLINT'
-      oddities: [weapon, outfit, fake]
-      gear: true
-    leather:   # 皮貨商｜Leather trader
-      name: "lang:merchant.3"
-      goods: 'LEATHER.*|SADDLE|LEAD|.*BUNDLE|RABBIT_HIDE|.*HARNESS|.*_HORSE_ARMOR|WOLF_ARMOR|ARMADILLO_SCUTE|NAME_TAG|.*WOOL|.*CARPET|.*_BED|STRING|FEATHER|ITEM_FRAME|CHAINMAIL.*|ELYTRA|PHANTOM_MEMBRANE|SHIELD|BOW|CROSSBOW|ARMOR_STAND'
-      oddities: [hat, weapon, horse, outfit, challenge]
-      gear: true
-    ore:   # 礦石商｜Ore merchant
-      name: "lang:merchant.4"
-      goods: 'COAL.*|CHARCOAL|RAW_.*|(IRON|GOLD|COPPER)_(INGOT|NUGGET|BLOCK)|DIAMOND|DIAMOND_BLOCK|LAPIS.*|REDSTONE(_BLOCK)?|QUARTZ|QUARTZ_BLOCK|AMETHYST.*|.*_ORE|ANCIENT_DEBRIS|NETHERITE_(SCRAP|INGOT|BLOCK)|.*OBSIDIAN|FLINT|GLOWSTONE.*|.*_(PICKAXE|SHOVEL)|PRISMARINE_(SHARD|CRYSTALS)|CALCITE|RESIN_CLUMP|MINECART|TNT|LANTERN'
-      oddities: [firework, fake, box]
-      gear: false
-    spice:   # 香料商｜Spice merchant
-      name: "lang:merchant.5"
-      goods: 'SUGAR.*|COCOA_BEANS|.*DYE|HONEY.*|.*_BERRIES|.*_SEEDS|BREAD|CAKE|COOKIE|PUMPKIN_PIE|COOKED_.*|APPLE|GOLDEN_(APPLE|CARROT)|ENCHANTED_GOLDEN_APPLE|CARROT|POTATO|BAKED_POTATO|BEETROOT.*|MELON.*|DRIED_KELP.*|KELP|.*STEW|.*CHORUS_FRUIT|BLAZE_POWDER|.*CANDLE|NETHER_WART|SPORE_BLOSSOM|.*TULIP|LILAC|PEONY|ROSE_BUSH|SUNFLOWER|ALLIUM|WHEAT|TROPICAL_FISH'
-      oddities: [food, potion, horse, snack]
-      gear: false
-    builder:   # 建築師｜Builder
-      name: "lang:merchant.7"
-      goods: '.*_HEAD|.*_SKULL|PAINTING|.*ITEM_FRAME|ARMOR_STAND|.*LANTERN|.*CANDLE|FLOWER_POT|DECORATED_POT|.*GLAZED_TERRACOTTA|.*_BANNER|CHISELED_.*|END_ROD|.*FROGLIGHT|SHROOMLIGHT|QUARTZ_BLOCK|.*_BRICKS|.*SHELF|IRON_CHAIN|BELL|MOSS.*|PALE_MOSS.*|.*CORAL_BLOCK|SCAFFOLDING|LIGHT_BLUE_CONCRETE|WHITE_CONCRETE|SMOOTH_.*|SPORE_BLOSSOM|LADDER|.*LEAVES'
-      specialty: [kit 3, headset 2, head 4]
-      oddities: [decor, banner, outfit, added]
-      gear: false
-    curio:   # 珍奇商｜Curio dealer
-      name: "lang:merchant.6"
-      goods: 'TRIDENT|MACE|HEAVY_CORE|BEACON|NETHER_STAR|END_CRYSTAL|ENDER_(PEARL|EYE)|.*SHULKER_.*|TOTEM_OF_UNDYING|DRAGON_(HEAD|BREATH)|WITHER_ROSE|.*TRIAL_KEY|BREEZE_ROD|WIND_CHARGE|SCULK.*|CALIBRATED.*|.*FROGLIGHT|TURTLE_EGG|.*_BUCKET|SLIME_BLOCK|DRIED_GHAST|CREAKING_HEART|CHORUS_FLOWER|END_ROD|SEA_LANTERN|RESPAWN_ANCHOR|CONDUIT|ELYTRA|.*EYEBLOSSOM'
-      oddities: [horn, weapon, sack, song, charm, sound, baby, friend, map, brew, toss, snack, challenge]
-      gear: true
+  # 有哪些商人、各賣什麼：看 merchants 資料夾，一個檔案一種｜Who they are and what each sells: the merchants folder, one file each
 
 # 營地布置，用不存檔的展示實體做成，離開就消失，不會改動地形
 # Camp scenery made of unsaved display entities. Nothing is built, and it vanishes with the caravan
@@ -763,6 +711,7 @@ oddities:
     weapon: 20               # 搞怪武器｜Silly weapons
     sack: 18                 # 怪物包，苦力怕會炸壞建築｜Monster sacks. Creepers can wreck builds
     horn: 5                  # 召團號角｜The calling horn
+    compass: 9               # 行商羅盤、奇遇羅盤｜Caravan and encounter compasses
     charm: 16                # 護身符：免死一次，或拿在副手有用｜Charms: save you once, or help from the off hand
     song: 8                  # 會唱歌的馬鈴薯｜Singing potato
     potion: 18               # 怪味藥水｜Odd potions

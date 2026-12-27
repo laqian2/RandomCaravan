@@ -165,7 +165,6 @@
  "caravan.firework": "祭りの花火",
  "caravan.firework.lore": "エリトラとの併用厳禁",
  "caravan.charm": "塩漬けの魚",
- "caravan.charm.lore": "手に持つと死を免れる",
  "caravan.charm.lore2": "逆転のチャンスは一度きり",
  "caravan.weapon.bat": "野球バット",
  "caravan.weapon.bat.lore": "ホームラン専用",
@@ -1290,6 +1289,10 @@
  "caravan.chat.gossip.shout.4": "在庫処分！%1$sがエメラルド%3$s個、持って帰るには重すぎる！",
  "caravan.chat.gossip.shout.5": "隊長が見てないうちに、%1$sをエメラルド%3$s個で！",
  "caravan.chat.gossip.shout.6": "%1$sは%4$sから%3$sへ。私の心も下がった！",
+ "caravan.compass.caravan": "隊商の羅針盤",
+ "caravan.compass.caravan.lore": "手に持つと、一番近い隊商を指す",
+ "caravan.chat.compass.far": "%1$s、約%2$sブロック",
+ "caravan.chat.compass.none": "針が回り続けている。今は隊商がいない",
  "caravan.chat.no_ground": "近くにはテントひとつ張る場所もありません。別の場所で試してください。",
  "caravan.chat.home_no_room": "ここには入りません。最低でも縦横9マスの、ほぼ平らな場所が必要です。",
  "caravan.sack.how": "右クリックで開ける",
@@ -1384,5 +1387,10 @@
  "caravan.menu.toss": "投げて遊ぶもの",
  "caravan.menu.weapon": "ふざけた武器",
  "caravan.menu.added": "自分で追加した品",
- "caravan.menu.example": "例"
+ "caravan.menu.example": "例",
+ "caravan.how.save": "手に持つと、一度だけ死を防ぐ",
+ "caravan.how.box": "右クリックで開けて、ひとつランダムにもらえる",
+ "caravan.how.teleport": "食べると近くへ飛ばされる",
+ "caravan.how.fake": "見た目だけで、効果はない",
+ "caravan.chat.road_hint": "隊長を右クリック：買い物、行き先を聞く"
 }

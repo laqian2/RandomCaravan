@@ -165,7 +165,6 @@
  "caravan.firework": "Festival Firework",
  "caravan.firework.lore": "Not for use with elytra",
  "caravan.charm": "Salted Fish",
- "caravan.charm.lore": "Hold it to cheat death",
  "caravan.charm.lore2": "You only get one second chance",
  "caravan.weapon.bat": "Baseball Bat",
  "caravan.weapon.bat.lore": "For home runs only",
@@ -1290,6 +1289,10 @@
  "caravan.chat.gossip.shout.4": "Clearance! %1$s for %3$s emeralds. It is too heavy to carry back!",
  "caravan.chat.gossip.shout.5": "The leader is not looking. %1$s for %3$s emeralds!",
  "caravan.chat.gossip.shout.6": "%1$s down from %4$s to %3$s, and my heart with it!",
+ "caravan.compass.caravan": "Caravan Compass",
+ "caravan.compass.caravan.lore": "Hold it and the needle points to the nearest caravan",
+ "caravan.chat.compass.far": "%1$s, about %2$s blocks away",
+ "caravan.chat.compass.none": "The needle just spins. No caravan right now",
  "caravan.chat.no_ground": "There is not even room for one tent nearby. Try somewhere else.",
  "caravan.chat.home_no_room": "It does not fit here. They need at least 9 by 9 blocks of fairly flat ground.",
  "caravan.sack.how": "Right-click to open",
@@ -1384,5 +1387,10 @@
  "caravan.menu.toss": "Things to throw",
  "caravan.menu.weapon": "Silly weapons",
  "caravan.menu.added": "Your own goods",
- "caravan.menu.example": "Examples"
+ "caravan.menu.example": "Examples",
+ "caravan.how.save": "Hold it. It saves you once from dying",
+ "caravan.how.box": "Right-click to open. You get one thing at random",
+ "caravan.how.teleport": "Eating it teleports you nearby",
+ "caravan.how.fake": "Looks only. It does nothing",
+ "caravan.chat.road_hint": "Right-click the caravan leader to trade and ask where they are going"
 }

@@ -5,13 +5,12 @@ static String r(Path p)throws Exception{String t=Files.readString(p);if(p.starts
 static YamlConfiguration y(Path p)throws Exception{var y=new YamlConfiguration();y.load(p.toFile());return y;}
 static void clean()throws Exception{if(Files.exists(D))try(var s=Files.walk(D)){for(Path p:s.sorted(Comparator.reverseOrder()).toList())Files.delete(p);}Files.createDirectories(D);}
 static CaravanPlugin go(){var p=new CaravanPlugin();p.onEnable();return p;}
-public static void main(String[] z)throws Exception{String now=r(R.resolve("advanced.yml")),old=now.replace("[kit 3, headset 2, head 4]","[head 5]").replace("    headset: 0 ","    oldthing: 0 "),fish=r(R.resolve("items/fake.yml"));
+public static void main(String[] z)throws Exception{String now=r(R.resolve("advanced.yml")),old=now.replace("  goods: [9, 14] ","  goods: [8, 12] ").replace("    headset: 0 ","    oldthing: 0 "),fish=r(R.resolve("items/fake.yml"));
  Path A=D.resolve("advanced.yml"),B=D.resolve(".defaults/advanced.yml");
  clean();go();ok(r(A).equals(now)&&r(B).equals(now),"update: fresh install writes files");
  w(A,old.replace("\n","\r\n"));w(B,old);go();ok(r(A).equals(now)&&!Files.exists(D.resolve("backup")),"update: untouched file (even saved by Notepad) is replaced");
- String edited=old.replace("  per-merchant: 2 ","  per-merchant: 3 ");int a=edited.indexOf("    spice:"),b=edited.indexOf("    builder:");edited=edited.substring(0,a)+edited.substring(b);
- w(A,edited);w(B,old);var p=go();var m=y(A);ok(m.getInt("oddities.per-merchant",0)==3&&m.getStringList("merchants.types.builder.specialty").size()==3&&m.contains("oddities.weights.headset")&&!m.contains("oddities.weights.oldthing"),"update: edits kept, new parts added");
- ok(!m.contains("merchants.types.spice")&&p.getConfig().getConfigurationSection("merchants.types").getKeys(false).size()==8,"update: a merchant the owner deleted stays deleted");
+ String edited=old.replace("  llamas: 2 ","  llamas: 4 ");
+ w(A,edited);w(B,old);var p=go();var m=y(A);ok(m.getInt("merchants.llamas",0)==4&&m.contains("oddities.weights.headset")&&!m.contains("oddities.weights.oldthing"),"update: edits kept, new parts added");
  ok(r(D.resolve("backup/advanced.yml")).equals(edited),"update: old file backed up");
  String t=r(A);go();ok(r(A).equals(t),"update: second start changes nothing");
  ok(Updates.lines(List.of("A = 1","B = 2","C = 3","D = 4"),List.of("mine = 9","A = 1","B = 7","D = 4"),List.of("new = 5","A = 1","B = 2","C = 3","D = 4","E = 6")).equals(List.of("mine = 9","new = 5","A = 1","B = 7","D = 4","E = 6")),"update: rule lists keep the owner's lines and still get new ones");
