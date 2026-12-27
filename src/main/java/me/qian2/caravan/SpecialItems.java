@@ -21,7 +21,7 @@ import java.util.TreeMap;
 
 /** 讀取 items 資料夾：每個檔案是一類商品，每個項目是一件商品。 */
 final class SpecialItems {
-    private static final String[] DEFAULTS = {"example", "hat", "food", "fake", "weapon", "charm", "horn", "sack", "decor", "sound", "baby", "banner", "head", "headset", "kit", "horse", "outfit", "box", "cocktail", "brew", "toss", "snack", "dive", "challenge", "pet", "potion"};
+    private static final String[] DEFAULTS = {"example", "hat", "food", "fake", "weapon", "charm", "horn", "compass", "sack", "decor", "sound", "baby", "banner", "head", "headset", "kit", "horse", "outfit", "box", "cocktail", "brew", "toss", "snack", "dive", "challenge", "pet", "potion"};
 
     static final String ADDED = "added";
 
@@ -93,6 +93,8 @@ final class SpecialItems {
         int good = 0, bad = 0;
         for (List<Entry> list : files.values()) {
             for (Entry e : new ArrayList<>(list)) {
+                // 別的插件的東西比我們晚載入，現在還做不出來；要賣的時候才問
+                if (e.s.contains("from")) continue;
                 try {
                     if (e.file.equals("pet")) plugin.extras.pet(e);
                     else build(e);
@@ -128,27 +130,50 @@ final class SpecialItems {
     /** 測試箱子的分類，怪寵物也算。 */
     List<String> menu() { return List.copyOf(files.keySet()); }
 
-    List<Entry> entries(String file) { return List.copyOf(files.getOrDefault(file, List.of())); }
+    List<Entry> entries(String file) { return usable(file); }
+
+    /** 別的插件的東西，那個插件沒裝或太舊就當作沒有。 */
+    private List<Entry> usable(String file) {
+        List<Entry> all = files.getOrDefault(file, List.of());
+        if (all.stream().noneMatch(e -> e.s.contains("from"))) return List.copyOf(all);
+        return all.stream().filter(e -> !e.s.contains("from") || guest(e.s) != null).toList();
+    }
+
+    /** 「RandomEncounters compass」：跟那個插件的 API 要一件。 */
+    private static ItemStack guest(ConfigurationSection s) {
+        String[] w = s.getString("from", "").trim().split("\\s+", 2);
+        org.bukkit.plugin.Plugin p = org.bukkit.Bukkit.getPluginManager().getPlugin(w[0]);
+        if (p == null || !p.isEnabled() || w.length < 2) return null;
+        try {
+            Class<?> api = Class.forName(p.getClass().getPackageName() + ".api." + w[0].replaceFirst("^Random", "") + "Api", true, p.getClass().getClassLoader());
+            return api.getMethod("item", String.class).invoke(null, w[1]) instanceof ItemStack i && !i.getType().isAir() ? i.clone() : null;
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+            return null;
+        }
+    }
+
+    /** 指定哪一件，沒有就是 null。 */
+    Entry one(String file, String id) { return usable(file).stream().filter(e -> e.id.equalsIgnoreCase(id)).findFirst().orElse(null); }
 
     /** 代號或名字裡有這幾個字的。 */
     List<Entry> find(String what) {
         String w = what.toLowerCase(Locale.ROOT);
         List<Entry> out = new ArrayList<>();
-        for (List<Entry> l : files.values()) for (Entry e : l) if (e.id.toLowerCase(Locale.ROOT).contains(w) || Lang.read(name(e)).toLowerCase(Locale.ROOT).contains(w)) out.add(e);
+        for (String f : files.keySet()) for (Entry e : usable(f)) if (e.id.toLowerCase(Locale.ROOT).contains(w) || Lang.read(name(e)).toLowerCase(Locale.ROOT).contains(w)) out.add(e);
         return out;
     }
 
     boolean has(String file) { return files.containsKey(file); }
 
     Entry pick(String file) {
-        List<Entry> list = files.get(file);
-        if (list == null) return null;
+        List<Entry> list = usable(file);
+        if (list.isEmpty()) return null;
         return list.get(PriceModel.pick(list.stream().mapToDouble(Entry::weight).toArray(), rng));
     }
 
     /** 同一類一次抽好幾件不同的。 */
     List<Entry> pickSeveral(String file, int count) {
-        List<Entry> left = new ArrayList<>(files.getOrDefault(file, List.of())), out = new ArrayList<>();
+        List<Entry> left = new ArrayList<>(usable(file)), out = new ArrayList<>();
         while (out.size() < count && !left.isEmpty()) {
             out.add(left.remove(PriceModel.pick(left.stream().mapToDouble(Entry::weight).toArray(), rng)));
         }
@@ -169,7 +194,7 @@ final class SpecialItems {
     ItemFactory.Goods build(Entry e) {
         ConfigurationSection s = e.s;
         int amount = range(s, "amount", 1);
-        ItemStack item = s.contains("data") ? Server.unpack(s.getString("data")) : s.contains("mobs") ? sack(e) : s.contains("heads") ? headSet(e) : s.contains("box") ? box(e) : s.contains("crate") ? crate(e) : s.contains("squad") ? squad(e) : single(e);
+        ItemStack item = s.contains("from") ? guest(s) : s.contains("data") ? Server.unpack(s.getString("data")) : s.contains("mobs") ? sack(e) : s.contains("heads") ? headSet(e) : s.contains("box") ? box(e) : s.contains("crate") ? crate(e) : s.contains("squad") ? squad(e) : single(e);
         if (amount > 1) item.setAmount(amount);
         String key = "ODD_" + e.file.toUpperCase(Locale.ROOT);
         int price = plugin.priced(key, (s.contains("crate") && !s.contains("price") ? crateValue(s) : s.getDouble("price", 10)) + s.getDouble("price-each", 0) * amount);
@@ -200,6 +225,7 @@ final class SpecialItems {
 
         if (s.contains("model")) c.add("item_model=\"" + id(s.getString("model")) + "\"");
         if (s.getBoolean("calls", false)) c.add(Horns.MARK);
+        if (s.getBoolean("finds", false)) c.add(Compasses.MARK);
         if (s.contains("max-stack")) c.add("max_stack_size=" + s.getInt("max-stack", 64));
         if (s.contains("glint")) c.add("enchantment_glint_override=" + s.getBoolean("glint", false));
         if (s.contains("wear")) c.add("equippable={slot:\"" + s.getString("wear") + "\"}");

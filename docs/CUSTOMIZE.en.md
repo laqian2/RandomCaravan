@@ -69,6 +69,8 @@ Every one has an example in `items/example.yml`. Names and lore can be one text,
 | `squad`, `tier` | Squad and tier of a challenge sack. A squad takes `mob` `count` `title` `nbt` `drops` `chests` | Not a challenge |
 | `box`, `crate`, `color` | Blind box contents with weights, crate contents, colour of the bag or box | None |
 | `calls` | Blowing it calls a caravan | No |
+| `finds` | Points to the nearest caravan while held. `item` must be `compass` | No |
+| `from` | Sells an item from another plugin, written as "plugin item", such as `"RandomEncounters compass"`. Never appears without that plugin. `name`, `lore` and so on are not needed | None |
 | `components` | Raw vanilla components, anything `/give` can do | None |
 
 ## Adding a merchant

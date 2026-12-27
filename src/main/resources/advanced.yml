@@ -69,7 +69,7 @@ merchants:
     antique:   # 古物商｜Antique dealer
       name: "lang:merchant.2"
       goods: '.*POTTERY_SHERD|DECORATED_POT|MUSIC_DISC_.*|DISC_FRAGMENT.*|JUKEBOX|PAINTING|.*ITEM_FRAME|CLOCK|.*COMPASS|SPYGLASS|BELL|GOAT_HORN|.*ARMOR_TRIM.*|NETHERITE_UPGRADE.*|BRUSH|.*BANNER_PATTERN|BOOK|ENCHANTED_BOOK|LECTERN|.*BOOKSHELF|LODESTONE|.*_HEAD|.*_SKULL|ENDER_CHEST|HEART_OF_THE_SEA|NAUTILUS_SHELL|CONDUIT|SPONGE|SNIFFER_EGG|TORCHFLOWER.*|PITCHER_.*|ECHO_SHARD'
-      oddities: [horn, diary, fake, song, sound, friend, box, map, charm]
+      oddities: [horn, compass, diary, fake, song, sound, friend, box, map, charm]
       gear: true
     armorer:   # 裝備商，專賣詞條裝備｜Armorer, sells gear with bonuses
       name: "lang:merchant.11"
@@ -102,7 +102,7 @@ merchants:
     curio:   # 珍奇商｜Curio dealer
       name: "lang:merchant.6"
       goods: 'TRIDENT|MACE|HEAVY_CORE|BEACON|NETHER_STAR|END_CRYSTAL|ENDER_(PEARL|EYE)|.*SHULKER_.*|TOTEM_OF_UNDYING|DRAGON_(HEAD|BREATH)|WITHER_ROSE|.*TRIAL_KEY|BREEZE_ROD|WIND_CHARGE|SCULK.*|CALIBRATED.*|.*FROGLIGHT|TURTLE_EGG|.*_BUCKET|SLIME_BLOCK|DRIED_GHAST|CREAKING_HEART|CHORUS_FLOWER|END_ROD|SEA_LANTERN|RESPAWN_ANCHOR|CONDUIT|ELYTRA|.*EYEBLOSSOM'
-      oddities: [horn, weapon, sack, song, charm, sound, baby, friend, map, brew, toss, snack, challenge]
+      oddities: [horn, compass, weapon, sack, song, charm, sound, baby, friend, map, brew, toss, snack, challenge]
       gear: true
 
 # 營地布置，用不存檔的展示實體做成，離開就消失，不會改動地形
@@ -763,6 +763,7 @@ oddities:
     weapon: 20               # 搞怪武器｜Silly weapons
     sack: 18                 # 怪物包，苦力怕會炸壞建築｜Monster sacks. Creepers can wreck builds
     horn: 5                  # 召團號角｜The calling horn
+    compass: 9               # 行商羅盤、奇遇羅盤｜Caravan and encounter compasses
     charm: 16                # 護身符：免死一次，或拿在副手有用｜Charms: save you once, or help from the off hand
     song: 8                  # 會唱歌的馬鈴薯｜Singing potato
     potion: 18               # 怪味藥水｜Odd potions

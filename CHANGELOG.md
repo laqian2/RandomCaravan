@@ -2,6 +2,13 @@
 
 **繁體中文** | [English](CHANGELOG.en.md)
 
+## 2.28.0
+
+- 新商品：行商羅盤。拿在手上，指針指向最近的商團，紮營或趕路的都算；附近沒有就一直轉。古物商和珍奇商會賣
+- 裝了路上奇遇 1.10.0 以上，也會賣奇遇羅盤，帶你去下一個奇遇
+- 價錢在 `items/compass.yml`，多常見在 `advanced.yml` 的 `oddities.weights.compass`
+- 自訂商品多兩個欄位：`finds` 指向商團、`from` 賣別的插件的東西。`CaravanApi.item` 可以指定哪一件，例如 `compass caravan`
+
 ## 2.27.3
 
 - 人物說話時，名字固定是白色

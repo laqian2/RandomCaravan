@@ -69,6 +69,8 @@
 | `squad`、`tier` | 挑戰包的小隊、等級。小隊裡寫 `mob` `count` `title` `nbt` `drops` `chests` | 不是挑戰包 |
 | `box`、`crate`、`color` | 盲盒內容和比重、建材箱內容、袋子或盒子的顏色 | 沒有 |
 | `calls` | 吹了會叫商團來 | 否 |
+| `finds` | 拿在手上會指向最近的商團，`item` 要是 `compass` | 否 |
+| `from` | 賣別的插件的東西，寫「插件 東西」，例如 `"RandomEncounters compass"`。那個插件沒裝就不會出現，`name`、`lore` 這些不用寫 | 無 |
 | `components` | 直接寫原版組件，`/give` 能做的都可以 | 沒有 |
 
 ## 加一種商人

@@ -2,6 +2,13 @@
 
 [繁體中文](CHANGELOG.md) | **English**
 
+## 2.28.0
+
+- New goods: the caravan compass. Hold it and the needle points to the nearest caravan, camped or on the road. With none around it just spins. Sold by antique and curio dealers
+- With RandomEncounters 1.10.0 or newer they also sell the encounter compass, which leads to the next encounter
+- Prices are in `items/compass.yml`, and how common they are is `oddities.weights.compass` in `advanced.yml`
+- Two new fields for your own items: `finds` points to caravans, `from` sells something from another plugin. `CaravanApi.item` can name one item, such as `compass caravan`
+
 ## 2.27.3
 
 - The name of whoever is speaking is always white in chat

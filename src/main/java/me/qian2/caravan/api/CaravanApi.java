@@ -10,7 +10,9 @@ public final class CaravanApi {
 
     /**
      * 做一件商團的商品：items 資料夾的類別（box、charm、horse……）、lucky-bag 福袋、gear rare 詞條裝備。
+     * 類別後面可以加代號指定哪一件，例如 compass caravan。
      * Makes one caravan item: a category from the items folder, lucky-bag, or gear with a tier such as "gear rare".
+     * Add an id after the category for one exact item, such as "compass caravan".
      *
      * @return 沒有這種東西，或伺服器關掉了，就回傳 null。 Null if unknown or switched off.
      */

@@ -44,6 +44,7 @@ Everything uses vanilla mechanics. Players install nothing, and items keep worki
 - Three camp sizes, each put together at random from small corners with tents, wagons, a stew pot or a clothesline, even in forests and on paved squares
 - When players are spread out, several places can have a caravan at once
 - Blow the Caravan Horn and one comes to you
+- Hold a caravan compass and the needle points to the nearest one
 
 **Raiding**
 

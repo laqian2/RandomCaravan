@@ -2,7 +2,7 @@
 
 [繁體中文](ITEMS.md) | **English**
 
-407 items, not counting what is rolled at random each visit. Prices are base prices in emeralds, before a random swing of 0.8 to 1.3 and demand. The Sundries Peddler and the Caravan Leader may sell anything, so they are not repeated below.
+409 items, not counting what is rolled at random each visit. Prices are base prices in emeralds, before a random swing of 0.8 to 1.3 and demand. The Sundries Peddler and the Caravan Leader may sell anything, so they are not repeated below.
 
 ## Caravan horn (1)
 
@@ -11,6 +11,15 @@ Sold by: Antique Dealer, Curio Dealer
 | Name | Price | ID |
 | --- | --- | --- |
 | Caravan Horn | 260 | `horn.yml` caller |
+
+## Compasses (2)
+
+Sold by: Antique Dealer, Curio Dealer
+
+| Name | Price | ID |
+| --- | --- | --- |
+| Caravan Compass | 36 | `compass.yml` caravan |
+| Encounter Compass (needs RandomEncounters) | 44 | `compass.yml` encounter |
 
 ## Hats (20)
 

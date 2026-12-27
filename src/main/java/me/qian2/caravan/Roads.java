@@ -588,6 +588,18 @@ final class Roads {
     /** 隨機來訪要離趕路的遠一點。 */
     boolean near(Location at, double far) { return trips.stream().anyMatch(t -> t.world.equals(at.getWorld()) && flat(t.at(), at) < far); }
 
+    /** 給行商羅盤看的：哪一家、現在在哪。 */
+    record Seen(Location at, int house) {}
+
+    List<Seen> seen(World w) {
+        List<Seen> out = new ArrayList<>();
+        for (Trip t : trips) {
+            Location at = ground(t, null);
+            if (at.getWorld().equals(w)) out.add(new Seen(at, t.house));
+        }
+        return out;
+    }
+
     List<Traveler> list() {
         List<Traveler> out = new ArrayList<>();
         for (Trip t : trips) out.add(new Traveler(ground(t, null), t.goal.at.clone(), Lang.chat(null, "road_name", t.goal.name), t.doing != Doing.WALK));

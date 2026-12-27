@@ -59,6 +59,7 @@ public final class CaravanPlugin extends JavaPlugin {
     final List<Caravan> camps = new ArrayList<>();
     final Visits visits = new Visits(this);
     final Horns horns = new Horns(this);
+    final Compasses compasses = new Compasses(this);
     final Roads roads = new Roads(this);
     boolean spawning;
     private long seconds;
@@ -82,6 +83,7 @@ public final class CaravanPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(new CaravanListener(this), this);
         getServer().getPluginManager().registerEvents(horns, this);
         horns.load();
+        getServer().getPluginManager().registerEvents(compasses, this);
         getServer().getPluginManager().registerEvents(new Sacks(this), this);
         getServer().getPluginManager().registerEvents(new Chest.Guard(), this);
         Server.IT.listen(this);
@@ -205,7 +207,7 @@ public final class CaravanPlugin extends JavaPlugin {
         try {
             if (p[0].equals("lucky-bag")) return sells("lucky-bags") ? extras.luckyBag().item() : null;
             if (p[0].equals("gear")) return sells("affix-gear") ? items.affixed(p.length > 1 ? Affix.Tier.valueOf(p[1].toUpperCase(Locale.ROOT)) : items.randomTier()).item() : null;
-            SpecialItems.Entry e = sells("odd-items") ? special.pick(p[0]) : null;
+            SpecialItems.Entry e = sells("odd-items") ? p.length > 1 ? special.one(p[0], p[1]) : special.pick(p[0]) : null;
             ItemFactory.Goods g = e == null ? null : p[0].equals("pet") ? extras.pet(e) : special.build(e);
             return g == null ? null : g.item();
         } catch (RuntimeException | LinkageError e) {
@@ -269,6 +271,7 @@ public final class CaravanPlugin extends JavaPlugin {
         for (Caravan c : new ArrayList<>(camps)) if (c != home.here && !roads.has(c) && c.tick()) leave(c, "§7", "depart");
         roads.everySecond();
         visits.everySecond();
+        if (seconds % 3 == 0) compasses.tick();
     }
 
     /** 隨機來的有幾支，不算駐點。趕路的不管看不看得到都算。 */

@@ -1,0 +1,18 @@
+# 羅盤：拿在手上，指針會帶路｜Compasses: hold one and the needle leads the way
+# 拔掉插件還是普通的指南針｜Without the plugin they are ordinary compasses
+# 欄位說明請看 example.yml｜See example.yml for every field
+
+caravan:   # 行商羅盤 / Caravan Compass
+  item: compass
+  name: "lang:compass.caravan"
+  lore: ["lang:compass.caravan.lore"]
+  finds: true              # 指向最近的商團｜Points to the nearest caravan
+  max-stack: 1
+  rarity: uncommon
+  stock: 1
+  price: 36
+
+encounter:   # 奇遇羅盤，要裝路上奇遇 RandomEncounters 1.10.0 以上才會賣 / Encounter Compass, only sold with RandomEncounters 1.10.0 or newer
+  from: "RandomEncounters compass"   # 哪個插件的哪樣東西｜Which plugin, which item
+  stock: 1
+  price: 44

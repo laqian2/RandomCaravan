@@ -1,7 +1,7 @@
 # 插件靠這個檔案知道有沒有新版｜The plugin reads this to find new versions
-version: '2.27.3'
+version: '2.28.0'
 needs: '26.3'
-sha256: a863cbcf7bddc85dd7205681c3c41bac69889d1ee8a8017c52f1cdae84c2e0dd
+sha256: f8df91ffc63054f4e383b4ba63cd2686771bf9d861972f92cca216baecc1fe1a
 notes:
-  zh: ["商人說話時名字固定白色，不再跟其他插件的人物搶話", "有裝隨機釣魚的話要一起更新"]
-  en: ["Merchant names are always white in chat, and they no longer talk over other plugins", "Update RandomFishing as well if you use it"]
+  zh: [新商品行商羅盤，拿著就指向最近的商團, 裝了路上奇遇也會賣奇遇羅盤]
+  en: ["New caravan compass that points to the nearest caravan", "Sells the encounter compass when RandomEncounters is installed"]
