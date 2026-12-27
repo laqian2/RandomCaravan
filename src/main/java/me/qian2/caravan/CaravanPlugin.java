@@ -58,7 +58,7 @@ public final class CaravanPlugin extends JavaPlugin {
     /** 現在所有的商團，包含長期駐點的那支。 */
     final List<Caravan> camps = new ArrayList<>();
     final Visits visits = new Visits(this);
-    private Merchants merchants;
+    Folders folders;
     final Horns horns = new Horns(this);
     final Compasses compasses = new Compasses(this);
     final Roads roads = new Roads(this);
@@ -129,7 +129,7 @@ public final class CaravanPlugin extends JavaPlugin {
     // ==================== 設定檔 ====================
 
     /** 這幾區若使用者有寫，就整段以他的為準，刪掉的項目不會從預設值跑回來。 */
-    private static final String[] WHOLE = {Merchants.TYPES, "themes.list", "oddities.weights", "affix.values", "affix.base-enchants", "affix.always", "affix.materials", "price.enchant-worth"};
+    private static final String[] WHOLE = {Folders.TYPES, Folders.THEMES, "oddities.weights", "affix.values", "affix.base-enchants", "affix.always", "affix.materials", "price.enchant-worth"};
     private YamlConfiguration settings;
 
     /** 程式各處讀到的都是「預設值 + advanced.yml + config.yml」合併後的結果。 */
@@ -148,7 +148,7 @@ public final class CaravanPlugin extends JavaPlugin {
     }
 
     private void readSettings() {
-        if (merchants == null) merchants = new Merchants(this);
+        if (folders == null) folders = new Folders(this);
         YamlConfiguration merged = new YamlConfiguration();
         // 其他設定檔的內容會寫成這個語言，所以要最先知道
         File basic = new File(getDataFolder(), "config.yml");
@@ -167,10 +167,12 @@ public final class CaravanPlugin extends JavaPlugin {
         }
         for (String name : new String[]{"advanced.yml", "config.yml"}) {
             YamlConfiguration builtIn = builtIn(name);
-            overlay(merged, builtIn);
             File f = new File(getDataFolder(), name);
-            merchants.move(name);
+            folders.move(name);
             updates.sync(name);
+            // config.yml 最後套，他寫在那裡的優先
+            if (name.equals("config.yml")) for (String[] p : Folders.PARTS) part(merged, p[0], p[1]);
+            overlay(merged, builtIn);
             try {
                 overlay(merged, read(f));
             } catch (IOException | InvalidConfigurationException e) {
@@ -178,8 +180,25 @@ public final class CaravanPlugin extends JavaPlugin {
                 getLogger().warning(name + " is not valid, using defaults. Check spaces, quotes, and colons. " + e.getMessage());
             }
         }
-        merchants.load(merged, language);
+        folders.load(merged, language);
         settings = merged;
+    }
+
+    /** 獨立成一個檔案的那幾段，放回原本的位置。 */
+    private void part(YamlConfiguration into, String file, String at) {
+        updates.sync(file);
+        List<YamlConfiguration> all = new ArrayList<>(List.of(builtIn(file)));
+        try {
+            all.add(read(new File(getDataFolder(), file)));
+        } catch (IOException | InvalidConfigurationException e) {
+            getLogger().warning(file + " 格式有錯，先用預設值。常見原因：少了空格、少了引號、用了全形冒號。");
+            getLogger().warning(file + " is not valid, using defaults. Check spaces, quotes, and colons. " + e.getMessage());
+        }
+        for (YamlConfiguration y : all) {
+            YamlConfiguration under = new YamlConfiguration();
+            for (String k : y.getKeys(true)) if (!y.isConfigurationSection(k)) under.set(at + "." + k, y.get(k));
+            overlay(into, under);
+        }
     }
 
     private static YamlConfiguration read(File f) throws IOException, InvalidConfigurationException {
@@ -510,12 +529,27 @@ public final class CaravanPlugin extends JavaPlugin {
         return null;
     }
 
-    void arrive(Site site) {
+    void arrive(Site site) { arrive(site, null); }
+
+    /** from 是從哪個生態域來，null 就隨機。 */
+    private void arrive(Site site, String from) {
         Location at = site.at;
         int minutes = Math.max(1, getConfig().getInt("stay-minutes", 12) - 2 + rng.nextInt(5));
-        Caravan c = new Caravan(this, at, site.layout, minutes, rng);
+        Caravan c = new Caravan(this, at, site.layout, minutes, from, rng);
         camps.add(c);
         c.whenReady(() -> arrived(c, minutes));
+    }
+
+    /** themes 資料夾裡可以來的地方。 */
+    private List<String> places() {
+        ConfigurationSection all = getConfig().getConfigurationSection(Folders.THEMES);
+        return all == null || !sells("specialties") ? List.of() : List.copyOf(all.getKeys(false));
+    }
+
+    /** 打代號或名字都可以，沒有就是 null。 */
+    private String place(String word) {
+        for (String id : places()) if (id.equalsIgnoreCase(word) || word.equalsIgnoreCase(getConfig().getString(Folders.THEMES + "." + id + ".name"))) return id;
+        return null;
     }
 
     private void arrived(Caravan c, int minutes) {
@@ -837,7 +871,12 @@ public final class CaravanPlugin extends JavaPlugin {
     private boolean change(CommandSender s, String path, Object value, Object old) {
         try {
             boolean basic = YamlConfiguration.loadConfiguration(new InputStreamReader(getResource("config.yml"), StandardCharsets.UTF_8)).contains(path);
-            File f = new File(getDataFolder(), basic ? "config.yml" : "advanced.yml");
+            String name = basic ? "config.yml" : "advanced.yml";
+            if (!basic) for (String[] p : Folders.PARTS) if (path.startsWith(p[1] + ".")) {
+                name = p[0];
+                path = path.substring(p[1].length() + 1);
+            }
+            File f = new File(getDataFolder(), name);
             YamlConfiguration y = read(f);
             y.set(path, value);
             y.save(f);
@@ -921,17 +960,18 @@ public final class CaravanPlugin extends JavaPlugin {
                 CampSize size = null;
                 Layout.Style style = null;
                 boolean road = false;
+                String from = null;
                 for (int i = 1; i < args.length; i++) {
                     String word = LOOKS.getOrDefault(args[i].toLowerCase(Locale.ROOT), args[i].toLowerCase(Locale.ROOT));
                     Layout.Style like = Layout.Style.of(word);
                     if (like != null) style = like;
                     else if (word.equals("road")) road = true;
                     else if (CampSize.of(word).id().equals(word)) size = CampSize.of(word);
-                    else { say(s, "bad_value", looks(null)); return true; }
+                    else if ((from = place(args[i])) == null) { say(s, "bad_value", looks(null) + "  " + String.join("  ", places())); return true; }
                 }
                 if (visits.full()) { say(s, "full", wandering()); return true; }
                 if (road) {
-                    if (!roads.start(p, true)) say(s, "only_overworld");
+                    if (!roads.start(p, true, from)) say(s, "only_overworld");
                     return true;
                 }
                 List<CampSize> want = size != null ? List.of(size) : style != null ? List.of(CampSize.values()) : sizes();
@@ -941,7 +981,7 @@ public final class CaravanPlugin extends JavaPlugin {
                 for (int far = 24; here == null && far <= 64; far += 20) here = findCamp(me, 6, far, want, style, true);
                 if (here == null) { say(s, p.getWorld().getEnvironment() != World.Environment.NORMAL ? "only_overworld" : size == null && style == null ? "no_ground" : "no_ground_size"); return true; }
                 try {
-                    arrive(here);
+                    arrive(here, from);
                 } catch (IllegalStateException e) {
                     say(s, "no_ground");
                 }
@@ -1149,9 +1189,9 @@ public final class CaravanPlugin extends JavaPlugin {
         } else if (admin && sub.equals("leave") && args.length == 2) {
             all = List.of("all");
         } else if (admin && sub.equals("spawn") && args.length == 2) {
-            all = List.of("large", "medium", "small", "road");
+            all = java.util.stream.Stream.concat(java.util.stream.Stream.of("large", "medium", "small", "road"), places().stream()).toList();
         } else if (admin && sub.equals("spawn") && args.length == 3) {
-            all = Arrays.stream(Layout.Style.values()).map(Layout.Style::id).toList();
+            all = java.util.stream.Stream.concat(Arrays.stream(Layout.Style.values()).map(Layout.Style::id), places().stream()).toList();
         } else if (admin && sub.equals("stop") && args.length == 2) {
             all = List.of("add", "remove");
         } else if (admin && sub.equals("stop") && args.length == 3 && args[1].equalsIgnoreCase("remove")) {

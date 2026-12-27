@@ -1,0 +1,75 @@
+# 平原、草甸、蘑菇島｜Plains, meadows and mushroom fields
+# 寫法在 example.yml，改完打 /caravan reload｜How to write one is in example.yml. Then /caravan reload
+
+# 平原｜Plains
+plains:
+  name: "lang:region.plains"
+  tents: [yellow_terracotta, lime_terracotta, white_terracotta]
+  goods:
+    - "hay_block"
+    - "bread"
+    - "wheat*"
+    - "carrot"
+    - "potato"
+    - "pumpkin*"
+    - "sunflower"
+    - "dandelion"
+    - "poppy"
+    - "cornflower"
+    - "lead"
+    - "saddle"
+    - "iron_horse_armor"
+    - "golden_horse_armor"
+    - "copper_horse_armor"
+    - "bee_nest"
+    - "honey*"
+    - "oak_log"
+    - "apple"
+    - "leather"
+    - "egg"
+  talk: ["lang:gossip.trip.plains"]
+
+# 草甸｜Meadow
+meadow:
+  name: "lang:region.meadow"
+  tents: [lime_terracotta, light_blue_terracotta, yellow_terracotta]
+  goods:
+    - "wildflowers"
+    - "cornflower"
+    - "allium"
+    - "oxeye_daisy"
+    - "bee*"
+    - "honey*"
+    - "white_wool"
+    - "shears"
+    - "bell"
+    - "milk_bucket"
+    - "cake"
+    - "lead"
+    - "candle"
+    - "jukebox"
+  talk: ["lang:gossip.trip.meadow"]
+
+# 蘑菇島｜Mushroom fields
+mushroom:
+  name: "lang:region.mushroom"
+  tents: [red_terracotta, white_terracotta, brown_terracotta]
+  goods:
+    - "mycelium"
+    - "*mushroom*"
+    - "bowl"
+    - "milk_bucket"
+    - "bucket"
+    - "shears"
+    - "leather"
+    - "lead"
+    - "rabbit_stew"
+    - "fermented_spider_eye"
+    - "composter"
+    - "oak_boat"
+    - "red_dye"
+    - "brown_dye"
+    - "red_wool"
+    - "podzol"
+    - "cauldron"
+  talk: ["lang:gossip.trip.mushroom"]

@@ -25,7 +25,8 @@ The result is `target/RandomCaravan.jar`.
 | `src/main/java/me/qian2/shared/` | Shared by all four Random plugins. The master copy is in [RandomEvents](https://github.com/laqian2/RandomEvents). Do not edit it here, run `bash .github/shared.sh` to take the newest |
 | `src/main/resources/` | Default settings |
 | `src/main/resources/items/` | Special items |
-| `src/main/resources/merchants/` | Merchants, one file each |
+| `src/main/resources/merchants/` | Merchants |
+| `src/main/resources/themes/` | Goods of each biome. Add new files to the list in `Folders` |
 | `src/main/resources/lang/` | Text in four languages |
 | `release/` | Read by the automatic update. Please leave it alone |
 

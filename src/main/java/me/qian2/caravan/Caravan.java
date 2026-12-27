@@ -98,8 +98,8 @@ final class Caravan {
         this(plugin, center, layout, Long.MAX_VALUE / 2, house, theme, saved, trip, rng);
     }
 
-    Caravan(CaravanPlugin plugin, Location center, Layout layout, int minutes, Random rng) {
-        this(plugin, center, layout, minutes * 60L, -1, null, null, true, rng);
+    Caravan(CaravanPlugin plugin, Location center, Layout layout, int minutes, String from, Random rng) {
+        this(plugin, center, layout, minutes * 60L, -1, from, null, true, rng);
     }
 
     /** 同一隊人、同一個地方，貨全部換新。停留時間和動過手的人照舊。 */

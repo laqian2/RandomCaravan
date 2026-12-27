@@ -1,8 +1,9 @@
 # 雜貨郎：什麼都賣｜Sundries peddler: a bit of everything
 # 欄位的說明在 example.yml，改完打 /caravan reload｜Fields are explained in example.yml. Then /caravan reload
 
-name: "lang:merchant.0"
-gear: false            # 偶爾帶一件詞條裝備｜Now and then one piece of gear with bonuses
-oddities: []
-goods:
-  - "*"
+sundries:
+  name: "lang:merchant.0"
+  gear: false            # 偶爾帶一件詞條裝備｜Now and then one piece of gear with bonuses
+  oddities: []
+  goods:
+    - "*"

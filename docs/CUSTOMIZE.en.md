@@ -9,7 +9,7 @@ Edit, then run `/caravan reload`. No restart and no code needed.
 | What | Where |
 | --- | --- |
 | Switches, prices, visits | `config.yml` |
-| Merchants and what they sell | The files in `merchants/`, one per merchant |
+| Merchants and what they sell | `merchants/` |
 | How often each category shows up | `advanced.yml` → `oddities.weights` |
 | Rarity and price of an item | `advanced.yml` → `weights`, or `/caravan price <item> <price>` |
 | Second currency | `advanced.yml` → `barter` |
@@ -23,14 +23,13 @@ Edit, then run `/caravan reload`. No restart and no code needed.
 | Price of Fresh Stock | `advanced.yml` → `reroll` |
 | Tents, campfire, strolling, people in smaller camps, camp looks | `advanced.yml` → `camp` |
 | Who hears about them | `advanced.yml` → `announce` |
-| Gossip | `advanced.yml` → `gossip-talk.lines` |
+| Gossip and how often it comes up | `gossip.yml` |
 | Treasure maps, datapack structures too | `advanced.yml` → `treasure-map.list` |
-| Gear material, enchantments, quality | `advanced.yml` → `affix` |
+| Gear material, enchantments, quality, names | `gear.yml` |
 | Lucky bags, souvenirs | `advanced.yml` → `lucky-bag`, `oddities.souvenirs` |
 | Boss drops | `drops` and `chests` under `boss` in `items/challenge.yml` |
 | Building crates | `items/kit.yml`, just write "item count" and the price is worked out for you |
-| Biome themes | `advanced.yml` → `themes` |
-| Gear names | `advanced.yml` → `affix.names` |
+| Biome goods | `themes/`. How many and the discount are in `advanced.yml` → `themes` |
 | Random potion effects, combos, names | `items/potion.yml` |
 | Blind box contents | `items/box.yml` |
 | Charm powers | `offhand` in `items/charm.yml` |
@@ -73,27 +72,41 @@ Every one has an example in `items/example.yml`. Names and lore can be one text,
 | `from` | Sells an item from another plugin, written as "plugin item", such as `"RandomEncounters compass"`. Never appears without that plugin. `name`, `lore` and so on are not needed | None |
 | `components` | Raw vanilla components, anything `/give` can do | None |
 
+## How the files work
+
+`merchants/`, `themes/` and `items/` follow the same rules, much like MythicMobs:
+
+- The outermost name is the id. No two of the same kind may share one
+- A file can hold one entry or many. Name files as you like
+- Use subfolders if it helps, such as `merchants/mine/harbour.yml`
+- Built-in files can be deleted, moved or renamed and will not come back. Delete the whole folder and run `/caravan reload` to get them all back
+- Use the id of a built-in one and yours wins. The console mentions it
+- A mistake only loses that one entry, and the console names the file and the entry
+
+One more for `items/`: the file name is the category. Files with the same name in subfolders join that category.
+
 ## Adding a merchant
 
-Copy `example.yml` in `merchants/` to a file of your own, such as `fisher.yml`:
+Make a file in `merchants/`, such as `mine.yml`. Put as many below each other as you like:
 
 ```yaml
-name: "Fisher"
-goods:
-  - "*fish"
-  - "cod"
-  - "salmon"
-  - "fishing_rod"
-  - "kelp"
-oddities: [food, toss]
-specialty: [toss 2]
-gear: false
+fisher:
+  name: "Fisher"
+  goods:
+    - "*fish"
+    - "cod"
+    - "salmon"
+    - "fishing_rod"
+    - "kelp"
+  oddities: [food, toss]
+  specialty: [toss 2]
+  gear: false
 ```
 
 | Field | Meaning | If left out |
 | --- | --- | --- |
 | `enabled` | `false` keeps them away | `true` |
-| `name` | The name, or one per language `{zh_tw: "…", en_us: "…"}` | The file name |
+| `name` | The name, or one per language `{zh_tw: "…", en_us: "…"}` | The id |
 | `goods` | Vanilla items, one per line. `*` stands for anything, and `"*"` alone sells everything | Required |
 | `oddities` | Categories of special goods they may carry, the file names in `items/` | All of them |
 | `specialty` | Always sold: category and how many, such as `[head 5]` | None |
@@ -101,14 +114,42 @@ gear: false
 | `pieces` | Pieces of gear every visit `[least, most]` | None |
 | `comes` | % chance to come each visit | Shares the other places |
 
-- To drop a merchant, set `enabled` to `false`. A deleted file comes back
-- A broken file only loses that one merchant, and the console says which
+- To drop a merchant, delete the block or write `enabled: false`
 - How many goods each sells, the lowest price and llamas are under `merchants` in `advanced.yml`
-- `merchants.types` in `advanced.yml` from 2.28.0 and before moves over by itself
+
+## Adding a biome
+
+Each visit comes from a random place, and everyone carries its goods. Make a file in `themes/`:
+
+```yaml
+volcano:
+  name: "volcanic island"
+  tents: [black_terracotta, red_terracotta, orange_terracotta]
+  goods:
+    - "magma_block"
+    - "obsidian"
+    - "*basalt"
+  talk:
+    - "I melted two pairs of soles. Good thing I sell shoes."
+```
+
+Try it right away with `/caravan come volcano`.
+
+| Field | Meaning | If left out |
+| --- | --- | --- |
+| `name` | The name, or one per language | The id |
+| `goods` | Its goods, written like a merchant's | Required |
+| `tents` | Blocks for the tents | `camp.tent-cloth` in `advanced.yml` |
+| `talk` | What merchants say about the trip | Nothing |
+| `weight` | How often | 10 |
+| `also` | Special goods the leader always sells, by file name in `items/` | None |
+| `enabled` | `false` and nobody comes from there | `true` |
+
+Merchants, biomes, gossip and gear from an older `advanced.yml` move over by themselves with your changes. The old file is in `backup/before-split`.
 
 ## Renaming things
 
-Item names and descriptions are right there in `items/`. Merchant names are in `merchants/`, gossip and gear names in `advanced.yml`. Just edit the words.
+Item names and descriptions are right there in `items/`. Merchant names are in `merchants/`, gossip in `gossip.yml`, gear names in `gear.yml`. Just edit the words.
 
 Chat messages and affix names go in a language file instead, e.g. `lang/en_us.json`:
 

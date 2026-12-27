@@ -97,7 +97,10 @@ final class Roads {
     // ==================== 出發 ====================
 
     /** 從這位玩家附近經過。now：指令叫的，近一點，馬上看得到。 */
-    boolean start(Player p, boolean now) {
+    boolean start(Player p, boolean now) { return start(p, now, null); }
+
+    /** from 是從哪個生態域來，null 就隨機。 */
+    boolean start(Player p, boolean now, String from) {
         Location me = p.getLocation();
         if (me.getWorld().getEnvironment() != World.Environment.NORMAL) return false;
         double far = Math.max(200, Math.min(3000, plugin.getConfig().getDouble("road.farthest", 1400)));
@@ -117,6 +120,7 @@ final class Roads {
         // 從目的地的反方向來，這樣會走過玩家身邊
         Trip t = new Trip(me.getWorld(), me.getX() - dx / len * back - dz / len * aside, me.getZ() - dz / len * back + dx / len * aside, goal);
         t.awake = now;
+        t.theme = from;
         // 已經是晚上：先在遠處過夜
         if (!t.awake && night(t.world)) t.doing = Doing.NIGHT;
         trips.add(t);

@@ -1,0 +1,36 @@
+# 高山｜Mountains
+# 寫法在 example.yml，改完打 /caravan reload｜How to write one is in example.yml. Then /caravan reload
+
+# 風蝕山丘｜Windswept hills
+windswept:
+  name: "lang:region.windswept"
+  tents: [gray_terracotta, light_gray_terracotta, green_terracotta]
+  goods:
+    - "stone*"
+    - "gravel"
+    - "flint"
+    - "coal*"
+    - "iron_*"
+    - "raw_iron*"
+    - "white_wool"
+    - "spruce_log"
+    - "wind_charge"
+  talk: ["lang:gossip.trip.windswept"]
+
+# 裸岩山峰｜Stony peaks
+peaks:
+  name: "lang:region.peaks"
+  tents: [white_terracotta, light_gray_terracotta, gray_terracotta]
+  goods:
+    - "calcite"
+    - "stone*"
+    - "*copper_ingot"
+    - "*copper_block"
+    - "coal*"
+    - "*_ore"
+    - "iron_ingot"
+    - "iron_block"
+    - "andesite*"
+    - "granite*"
+    - "spyglass"
+  talk: ["lang:gossip.trip.peaks"]

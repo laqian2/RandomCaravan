@@ -24,7 +24,7 @@ final class Gossip {
 
     private final List<Rumor> rumors = new ArrayList<>();
 
-    /** 讀 advanced.yml 的 gossip-talk.lines：「統計項目 | 最小值 | 除以 | 內容」。 */
+    /** 讀 gossip.yml 的 lines：「統計項目 | 最小值 | 除以 | 內容」。 */
     void load() {
         rumors.clear();
         rivals.clear();
@@ -295,7 +295,7 @@ final class Gossip {
         return out;
     }
 
-    /** 這趟從哪裡來，路上發生了什麼。themes.list 裡每個主題的 talk。 */
+    /** 這趟從哪裡來，路上發生了什麼。themes 資料夾裡每個地方的 talk。 */
     private List<Line> trip(Caravan c) {
         List<Line> out = new ArrayList<>();
         if (c.size == CampSize.SMALL) for (String t : plugin.getConfig().getStringList("gossip-talk.small-camp")) out.add(new Line("small" + t, words(t)));

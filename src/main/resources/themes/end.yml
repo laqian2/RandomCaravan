@@ -1,0 +1,54 @@
+# 終界｜The End
+# 寫法在 example.yml，改完打 /caravan reload｜How to write one is in example.yml. Then /caravan reload
+
+# 終界｜End
+end:
+  name: "lang:region.end"
+  tents: [black_terracotta, purple_terracotta, yellow_terracotta]
+  goods:
+    - "end_stone*"
+    - "end_crystal"
+    - "end_rod"
+    - "ender_*"
+    - "obsidian"
+    - "dragon_breath"
+    - "dragon_head"
+    - "lingering_potion"
+    - "glass_bottle"
+    - "chorus_fruit"
+    - "black_concrete"
+    - "purple_stained_glass"
+    - "tipped_arrow"
+    - "iron_bars"
+    - "purpur_block"
+    - "end_stone_bricks"
+    - "elytra"
+    - "shulker_shell"
+    - "purple_candle"
+    - "yellow_concrete"
+    - "black_wool"
+  talk: ["lang:gossip.trip.end"]
+
+# 終界高地｜End highlands
+end_city:
+  name: "lang:region.end_city"
+  tents: [purple_terracotta, magenta_terracotta, black_terracotta]
+  goods:
+    - "purpur*"
+    - "*chorus*"
+    - "shulker_shell"
+    - "shulker_box"
+    - "purple_shulker_box"
+    - "magenta_shulker_box"
+    - "elytra"
+    - "end_rod"
+    - "end_stone_bricks"
+    - "spire_armor*"
+    - "diamond_helmet"
+    - "diamond_chestplate"
+    - "diamond_leggings"
+    - "diamond_boots"
+    - "diamond_sword"
+    - "magenta_stained_glass"
+    - "phantom_membrane"
+  talk: ["lang:gossip.trip.end_city"]

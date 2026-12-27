@@ -1,44 +1,47 @@
-# 自訂商人範例：照抄一份就多一種商人｜Custom merchant example: copy it to add a merchant
+# 自訂商人範例：照抄一段就多一種商人｜Custom merchant example: copy the block to add a merchant
 # ============================================================
-# 這個資料夾的每個 .yml 是一種商人，每趟隨機挑幾種來
-# Every .yml in this folder is one kind of merchant. A few are picked at random each visit
+# 一個檔案可以寫一種或很多種商人，檔名隨便取，也可以自己開子資料夾整理。最外層的名字就是代號，不能重複
+# A file can hold one merchant or many. Name files as you like, and use subfolders if it helps. The outermost name is the id
 #
-# 新增：複製這個檔案改名（例如 tailor.yml），把 enabled 改成 true，再打 /caravan reload
-# To add one: copy this file (e.g. tailor.yml), set enabled to true, then /caravan reload
-# 不要某一種：把他的 enabled 改成 false。檔案刪掉會再長回來
-# To drop one: set its enabled to false. A deleted file comes back
+# 新增：複製下面這段到新的檔案，改代號，把 enabled 改成 true，再打 /caravan reload
+# To add one: copy the block below into a new file, change the id, set enabled to true, then /caravan reload
+# 不要某一種：整段刪掉，或寫 enabled: false
+# To drop one: delete his block, or write enabled: false
+# 改壞了：把整個 merchants 資料夾刪掉再 reload，內建的會全部回來
+# Broke something? Delete the whole merchants folder and reload to get the built-in ones back
 #
 # 每人賣幾樣、最低價、羊駝數量在 advanced.yml 的 merchants
 # How many goods each sells, the lowest price and llamas are under merchants in advanced.yml
 
-enabled: false                  # 會不會來｜Does this merchant come?
+tailor:
+  enabled: false                  # 會不會來｜Does this merchant come?
 
-# 名字，可以只寫一行，也可以分語言寫｜Name: one string, or one per language
-name:
-  zh_tw: "裁縫"
-  en_us: "Tailor"
+  # 名字，可以只寫一行，也可以分語言寫｜Name: one string, or one per language
+  name:
+    zh_tw: "裁縫"
+    en_us: "Tailor"
 
-# 每趟有多少機率會來 (%)。沒寫的商人平分剩下的位子
-# Chance to come each visit (%). Those without it share the other places
-# comes: 65
+  # 每趟有多少機率會來 (%)。沒寫的商人平分剩下的位子
+  # Chance to come each visit (%). Those without it share the other places
+  # comes: 65
 
-# 賣哪些原版物品，一行一種。* 代表任何字，"*_wool" 就是所有顏色的羊毛。只寫 "*" 就是什麼都賣
-# Vanilla items he sells, one per line. * stands for anything, so "*_wool" is wool of every colour. "*" alone sells everything
-goods:
-  - "*_wool"
-  - "*_carpet"
-  - "string"
-  - "shears"
-  - "loom"
+  # 賣哪些原版物品，一行一種。* 代表任何字，"*_wool" 就是所有顏色的羊毛。只寫 "*" 就是什麼都賣
+  # Vanilla items he sells, one per line. * stands for anything, so "*_wool" is wool of every colour. "*" alone sells everything
+  goods:
+    - "*_wool"
+    - "*_carpet"
+    - "string"
+    - "shears"
+    - "loom"
 
-# 會賣的特殊商品，寫 items 資料夾的檔名。留空 [] 是全部都可能
-# Special goods he may carry, by file name in the items folder. Empty [] means any of them
-oddities: [banner, outfit]
+  # 會賣的特殊商品，寫 items 資料夾的檔名。留空 [] 是全部都可能
+  # Special goods he may carry, by file name in the items folder. Empty [] means any of them
+  oddities: [banner, outfit]
 
-# 每次都賣的特殊商品：「類別 件數」｜Always sold: "category how-many"
-specialty: [banner 2]
+  # 每次都賣的特殊商品：「類別 件數」｜Always sold: "category how-many"
+  specialty: [banner 2]
 
-# 詞條裝備。gear: true 是偶爾帶一件；pieces: [4, 6] 是每次帶 4 到 6 件
-# Gear with bonuses. gear: true brings one now and then. pieces: [4, 6] always brings 4 to 6
-gear: false
-# pieces: [4, 6]
+  # 詞條裝備。gear: true 是偶爾帶一件；pieces: [4, 6] 是每次帶 4 到 6 件
+  # Gear with bonuses. gear: true brings one now and then. pieces: [4, 6] always brings 4 to 6
+  gear: false
+  # pieces: [4, 6]

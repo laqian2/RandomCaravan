@@ -1,0 +1,80 @@
+# 叢林和沼澤｜Jungles and swamps
+# 寫法在 example.yml，改完打 /caravan reload｜How to write one is in example.yml. Then /caravan reload
+
+# 叢林｜Jungle
+jungle:
+  name: "lang:region.jungle"
+  tents: [lime_terracotta, green_terracotta, brown_terracotta]
+  goods:
+    - "jungle_*"
+    - "cocoa_beans"
+    - "melon*"
+    - "vine"
+    - "cookie"
+    - "mossy_*"
+    - "chiseled_stone_bricks"
+    - "wild_armor*"
+    - "spore_blossom"
+    - "glistering_melon_slice"
+    - "tripwire_hook"
+  talk: ["lang:gossip.trip.jungle"]
+
+# 竹林｜Bamboo jungle
+bamboo:
+  name: "lang:region.bamboo"
+  tents: [lime_terracotta, yellow_terracotta, green_terracotta]
+  goods:
+    - "*bamboo*"
+    - "scaffolding"
+    - "podzol"
+    - "cocoa_beans"
+    - "lime_dye"
+    - "green_dye"
+    - "stick"
+    - "lantern"
+    - "paper"
+    - "melon"
+    - "vine"
+    - "jungle_log"
+    - "feather"
+    - "bone_meal"
+    - "lime_wool"
+    - "green_candle"
+    - "sugar_cane"
+    - "fishing_rod"
+    - "loom"
+  talk: ["lang:gossip.trip.bamboo"]
+
+# 沼澤｜Swamp
+swamp:
+  name: "lang:region.swamp"
+  tents: [green_terracotta, brown_terracotta, gray_terracotta]
+  goods:
+    - "slime_*"
+    - "lily_pad"
+    - "blue_orchid"
+    - "vine"
+    - "*mushroom"
+    - "cauldron"
+    - "*_potion"
+    - "glass_bottle"
+    - "firefly_bush"
+    - "clay*"
+    - "sugar_cane"
+    - "sticky_piston"
+    - "ochre_froglight"
+  talk: ["lang:gossip.trip.swamp"]
+
+# 紅樹林沼澤｜Mangrove swamp
+mangrove:
+  name: "lang:region.mangrove"
+  tents: [red_terracotta, brown_terracotta, green_terracotta]
+  goods:
+    - "mangrove_*"
+    - "mud*"
+    - "packed_mud"
+    - "muddy_*"
+    - "*froglight"
+    - "tadpole_bucket"
+    - "moss_*"
+  talk: ["lang:gossip.trip.mangrove"]

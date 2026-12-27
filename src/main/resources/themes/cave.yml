@@ -1,0 +1,80 @@
+# 洞窟｜Caves
+# 寫法在 example.yml，改完打 /caravan reload｜How to write one is in example.yml. Then /caravan reload
+
+# 蒼鬱洞窟｜Lush caves
+lush:
+  name: "lang:region.lush"
+  tents: [green_terracotta, lime_terracotta, magenta_terracotta]
+  goods:
+    - "moss*"
+    - "*azalea*"
+    - "spore_blossom"
+    - "glow_berries"
+    - "*dripleaf"
+    - "hanging_roots"
+    - "rooted_dirt"
+    - "axolotl_bucket"
+    - "tropical_fish_bucket"
+    - "clay*"
+    - "glow_ink_sac"
+  talk: ["lang:gossip.trip.lush"]
+
+# 鐘乳石洞窟｜Dripstone caves
+dripstone:
+  name: "lang:region.dripstone"
+  tents: [brown_terracotta, orange_terracotta, gray_terracotta]
+  goods:
+    - "*dripstone*"
+    - "*copper*"
+    - "lava_bucket"
+    - "cauldron"
+    - "*_ore"
+    - "amethyst*"
+    - "lantern"
+  talk: ["lang:gossip.trip.dripstone"]
+
+# 深淵｜Deep dark
+deep_dark:
+  name: "lang:region.deep_dark"
+  tents: [black_terracotta, cyan_terracotta, blue_terracotta]
+  goods:
+    - "sculk*"
+    - "calibrated*"
+    - "echo_shard"
+    - "recovery_compass"
+    - "*deepslate*"
+    - "ward_armor*"
+    - "silence_armor*"
+    - "disc_fragment*"
+    - "music_disc_5"
+    - "soul_lantern"
+    - "*candle"
+    - "white_wool"
+    - "enchanted_book"
+  talk: ["lang:gossip.trip.deep_dark"]
+
+# 硫磺洞窟｜Sulfur caves
+sulfur:
+  name: "lang:region.sulfur"
+  tents: [yellow_terracotta, red_terracotta, orange_terracotta]
+  goods:
+    - "*sulfur*"
+    - "*cinnabar*"
+    - "gunpowder"
+    - "tnt*"
+    - "fire_charge"
+    - "yellow_dye"
+    - "red_dye"
+    - "flint_and_steel"
+    - "lava_bucket"
+    - "magma_block"
+    - "yellow_concrete"
+    - "red_concrete"
+    - "yellow_candle"
+    - "flint"
+    - "creeper_banner_pattern"
+    - "firework_rocket"
+    - "torch"
+    - "iron_pickaxe"
+    - "glass_bottle"
+  talk: ["lang:gossip.trip.sulfur"]

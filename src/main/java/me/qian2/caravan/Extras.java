@@ -12,12 +12,11 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Random;
 import java.util.Set;
-import java.util.regex.Pattern;
 
 /** 福袋、地區特產、怪寵物。產物全是原版物品與原版生物資料。 */
 final class Extras {
     /** 某個地區的特產。 */
-    /** 商團從哪個生態域來，設定在 themes.list。 */
+    /** 商團從哪個生態域來，寫在 themes 資料夾。 */
     record Region(String id, String name, String goods, List<String> tents, List<String> also) {
         /** 給 Lang.chat 用：lang:代號 會翻譯，其他照原文顯示。 */
         String title() { return name.startsWith("lang:") ? "@" + name.substring(5) : name; }
@@ -103,14 +102,12 @@ final class Extras {
         String id = want != null ? want : ids.get(PriceModel.pick(ids.stream().mapToDouble(k -> all.getDouble(k + ".weight", 10)).toArray(), rng));
         lastTheme = id;
         ConfigurationSection t = all.getConfigurationSection(id);
-        String goods = String.join("|", t.getString("goods").trim().split("[ ,]+"));
-        String skip = plugin.getConfig().getString("themes.skip");
-        if (skip != null && !skip.isBlank()) goods = "(?!(?:" + skip + ")$)(?:" + goods + ")";
-        try {
-            Pattern.compile(goods);
-        } catch (java.util.regex.PatternSyntaxException e) {
-            plugin.getLogger().warning("themes.list." + id + " 的 goods 寫錯了，先跳過｜goods is not valid, skipped: " + e.getDescription());
-            return null;
+        String goods = t.getString("goods");
+        Object skip = plugin.getConfig().get("themes.skip");
+        if (skip instanceof String s ? !s.isBlank() : skip instanceof List<?> l && !l.isEmpty()) try {
+            goods = "(?!(?:" + Goods.rule(skip, new ArrayList<>()) + ")$)(?:" + goods + ")";
+        } catch (IllegalArgumentException e) {
+            plugin.getLogger().warning("advanced.yml 的 themes.skip 寫錯了，先不管｜themes.skip is not valid, ignored: " + e.getMessage());
         }
         return new Region(id, t.getString("name") == null ? id : t.getString("name"), goods, t.getStringList("tents"), t.getStringList("also"));
     }

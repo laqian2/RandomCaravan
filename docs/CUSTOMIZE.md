@@ -9,7 +9,7 @@
 | 想改什麼 | 去哪裡 |
 | --- | --- |
 | 開關、價格、多久來一次 | `config.yml` |
-| 商人種類和各自賣什麼 | `merchants/` 裡的檔案，一種商人一個 |
+| 商人種類和各自賣什麼 | `merchants/` |
 | 哪種商品比較常出現 | `advanced.yml` → `oddities.weights` |
 | 某樣物品的稀有度和價格 | `advanced.yml` → `weights`，或 `/caravan price 物品 價格` |
 | 第二貨幣：鑽石、獄髓 | `advanced.yml` → `barter` |
@@ -23,14 +23,13 @@
 | 換一批貨的價格 | `advanced.yml` → `reroll` |
 | 帳篷、營火、走動，中營和小營的人數、營地樣子 | `advanced.yml` → `camp` |
 | 通知範圍和聲音 | `advanced.yml` → `announce` |
-| 八卦內容 | `advanced.yml` → `gossip-talk.lines` |
+| 八卦內容、多久講一次 | `gossip.yml` |
 | 藏寶圖地點，含資料包結構 | `advanced.yml` → `treasure-map.list` |
-| 詞條裝備的材質、附魔、品質 | `advanced.yml` → `affix` |
+| 詞條裝備的材質、附魔、品質、名字 | `gear.yml` |
 | 福袋、紀念品 | `advanced.yml` → `lucky-bag`、`oddities.souvenirs` |
 | 挑戰包頭目掉落 | `items/challenge.yml` 裡 `boss` 的 `drops` 和 `chests` |
 | 建材箱 | `items/kit.yml`，寫「物品 數量」就好，價格會自動算 |
-| 生態域主題 | `advanced.yml` → `themes` |
-| 裝備名字 | `advanced.yml` → `affix.names` |
+| 生態域特產 | `themes/`。賣幾樣、打幾折在 `advanced.yml` → `themes` |
 | 隨機藥水的效果、組合、名字 | `items/potion.yml` |
 | 盲盒內容 | `items/box.yml` |
 | 護身符能力 | `items/charm.yml` 的 `offhand` |
@@ -73,27 +72,41 @@
 | `from` | 賣別的插件的東西，寫「插件 東西」，例如 `"RandomEncounters compass"`。那個插件沒裝就不會出現，`name`、`lore` 這些不用寫 | 無 |
 | `components` | 直接寫原版組件，`/give` 能做的都可以 | 沒有 |
 
+## 檔案怎麼分
+
+`merchants/`、`themes/`、`items/` 的規則都一樣，跟 MythicMobs 的習慣相同：
+
+- 最外層的名字就是代號，同一種東西的代號不能重複
+- 一個檔案可以寫一種，也可以寫很多種。檔名隨便取
+- 可以自己開子資料夾整理，例如 `merchants/我的/港口.yml`
+- 內建的檔案刪掉、搬走、改名都可以，不會再長回來。整個資料夾刪掉再 `/caravan reload`，內建的會全部回來
+- 代號跟內建的一樣，就用你的。後台會提醒一次
+- 寫錯只會少那一種，後台會說是哪個檔案的哪一個
+
+`items/` 多一條：檔名是那一類商品的名字。子資料夾裡同名的檔案算同一類。
+
 ## 加一種商人
 
-在 `merchants/` 照抄 `example.yml`，改成自己的檔名，例如 `fisher.yml`：
+在 `merchants/` 開一個檔案，例如 `mine.yml`。想加幾種就往下接：
 
 ```yaml
-name: "漁夫"
-goods:
-  - "*fish"
-  - "cod"
-  - "salmon"
-  - "fishing_rod"
-  - "kelp"
-oddities: [food, toss]
-specialty: [toss 2]
-gear: false
+fisher:
+  name: "漁夫"
+  goods:
+    - "*fish"
+    - "cod"
+    - "salmon"
+    - "fishing_rod"
+    - "kelp"
+  oddities: [food, toss]
+  specialty: [toss 2]
+  gear: false
 ```
 
 | 欄位 | 意思 | 沒寫的話 |
 | --- | --- | --- |
 | `enabled` | `false` 就不會來 | `true` |
-| `name` | 名字，可以分語言寫 `{zh_tw: "…", en_us: "…"}` | 檔名 |
+| `name` | 名字，可以分語言寫 `{zh_tw: "…", en_us: "…"}` | 代號 |
 | `goods` | 賣哪些原版物品，一行一種。`*` 代表任何字，只寫 `"*"` 就是什麼都賣 | 一定要寫 |
 | `oddities` | 可能會賣哪幾類特殊商品，就是 `items/` 的檔名 | 全部 |
 | `specialty` | 每次都賣的類別和件數，例如 `[head 5]` | 沒有 |
@@ -101,14 +114,42 @@ gear: false
 | `pieces` | 每次帶幾件詞條裝備 `[最少, 最多]` | 沒有 |
 | `comes` | 每趟有幾 % 會來 | 跟其他人平分剩下的位子 |
 
-- 不要某一種商人：把他的 `enabled` 改成 `false`。只刪檔案會再長回來
-- 寫錯的檔案只會少那一種商人，後台會說是哪一個
+- 不要某一種商人：整段刪掉，或寫 `enabled: false`
 - 每人賣幾樣、最低價、羊駝數量在 `advanced.yml` 的 `merchants`
-- 2.28.0 以前寫在 `advanced.yml` 的 `merchants.types` 會自動搬過來
+
+## 加一個生態域
+
+每趟商團從一個隨機的地方來，整團都帶那裡的特產。在 `themes/` 開一個檔案：
+
+```yaml
+volcano:
+  name: "火山島"
+  tents: [black_terracotta, red_terracotta, orange_terracotta]
+  goods:
+    - "magma_block"
+    - "obsidian"
+    - "*basalt"
+  talk:
+    - "鞋底融了兩雙，還好我是賣鞋的。"
+```
+
+打 `/caravan come volcano` 馬上試。
+
+| 欄位 | 意思 | 沒寫的話 |
+| --- | --- | --- |
+| `name` | 名字，可以分語言寫 | 代號 |
+| `goods` | 特產，寫法跟商人的一樣 | 一定要寫 |
+| `tents` | 帳篷用的方塊 | 照 `advanced.yml` 的 `camp.tent-cloth` |
+| `talk` | 商人聊這趟旅途時說的話 | 不聊 |
+| `weight` | 多常出現 | 10 |
+| `also` | 商隊長一定會賣的特殊商品，寫 `items/` 的檔名 | 沒有 |
+| `enabled` | `false` 就不會從這裡來 | `true` |
+
+以前寫在 `advanced.yml` 的商人、生態域、八卦和裝備會自動搬過來，改過的都保留，原本的檔案在 `backup/before-split`。
 
 ## 改名字
 
-商品的名字和說明直接寫在 `items/` 的檔案裡，商人名字在 `merchants/`，八卦和裝備名字在 `advanced.yml`，改字就好。
+商品的名字和說明直接寫在 `items/` 的檔案裡，商人名字在 `merchants/`，八卦在 `gossip.yml`，裝備名字在 `gear.yml`，改字就好。
 
 聊天訊息和詞條名稱要另外放 `plugins/RandomCaravan/lang/zh_tw.json`：
 

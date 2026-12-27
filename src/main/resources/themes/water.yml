@@ -1,0 +1,114 @@
+# 海邊、河邊、海上｜Coasts, rivers and oceans
+# 寫法在 example.yml，改完打 /caravan reload｜How to write one is in example.yml. Then /caravan reload
+
+# 海灘｜Beach
+beach:
+  name: "lang:region.beach"
+  tents: [yellow_terracotta, light_blue_terracotta, white_terracotta]
+  goods:
+    - "sand"
+    - "sandstone"
+    - "turtle_*"
+    - "*_boat"
+    - "map"
+    - "compass"
+    - "spyglass"
+    - "heart_of_the_sea"
+    - "cod"
+    - "salmon"
+    - "bucket"
+    - "fishing_rod"
+    - "gold_ingot"
+    - "tnt"
+  talk: ["lang:gossip.trip.beach"]
+
+# 河畔｜Riverside
+river:
+  name: "lang:region.river"
+  tents: [cyan_terracotta, light_blue_terracotta, green_terracotta]
+  goods:
+    - "clay*"
+    - "sugar_cane"
+    - "paper"
+    - "book"
+    - "salmon*"
+    - "cooked_salmon"
+    - "fishing_rod"
+    - "*_boat"
+    - "*ink_sac"
+    - "firefly_bush"
+    - "sand"
+    - "gravel"
+    - "brick*"
+    - "lily_pad"
+  talk: ["lang:gossip.trip.river"]
+
+# 海洋｜Ocean
+ocean:
+  name: "lang:region.ocean"
+  tents: [blue_terracotta, cyan_terracotta, light_blue_terracotta]
+  goods:
+    - "*prismarine*"
+    - "sea_lantern"
+    - "*sponge"
+    - "nautilus_shell"
+    - "*nautilus_armor"
+    - "heart_of_the_sea"
+    - "conduit"
+    - "trident"
+    - "kelp"
+    - "dried_kelp*"
+    - "cod"
+    - "*ink_sac"
+    - "tide_armor*"
+    - "coast_armor*"
+    - "angler_pottery*"
+  talk: ["lang:gossip.trip.ocean"]
+  also: [dive]
+
+# 溫暖海洋｜Warm ocean
+warm_ocean:
+  name: "lang:region.warm_ocean"
+  tents: [cyan_terracotta, pink_terracotta, yellow_terracotta]
+  goods:
+    - "tube_coral*"
+    - "brain_coral*"
+    - "bubble_coral*"
+    - "fire_coral*"
+    - "horn_coral*"
+    - "sea_pickle"
+    - "tropical_fish*"
+    - "pufferfish*"
+    - "axolotl_bucket"
+    - "nautilus_shell"
+    - "sand"
+    - "sniffer_egg"
+  talk: ["lang:gossip.trip.warm_ocean"]
+  also: [dive]
+
+# 冰凍海洋｜Frozen ocean
+frozen_ocean:
+  name: "lang:region.frozen_ocean"
+  tents: [white_terracotta, blue_terracotta, light_blue_terracotta]
+  goods:
+    - "blue_ice"
+    - "packed_ice"
+    - "ice"
+    - "salmon*"
+    - "cod*"
+    - "trident"
+    - "*ink_sac"
+    - "snow_block"
+    - "kelp"
+    - "nautilus_shell"
+    - "prismarine*"
+    - "sea_lantern"
+    - "bone"
+    - "spruce_boat"
+    - "leather_boots"
+    - "white_wool"
+    - "light_blue_dye"
+    - "conduit"
+    - "fishing_rod"
+  talk: ["lang:gossip.trip.frozen_ocean"]
+  also: [dive]

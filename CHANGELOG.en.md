@@ -2,6 +2,16 @@
 
 [繁體中文](CHANGELOG.md) | **English**
 
+## 2.30.0
+
+- Settings files now work much like MythicMobs: the outermost name is the id, a file can hold one entry or many, name files as you like, and subfolders work
+- Biome goods moved to the `themes` folder, one item per line with no regex. Gossip moved to `gossip.yml` and gear with bonuses to `gear.yml`
+- `merchants` is written the same way. Files from 2.29.0 still work
+- `/caravan come` takes a biome, such as `come cherry`, so new goods can be seen right away
+- A built-in file you delete stays deleted. Delete the whole folder and reload to start over
+- Misspelled items are reported with their file
+- Everything you changed, added or removed moves over by itself. The old file is in `backup/before-split`
+
 ## 2.29.0
 
 - Merchants moved to the `merchants` folder, one file each, just like `items`. What they sell is one item per line and `*` stands for anything, so no more regex. Copy `example.yml` to add one

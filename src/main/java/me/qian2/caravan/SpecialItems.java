@@ -19,7 +19,7 @@ import java.util.Map;
 import java.util.Random;
 import java.util.TreeMap;
 
-/** 讀取 items 資料夾：每個檔案是一類商品，每個項目是一件商品。 */
+/** 讀取 items 資料夾：每個檔案是一類商品，每個項目是一件商品。可以放在子資料夾裡。 */
 final class SpecialItems {
     private static final String[] DEFAULTS = {"example", "hat", "food", "fake", "weapon", "charm", "horn", "compass", "sack", "decor", "sound", "baby", "banner", "head", "headset", "kit", "horse", "outfit", "box", "cocktail", "brew", "toss", "snack", "dive", "challenge", "pet", "potion"};
 
@@ -68,15 +68,12 @@ final class SpecialItems {
         files.clear();
         raw.clear();
         titles.clear();
-        File dir = new File(plugin.getDataFolder(), "items");
-        for (String d : DEFAULTS) plugin.updates.sync("items/" + d + ".yml");
-        File[] found = dir.listFiles((d, n) -> n.endsWith(".yml"));
-        if (found == null) return;
-        java.util.Arrays.sort(found);
-        for (File f : found) {
+        for (String n : plugin.folders.items(DEFAULTS)) {
+            File f = new File(plugin.getDataFolder(), n);
             String name = f.getName().substring(0, f.getName().length() - 4).toLowerCase(Locale.ROOT);
             YamlConfiguration y = YamlConfiguration.loadConfiguration(f);
-            raw.put(name, y);
+            YamlConfiguration same = raw.putIfAbsent(name, y);
+            if (same != null) for (String id : y.getKeys(false)) same.set(id, y.get(id));
             titles.put(name, title(f, name));
             if (name.equals("potion")) continue;
             List<Entry> list = new ArrayList<>();
@@ -84,7 +81,8 @@ final class SpecialItems {
                 ConfigurationSection s = y.getConfigurationSection(id);
                 if (s != null && s.getBoolean("enabled", true)) list.add(new Entry(name, id, s, s.getDouble("weight", 1)));
             }
-            if (!list.isEmpty()) files.put(name, list);
+            // 子資料夾裡同名的檔案算同一類
+            if (!list.isEmpty()) files.computeIfAbsent(name, k -> new ArrayList<>()).addAll(list);
         }
     }
 

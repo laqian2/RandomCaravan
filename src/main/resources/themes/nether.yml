@@ -1,0 +1,114 @@
+# 地獄｜The Nether
+# 寫法在 example.yml，改完打 /caravan reload｜How to write one is in example.yml. Then /caravan reload
+
+# 地獄荒原｜Nether wastes
+nether:
+  name: "lang:region.nether"
+  tents: [red_terracotta, black_terracotta, gray_terracotta]
+  goods:
+    - "netherrack"
+    - "nether_brick*"
+    - "red_nether_brick*"
+    - "chiseled_nether*"
+    - "quartz*"
+    - "glowstone*"
+    - "gold_*"
+    - "nether_wart"
+    - "nether_gold_ore"
+    - "nether_quartz_ore"
+    - "blaze_*"
+    - "magma_*"
+    - "fire_charge"
+    - "ancient_debris"
+    - "netherite_scrap"
+    - "nether_star"
+    - "lodestone"
+    - "respawn_anchor"
+    - "wither_skeleton_skull"
+    - "rib_armor*"
+  talk: ["lang:gossip.trip.nether"]
+
+# 緋紅森林｜Crimson forest
+crimson:
+  name: "lang:region.crimson"
+  tents: [red_terracotta, magenta_terracotta, black_terracotta]
+  goods:
+    - "crimson_*"
+    - "nether_wart*"
+    - "weeping_vines"
+    - "shroomlight"
+    - "snout_armor*"
+    - "piglin_*"
+    - "music_disc_pigstep"
+    - "gilded_blackstone"
+    - "crying_obsidian"
+    - "cooked_porkchop"
+    - "golden_sword"
+    - "golden_axe"
+    - "golden_helmet"
+  talk: ["lang:gossip.trip.crimson"]
+
+# 扭曲森林｜Warped forest
+warped:
+  name: "lang:region.warped"
+  tents: [cyan_terracotta, light_blue_terracotta, black_terracotta]
+  goods:
+    - "warped_*"
+    - "twisting_vines"
+    - "shroomlight"
+    - "ender_pearl"
+    - "ender_eye"
+    - "ender_chest"
+    - "saddle"
+    - "cyan_dye"
+    - "black_dye"
+    - "chorus_fruit"
+    - "respawn_anchor"
+    - "nether_bricks"
+    - "gold_ingot"
+    - "cyan_concrete"
+    - "obsidian"
+    - "end_crystal"
+  talk: ["lang:gossip.trip.warped"]
+
+# 靈魂砂谷｜Soul sand valley
+soul:
+  name: "lang:region.soul"
+  tents: [light_blue_terracotta, brown_terracotta, gray_terracotta]
+  goods:
+    - "soul_*"
+    - "bone*"
+    - "ghast_tear"
+    - "dried_ghast"
+    - "*harness"
+    - "basalt"
+    - "arrow"
+    - "spectral_arrow"
+    - "music_disc_tears"
+    - "wither_rose"
+  talk: ["lang:gossip.trip.soul"]
+
+# 玄武岩三角洲｜Basalt deltas
+basalt:
+  name: "lang:region.basalt"
+  tents: [black_terracotta, gray_terracotta, light_gray_terracotta]
+  goods:
+    - "*basalt"
+    - "*blackstone*"
+    - "magma_*"
+    - "lava_bucket"
+    - "slime_ball"
+    - "obsidian"
+    - "crying_obsidian"
+    - "ancient_debris"
+    - "magma_cream"
+    - "fire_charge"
+    - "gold_nugget"
+    - "nether_bricks"
+    - "gravel"
+    - "quartz"
+    - "polished_deepslate"
+    - "gray_concrete"
+    - "lodestone"
+    - "string"
+  talk: ["lang:gossip.trip.basalt"]

@@ -1,0 +1,38 @@
+# 自訂生態域特產範例：照抄一段就多一種｜Custom biome theme example: copy a block to add one
+# ============================================================
+# 每趟商團從一個隨機的地方來，整團都會帶那裡的特產。這個資料夾就是那些地方
+# Each visit comes from a random place and everyone carries its goods. Those places live in this folder
+#
+# 一個檔案可以寫一種或很多種，檔名隨便取，也可以自己開子資料夾整理。最外層的名字就是代號，不能重複
+# A file can hold one or many. Name files as you like, and use subfolders if it helps. The outermost name is the id
+#
+# 新增：複製下面這段到新的檔案，改代號，把 enabled 改成 true，再打 /caravan reload
+# To add one: copy the block below into a new file, change the id, set enabled to true, then /caravan reload
+# 馬上試：/caravan come 代號｜Try it right away: /caravan come <id>
+# 不要某一種：整段刪掉，或寫 enabled: false
+# To drop one: delete its block, or write enabled: false
+#
+# 每人賣幾樣特產、打幾折在 advanced.yml 的 themes｜How many each sells and the discount are under themes in advanced.yml
+
+volcano:
+  enabled: false
+  # 名字，可以只寫一行，也可以分語言寫｜Name: one string, or one per language
+  name:
+    zh_tw: "火山島"
+    en_us: "volcanic island"
+  # 帳篷用的方塊，三種｜Three blocks for the tents
+  tents: [black_terracotta, red_terracotta, orange_terracotta]
+  # 特產，一行一種。* 代表任何字，"*_ore" 就是所有礦石
+  # Goods, one per line. * stands for anything, so "*_ore" is every ore
+  goods:
+    - "magma_block"
+    - "obsidian"
+    - "*basalt"
+    - "fire_charge"
+  # 商人聊這趟旅途時會說的話，可以寫好幾句，不寫就不聊｜What merchants say about the trip. As many lines as you like, or none
+  talk:
+    - "鞋底融了兩雙，還好我是賣鞋的。"
+  # 多常出現，不寫是 10｜How often, 10 if missing
+  weight: 10
+  # 商隊長一定會賣的特殊商品，寫 items 資料夾的檔名，可以不寫｜Special goods the leader always sells, by file name in items. Optional
+  # also: [dive]

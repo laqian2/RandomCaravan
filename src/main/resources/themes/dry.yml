@@ -1,0 +1,71 @@
+# 乾熱的地方｜Hot and dry lands
+# 寫法在 example.yml，改完打 /caravan reload｜How to write one is in example.yml. Then /caravan reload
+
+# 莽原｜Savanna
+savanna:
+  name: "lang:region.savanna"
+  tents: [orange_terracotta, yellow_terracotta, brown_terracotta]
+  goods:
+    - "acacia_*"
+    - "armadillo_scute"
+    - "wolf_armor"
+    - "coarse_dirt"
+    - "hay_block"
+    - "leather"
+    - "saddle"
+    - "lead"
+    - "*_carpet"
+    - "*dry_grass"
+  talk: ["lang:gossip.trip.savanna"]
+
+# 沙漠｜Desert
+desert:
+  name: "lang:region.desert"
+  tents: [yellow_terracotta, orange_terracotta, white_terracotta]
+  goods:
+    - "sandstone"
+    - "smooth_sandstone"
+    - "cut_sandstone"
+    - "chiseled_sandstone"
+    - "sand"
+    - "cactus*"
+    - "dead_bush"
+    - "*dry_grass"
+    - "terracotta"
+    - "rabbit_hide"
+    - "rabbit_foot"
+    - "golden_apple"
+    - "archer_pottery_sherd"
+    - "miner_pottery_sherd"
+    - "prize_pottery_sherd"
+    - "skull_pottery_sherd"
+    - "arms_up_pottery_sherd"
+    - "brewer_pottery_sherd"
+    - "dune_armor*"
+    - "brush"
+    - "tnt"
+    - "bone"
+  talk: ["lang:gossip.trip.desert"]
+
+# 惡地｜Badlands
+badlands:
+  name: "lang:region.badlands"
+  tents: [red_terracotta, orange_terracotta, yellow_terracotta]
+  goods:
+    - "red_sandstone"
+    - "smooth_red_sandstone"
+    - "cut_red_sandstone"
+    - "chiseled_red_sandstone"
+    - "red_sand"
+    - "red_terracotta"
+    - "orange_terracotta"
+    - "yellow_terracotta"
+    - "brown_terracotta"
+    - "white_terracotta"
+    - "gold_*"
+    - "raw_gold*"
+    - "*rail"
+    - "*minecart"
+    - "cactus*"
+    - "golden_*"
+  talk: ["lang:gossip.trip.badlands"]

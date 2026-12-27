@@ -83,7 +83,7 @@ For admins (permission `caravan.admin`, ops by default):
 
 | Command | What it does |
 | --- | --- |
-| `/caravan come` | Calls one more caravan, up to the limit. Add a size and look, e.g. `come small cart`. `come road` brings one that is passing by |
+| `/caravan come` | Calls one more caravan, up to the limit. Add a size, a look and a biome, e.g. `come small cart cherry`. `come road` brings one that is passing by |
 | `/caravan refresh` | Gives the nearest caravan all new goods |
 | `/caravan go` | Send the nearest one away, and end its long stay. `go all` for every one |
 | `/caravan stay [days]` | Settle here and restock every few days |
@@ -102,8 +102,12 @@ Names, descriptions and gossip are written right in the files, in your chosen la
 
 - `config.yml`: the basics, enough for most servers
 - `advanced.yml`: finer control
-- `merchants/`: what each merchant sells. Copy `example.yml` to add your own
-- `items/`: special items. Copy `example.yml` to add your own
+- `merchants/`: what each merchant sells
+- `themes/`: the goods of each biome
+- `items/`: special items
+- `gossip.yml`, `gear.yml`: gossip and gear with bonuses
+
+All three folders come with an `example.yml` to copy. A file can hold many entries, and subfolders work too
 
 The ones people change most. `/caravan set` works too:
 

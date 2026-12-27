@@ -1,0 +1,223 @@
+# 詞條裝備：品質、名字、材質、附魔、詞條｜Gear with bonuses: qualities, names, materials, enchantments, bonuses
+# 賣不賣在 config.yml 的 affix-gear。改完打 /caravan reload｜Turn it off with affix-gear in config.yml. Then /caravan reload
+
+chance: 45                 # 會賣裝備的商人帶一件的機率 (%)｜Chance per merchant whose type has gear: true (%)
+tier-weight:               # 品質權重｜Quality weights
+  junk: 25                 # 廢品｜Junk
+  fine: 55                 # 精良｜Fine
+  rare: 28                 # 稀有｜Rare
+  epic: 12                 # 史詩｜Epic
+  legendary: 4             # 傳說｜Legendary
+  mythic: 1                # 神話｜Mythic
+flaw-chance:               # 附帶一條負面詞條的機率 (%)｜Chance of one flaw (%)
+  fine: 50
+  rare: 40
+  epic: 30
+  legendary: 20
+  mythic: 10
+flaw-discount: 0.8         # 有瑕疵的價格倍率｜Price multiplier for flawed gear
+# affixes 詞條數、over-enchants 其中保底幾條附魔類、quality 數值落在範圍的哪一段（0~1）
+# affixes: how many. over-enchants: guaranteed enchant affixes. quality: where values land in their range (0-1)
+tiers:
+  junk:      {affixes: 1, over-enchants: 1, quality: [0.50, 1.00], price: 12,  color: "#8E8E8A"}
+  fine:      {affixes: 2, over-enchants: 1, quality: [0.00, 0.45], price: 90,  color: "#A3B899"}
+  rare:      {affixes: 3, over-enchants: 1, quality: [0.15, 0.65], price: 160, color: "#93AEC4"}
+  epic:      {affixes: 4, over-enchants: 2, quality: [0.30, 0.80], price: 320, color: "#AE9CC2"}
+  legendary: {affixes: 5, over-enchants: 2, quality: [0.50, 0.95], price: 600, color: "#CFB68A"}
+  mythic:    {affixes: 6, over-enchants: 3, quality: [0.75, 1.00], price: 900, color: "#CB9494"}
+# 要 config.yml 的 over-enchants 開著才有用｜Only matters when over-enchants is on in config.yml
+# 附魔突破上限時，再多 1 級的機率 (%)，例如鋒利 7。快速上弦除外，再高弩會拉不開
+# When an enchantment breaks its limit, chance of a second extra level (%), e.g. Sharpness 7. Not quick charge, crossbows stop working
+two-over-chance: {rare: 10, epic: 20, legendary: 35, mythic: 50}
+# 裝備的名字，想加就直接寫。junk 廢品、good 精良和稀有、top 史詩以上
+# Gear names, add your own freely. junk = junk, good = fine and rare, top = epic and above
+names:
+  sword:
+    junk: ["lang:gear.sword.junk1", "lang:gear.sword.junk2"]
+    good: ["lang:gear.sword.good1", "lang:gear.sword.good2", "lang:gear.sword.good3", "lang:gear.sword.good4"]
+    top: ["lang:gear.sword.top1", "lang:gear.sword.top2", "lang:gear.sword.top3"]
+  axe:
+    junk: ["lang:gear.axe.junk1", "lang:gear.axe.junk2"]
+    good: ["lang:gear.axe.good1", "lang:gear.axe.good2", "lang:gear.axe.good3", "lang:gear.axe.good4"]
+    top: ["lang:gear.axe.top1", "lang:gear.axe.top2", "lang:gear.axe.top3"]
+  mace:
+    junk: ["lang:gear.mace.junk1", "lang:gear.mace.junk2"]
+    good: ["lang:gear.mace.good1", "lang:gear.mace.good2", "lang:gear.mace.good3", "lang:gear.mace.good4"]
+    top: ["lang:gear.mace.top1", "lang:gear.mace.top2", "lang:gear.mace.top3"]
+  trident:
+    junk: ["lang:gear.trident.junk1", "lang:gear.trident.junk2"]
+    good: ["lang:gear.trident.good1", "lang:gear.trident.good2", "lang:gear.trident.good3", "lang:gear.trident.good4"]
+    top: ["lang:gear.trident.top1", "lang:gear.trident.top2", "lang:gear.trident.top3"]
+  bow:
+    junk: ["lang:gear.bow.junk1", "lang:gear.bow.junk2"]
+    good: ["lang:gear.bow.good1", "lang:gear.bow.good2", "lang:gear.bow.good3", "lang:gear.bow.good4"]
+    top: ["lang:gear.bow.top1", "lang:gear.bow.top2", "lang:gear.bow.top3"]
+  crossbow:
+    junk: ["lang:gear.crossbow.junk1", "lang:gear.crossbow.junk2"]
+    good: ["lang:gear.crossbow.good1", "lang:gear.crossbow.good2", "lang:gear.crossbow.good3", "lang:gear.crossbow.good4"]
+    top: ["lang:gear.crossbow.top1", "lang:gear.crossbow.top2", "lang:gear.crossbow.top3"]
+  pickaxe:
+    junk: ["lang:gear.pickaxe.junk1", "lang:gear.pickaxe.junk2"]
+    good: ["lang:gear.pickaxe.good1", "lang:gear.pickaxe.good2", "lang:gear.pickaxe.good3", "lang:gear.pickaxe.good4"]
+    top: ["lang:gear.pickaxe.top1", "lang:gear.pickaxe.top2", "lang:gear.pickaxe.top3"]
+  shovel:
+    junk: ["lang:gear.shovel.junk1", "lang:gear.shovel.junk2"]
+    good: ["lang:gear.shovel.good1", "lang:gear.shovel.good2", "lang:gear.shovel.good3", "lang:gear.shovel.good4"]
+    top: ["lang:gear.shovel.top1", "lang:gear.shovel.top2", "lang:gear.shovel.top3"]
+  helmet:
+    junk: ["lang:gear.helmet.junk1", "lang:gear.helmet.junk2"]
+    good: ["lang:gear.helmet.good1", "lang:gear.helmet.good2", "lang:gear.helmet.good3", "lang:gear.helmet.good4"]
+    top: ["lang:gear.helmet.top1", "lang:gear.helmet.top2", "lang:gear.helmet.top3"]
+  chestplate:
+    junk: ["lang:gear.chestplate.junk1", "lang:gear.chestplate.junk2"]
+    good: ["lang:gear.chestplate.good1", "lang:gear.chestplate.good2", "lang:gear.chestplate.good3", "lang:gear.chestplate.good4"]
+    top: ["lang:gear.chestplate.top1", "lang:gear.chestplate.top2", "lang:gear.chestplate.top3"]
+  leggings:
+    junk: ["lang:gear.leggings.junk1", "lang:gear.leggings.junk2"]
+    good: ["lang:gear.leggings.good1", "lang:gear.leggings.good2", "lang:gear.leggings.good3", "lang:gear.leggings.good4"]
+    top: ["lang:gear.leggings.top1", "lang:gear.leggings.top2", "lang:gear.leggings.top3"]
+  boots:
+    junk: ["lang:gear.boots.junk1", "lang:gear.boots.junk2"]
+    good: ["lang:gear.boots.good1", "lang:gear.boots.good2", "lang:gear.boots.good3", "lang:gear.boots.good4"]
+    top: ["lang:gear.boots.top1", "lang:gear.boots.top2", "lang:gear.boots.top3"]
+  spear:
+    junk: ["lang:gear.spear.junk1", "lang:gear.spear.junk2"]
+    good: ["lang:gear.spear.good1", "lang:gear.spear.good2", "lang:gear.spear.good3", "lang:gear.spear.good4"]
+    top: ["lang:gear.spear.top1", "lang:gear.spear.top2", "lang:gear.spear.top3"]
+  totem_of_undying:
+    junk: ["lang:gear.totem_of_undying.junk1", "lang:gear.totem_of_undying.junk2"]
+    good: ["lang:gear.totem_of_undying.good1", "lang:gear.totem_of_undying.good2", "lang:gear.totem_of_undying.good3", "lang:gear.totem_of_undying.good4"]
+    top: ["lang:gear.totem_of_undying.top1", "lang:gear.totem_of_undying.top2", "lang:gear.totem_of_undying.top3"]
+  shield:
+    junk: ["lang:gear.shield.junk1", "lang:gear.shield.junk2"]
+    good: ["lang:gear.shield.good1", "lang:gear.shield.good2", "lang:gear.shield.good3", "lang:gear.shield.good4"]
+    top: ["lang:gear.shield.top1", "lang:gear.shield.top2", "lang:gear.shield.top3"]
+  trinket:
+    junk: ["lang:gear.trinket.junk1", "lang:gear.trinket.junk2"]
+    good: ["lang:gear.trinket.good1", "lang:gear.trinket.good2", "lang:gear.trinket.good3", "lang:gear.trinket.good4"]
+    top: ["lang:gear.trinket.top1", "lang:gear.trinket.top2", "lang:gear.trinket.top3"]
+# 材質：mixed 是照下面的機率抽，也可以固定一種，例如 netherite
+# Material: mixed rolls from the table below. Or fix one, e.g. netherite
+material: mixed
+materials:                 # 各品質抽到哪種材質的機率｜Chances per quality
+  fine: {copper: 1, chainmail: 2, iron: 6, diamond: 3}
+  rare: {iron: 4, diamond: 6}
+  epic: {diamond: 7, netherite: 3}
+  legendary: {diamond: 3, netherite: 7}
+  mythic: {netherite: 1}
+junk-material: golden      # 廢品的材質｜Junk gear
+# 副手小飾品會用哪些東西，效果要拿在副手才有｜Offhand trinkets. Their bonuses work only in the off hand
+trinkets: [RABBIT_FOOT, FEATHER, CLOCK, COMPASS, SPYGLASS, HEART_OF_THE_SEA, NAUTILUS_SHELL, AMETHYST_SHARD]
+# 用掉就沒了的東西，只比普通的貴一點，而且只收綠寶石｜Used up when they work, so just above the plain item, emeralds only
+emeralds-only: [TOTEM_OF_UNDYING]
+# 本身就很難拿的東西，價格從普通版往上加｜Hard to get even when plain, so the plain price is added on top
+plus-plain-price: [TOTEM_OF_UNDYING, MACE, TRIDENT]
+# 價格倍率，會消耗的圖騰便宜，永久的副手貴｜Price multipliers. Totems get used up, other offhand gear lasts
+material-price: {trinket: 0.9, shield: 0.9, totem_of_undying: 0.08, copper: 0.35, chainmail: 0.4, iron: 0.45, diamond: 0.75, netherite: 1}
+# 底子附魔有多完整，0~1。1 是全部都有而且滿級，0.5 是大約一半有、等級也只有一半
+# How complete the starting enchantments are, 0-1. 1 = all of them at max, 0.5 = about half, at half level
+start:
+  fine: [0.25, 0.55]
+  rare: [0.40, 0.75]
+  epic: [0.60, 0.90]
+  legendary: [0.80, 1.00]
+  mythic: [1.00, 1.00]
+always: {}                 # 每件一定會有的附魔｜Enchantments on every piece
+base-enchants:             # 底子會抽到哪些，all 是每種裝備都可能有｜What the start is made of. all = any gear
+  all: {unbreaking: 3, mending: 1}
+  sword: {sharpness: 5, looting: 3, fire_aspect: 2, sweeping_edge: 3}
+  axe: {sharpness: 5, efficiency: 5}
+  spear: {sharpness: 5, looting: 3, fire_aspect: 2, lunge: 3}
+  mace: {density: 5, wind_burst: 3}
+  trident: {impaling: 5, loyalty: 3, channeling: 1}
+  bow: {power: 5, punch: 2, flame: 1}
+  crossbow: {quick_charge: 3, piercing: 4}
+  pickaxe: {efficiency: 5, fortune: 3}
+  shovel: {efficiency: 5, fortune: 3}
+  helmet: {protection: 4, respiration: 3, aqua_affinity: 1}
+  chestplate: {protection: 4}
+  leggings: {protection: 4, swift_sneak: 3}
+  boots: {protection: 4, feather_falling: 4, depth_strider: 3, soul_speed: 3}
+# 停用的詞條，寫代號｜Disabled affixes, by id. e.g. [tiny, titan]
+disabled: []
+# 覆蓋數值範圍，例如 builder: [1, 4]｜Override value ranges, e.g. builder: [1, 4]
+values: {}
+# 所有詞條：代號、原版屬性（@ 是附魔）、預設範圍、名稱
+# Every affix: id, vanilla attribute (@ = enchantment), default range, name
+#   damage     attack_damage                    [0.5, 2.5]   猛擊｜Mighty
+#   haste      attack_speed                     [0.05, 0.25]   疾刃｜Swift-Striking
+#   reach      entity_interaction_range         [0.2, 0.6]   長鋒｜Far-Reaching
+#   knock      attack_knockback                 [0.2, 0.8]   震退｜Thunderous
+#   swift      movement_speed                   [2, 6]   輕靈｜Nimble
+#   luck       luck                             [0.5, 1]   天運｜Lucky
+#   health     max_health                       [1, 3]   厚命｜Hearty
+#   armor      armor                            [0.5, 1.5]   堅甲｜Hardened
+#   tough      armor_toughness                  [0.5, 1.5]   鋼骨｜Steel-Boned
+#   steady     knockback_resistance             [0.03, 0.08]   磐石｜Steadfast
+#   fireproof  burning_time                     [-30, -10]   避火｜Flame-Shy
+#   oxygen     oxygen_bonus                     [1, 2]   深息｜Deep-Breathing
+#   sneak      sneaking_speed                   [0.05, 0.2]   潛影｜Sneaky
+#   feather    safe_fall_distance               [1, 4]   輕羽｜Feathery
+#   leap       jump_strength                    [0.02, 0.06]   騰躍｜Leaping
+#   stride     step_height                      [0.4, 0.5]   跨步｜Long-Striding
+#   dig        mining_efficiency                [3, 9]   破岩｜Rock-Breaking
+#   break      block_break_speed                [4, 12]   迅掘｜Quick-Digging
+#   arm        block_interaction_range          [0.3, 1]   探臂｜Long-Armed
+#   builder    block_interaction_range          [1, 2.5]   巧匠｜Builder's
+#   farhand    entity_interaction_range         [0.3, 0.8]   遙擊｜Far-Striking
+#   glove      block_break_speed                [4, 12]   巧手｜Deft
+#   tiny       scale                            [-30, -10]   迷你｜Tiny
+#   titan      scale                            [10, 25]   巨化｜Titanic
+#   moon       gravity                          [-30, -10]   月步｜Moonwalking
+#   cushion    fall_damage_multiplier           [-60, -20]   貓足｜Cat-Footed
+#   bounce     bounciness                       [0.2, 0.6]   彈簧｜Bouncy
+#   glide      air_drag_modifier                [-40, -15]   御風｜Windriding
+#   ghost      waypoint_transmit_range          [-100, -100]   匿蹤｜Untraceable
+#   nameless   name_tag_distance                [-90, -50]   無名｜Nameless
+#   swim       water_movement_efficiency        [0.1, 0.4]   游魚｜Fishlike
+#   trail      movement_efficiency              [0.2, 0.6]   踏荒｜Trailblazing
+#   diver      submerged_mining_speed           [0.2, 0.7]   海匠｜Diver's
+#   blast      explosion_knockback_resistance   [0.2, 0.6]   鎮爆｜Blast-Braced
+#   sweep      sweeping_damage_ratio            [0.1, 0.25]   橫掃｜Sweeping
+#   camera     camera_distance                  [4, 16]   天眼｜All-Seeing
+#   sharp      @sharpness                       [6, 6]   斬鐵｜Iron-Cutting
+#   loot       @looting                         [4, 4]   劫掠｜Plundering
+#   flame      @fire_aspect                     [3, 3]   焚身｜Blazing
+#   breach     @breach                          [1, 2]   破甲｜Armor-Piercing
+#   gust       @wind_burst                      [1, 1]   乘風｜Gusting
+#   crush      @density                         [6, 6]   墜星｜Starfall
+#   storm      @wind_burst                      [4, 4]   狂嵐｜Stormy
+#   spearfish  @impaling                        [6, 6]   獵海｜Sea Hunter's
+#   power      @power                           [6, 6]   穿雲｜Cloud-Piercing
+#   punch      @punch                           [3, 3]   衝擊｜Punching
+#   endless    @infinity                        [1, 1]   無盡｜Endless
+#   quick      @quick_charge                    [4, 4]   連弩｜Rapid-Loading
+#   pierce     @piercing                        [5, 5]   貫穿｜Piercing
+#   multi      @multishot                       [1, 1]   三星｜Triple-Shot
+#   efficient  @efficiency                      [6, 6]   神工｜Masterwork
+#   fortune    @fortune                         [4, 4]   聚寶｜Bountiful
+#   guard      @protection                      [5, 5]   金湯｜Fortified
+#   thorns     @thorns                          [4, 4]   荊棘｜Thorny
+#   fall       @feather_falling                 [5, 5]   無重｜Weightless
+#   soul       @soul_speed                      [4, 4]   魂行｜Soul-Striding
+#   shadow     @swift_sneak                     [4, 4]   影步｜Shadow-Stepping
+#   breath     @respiration                     [4, 4]   龍息｜Dragon's-Breath
+#   lasting    @unbreaking                      [4, 4]   恆久｜Everlasting
+#   clumsy     attack_damage                    [-3, -0.5]   手殘｜Butterfingered
+#   lazy       attack_speed                     [-0.3, -0.05]   懶散｜Lazy
+#   short      block_interaction_range          [-1.5, -0.5]   手短｜Short-Armed
+#   trex       entity_interaction_range         [-0.8, -0.3]   暴龍手｜T. Rex-Armed
+#   slow       movement_speed                   [-8, -2]   腳麻｜Leg-Numbing
+#   frail      max_health                       [-4, -1]   體虛｜Sickly
+#   unlucky    luck                             [-2, -0.5]   衰神｜Jinxed
+#   kite       knockback_resistance             [-0.6, -0.2]   紙片人｜Paper-Thin
+#   fat        scale                            [5, 20]   發福｜Plump
+#   heavy      gravity                          [4, 10]   沉重｜Heavy
+#   glass      fall_damage_multiplier           [20, 100]   玻璃腿｜Glass-Legged
+#   tinder     burning_time                     [30, 100]   易燃｜Flammable
+#   weakleg    jump_strength                    [-0.02, -0.01]   腿軟｜Weak-Kneed
+#   slippery   friction_modifier                [-70, -30]   溜冰｜Slippery
+#   cramp      sneaking_speed                   [-0.2, -0.1]   抽筋｜Cramped
+#   noticed    name_tag_distance                [100, 300]   顯眼包｜Attention-Seeking
+#   stuck      @binding_curse                   [1, 1]   黏人｜Clingy
+#   fickle     @vanishing_curse                 [1, 1]   負心｜Faithless

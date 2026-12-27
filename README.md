@@ -83,7 +83,7 @@ Minecraft 伺服器插件，支援 Paper、Spigot 26.3
 
 | 指令 | 用途 |
 | --- | --- |
-| `/caravan come` | 再叫一支商團來，到上限為止；可加大小和樣子，例如 `come small cart`；`come road` 是趕路經過的 |
+| `/caravan come` | 再叫一支商團來，到上限為止；可加大小、樣子和從哪裡來，例如 `come small cart cherry`；`come road` 是趕路經過的 |
 | `/caravan refresh` | 最近的商團貨全部換新 |
 | `/caravan go` | 叫最近的商團離開，駐點也會取消；`go all` 是全部 |
 | `/caravan stay [天數]` | 長期住在這裡，每幾天換一批貨 |
@@ -102,8 +102,12 @@ Minecraft 伺服器插件，支援 Paper、Spigot 26.3
 
 - `config.yml`：基礎設定，看這個就夠了
 - `advanced.yml`：想調更細再看
-- `merchants/`：每種商人賣什麼，照 `example.yml` 就能加自己的
-- `items/`：特殊商品，照 `example.yml` 就能加自己的
+- `merchants/`：每種商人賣什麼
+- `themes/`：每個生態域的特產
+- `items/`：特殊商品
+- `gossip.yml`、`gear.yml`：八卦、詞條裝備
+
+三個資料夾都附 `example.yml`，照抄就能加自己的。一個檔案可以寫很多種，也可以開子資料夾整理
 
 常改的幾項，也可以在遊戲裡打 `/caravan set` 改：
 

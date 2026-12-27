@@ -1,0 +1,130 @@
+# 各種森林｜Forests
+# 寫法在 example.yml，改完打 /caravan reload｜How to write one is in example.yml. Then /caravan reload
+
+# 森林｜Forest
+forest:
+  name: "lang:region.forest"
+  tents: [green_terracotta, brown_terracotta, lime_terracotta]
+  goods:
+    - "oak_*"
+    - "birch_log"
+    - "apple"
+    - "leaf_litter"
+    - "wolf_armor"
+    - "bone"
+    - "bone_meal"
+    - "honey*"
+    - "beehive"
+    - "bee_nest"
+    - "lily_of_the_valley"
+    - "dandelion"
+    - "poppy"
+    - "charcoal"
+    - "bookshelf"
+  talk: ["lang:gossip.trip.forest"]
+
+# 樺木林｜Birch forest
+birch:
+  name: "lang:region.birch"
+  tents: [white_terracotta, light_gray_terracotta, lime_terracotta]
+  goods:
+    - "birch_*"
+    - "wildflowers"
+    - "lilac"
+    - "peony"
+    - "rose_bush"
+    - "lily_of_the_valley"
+    - "honey*"
+    - "bee*"
+    - "paper"
+  talk: ["lang:gossip.trip.birch"]
+
+# 繁花森林｜Flower forest
+flowers:
+  name: "lang:region.flowers"
+  tents: [pink_terracotta, magenta_terracotta, yellow_terracotta]
+  goods:
+    - "*_tulip"
+    - "allium"
+    - "azure_bluet"
+    - "oxeye_daisy"
+    - "cornflower"
+    - "lily_of_the_valley"
+    - "lilac"
+    - "peony"
+    - "rose_bush"
+    - "poppy"
+    - "honey*"
+    - "bee*"
+    - "*_dye"
+    - "candle"
+    - "flower_pot"
+  talk: ["lang:gossip.trip.flowers"]
+
+# 黑森林｜Dark forest
+dark_forest:
+  name: "lang:region.dark_forest"
+  tents: [brown_terracotta, black_terracotta, red_terracotta]
+  goods:
+    - "dark_oak_*"
+    - "red_mushroom*"
+    - "brown_mushroom*"
+    - "mushroom_*"
+    - "rose_bush"
+    - "totem_of_undying"
+    - "vex_armor*"
+    - "crossbow"
+    - "ominous_bottle"
+    - "leaf_litter"
+  talk: ["lang:gossip.trip.dark_forest"]
+
+# 蒼白花園｜Pale garden
+pale:
+  name: "lang:region.pale"
+  tents: [light_gray_terracotta, gray_terracotta, white_terracotta]
+  goods:
+    - "pale_*"
+    - "*resin*"
+    - "*eyeblossom"
+    - "creaking_heart"
+  talk: ["lang:gossip.trip.pale"]
+
+# 白楊林｜Dappled forest
+dappled:
+  name: "lang:region.dappled"
+  tents: [orange_terracotta, yellow_terracotta, red_terracotta]
+  goods:
+    - "*poplar*"
+    - "leaf_litter"
+    - "pumpkin*"
+    - "carved_pumpkin"
+    - "jack_o_lantern"
+    - "apple"
+    - "campfire"
+    - "honey*"
+    - "bee*"
+    - "orange_dye"
+    - "yellow_dye"
+    - "bread"
+  talk: ["lang:gossip.trip.dappled"]
+
+# 櫻花林｜Cherry grove
+cherry:
+  name: "lang:region.cherry"
+  tents: [pink_terracotta, white_terracotta, magenta_terracotta]
+  goods:
+    - "cherry_*"
+    - "pink_petals"
+    - "pink_wool"
+    - "pink_dye"
+    - "pink_terracotta"
+    - "pink_candle"
+    - "pink_bed"
+    - "pink_carpet"
+    - "pink_tulip"
+    - "pink_glazed_terracotta"
+    - "pink_shulker_box"
+    - "peony"
+    - "honey*"
+    - "bee*"
+  talk: ["lang:gossip.trip.cherry"]

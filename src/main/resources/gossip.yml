@@ -1,0 +1,126 @@
+# 八卦：商人閒聊會說的話｜Gossip: what merchants say
+# 要不要聊在 config.yml 的 gossip。改完打 /caravan reload｜Turn it off with gossip in config.yml. Then /caravan reload
+#
+# lines 寫法：統計項目 | 至少多少才講 | 除以多少 | 內容。%1$s 是名字，%2$s 是數字
+# lines: statistic | minimum | divide by | text. %1$s is the player, %2$s the number
+# 統計項目用 Bukkit 的 Statistic 名稱，冒號後面是方塊、物品或生物｜Bukkit Statistic names, with :block, :item, or :mob
+chance: 50                 # 打開交易時開口的機率 (%)｜Chance to talk when a shop opens (%)
+quiet-seconds: 60          # 講完要安靜多久｜Quiet time after each line
+lines:
+  - 'deaths | 3 | 1 | lang:gossip.deaths'
+  - 'entity_killed_by:creeper | 1 | 1 | lang:gossip.creeper'
+  - 'kill_entity:chicken | 10 | 1 | lang:gossip.chicken'
+  - 'kill_entity:villager | 1 | 1 | lang:gossip.villager'
+  - 'player_kills | 1 | 1 | lang:gossip.players'
+  - 'jump | 1000 | 1 | lang:gossip.jump'
+  - 'fish_caught | 5 | 1 | lang:gossip.fish'
+  - 'cake_slices_eaten | 2 | 1 | lang:gossip.cake'
+  - 'drop_count | 200 | 1 | lang:gossip.drop'
+  - 'sleep_in_bed | 5 | 1 | lang:gossip.sleep'
+  - 'play_one_minute | 5 | 72000 | lang:gossip.hours'
+  - 'time_since_rest | 3 | 24000 | lang:gossip.awake'
+  - 'sneak_time | 10 | 1200 | lang:gossip.sneak'
+  - 'fall_one_cm | 300 | 100 | lang:gossip.fall'
+  - 'walk_one_cm | 5 | 100000 | lang:gossip.walk'
+  - 'pig_one_cm | 20 | 100 | lang:gossip.pig'
+  - 'leave_game | 5 | 1 | lang:gossip.quit'
+  - 'chest_opened | 100 | 1 | lang:gossip.chest'
+  - 'traded_with_villager | 50 | 1 | lang:gossip.trade'
+  - 'bell_ring | 5 | 1 | lang:gossip.bell'
+  - 'mine_block:diamond_ore+deepslate_diamond_ore | 10 | 1 | lang:gossip.diamond'
+  - 'kill_entity:zombie+husk+drowned+zombie_villager | 100 | 1 | lang:gossip.zombie'
+  - 'entity_killed_by:skeleton+stray+bogged | 1 | 1 | lang:gossip.skeleton'
+  - 'entity_killed_by:enderman | 1 | 1 | lang:gossip.enderman'
+  - 'kill_entity:bee | 1 | 1 | lang:gossip.bee'
+  - 'kill_entity:wolf+cat | 1 | 1 | lang:gossip.wolf'
+  - 'kill_entity:ender_dragon | 1 | 1 | lang:gossip.dragon'
+  - 'kill_entity:wither | 1 | 1 | lang:gossip.wither'
+  - 'entity_killed_by:warden | 1 | 1 | lang:gossip.warden'
+  - 'entity_killed_by:iron_golem | 1 | 1 | lang:gossip.golem'
+  - 'aviate_one_cm | 10 | 100000 | lang:gossip.fly'
+  - 'swim_one_cm | 1 | 100000 | lang:gossip.swim'
+  - 'boat_one_cm | 2 | 100000 | lang:gossip.boat'
+  - 'horse_one_cm | 2 | 100000 | lang:gossip.horse'
+  - 'strider_one_cm | 50 | 100 | lang:gossip.strider'
+  - 'climb_one_cm | 200 | 100 | lang:gossip.climb'
+  - 'sprint_one_cm | 10 | 100000 | lang:gossip.sprint'
+  - 'crafting_table_interaction | 200 | 1 | lang:gossip.workbench'
+  - 'furnace_interaction | 100 | 1 | lang:gossip.furnace'
+  - 'interact_with_anvil | 20 | 1 | lang:gossip.anvil'
+  - 'item_enchanted | 10 | 1 | lang:gossip.enchant'
+  - 'enderchest_opened | 50 | 1 | lang:gossip.ender'
+  - 'noteblock_played | 20 | 1 | lang:gossip.note'
+  - 'record_played | 5 | 1 | lang:gossip.record'
+  - 'animals_bred | 20 | 1 | lang:gossip.breed'
+  - 'raid_win | 1 | 1 | lang:gossip.raid'
+  - 'use_item:totem_of_undying | 1 | 1 | lang:gossip.totem'
+  - 'use_item:ender_pearl | 20 | 1 | lang:gossip.pearl'
+  - 'craft_item:tnt | 10 | 1 | lang:gossip.tnt'
+  - 'break_item:diamond_pickaxe+netherite_pickaxe | 1 | 1 | lang:gossip.pick'
+  - 'use_item:rotten_flesh | 5 | 1 | lang:gossip.potato'
+  - 'mine_block:ancient_debris | 4 | 1 | lang:gossip.debris'
+  - 'mine_block:spawner | 1 | 1 | lang:gossip.spawner'
+  - 'mine_block:oak_log+birch_log+spruce_log+jungle_log+acacia_log+dark_oak_log+cherry_log+mangrove_log | 300 | 1 | lang:gossip.wood'
+  - 'damage_blocked_by_shield | 500 | 10 | lang:gossip.shield'
+  - 'target_hit | 10 | 1 | lang:gossip.target'
+# 商人聚在一起聊天時也會講，另一位會接話。0＝不講
+# Merchants also gossip when they meet, and the other one answers. 0 = never
+chat-seconds: 75           # 至少隔幾秒講一次｜Seconds between overheard chats
+reply-chance: 60           # 旁邊的人接話的機率 (%)｜Chance somebody answers (%)
+gap-seconds: 15            # 不管誰講的，任兩段閒聊至少隔幾秒｜Seconds between any two bits of small talk
+replies: ["lang:gossip.reply1", "lang:gossip.reply2", "lang:gossip.reply3", "lang:gossip.reply4", "lang:gossip.reply5", "lang:gossip.reply6", "lang:gossip.reply7", "lang:gossip.reply8", "lang:gossip.reply9", "lang:gossip.reply10", "lang:gossip.reply11", "lang:gossip.reply12", "lang:gossip.reply13", "lang:gossip.reply14", "lang:gossip.reply15", "lang:gossip.reply16"]
+# 各種話題多常出現，0＝不聊。players 統計、compare 互比、now 現況、sky 天氣、goods 貨架行情、trip 旅途、tales 怪談、raid 搶過商團的人（沒人搶過就不會聊）、sale 賣不掉和特價的東西
+# How often each kind of talk comes up, 0 = never
+kinds: {players: 30, compare: 12, now: 18, sky: 7, goods: 13, trip: 8, tales: 22, raid: 25, sale: 16}
+# 兩個在線玩家互比：統計項目 | 至少差多少 | 除以 | 內容（多的人、少的人、差多少）
+# Two players compared: statistic | smallest gap | divide by | text (higher, lower, gap)
+compare:
+  - 'deaths | 3 | 1 | lang:gossip.vs.deaths'
+  - 'jump | 500 | 1 | lang:gossip.vs.jump'
+  - 'mob_kills | 50 | 1 | lang:gossip.vs.kills'
+  - 'fish_caught | 5 | 1 | lang:gossip.vs.fish'
+  - 'play_one_minute | 5 | 72000 | lang:gossip.vs.hours'
+  - 'mine_block:diamond_ore+deepslate_diamond_ore | 5 | 1 | lang:gossip.vs.diamond'
+  - 'traded_with_villager | 30 | 1 | lang:gossip.vs.trade'
+  - 'sleep_in_bed | 5 | 1 | lang:gossip.vs.sleep'
+# 擺很久沒人買的：%1$s 商品、%2$s 誰在賣｜Unsold goods: %1$s item, %2$s seller
+unsold: ["lang:gossip.unsold.1", "lang:gossip.unsold.2", "lang:gossip.unsold.3", "lang:gossip.unsold.4", "lang:gossip.unsold.5", "lang:gossip.unsold.6", "lang:gossip.unsold.7", "lang:gossip.unsold.8", "lang:gossip.unsold.9", "lang:gossip.unsold.10"]
+# 正在特價的，多了 %3$s 特價、%4$s 原價｜On sale, plus %3$s sale price, %4$s old price
+on-sale: ["lang:gossip.onsale.1", "lang:gossip.onsale.2", "lang:gossip.onsale.3", "lang:gossip.onsale.4", "lang:gossip.onsale.5", "lang:gossip.onsale.6", "lang:gossip.onsale.7"]
+small-camp:                # 小營的商人才會講的｜Only heard in small camps
+  - "lang:gossip.small.tent"
+  - "lang:gossip.small.scout"
+  - "lang:gossip.small.boss"
+  - "lang:gossip.small.carry"
+# 剛打折時當場喊的｜Shouted when a sale starts
+shout: ["lang:gossip.shout.1", "lang:gossip.shout.2", "lang:gossip.shout.3", "lang:gossip.shout.4", "lang:gossip.shout.5", "lang:gossip.shout.6"]
+# 誰搶過商團：名字、次數｜About raiders: name, times
+raid: ["lang:gossip.raid.1", "lang:gossip.raid.2", "lang:gossip.raid.3", "lang:gossip.raid.4", "lang:gossip.raid.5", "lang:gossip.raid.6", "lang:gossip.raid.7", "lang:gossip.raid.8", "lang:gossip.raid.9", "lang:gossip.raid.10"]
+# 被復仇隊教訓過的｜About raiders who paid for it
+payback: ["lang:gossip.payback.1", "lang:gossip.payback.2", "lang:gossip.payback.3", "lang:gossip.payback.4"]
+# 怪談和商人日常，直接寫一句話就能加｜Tall tales and daily life. Add a plain sentence to add your own
+tales:
+  - "lang:gossip.tale.llama"
+  - "lang:gossip.tale.well"
+  - "lang:gossip.tale.cat"
+  - "lang:gossip.tale.gold"
+  - "lang:gossip.tale.pumpkin"
+  - "lang:gossip.tale.sheep"
+  - "lang:gossip.tale.creeper"
+  - "lang:gossip.tale.dig"
+  - "lang:gossip.tale.map"
+  - "lang:gossip.tale.boss"
+  - "lang:gossip.tale.egg"
+  - "lang:gossip.tale.inventory"
+  - "lang:gossip.tale.fake"
+  - "lang:gossip.tale.bed"
+  - "lang:gossip.tale.wither"
+  - "lang:gossip.tale.soup"
+  - "lang:gossip.tale.guard"
+  - "lang:gossip.tale.beard"
+  - "lang:gossip.tale.price"
+  - "lang:gossip.tale.moon"
+  - "lang:gossip.tale.door"
+  - "lang:gossip.tale.potato"
+  - "lang:gossip.tale.bell"
+  - "lang:gossip.tale.retire"
