@@ -9,7 +9,7 @@ Edit, then run `/caravan reload`. No restart and no code needed.
 | What | Where |
 | --- | --- |
 | Switches, prices, visits | `config.yml` |
-| Merchants and what they sell | `advanced.yml` → `merchants.types` |
+| Merchants and what they sell | The files in `merchants/`, one per merchant |
 | How often each category shows up | `advanced.yml` → `oddities.weights` |
 | Rarity and price of an item | `advanced.yml` → `weights`, or `/caravan price <item> <price>` |
 | Second currency | `advanced.yml` → `barter` |
@@ -75,30 +75,40 @@ Every one has an example in `items/example.yml`. Names and lore can be one text,
 
 ## Adding a merchant
 
+Copy `example.yml` in `merchants/` to a file of your own, such as `fisher.yml`:
+
 ```yaml
-merchants:
-  types:
-    fisher:
-      name: "Fisher"
-      goods: '.*FISH|COD|SALMON|FISHING_ROD|KELP'
-      oddities: [food, toss]
-      gear: false
+name: "Fisher"
+goods:
+  - "*fish"
+  - "cod"
+  - "salmon"
+  - "fishing_rod"
+  - "kelp"
+oddities: [food, toss]
+specialty: [toss 2]
+gear: false
 ```
 
-| Field | Meaning |
-| --- | --- |
-| `name` | The name. `lang:id` takes it from the language file |
-| `goods` | Which vanilla items, as a regex of item ids |
-| `oddities` | Which categories of special goods, the file names in `items/`. Empty means all |
-| `gear`, `pieces` | `true` to sell gear with bonuses; how many pieces `[least, most]` |
-| `specialty` | Always sells this many of one category, such as `[head 5]` |
-| `comes` | % chance to come each visit. The rest share the other places |
+| Field | Meaning | If left out |
+| --- | --- | --- |
+| `enabled` | `false` keeps them away | `true` |
+| `name` | The name, or one per language `{zh_tw: "…", en_us: "…"}` | The file name |
+| `goods` | Vanilla items, one per line. `*` stands for anything, and `"*"` alone sells everything | Required |
+| `oddities` | Categories of special goods they may carry, the file names in `items/` | All of them |
+| `specialty` | Always sold: category and how many, such as `[head 5]` | None |
+| `gear` | `true` brings one piece of gear with bonuses now and then | `false` |
+| `pieces` | Pieces of gear every visit `[least, most]` | None |
+| `comes` | % chance to come each visit | Shares the other places |
 
-The whole `merchants.types` section is used as written, so merchants you delete stay gone.
+- To drop a merchant, set `enabled` to `false`. A deleted file comes back
+- A broken file only loses that one merchant, and the console says which
+- How many goods each sells, the lowest price and llamas are under `merchants` in `advanced.yml`
+- `merchants.types` in `advanced.yml` from 2.28.0 and before moves over by itself
 
 ## Renaming things
 
-Item names and descriptions are right there in `items/`. Gossip, gear names and merchant names are in `advanced.yml`. Just edit the words.
+Item names and descriptions are right there in `items/`. Merchant names are in `merchants/`, gossip and gear names in `advanced.yml`. Just edit the words.
 
 Chat messages and affix names go in a language file instead, e.g. `lang/en_us.json`:
 

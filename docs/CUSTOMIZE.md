@@ -9,7 +9,7 @@
 | 想改什麼 | 去哪裡 |
 | --- | --- |
 | 開關、價格、多久來一次 | `config.yml` |
-| 商人種類和各自賣什麼 | `advanced.yml` → `merchants.types` |
+| 商人種類和各自賣什麼 | `merchants/` 裡的檔案，一種商人一個 |
 | 哪種商品比較常出現 | `advanced.yml` → `oddities.weights` |
 | 某樣物品的稀有度和價格 | `advanced.yml` → `weights`，或 `/caravan price 物品 價格` |
 | 第二貨幣：鑽石、獄髓 | `advanced.yml` → `barter` |
@@ -75,30 +75,40 @@
 
 ## 加一種商人
 
+在 `merchants/` 照抄 `example.yml`，改成自己的檔名，例如 `fisher.yml`：
+
 ```yaml
-merchants:
-  types:
-    fisher:
-      name: "漁夫"
-      goods: '.*FISH|COD|SALMON|FISHING_ROD|KELP'
-      oddities: [food, toss]
-      gear: false
+name: "漁夫"
+goods:
+  - "*fish"
+  - "cod"
+  - "salmon"
+  - "fishing_rod"
+  - "kelp"
+oddities: [food, toss]
+specialty: [toss 2]
+gear: false
 ```
 
-| 欄位 | 意思 |
-| --- | --- |
-| `name` | 名字，寫 `lang:代號` 就用語言檔的 |
-| `goods` | 賣哪些原版物品，用正則寫物品代號 |
-| `oddities` | 賣哪幾類特殊商品，就是 `items/` 的檔名，空的是全部 |
-| `gear`、`pieces` | `true` 會賣詞條裝備；帶幾件 `[最少, 最多]` |
-| `specialty` | 固定多賣某一類幾件，例如 `[head 5]` |
-| `comes` | 每趟有幾 % 會來，沒寫的平分剩下的位子 |
+| 欄位 | 意思 | 沒寫的話 |
+| --- | --- | --- |
+| `enabled` | `false` 就不會來 | `true` |
+| `name` | 名字，可以分語言寫 `{zh_tw: "…", en_us: "…"}` | 檔名 |
+| `goods` | 賣哪些原版物品，一行一種。`*` 代表任何字，只寫 `"*"` 就是什麼都賣 | 一定要寫 |
+| `oddities` | 可能會賣哪幾類特殊商品，就是 `items/` 的檔名 | 全部 |
+| `specialty` | 每次都賣的類別和件數，例如 `[head 5]` | 沒有 |
+| `gear` | `true` 偶爾帶一件詞條裝備 | `false` |
+| `pieces` | 每次帶幾件詞條裝備 `[最少, 最多]` | 沒有 |
+| `comes` | 每趟有幾 % 會來 | 跟其他人平分剩下的位子 |
 
-`advanced.yml` 裡的 `merchants.types` 是整段採用，刪掉的商人不會再出現。
+- 不要某一種商人：把他的 `enabled` 改成 `false`。只刪檔案會再長回來
+- 寫錯的檔案只會少那一種商人，後台會說是哪一個
+- 每人賣幾樣、最低價、羊駝數量在 `advanced.yml` 的 `merchants`
+- 2.28.0 以前寫在 `advanced.yml` 的 `merchants.types` 會自動搬過來
 
 ## 改名字
 
-商品的名字和說明直接寫在 `items/` 的檔案裡，八卦、裝備名字、商人名字在 `advanced.yml`，改字就好。
+商品的名字和說明直接寫在 `items/` 的檔案裡，商人名字在 `merchants/`，八卦和裝備名字在 `advanced.yml`，改字就好。
 
 聊天訊息和詞條名稱要另外放 `plugins/RandomCaravan/lang/zh_tw.json`：
 

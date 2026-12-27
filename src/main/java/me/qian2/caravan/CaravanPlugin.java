@@ -58,6 +58,7 @@ public final class CaravanPlugin extends JavaPlugin {
     /** 現在所有的商團，包含長期駐點的那支。 */
     final List<Caravan> camps = new ArrayList<>();
     final Visits visits = new Visits(this);
+    private Merchants merchants;
     final Horns horns = new Horns(this);
     final Compasses compasses = new Compasses(this);
     final Roads roads = new Roads(this);
@@ -128,7 +129,7 @@ public final class CaravanPlugin extends JavaPlugin {
     // ==================== 設定檔 ====================
 
     /** 這幾區若使用者有寫，就整段以他的為準，刪掉的項目不會從預設值跑回來。 */
-    private static final String[] WHOLE = {"merchants.types", "themes.list", "oddities.weights", "affix.values", "affix.base-enchants", "affix.always", "affix.materials", "price.enchant-worth"};
+    private static final String[] WHOLE = {Merchants.TYPES, "themes.list", "oddities.weights", "affix.values", "affix.base-enchants", "affix.always", "affix.materials", "price.enchant-worth"};
     private YamlConfiguration settings;
 
     /** 程式各處讀到的都是「預設值 + advanced.yml + config.yml」合併後的結果。 */
@@ -147,6 +148,7 @@ public final class CaravanPlugin extends JavaPlugin {
     }
 
     private void readSettings() {
+        if (merchants == null) merchants = new Merchants(this);
         YamlConfiguration merged = new YamlConfiguration();
         // 其他設定檔的內容會寫成這個語言，所以要最先知道
         File basic = new File(getDataFolder(), "config.yml");
@@ -167,6 +169,7 @@ public final class CaravanPlugin extends JavaPlugin {
             YamlConfiguration builtIn = builtIn(name);
             overlay(merged, builtIn);
             File f = new File(getDataFolder(), name);
+            merchants.move(name);
             updates.sync(name);
             try {
                 overlay(merged, read(f));
@@ -175,6 +178,7 @@ public final class CaravanPlugin extends JavaPlugin {
                 getLogger().warning(name + " is not valid, using defaults. Check spaces, quotes, and colons. " + e.getMessage());
             }
         }
+        merchants.load(merged, language);
         settings = merged;
     }
 
@@ -713,7 +717,7 @@ public final class CaravanPlugin extends JavaPlugin {
 
     /** 同一個指令的不同說法。 */
     private static final Map<String, String> SAME = Map.ofEntries(Map.entry("where", "info"), Map.entry("items", "menu"), Map.entry("箱子", "menu"), Map.entry("付", "pay"), Map.entry("更新", "update"), Map.entry("贖金", "pay"), Map.entry("come", "spawn"), Map.entry("go", "leave"),
-            Map.entry("home", "stay"), Map.entry("駐點", "stay"), Map.entry("get", "set"), Map.entry("settings", "set"), Map.entry("在哪", "info"), Map.entry("來", "spawn"), Map.entry("走", "leave"),
+            Map.entry("home", "stay"), Map.entry("駐點", "stay"), Map.entry("get", "set"), Map.entry("settings", "set"), Map.entry("在哪", "info"), Map.entry("來", "spawn"), Map.entry("走", "leave"), Map.entry("clear", "leave"), Map.entry("收", "leave"),
             Map.entry("給", "give"), Map.entry("價格", "price"), Map.entry("加", "add"), Map.entry("移除", "remove"), Map.entry("設定", "set"), Map.entry("重載", "reload"), Map.entry("離開", "leave"), Map.entry("站點", "stop"), Map.entry("stops", "stop"), Map.entry("換貨", "refresh"), Map.entry("刷新", "refresh"), Map.entry("restock", "refresh"), Map.entry("叫", "spawn"), Map.entry("召喚", "spawn"), Map.entry("拿", "give"), Map.entry("幫助", "help"), Map.entry("說明", "help"), Map.entry("?", "help"));
 
     /** come 後面可以打中文。 */

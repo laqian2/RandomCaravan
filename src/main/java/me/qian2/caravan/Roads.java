@@ -34,6 +34,8 @@ final class Roads {
     private enum Doing { WALK, NIGHT, STUCK, THERE }
 
     private final class Trip {
+        /** 提過可以問路的人。 */
+        final java.util.Set<java.util.UUID> told = new java.util.HashSet<>();
         final World world;
         final Layout look;
         double x, z;
@@ -286,6 +288,15 @@ final class Roads {
     }
 
     /** 正在玩家看得到的地方。 */
+    /** 走到趕路的商隊旁邊，提一次商隊長可以問路。一趟一次，寫在快捷欄上面。 */
+    private void hint(Trip t, Caravan c) {
+        for (Player p : t.world.getPlayers()) {
+            if (t.told.contains(p.getUniqueId()) || p.getLocation().distanceSquared(c.center) > 9 * 9 || c.isBanned(p.getUniqueId())) continue;
+            t.told.add(p.getUniqueId());
+            p.spigot().sendMessage(net.md_5.bungee.api.ChatMessageType.ACTION_BAR, new net.md_5.bungee.api.chat.TextComponent("§7" + Lang.chat(p, "road_hint")));
+        }
+    }
+
     private void present(Trip t) {
         Caravan c = t.here;
         t.x = c.center.getX();
@@ -297,6 +308,7 @@ final class Roads {
             return;
         }
         if (c.busy()) return;
+        hint(t, c);
         double near = nearest(t);
         if (near > sight() + 40 || c.road != null && c.road.lost || c.peaceful != Caravan.peaceful(t.world)) {
             fold(t);

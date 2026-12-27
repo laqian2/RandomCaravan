@@ -6,7 +6,7 @@ diamond_sword:   # Diamond Sword
   item: stick
   model: diamond_sword
   name: "lang:thing.diamond_sword"
-  lore: ["lang:fake.lore"]
+  lore: ["lang:fake.lore", "lang:how.fake"]
   rarity: common
   glint: false
   max-stack: 1
@@ -16,7 +16,7 @@ netherite_sword:   # Netherite Sword
   item: stick
   model: netherite_sword
   name: "lang:thing.netherite_sword"
-  lore: ["lang:fake.lore"]
+  lore: ["lang:fake.lore", "lang:how.fake"]
   rarity: common
   glint: false
   max-stack: 1
@@ -26,7 +26,7 @@ elytra:   # Elytra
   item: stick
   model: elytra
   name: "lang:thing.elytra"
-  lore: ["lang:fake.lore"]
+  lore: ["lang:fake.lore", "lang:how.fake"]
   rarity: epic
   glint: false
   max-stack: 1
@@ -36,7 +36,7 @@ netherite_ingot:   # Netherite Ingot
   item: stick
   model: netherite_ingot
   name: "lang:thing.netherite_ingot"
-  lore: ["lang:fake.lore"]
+  lore: ["lang:fake.lore", "lang:how.fake"]
   rarity: common
   glint: false
   max-stack: 1
@@ -46,7 +46,7 @@ totem_of_undying:   # Totem of Undying
   item: stick
   model: totem_of_undying
   name: "lang:thing.totem_of_undying"
-  lore: ["lang:fake.lore"]
+  lore: ["lang:fake.lore", "lang:how.fake"]
   rarity: uncommon
   glint: false
   max-stack: 1
@@ -56,7 +56,7 @@ nether_star:   # Nether Star
   item: stick
   model: nether_star
   name: "lang:thing.nether_star"
-  lore: ["lang:fake.lore"]
+  lore: ["lang:fake.lore", "lang:how.fake"]
   rarity: rare
   glint: true
   max-stack: 1
@@ -66,7 +66,7 @@ enchanted_golden_apple:   # Enchanted Golden Apple
   item: stick
   model: enchanted_golden_apple
   name: "lang:thing.enchanted_golden_apple"
-  lore: ["lang:fake.lore"]
+  lore: ["lang:fake.lore", "lang:how.fake"]
   rarity: rare
   glint: true
   max-stack: 1
@@ -76,7 +76,7 @@ trident:   # Trident
   item: stick
   model: trident
   name: "lang:thing.trident"
-  lore: ["lang:fake.lore"]
+  lore: ["lang:fake.lore", "lang:how.fake"]
   rarity: rare
   glint: false
   max-stack: 1
@@ -86,7 +86,7 @@ mace:   # Mace
   item: stick
   model: mace
   name: "lang:thing.mace"
-  lore: ["lang:fake.lore"]
+  lore: ["lang:fake.lore", "lang:how.fake"]
   rarity: epic
   glint: false
   max-stack: 1
@@ -96,7 +96,7 @@ dragon_egg:   # Dragon Egg
   item: stick
   model: dragon_egg
   name: "lang:thing.dragon_egg"
-  lore: ["lang:fake.lore"]
+  lore: ["lang:fake.lore", "lang:how.fake"]
   rarity: epic
   glint: false
   max-stack: 1
@@ -106,7 +106,7 @@ diamond:   # Diamond
   item: stick
   model: diamond
   name: "lang:thing.diamond"
-  lore: ["lang:fake.lore"]
+  lore: ["lang:fake.lore", "lang:how.fake"]
   rarity: common
   glint: false
   max-stack: 1

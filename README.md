@@ -102,6 +102,7 @@ Minecraft 伺服器插件，支援 Paper、Spigot 26.3
 
 - `config.yml`：基礎設定，看這個就夠了
 - `advanced.yml`：想調更細再看
+- `merchants/`：每種商人賣什麼，照 `example.yml` 就能加自己的
 - `items/`：特殊商品，照 `example.yml` 就能加自己的
 
 常改的幾項，也可以在遊戲裡打 `/caravan set` 改：

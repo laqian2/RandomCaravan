@@ -269,6 +269,7 @@ final class SpecialItems {
             List<Fx> save = !fx.isEmpty() && !s.contains("food") ? fx : List.of(new Fx("regeneration", 2, 45, false), new Fx("absorption", 2, 5, false), new Fx("fire_resistance", 1, 40, false));
             c.add("death_protection={death_effects:[{type:\"minecraft:clear_all_effects\"},{type:\"minecraft:apply_effects\",effects:" + Fx.list(save) + "}"
                     + (s.contains("teleport") ? String.format(Locale.ROOT, ",{type:\"minecraft:teleport_randomly\",diameter:%.1ff}", s.getDouble("teleport", 16)) : "") + "]}");
+            saved.add(Lang.gray("how.save"));
             if (save == fx) for (Fx f : fx) saved.add(f.line());
         }
         List<Fx> brew = s.getStringList("brew").stream().map(l -> Fx.parse(l, false)).toList();
@@ -282,7 +283,10 @@ final class SpecialItems {
 
         lore.addAll(lore(e));
         lore.addAll(saved);
-        if (s.contains("food")) for (Fx f : fx) lore.add(f.line());
+        if (s.contains("food")) {
+            if (s.contains("teleport")) lore.add(Lang.gray("how.teleport"));
+            for (Fx f : fx) lore.add(f.line());
+        }
         for (Fx f : brew) lore.add(f.line());
         String head = s.getString("head");
         if (head != null) c.add("profile={properties:[{name:\"textures\",value:\"" + texture(head) + "\"}]}");
@@ -540,7 +544,9 @@ final class SpecialItems {
         String id = got[0];
         org.bukkit.Material m = org.bukkit.Material.matchMaterial(id);
         if (m == null) throw new IllegalArgumentException("'box' unknown item: " + id);
-        return bundle(e, List.of(new ItemStack(m, got.length > 2 ? Math.max(1, Math.min(m.getMaxStackSize(), Integer.parseInt(got[2]))) : 1)), new ArrayList<>(lore(e)), true);
+        List<String> lore = new ArrayList<>(lore(e));
+        lore.add(Lang.gray("how.box"));
+        return bundle(e, List.of(new ItemStack(m, got.length > 2 ? Math.max(1, Math.min(m.getMaxStackSize(), Integer.parseInt(got[2]))) : 1)), lore, true);
     }
 
     private static ItemStack bundle(Entry e, List<ItemStack> content, List<String> lore, boolean secret) {

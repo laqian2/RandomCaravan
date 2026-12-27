@@ -165,7 +165,6 @@
  "caravan.firework": "庆典烟花",
  "caravan.firework.lore": "请勿搭配鞘翅使用",
  "caravan.charm": "咸鱼",
- "caravan.charm.lore": "拿在手上可免于一死",
  "caravan.charm.lore2": "翻身的机会只有一次",
  "caravan.weapon.bat": "棒球棍",
  "caravan.weapon.bat.lore": "全垒打专用",
@@ -1388,5 +1387,10 @@
  "caravan.menu.toss": "丢丢乐",
  "caravan.menu.weapon": "搞怪武器",
  "caravan.menu.added": "自己上架的",
- "caravan.menu.example": "范例"
+ "caravan.menu.example": "范例",
+ "caravan.how.save": "拿在手上，快死的时候救你一次",
+ "caravan.how.box": "按右键打开，随机拿到一样",
+ "caravan.how.teleport": "吃完会被发送到附近",
+ "caravan.how.fake": "只有外观，没有功能",
+ "caravan.chat.road_hint": "右键商队长：买东西、问他们要去哪"
 }

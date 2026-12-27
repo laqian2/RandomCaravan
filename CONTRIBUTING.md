@@ -25,6 +25,7 @@ mvn package
 | `src/main/java/me/qian2/shared/` | 四個 Random 插件共用的，正本在 [RandomEvents](https://github.com/laqian2/RandomEvents)，這裡不要改，跑 `bash .github/shared.sh` 拿最新的 |
 | `src/main/resources/` | 預設的設定檔 |
 | `src/main/resources/items/` | 特殊商品 |
+| `src/main/resources/merchants/` | 商人，一種一個檔案 |
 | `src/main/resources/lang/` | 四種語言的文字 |
 | `release/` | 自動更新讀這裡，請不要手動改 |
 

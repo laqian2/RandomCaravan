@@ -165,7 +165,6 @@
  "caravan.firework": "祭りの花火",
  "caravan.firework.lore": "エリトラとの併用厳禁",
  "caravan.charm": "塩漬けの魚",
- "caravan.charm.lore": "手に持つと死を免れる",
  "caravan.charm.lore2": "逆転のチャンスは一度きり",
  "caravan.weapon.bat": "野球バット",
  "caravan.weapon.bat.lore": "ホームラン専用",
@@ -1388,5 +1387,10 @@
  "caravan.menu.toss": "投げて遊ぶもの",
  "caravan.menu.weapon": "ふざけた武器",
  "caravan.menu.added": "自分で追加した品",
- "caravan.menu.example": "例"
+ "caravan.menu.example": "例",
+ "caravan.how.save": "手に持つと、一度だけ死を防ぐ",
+ "caravan.how.box": "右クリックで開けて、ひとつランダムにもらえる",
+ "caravan.how.teleport": "食べると近くへ飛ばされる",
+ "caravan.how.fake": "見た目だけで、効果はない",
+ "caravan.chat.road_hint": "隊長を右クリック：買い物、行き先を聞く"
 }

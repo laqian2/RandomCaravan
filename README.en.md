@@ -102,6 +102,7 @@ Names, descriptions and gossip are written right in the files, in your chosen la
 
 - `config.yml`: the basics, enough for most servers
 - `advanced.yml`: finer control
+- `merchants/`: what each merchant sells. Copy `example.yml` to add your own
 - `items/`: special items. Copy `example.yml` to add your own
 
 The ones people change most. `/caravan set` works too:

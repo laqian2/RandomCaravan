@@ -2,6 +2,14 @@
 
 [繁體中文](CHANGELOG.md) | **English**
 
+## 2.29.0
+
+- Merchants moved to the `merchants` folder, one file each, just like `items`. What they sell is one item per line and `*` stands for anything, so no more regex. Copy `example.yml` to add one
+- Merchants you changed, added or removed in `advanced.yml` move over by themselves. The old file stays in `backup`
+- Charms, blind boxes, fakes and teleporting snacks now have a line saying what they really do
+- Near a caravan on the road, a hint above the hotbar says its leader can be asked for directions
+- `/caravan clear` also sends a caravan away, as in the other Random plugins. `go` still works
+
 ## 2.28.0
 
 - New goods: the caravan compass. Hold it and the needle points to the nearest caravan, camped or on the road. With none around it just spins. Sold by antique and curio dealers

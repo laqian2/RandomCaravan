@@ -1,7 +1,7 @@
 # 插件靠這個檔案知道有沒有新版｜The plugin reads this to find new versions
-version: '2.28.0'
+version: '2.29.0'
 needs: '26.3'
-sha256: f8df91ffc63054f4e383b4ba63cd2686771bf9d861972f92cca216baecc1fe1a
+sha256: 6977b371435cc7780569df35d5013b1050b8c1aaada057ca3118545fceb6088b
 notes:
-  zh: [新商品行商羅盤，拿著就指向最近的商團, 裝了路上奇遇也會賣奇遇羅盤]
-  en: ["New caravan compass that points to the nearest caravan", "Sells the encounter compass when RandomEncounters is installed"]
+  zh: ["商人搬到 merchants 資料夾，一個檔案一種，你改過的會自動搬過去", "護身符、盲盒和假貨會寫實際的用途"]
+  en: ["Merchants moved to the merchants folder, one file each. Your changes move over by themselves", "Charms, blind boxes and fakes say what they really do"]
