@@ -3,7 +3,7 @@ package me.qian2.caravan;
 import me.qian2.caravan.api.Traveler;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.HeightMap;
+import me.qian2.shared.Sky;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
 import org.bukkit.World;
@@ -133,12 +133,15 @@ final class Roads {
         return true;
     }
 
+    /** 商隊走在地上，不走空島。 */
+    private static int low(World w, int x, int z) { return Sky.top(w, x, z, w.getMinHeight(), false); }
+
     /** 沒有實體時的高度：區塊有載入就用地面，沒有就用玩家的高度。 */
     private Location ground(Trip t, Player p) {
         Location l = t.at();
         if (t.here != null) return l;
         int bx = l.getBlockX(), bz = l.getBlockZ();
-        l.setY(t.world.isChunkLoaded(bx >> 4, bz >> 4) ? t.world.getHighestBlockYAt(bx, bz, HeightMap.MOTION_BLOCKING_NO_LEAVES) + 1 : p == null ? 64 : p.getLocation().getY());
+        l.setY(t.world.isChunkLoaded(bx >> 4, bz >> 4) ? low(t.world, bx, bz) + 1 : p == null ? 64 : p.getLocation().getY());
         return l;
     }
 
@@ -443,7 +446,7 @@ final class Roads {
             for (int r = 0; r <= 12 && from == null; r += 3) for (int i = 0; i < (r == 0 ? 1 : 8) && from == null; i++) {
                 int x = bx + (int) Math.round(Math.cos(i * Math.PI / 4) * r), z = bz + (int) Math.round(Math.sin(i * Math.PI / 4) * r);
                 if (!t.world.isChunkLoaded(x >> 4, z >> 4)) continue;
-                int top = t.world.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING_NO_LEAVES);
+                int top = low(t.world, x, z);
                 double y = Route.foot(t.world, x, top + 1, z);
                 if (!Double.isNaN(y)) from = new Location(t.world, x + 0.5, y, z + 0.5);
             }

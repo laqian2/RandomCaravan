@@ -1,6 +1,6 @@
 package me.qian2.caravan;
 
-import org.bukkit.HeightMap;
+import me.qian2.shared.Sky;
 import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.block.Block;
@@ -178,9 +178,9 @@ final class Route {
         return Double.NaN;
     }
 
-    /** 屋裡、山洞裡、橋底下不走；樹下可以。 */
+    /** 屋裡、山洞裡、橋底下不走；樹下和空島底下可以。 */
     private static boolean roofed(World w, int x, double at, int z) {
-        int top = w.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING_NO_LEAVES);
+        int top = Sky.top(w, x, z, at, false);
         return top > at + 1.5 && !CaravanPlugin.wild(w.getBlockAt(x, top, z).getType());
     }
 

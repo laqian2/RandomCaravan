@@ -1,7 +1,7 @@
 # 插件靠這個檔案知道有沒有新版｜The plugin reads this to find new versions
-version: '2.30.0'
+version: '2.30.1'
 needs: '26.3'
-sha256: b5df9960a3c4f27575fe508108d9fc87460d722d197b9d382125b3a4cd82f548
+sha256: 0f8e05a3b1e33cf9499f50eb1ae9772f9c5ee01d24aa631aadfefacdd06c85d0
 notes:
-  zh: ["設定檔照 MythicMobs 的習慣分好：themes、merchants、gossip.yml、gear.yml", "一個檔案可以寫很多種，也能開子資料夾；改過的會自動搬過去", "come 可以指定從哪裡來，例如 come cherry"]
-  en: ["Settings split much like MythicMobs: themes, merchants, gossip.yml, gear.yml", "A file can hold many entries and subfolders work. Your changes move over by themselves", "come takes a biome, such as come cherry"]
+  zh: ["你在空島下面時，商團在地面紮營，不會紮到頭頂的島上"]
+  en: ["Under a floating island the caravan camps on the ground, not on top of the island"]

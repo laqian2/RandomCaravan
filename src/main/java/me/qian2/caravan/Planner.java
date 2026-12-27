@@ -1,6 +1,6 @@
 package me.qian2.caravan;
 
-import org.bukkit.HeightMap;
+import me.qian2.shared.Sky;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
@@ -50,11 +50,11 @@ final class Planner {
     /** 規劃好的營地，和它的中心。 */
     record Plan(Location at, Layout layout) {}
 
-    /** 放得下就回傳，不然是 null。先看營火那一小塊，不行馬上放棄，所以找很多地方也不花時間。 */
-    static Plan at(CaravanPlugin plugin, World w, int x, int z, Layout wish, CaravanPlugin.Pick pick, List<String> ground, int[] tries) {
+    /** 放得下就回傳，不然是 null。near 是人在的高度，頭上有空島時才知道要紮在哪一層。先看營火那一小塊，不行馬上放棄，所以找很多地方也不花時間。 */
+    static Plan at(CaravanPlugin plugin, World w, int x, int z, double near, Layout wish, CaravanPlugin.Pick pick, List<String> ground, int[] tries) {
         if (w.getEnvironment() != World.Environment.NORMAL || !w.isChunkLoaded(x >> 4, z >> 4)) return null;
         Planner p = new Planner(plugin, w, x, z, wish, pick, ground);
-        int top = w.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING_NO_LEAVES);
+        int top = Sky.top(w, x, z, near, false);
         // 中間剛好在樹枝底下：往下找地面
         for (int down = 0; down < 24 && CaravanPlugin.wild(w.getBlockAt(x, top, z).getType()); down++) top--;
         // 半磚、地毯是鋪在地面上的
@@ -95,7 +95,7 @@ final class Planner {
             int f = base + off;
             if (!CaravanPlugin.stands(world, x, f, z, ground, pick)) continue;
             // 屋頂、山洞和屋裡不行；樹下可以
-            int top = world.getHighestBlockYAt(x, z, HeightMap.MOTION_BLOCKING_NO_LEAVES);
+            int top = Sky.top(world, x, z, f, false);
             if (top > f + 2 && !CaravanPlugin.wild(world.getBlockAt(x, top, z).getType())) return Double.NaN;
             // 橋和屋頂：底下是空的
             if (pick != CaravanPlugin.Pick.CHOSEN) for (int down = 1; down <= 3; down++) if (world.getBlockAt(x, f - down, z).isPassable()) return Double.NaN;

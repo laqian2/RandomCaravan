@@ -1,5 +1,6 @@
 package me.qian2.caravan;
 
+import me.qian2.shared.Sky;
 import me.qian2.shared.AutoUpdate;
 import me.qian2.shared.Chest;
 import me.qian2.shared.Updates;
@@ -371,8 +372,8 @@ public final class CaravanPlugin extends JavaPlugin {
                 Location about = new Location(near.getWorld(), x, near.getY(), z);
                 if (close ? overlaps(about, size) : near(about, 64) != null) continue;
                 // 就在建築旁邊的先跳過，不要浪費規劃的次數
-                if (pick == Pick.NATURAL && built(near.getWorld(), x, z, new double[]{-3, 3, -3, 4}, ground)) continue;
-                Planner.Plan p = Planner.at(this, near.getWorld(), x, z, dress(size, want), pick, ground, tries);
+                if (pick == Pick.NATURAL && built(near.getWorld(), x, near.getY(), z, new double[]{-3, 3, -3, 4}, ground)) continue;
+                Planner.Plan p = Planner.at(this, near.getWorld(), x, z, near.getY(), dress(size, want), pick, ground, tries);
                 if (p == null || villagersNear(p.at()) || pick == Pick.NATURAL && built(p, ground)) continue;
                 return new Site(p.at(), p.layout());
             }
@@ -393,7 +394,7 @@ public final class CaravanPlugin extends JavaPlugin {
             for (int r = 0; r <= 6; r++) for (int dx = -r; dx <= r; dx++) for (int dz = -r; dz <= r; dz++) {
                 if (Math.max(Math.abs(dx), Math.abs(dz)) != r || tries[0] <= 0) continue;
                 if (apart && overlaps(at.clone().add(dx, 0, dz), size)) continue;
-                Planner.Plan p = Planner.at(this, at.getWorld(), at.getBlockX() + dx, at.getBlockZ() + dz, dress(size, want), Pick.CHOSEN, getConfig().getStringList("spawn.ground"), tries);
+                Planner.Plan p = Planner.at(this, at.getWorld(), at.getBlockX() + dx, at.getBlockZ() + dz, at.getY(), dress(size, want), Pick.CHOSEN, getConfig().getStringList("spawn.ground"), tries);
                 if (p != null && Math.abs(p.at().getY() - at.getY()) <= 3) return new Site(p.at(), p.layout());
             }
         }
@@ -446,7 +447,7 @@ public final class CaravanPlugin extends JavaPlugin {
         int margin = getConfig().getInt("spawn.avoid-buildings", 8);
         for (int dx = -size.w - margin; dx <= size.w + margin; dx += 2) for (int dz = -size.d - margin; dz <= size.d + margin; dz += 2) {
             if (!w.isChunkLoaded((x + dx) >> 4, (z + dz) >> 4)) continue;
-            int top = w.getHighestBlockYAt(x + dx, z + dz, HeightMap.MOTION_BLOCKING_NO_LEAVES);
+            int top = Sky.top(w, x + dx, z + dz, y, false);
             if (top < y + 3) continue;
             Material m = w.getBlockAt(x + dx, top, z + dz).getType();
             if (!earthy(m, ground) && !wild(m)) return true;
@@ -481,14 +482,14 @@ public final class CaravanPlugin extends JavaPlugin {
             box[2] = Math.min(box[2], n[1] - 2);
             box[3] = Math.max(box[3], n[1] + 2);
         }
-        return built(p.at().getWorld(), p.at().getBlockX(), p.at().getBlockZ(), box, ground);
+        return built(p.at().getWorld(), p.at().getBlockX(), p.at().getY(), p.at().getBlockZ(), box, ground);
     }
 
-    private boolean built(World w, int x, int z, double[] box, List<String> ground) {
+    private boolean built(World w, int x, double near, int z, double[] box, List<String> ground) {
         int margin = getConfig().getInt("spawn.avoid-buildings", 8);
         if (margin > 0) for (int dx = (int) box[0] - margin; dx <= box[1] + margin; dx += 2) for (int dz = (int) box[2] - margin; dz <= box[3] + margin; dz += 2) {
             if (!w.isChunkLoaded((x + dx) >> 4, (z + dz) >> 4)) continue;
-            Material top = w.getBlockAt(x + dx, w.getHighestBlockYAt(x + dx, z + dz, HeightMap.MOTION_BLOCKING_NO_LEAVES), z + dz).getType();
+            Material top = w.getBlockAt(x + dx, Sky.top(w, x + dx, z + dz, near, false), z + dz).getType();
             if (!earthy(top, ground) && !WILD.matcher(top.name()).matches()) return true;
         }
         return false;

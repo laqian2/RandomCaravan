@@ -2,6 +2,10 @@
 
 [繁體中文](CHANGELOG.md) | **English**
 
+## 2.30.1
+
+- Tells floating islands from the ground. When you are under an island, the caravan camps and walks on the ground below it instead of on top of the island
+
 ## 2.30.0
 
 - Settings files now work much like MythicMobs: the outermost name is the id, a file can hold one entry or many, name files as you like, and subfolders work
