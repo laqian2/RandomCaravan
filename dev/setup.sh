@@ -3,6 +3,7 @@
 set -euo pipefail
 R=$(cd "$(dirname "$0")/.." && pwd); M=$(realpath "${1:-$R}")
 cp "$R"/dev/tests/*.yml /tmp/
+rm -rf /tmp/merchants-2.29; cp -r "$R/dev/tests/merchants-2.29" /tmp/
 cp "$R"/dev/tests/*.java "$R"/dev/*.py "$R"/dev/*.sh "$R"/dev/Chk.java /tmp/
 cp "$R/dev/pairs.txt" "$R/dev/items.json" /tmp/
 mkdir -p /root/caravan; rm -rf /root/caravan/src

@@ -7,7 +7,10 @@ VN=dict(cake='蛋糕',anvil='鐵砧',pufferfish='河豚',cactus='仙人掌',melo
 ENC={'compass': 'Compasses', 'hat': 'Hats', 'food': 'Novelty food', 'snack': 'Admin snacks', 'brew': 'Special brews', 'toss': 'Throwables', 'cocktail': 'Furious cocktail', 'dive': 'Diving potion', 'weapon': 'Silly weapons', 'charm': 'Charms', 'horn': 'Caravan horn', 'sound': 'Instruments', 'sack': 'Monster sacks', 'challenge': 'Challenge sacks', 'pet': 'Tiny and giant pets', 'baby': 'Forever babies', 'horse': 'Mounts', 'outfit': 'Dressed armor stands', 'decor': 'Builder trinkets', 'banner': 'Foreign banners', 'head': 'Decorative heads', 'headset': 'Head sets', 'kit': 'Building crates', 'box': 'Blind boxes', 'fake': 'Fakes'}
 cats=[('horn','召團號角'),('compass','羅盤'),('hat','造型帽子'),('food','造型食物'),('snack','管理員點心'),('brew','特製藥水'),('toss','丟丟樂'),('cocktail','極致雞尾酒'),('dive','潛水藥水'),('weapon','搞怪武器'),('charm','護身符'),('sound','怪聲樂器'),('sack','怪物包'),('challenge','挑戰怪物包'),('pet','迷你與巨大寵物'),('baby','長不大的動物'),('horse','坐騎'),('outfit','造型盔甲座'),('decor','建築師小物'),('banner','異國旗幟'),('head','裝飾頭顱'),('headset','頭顱組合包'),('kit','建材箱'),('box','盲盒'),('fake','假貨')]
 sell={}
-for t,v in A['merchants']['types'].items():
+import glob
+who={}
+for f in sorted(glob.glob(R+'merchants/*.yml')): who.update({k:v for k,v in yaml.safe_load(open(f)).items() if v.get('enabled',True)})
+for t,v in who.items():
     n=g(v['name'][5:])
     for o in v['oddities'] or []: sell.setdefault(o,[]).append(n)
     sp=v.get('specialty') or [];

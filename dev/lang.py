@@ -126,7 +126,7 @@ for x in [
  ('chat.sack_blocked','這裡不能放怪，袋子還給你了。','Mobs cannot be released here. You keep the sack.','ここではモンスターを放せません。袋は手元に残ります。'),
  ('chat.set.open-sacks','怪物包按右鍵直接放怪','Right-click a monster sack to release it','モンスター袋を右クリックで開ける'),
  ('chat.trophy','貨箱旁邊還有一件他們來不及帶走的好東西，去看看！','Next to the crate lies something good they had no time to take. Go look!','貨箱のそばに、持ち去れなかった良い品が残っている。見に行こう！'),
- ('chat.args.come','[大小] [樣子]','[size] [look]','[大きさ] [見た目]'),
+ ('chat.args.come', '[大小] [樣子] [哪裡來]', '[size] [look] [biome]', '[大きさ] [見た目] [出身地]'),
  ('chat.help.come','再叫一支商團來，可加 large medium small 和樣子，例如 come small cart','Call one more caravan. Add large, medium or small and a look, e.g. come small cart','隊商をもう一隊呼ぶ。large medium small と見た目も指定可。例 come small cart'),
  ('chat.help.refresh','最近的商團貨全部換新，人不換','Give the nearest caravan all new goods','いちばん近い隊商の品をすべて入れ替える'),
  ('chat.refreshed','%s的貨全部換新了。','%s has all new goods.','%sの品がすべて入れ替わりました。'),
@@ -169,7 +169,7 @@ for x in [
  ('chat.stop_how','站在想要的地方打 /caravan stop add 名字，拿掉打 /caravan stop remove 名字','Stand where you want it and type /caravan stop add Name. To drop one: /caravan stop remove Name','置きたい場所で /caravan stop add 名前。削除は /caravan stop remove 名前'),
  ('chat.args.stop','[add/remove 名字]','[add/remove name]','[add/remove 名前]'),
  ('chat.help.stop','趕路的商團會去的站點，站在那裡打 stop add 名字','Places caravans on the road visit. Stand there and type stop add Name','移動中の隊商が立ち寄る場所。そこで stop add 名前'),
- ('chat.help.come','再叫一支商團來，可加 large medium small 和樣子，或 road 讓他們趕路經過','Call one more caravan. Add large, medium or small and a look, or road to have one pass by','隊商をもう一隊呼ぶ。large medium small と見た目、または road で通りがかりの隊'),
+ ('chat.help.come', '再叫一支商團來，可加大小、樣子、從哪裡來，例如 come small cherry。road 是趕路經過', 'Call one more caravan. Add a size, a look or a biome, e.g. come small cherry. road has one pass by', '隊商をもう一隊呼ぶ。大きさ・見た目・出身地も指定可。例 come small cherry。road は通りがかり'),
  ('chat.set.on-the-road','趕路經過的商團佔百分之幾','Percent of caravans passing by on the road','通りがかる隊商は何パーセントか'),
 ]: T.pop(x[0],None); a(*x)
 for x in [

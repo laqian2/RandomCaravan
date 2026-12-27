@@ -1,0 +1,1223 @@
+# 進階設定：不用動也能正常玩。常用的設定都在 config.yml
+# Advanced settings: you never have to touch this file. The common ones are in config.yml
+#
+# 改完打 /caravan reload｜Run /caravan reload after editing
+# 改壞了？刪掉這個檔案再 reload，就會恢復預設｜Broke something? Delete this file and reload to reset it
+
+# 禁止玩家用生怪蛋改變生怪磚｜Stop players from changing spawners with spawn eggs
+protect-spawners: true
+
+
+# ==============================================================
+# 出現｜Arrival
+# ==============================================================
+
+spawn:
+  worlds: []                 # 世界名稱，留空＝所有主世界，地獄和終界不會去｜World names. Empty = every overworld. Never the Nether or End
+  check-minutes: 10          # 每隔幾分鐘判定一次｜Minutes between rolls
+  chance: 25                 # 每次成功機率 (%)｜Chance per roll (%)
+  cooldown-minutes: 30       # 離開後至少隔多久｜Minimum wait after leaving
+  distance: [24, 56]         # 離玩家幾格｜Distance from the chosen player
+  spacing: 400               # 兩支商團至少隔幾格｜Smallest distance between two caravans
+  crowd-distance: 128        # 幾格內的玩家算同一群，每一群各自判定｜Players this close count as one group. Each group rolls on its own
+  crowd-bonus: 0.4           # 每多一個人，機率多幾成，最多算到 5 個人｜Extra chance per extra player, up to 5 players
+  settled:                   # 有人長期待在同一個地方｜Someone staying in one place
+    minutes: 20              # 待幾分鐘才算｜Minutes before it counts
+    distance: 96             # 沒離開這個範圍都算待著｜Moving within this range still counts as staying
+    bonus: 1.5               # 機率變幾倍｜Chance multiplier
+  avoid-buildings: 8         # 離建築至少幾格，0＝不檢查｜Blocks to keep from builds, 0 = no check
+  avoid-villagers: 24        # 幾格內有村民就不紮營（村民會怕護衛），0＝不檢查｜Skip spots with villagers this close (guards scare them), 0 = no check
+  # 只在這些天然地面紮營，避免站到建築屋頂｜Only camps on natural ground, never on your roofs
+  ground: [GRASS_BLOCK, DIRT, COARSE_DIRT, PODZOL, MYCELIUM, SAND, RED_SAND, STONE, SNOW_BLOCK, MOSS_BLOCK, PALE_MOSS_BLOCK, GRAVEL, DIRT_PATH, TERRACOTTA]
+
+# 趕路的商團。附近沒人時只是一個座標，不佔效能｜Caravans on the road. Only a pair of coordinates while nobody is near, so they cost nothing
+road:
+  speed: 0.11                # 每刻走幾格 0.03~0.3｜Blocks per tick, 0.03 to 0.3
+  appear-distance: 88        # 玩家靠近到幾格才真的出現，再遠 40 格就收起來｜They appear when a player is this close and fold away 40 blocks further out
+  farthest: 1400             # 目的地最遠幾格｜Farthest destination in blocks
+  villages: true             # 會往村莊走，停在村外｜They head for villages and stop just outside
+  boats: true                # 遇到河和海就搭船過去，關掉就繞路｜Cross rivers and seas by boat. Turn off to make them go around
+  legs: 3                    # 走過幾個地方才離開｜Destinations before they leave for good
+  camp-at-night: true        # 天黑紮營，天亮出發｜Camp after dark, set off at dawn
+
+announce:
+  distance: 500              # 幾格內的人才會收到通知，0＝全世界｜Who hears about them, in blocks. 0 = the whole world
+  hints: true                # 詳情裡順便提示特產、寵物、珍品｜Also hint at specialties, pets, and treasures in the details
+  sound: "minecraft:block.bell.use"   # 留空＝沒有聲音｜Empty = silent
+
+merchants:
+  llamas: 2                  # 羊駝數量 0~4｜Llamas 0-4
+  goods: [9, 14]             # 每人賣幾樣一般商品｜Regular goods per merchant
+  min-price: 3               # 整份低於這個價錢的雜物，十次有九次換別的｜Goods cheaper than this are mostly skipped
+  leader-goods: [3, 6]       # 商隊長另外賣特產、福袋、紀念品、寵物｜The leader also sells specialties, bags, souvenirs, and pets
+  theme-share: 85            # 商品符合商人身分的比例 (%)｜How often goods match the merchant (%)
+  # 有哪些商人、各賣什麼：看 merchants 資料夾，一個檔案一種｜Who they are and what each sells: the merchants folder, one file each
+
+# 營地布置，用不存檔的展示實體做成，離開就消失，不會改動地形
+# Camp scenery made of unsaved display entities. Nothing is built, and it vanishes with the caravan
+camp:
+  tents: 3                   # 最多幾頂帳篷 0~3｜Tents at most, 0-3
+  tent-cloth: [green_terracotta, brown_terracotta, light_gray_terracotta]   # 帳篷顏色，方塊 ID｜Tent colors, block ids
+  wagon: true                # 貨車｜Supply wagon
+  walk-speed: 0.11           # 走動速度，每刻幾格｜Walking speed in blocks per tick
+  animals: 3                 # 最多牽出幾隻正在賣的動物，買走就消失。0＝不牽｜Animals for sale shown on a lead. Bought ones leave. 0 = none
+  strollers: 2               # 同時最多幾位商人離開攤位｜Merchants away from their stalls at once
+  # 每座營地都是好幾個小角落現場拼起來的：有人睡覺、有人顧貨、有人煮飯，地形平的地方才放
+  # Every camp is put together on the spot from small corners: some sleep, some mind the goods, some cook
+  # 大件擺設，不喜歡的拿掉就好｜Big pieces for each size. Remove any you do not like
+  # tents 帳篷   wagons 篷車   leanto 斜棚和睡袋   cart 手推車
+  styles:
+    large: [tents, wagons, leanto, cart]
+    medium: [tents, wagons, leanto, cart]
+    small: [tents, leanto, cart]
+  # 小東西：pot 煮湯  line 晾衣繩  woodpile 柴堆  wheel 修車輪  table 看地圖的桌子  crates 木箱  bags 麻袋
+  # Small pieces: pot, clothesline, woodpile, wheel being fixed, map table, crates, sacks
+  corners: [pot, line, woodpile, wheel, table, crates, bags]
+  pieces: 170                # 大營的擺設最多用幾塊，小營自動減少｜Most display pieces in a large camp. Smaller camps use fewer
+  # 中營、小營最多來多少，不會超過大營的設定｜Most of each in a medium and a small camp. Never more than the full camp
+  # merchants 商人、llamas 羊駝、melee 近戰護衛、archers 弩手（隊長另外算）、animals 牽出來的動物、orders 收購員收幾樣，0＝收購員不來
+  # archers and melee do not count the captain. animals: shown for sale. orders: things the buyer wants, 0 = no buyer
+  medium: {merchants: 3, llamas: 1, melee: 2, archers: 1, animals: 3, orders: 5}
+  small: {merchants: 2, llamas: 1, melee: 0, archers: 1, animals: 2, orders: 0}
+
+
+# ==============================================================
+# 護衛｜Guards
+# ==============================================================
+
+# 八卦｜Gossip
+# lines 寫法：統計項目 | 至少多少才講 | 除以多少 | 內容。%1$s 是名字，%2$s 是數字
+# lines: statistic | minimum | divide by | text. %1$s is the player, %2$s the number
+# 統計項目用 Bukkit 的 Statistic 名稱，冒號後面是方塊、物品或生物｜Bukkit Statistic names, with :block, :item, or :mob
+gossip-talk:
+  chance: 50                 # 打開交易時開口的機率 (%)｜Chance to talk when a shop opens (%)
+  quiet-seconds: 60          # 講完要安靜多久｜Quiet time after each line
+  lines:
+    - 'deaths | 3 | 1 | lang:gossip.deaths'
+    - 'entity_killed_by:creeper | 1 | 1 | lang:gossip.creeper'
+    - 'kill_entity:chicken | 10 | 1 | lang:gossip.chicken'
+    - 'kill_entity:villager | 1 | 1 | lang:gossip.villager'
+    - 'player_kills | 1 | 1 | lang:gossip.players'
+    - 'jump | 1000 | 1 | lang:gossip.jump'
+    - 'fish_caught | 5 | 1 | lang:gossip.fish'
+    - 'cake_slices_eaten | 2 | 1 | lang:gossip.cake'
+    - 'drop_count | 200 | 1 | lang:gossip.drop'
+    - 'sleep_in_bed | 5 | 1 | lang:gossip.sleep'
+    - 'play_one_minute | 5 | 72000 | lang:gossip.hours'
+    - 'time_since_rest | 3 | 24000 | lang:gossip.awake'
+    - 'sneak_time | 10 | 1200 | lang:gossip.sneak'
+    - 'fall_one_cm | 300 | 100 | lang:gossip.fall'
+    - 'walk_one_cm | 5 | 100000 | lang:gossip.walk'
+    - 'pig_one_cm | 20 | 100 | lang:gossip.pig'
+    - 'leave_game | 5 | 1 | lang:gossip.quit'
+    - 'chest_opened | 100 | 1 | lang:gossip.chest'
+    - 'traded_with_villager | 50 | 1 | lang:gossip.trade'
+    - 'bell_ring | 5 | 1 | lang:gossip.bell'
+    - 'mine_block:diamond_ore+deepslate_diamond_ore | 10 | 1 | lang:gossip.diamond'
+    - 'kill_entity:zombie+husk+drowned+zombie_villager | 100 | 1 | lang:gossip.zombie'
+    - 'entity_killed_by:skeleton+stray+bogged | 1 | 1 | lang:gossip.skeleton'
+    - 'entity_killed_by:enderman | 1 | 1 | lang:gossip.enderman'
+    - 'kill_entity:bee | 1 | 1 | lang:gossip.bee'
+    - 'kill_entity:wolf+cat | 1 | 1 | lang:gossip.wolf'
+    - 'kill_entity:ender_dragon | 1 | 1 | lang:gossip.dragon'
+    - 'kill_entity:wither | 1 | 1 | lang:gossip.wither'
+    - 'entity_killed_by:warden | 1 | 1 | lang:gossip.warden'
+    - 'entity_killed_by:iron_golem | 1 | 1 | lang:gossip.golem'
+    - 'aviate_one_cm | 10 | 100000 | lang:gossip.fly'
+    - 'swim_one_cm | 1 | 100000 | lang:gossip.swim'
+    - 'boat_one_cm | 2 | 100000 | lang:gossip.boat'
+    - 'horse_one_cm | 2 | 100000 | lang:gossip.horse'
+    - 'strider_one_cm | 50 | 100 | lang:gossip.strider'
+    - 'climb_one_cm | 200 | 100 | lang:gossip.climb'
+    - 'sprint_one_cm | 10 | 100000 | lang:gossip.sprint'
+    - 'crafting_table_interaction | 200 | 1 | lang:gossip.workbench'
+    - 'furnace_interaction | 100 | 1 | lang:gossip.furnace'
+    - 'interact_with_anvil | 20 | 1 | lang:gossip.anvil'
+    - 'item_enchanted | 10 | 1 | lang:gossip.enchant'
+    - 'enderchest_opened | 50 | 1 | lang:gossip.ender'
+    - 'noteblock_played | 20 | 1 | lang:gossip.note'
+    - 'record_played | 5 | 1 | lang:gossip.record'
+    - 'animals_bred | 20 | 1 | lang:gossip.breed'
+    - 'raid_win | 1 | 1 | lang:gossip.raid'
+    - 'use_item:totem_of_undying | 1 | 1 | lang:gossip.totem'
+    - 'use_item:ender_pearl | 20 | 1 | lang:gossip.pearl'
+    - 'craft_item:tnt | 10 | 1 | lang:gossip.tnt'
+    - 'break_item:diamond_pickaxe+netherite_pickaxe | 1 | 1 | lang:gossip.pick'
+    - 'use_item:rotten_flesh | 5 | 1 | lang:gossip.potato'
+    - 'mine_block:ancient_debris | 4 | 1 | lang:gossip.debris'
+    - 'mine_block:spawner | 1 | 1 | lang:gossip.spawner'
+    - 'mine_block:oak_log+birch_log+spruce_log+jungle_log+acacia_log+dark_oak_log+cherry_log+mangrove_log | 300 | 1 | lang:gossip.wood'
+    - 'damage_blocked_by_shield | 500 | 10 | lang:gossip.shield'
+    - 'target_hit | 10 | 1 | lang:gossip.target'
+  # 商人聚在一起聊天時也會講，另一位會接話。0＝不講
+  # Merchants also gossip when they meet, and the other one answers. 0 = never
+  chat-seconds: 75           # 至少隔幾秒講一次｜Seconds between overheard chats
+  reply-chance: 60           # 旁邊的人接話的機率 (%)｜Chance somebody answers (%)
+  gap-seconds: 15            # 不管誰講的，任兩段閒聊至少隔幾秒｜Seconds between any two bits of small talk
+  replies: ["lang:gossip.reply1", "lang:gossip.reply2", "lang:gossip.reply3", "lang:gossip.reply4", "lang:gossip.reply5", "lang:gossip.reply6", "lang:gossip.reply7", "lang:gossip.reply8", "lang:gossip.reply9", "lang:gossip.reply10", "lang:gossip.reply11", "lang:gossip.reply12", "lang:gossip.reply13", "lang:gossip.reply14", "lang:gossip.reply15", "lang:gossip.reply16"]
+  # 各種話題多常出現，0＝不聊。players 統計、compare 互比、now 現況、sky 天氣、goods 貨架行情、trip 旅途、tales 怪談、raid 搶過商團的人（沒人搶過就不會聊）、sale 賣不掉和特價的東西
+  # How often each kind of talk comes up, 0 = never
+  kinds: {players: 30, compare: 12, now: 18, sky: 7, goods: 13, trip: 8, tales: 22, raid: 25, sale: 16}
+  # 兩個在線玩家互比：統計項目 | 至少差多少 | 除以 | 內容（多的人、少的人、差多少）
+  # Two players compared: statistic | smallest gap | divide by | text (higher, lower, gap)
+  compare:
+    - 'deaths | 3 | 1 | lang:gossip.vs.deaths'
+    - 'jump | 500 | 1 | lang:gossip.vs.jump'
+    - 'mob_kills | 50 | 1 | lang:gossip.vs.kills'
+    - 'fish_caught | 5 | 1 | lang:gossip.vs.fish'
+    - 'play_one_minute | 5 | 72000 | lang:gossip.vs.hours'
+    - 'mine_block:diamond_ore+deepslate_diamond_ore | 5 | 1 | lang:gossip.vs.diamond'
+    - 'traded_with_villager | 30 | 1 | lang:gossip.vs.trade'
+    - 'sleep_in_bed | 5 | 1 | lang:gossip.vs.sleep'
+  # 擺很久沒人買的：%1$s 商品、%2$s 誰在賣｜Unsold goods: %1$s item, %2$s seller
+  unsold: ["lang:gossip.unsold.1", "lang:gossip.unsold.2", "lang:gossip.unsold.3", "lang:gossip.unsold.4", "lang:gossip.unsold.5", "lang:gossip.unsold.6", "lang:gossip.unsold.7", "lang:gossip.unsold.8", "lang:gossip.unsold.9", "lang:gossip.unsold.10"]
+  # 正在特價的，多了 %3$s 特價、%4$s 原價｜On sale, plus %3$s sale price, %4$s old price
+  on-sale: ["lang:gossip.onsale.1", "lang:gossip.onsale.2", "lang:gossip.onsale.3", "lang:gossip.onsale.4", "lang:gossip.onsale.5", "lang:gossip.onsale.6", "lang:gossip.onsale.7"]
+  small-camp:                # 小營的商人才會講的｜Only heard in small camps
+    - "lang:gossip.small.tent"
+    - "lang:gossip.small.scout"
+    - "lang:gossip.small.boss"
+    - "lang:gossip.small.carry"
+  # 剛打折時當場喊的｜Shouted when a sale starts
+  shout: ["lang:gossip.shout.1", "lang:gossip.shout.2", "lang:gossip.shout.3", "lang:gossip.shout.4", "lang:gossip.shout.5", "lang:gossip.shout.6"]
+  # 誰搶過商團：名字、次數｜About raiders: name, times
+  raid: ["lang:gossip.raid.1", "lang:gossip.raid.2", "lang:gossip.raid.3", "lang:gossip.raid.4", "lang:gossip.raid.5", "lang:gossip.raid.6", "lang:gossip.raid.7", "lang:gossip.raid.8", "lang:gossip.raid.9", "lang:gossip.raid.10"]
+  # 被復仇隊教訓過的｜About raiders who paid for it
+  payback: ["lang:gossip.payback.1", "lang:gossip.payback.2", "lang:gossip.payback.3", "lang:gossip.payback.4"]
+  # 怪談和商人日常，直接寫一句話就能加｜Tall tales and daily life. Add a plain sentence to add your own
+  tales:
+    - "lang:gossip.tale.llama"
+    - "lang:gossip.tale.well"
+    - "lang:gossip.tale.cat"
+    - "lang:gossip.tale.gold"
+    - "lang:gossip.tale.pumpkin"
+    - "lang:gossip.tale.sheep"
+    - "lang:gossip.tale.creeper"
+    - "lang:gossip.tale.dig"
+    - "lang:gossip.tale.map"
+    - "lang:gossip.tale.boss"
+    - "lang:gossip.tale.egg"
+    - "lang:gossip.tale.inventory"
+    - "lang:gossip.tale.fake"
+    - "lang:gossip.tale.bed"
+    - "lang:gossip.tale.wither"
+    - "lang:gossip.tale.soup"
+    - "lang:gossip.tale.guard"
+    - "lang:gossip.tale.beard"
+    - "lang:gossip.tale.price"
+    - "lang:gossip.tale.moon"
+    - "lang:gossip.tale.door"
+    - "lang:gossip.tale.potato"
+    - "lang:gossip.tale.bell"
+    - "lang:gossip.tale.retire"
+
+# 換一批貨｜Fresh stock
+reroll:
+  price: 10                  # 第一次多少綠寶石｜Emeralds for the first swap
+  raise: 2                   # 同一位商人每換一次乘多少｜Multiplier after each swap with the same merchant
+  max: 200                   # 超過這個價錢就不換了｜No more swaps above this price
+
+# 賣不掉就特價，只有收綠寶石的一般商品｜Sales on plain goods nobody has bought
+sale:
+  after-minutes: 4           # 每隔幾分鐘挑一樣來打折｜Minutes between markdowns
+  off: [20, 40]              # 便宜幾 %｜How much cheaper (%)
+  most: 3                    # 一批最多幾樣｜Most items on sale at once
+
+# 召團號角，價格在 items/horn.yml｜The calling horn. Its price is in items/horn.yml
+horn:
+  cooldown-minutes: 120      # 同一個人多久能叫一次（真實時間）｜Real minutes before the same player can call again
+  arrive-seconds: 8          # 吹完幾秒後到｜Seconds until they arrive
+
+# 怪物包頭目的血條，幾格內看得到，0＝不顯示｜Health bars for sack bosses. How far they are seen, 0 = off
+boss-bar-distance: 48
+
+# 藏寶圖｜Treasure maps
+# list 寫法：結構 | 地圖圖示 | 價格 | 名稱。資料包加的結構也可以，要寫完整 ID
+# list: structure | map icon | price | name. Datapack structures work too, with their full id
+treasure-map:
+  radius: 100                # 只用在資料包加的結構，越大越可能卡｜Only for structures from datapacks. Bigger is slower
+  list:
+    - 'ancient_city | ancient_city | 44 | lang:map.ancient_city'
+    - 'trial_chambers | trial_chambers | 26 | lang:map.trial_chambers'
+    - 'mansion | mansion | 48 | lang:map.mansion'
+    - 'monument | monument | 26 | lang:map.monument'
+
+# 收購員：每批貨跟著來一位，跟玩家收東西。寫法是「物品 數量 = 給幾顆綠寶石」
+# The buyer: one comes with every visit and buys things from players. Write "item amount = emeralds"
+wanted:
+  orders: 8                  # 一次收幾樣，第一樣照下面的價錢｜How many things he buys. The first pays the full price below
+  others-pay: 0.7            # 其他幾樣打幾折收｜What the rest pay, compared to the list
+  times: 3                   # 同一批最多收幾次｜How many times per visit
+  items:
+    - 'PUFFERFISH 8 = 14'
+    - 'TROPICAL_FISH 8 = 12'
+    - 'COD 32 = 10'
+    - 'INK_SAC 24 = 10'
+    - 'GLOW_INK_SAC 12 = 14'
+    - 'NAUTILUS_SHELL 3 = 22'
+    - 'TURTLE_SCUTE 5 = 24'
+    - 'SEA_PICKLE 24 = 12'
+    - 'LILY_PAD 24 = 12'
+    - 'KELP 64 = 8'
+    - 'POISONOUS_POTATO 6 = 14'
+    - 'ROTTEN_FLESH 64 = 8'
+    - 'SPIDER_EYE 32 = 10'
+    - 'PHANTOM_MEMBRANE 8 = 20'
+    - 'RABBIT_FOOT 3 = 20'
+    - 'RABBIT_HIDE 16 = 14'
+    - 'ARMADILLO_SCUTE 8 = 14'
+    - 'FEATHER 48 = 10'
+    - 'EGG 16 = 8'
+    - 'HONEYCOMB 24 = 14'
+    - 'COBWEB 12 = 16'
+    - 'DEAD_BUSH 16 = 10'
+    - 'SNOWBALL 16 = 6'
+    - 'CACTUS 64 = 8'
+    - 'SWEET_BERRIES 48 = 10'
+    - 'GLOW_BERRIES 32 = 12'
+    - 'COOKIE 48 = 14'
+    - 'PUMPKIN_PIE 24 = 16'
+    - 'CAKE 1 = 8'
+    - 'GOLDEN_CARROT 16 = 18'
+    - 'CHORUS_FRUIT 32 = 14'
+    - 'BLUE_ORCHID 16 = 12'
+    - 'LILY_OF_THE_VALLEY 16 = 12'
+    - 'WITHER_ROSE 3 = 24'
+    - 'TORCHFLOWER 6 = 20'
+    - 'PITCHER_PLANT 4 = 20'
+    - 'MAGMA_CREAM 16 = 14'
+    - 'GHAST_TEAR 4 = 24'
+    - 'BREEZE_ROD 4 = 20'
+    - 'BLAZE_ROD 12 = 16'
+    - 'SLIME_BALL 32 = 12'
+    - 'POWDER_SNOW_BUCKET 1 = 6'
+    - 'AXOLOTL_BUCKET 1 = 16'
+    - 'PUFFERFISH_BUCKET 1 = 8'
+    - 'SPONGE 3 = 24'
+    - 'CLOCK 4 = 14'
+    - 'SPYGLASS 1 = 5'
+    - 'LEATHER 32 = 12'
+
+# 攻擊商團任何成員，所有護衛會一起反擊｜Hurting anyone in the caravan provokes every guard
+guards:
+  melee: 3                   # 近戰人數｜Melee guards
+  archers: 2                 # 弩手人數｜Crossbow guards
+  captain: true              # 護衛隊長｜Guard captain
+  health: 90                 # 血量｜Health
+  captain-health: 2          # 隊長血量倍率｜Captain health multiplier
+  armor: 10                  # 護甲｜Armor
+  toughness: 4               # 盔甲強度｜Armor toughness
+  speed: 0.42                # 近戰移動速度，衛道士原版 0.35｜Melee speed, vanilla vindicator is 0.35
+  # 減傷前的傷害，不受難度影響。全套獄髓＋保護 IV 估算：26→1.9 心、20→1.3 心、40→3.7 心
+  # Damage before armor, ignores difficulty. Versus full netherite + Prot IV (estimate): 26 = 1.9 hearts, 20 = 1.3, 40 = 3.7
+  melee-damage: 26
+  archer-damage: 20
+  captain-damage: 40
+  hit-interval-ms: 600       # 同一名玩家最快多久被打一次｜Minimum time between hits on one player
+  leash: 64                  # 逃出幾格後放棄追擊｜Guards give up beyond this distance
+  reward-bags: 0             # 打贏護衛另外再掉幾個福袋｜Extra lucky bags for beating every guard
+  # 靠近的怪物，護衛會去砍（總開關是 config.yml 的 guard-monsters）
+  # Guards deal with monsters that come close (switch: guard-monsters in config.yml)
+  watch:
+    reach: 8                 # 離營地或隊伍幾格內才管，最多 24｜How close to the camp or column, up to 24
+    seconds: 12              # 一隻最多追幾秒｜Longest chase in seconds
+    # 不去招惹的｜Never attacked
+    leave-alone: [WARDEN, WITHER, ENDER_DRAGON, ELDER_GUARDIAN]
+  ban-attackers: true        # 動過手的人這趟不能再交易｜Attackers cannot trade for the rest of the visit
+
+# 搶劫商團：打倒所有護衛就算得手｜Raiding the caravan: beat every guard
+raid:
+  loot: 20                   # 貨車掉多少貨，佔這批一般商品總價的百分比｜Share of the plain goods dropped (% of their value)
+  # 招牌貨：從架上還沒賣掉的特別商品掉一件，價值會算進贖金。下面寫每種營地最高掉到哪一級的詞條裝備
+  # none 只掉奇怪商品和寵物   junk fine rare epic legendary mythic 裝備等級   off 不掉
+  # Trophy: one special item still on the shelves, added to the ransom. Set the best affix gear each camp size may drop
+  # none: only oddities and pets   junk to mythic: gear tier   off: no trophy
+  trophy:
+    large: epic
+    medium: rare
+    small: none
+    gear-chance: 30          # 有合格的裝備時，抽到裝備的機率 (%)｜Chance to get gear when some qualifies (%)
+  # 通緝：搶過的人買東西變貴。付贖金給商隊長（蹲下右鍵，或 /caravan pay）就全部勾銷
+  # Wanted: raiders pay more. Paying the leader clears everything (sneak and right-click the captain, or /caravan pay)
+  wanted-price: 50           # 貴幾 %。要用稀有物換的商品不變｜How much dearer (%). Goods that cost a rare item stay the same
+  wanted-visits: 3           # 持續幾趟｜For how many visits
+  ransom: 60                 # 贖金，佔搶到的貨的 %｜Ransom, as a share of the loot (%)
+  # 復仇隊：下一趟會多帶護衛來找他，先給時間付贖金，不付就打。每多搶一次更強，最高 3 級。輸給他們，復仇隊就不再追，通緝還在
+  # Avengers: extra guards come looking for the raider, give a moment to pay, then attack. Stronger each time, up to level 3.
+  # Losing to them ends the hunt but not the wanted notice
+  # 不想要就把 config.yml 的 bounty 或 revenge 關掉｜Turn either off with bounty or revenge in config.yml
+  warning-seconds: 15        # 被認出來後幾秒內可以付贖金｜Seconds to pay once spotted
+  loot-revenge: 5            # 打贏復仇隊，每級多掉幾 %，招牌貨也多抽一次留最好的｜Extra loot per avenger level (%), plus one more trophy pick, keeping the best
+  revenge-health: 0.4        # 每級血量多幾成｜Extra health per level
+  revenge-damage: 0.1        # 每級傷害多幾成｜Extra damage per level
+  notice-distance: 20        # 離營地幾格內會被認出來｜How close before they spot a raider
+
+
+# ==============================================================
+# 一般商品與價格｜Regular goods and prices
+# ==============================================================
+
+# 每格先抽稀有度，再依權重抽物品｜Each slot rolls a rarity first, then an item by weight
+tier-chance:
+  common: 42                 # 權重 40 以上｜Weight 40+
+  uncommon: 33               # 權重 15~39｜Weight 15-39
+  rare: 19                   # 權重 5~14｜Weight 5-14
+  epic: 6                    # 權重 1~4｜Weight 1-4
+
+price:
+  # 單價 = scale x (100 / 權重) ^ power，單位是綠寶石｜Unit price in emeralds = scale x (100 / weight) ^ power
+  # 權重｜weight  100=0.1  40=0.5  20=1.6  10=5.5  5=18  3=44  1=300  0.5=1000
+  scale: 0.1                 # 全部商品一起變貴或變便宜｜Makes everything pricier or cheaper
+  power: 1.738               # 越高，稀有品越貴｜Higher = rare goods cost more
+  random: [0.8, 1.3]         # 隨機波動｜Random swing
+  stock:                     # 庫存範圍｜Stock range
+    common: [4, 8]
+    uncommon: [2, 5]
+    rare: [1, 2]
+    epic: [1, 1]
+  enchanted-gear-chance: 35  # 一般裝備帶附魔的機率 (%)｜Chance that plain gear is enchanted (%)
+  # 下面兩項要 config.yml 的 over-enchants 開著才有用｜The next two only matter when over-enchants is on in config.yml
+  over-enchant-chance: 20    # 其中有一條高出原版 1 級的機率 (%)｜...with one enchant a level above vanilla (%)
+  two-over-chance: 25        # 高出 1 級時，再多 1 級的機率 (%)｜When that happens, chance of a second extra level (%)
+  enchant-value: 14          # 一條滿級附魔值多少｜Value of one max-level enchantment
+  # 特別值錢或不值錢的附魔，沒寫的是 1 倍｜Enchantments worth more or less. Unlisted = 1
+  enchant-worth: {mending: 4, swift_sneak: 2.5, wind_burst: 2.5, soul_speed: 2.5, binding_curse: 0, vanishing_curse: 0}
+  # 附魔裝在便宜材質上，價值打折｜Enchantments on cheap materials count for less
+  material-worth:
+    - '(LEATHER|WOODEN|GOLDEN|STONE|COPPER|TURTLE)_.* = 0.25'
+    - '(IRON|CHAINMAIL)_.* = 0.5'
+  # 能拆成 9 個的磚塊，不會比拆開買便宜太多｜Blocks that split into nine never cost much less than the parts
+  nine-packs:
+    - 'IRON_BLOCK = IRON_INGOT'
+    - 'GOLD_BLOCK = GOLD_INGOT'
+    - 'DIAMOND_BLOCK = DIAMOND'
+    - 'LAPIS_BLOCK = LAPIS_LAZULI'
+    - 'REDSTONE_BLOCK = REDSTONE'
+    - 'COAL_BLOCK = COAL'
+    - 'NETHERITE_BLOCK = NETHERITE_INGOT'
+    - 'RAW_IRON_BLOCK = RAW_IRON'
+    - 'RAW_GOLD_BLOCK = RAW_GOLD'
+    - 'RAW_COPPER_BLOCK = RAW_COPPER'
+    - 'COPPER_BLOCK = COPPER_INGOT'
+    - 'SLIME_BLOCK = SLIME_BALL'
+    - 'HAY_BLOCK = WHEAT'
+    - 'BONE_BLOCK = BONE_MEAL'
+    - 'DRIED_KELP_BLOCK = DRIED_KELP'
+  demand:                    # 供需｜Supply and demand
+    buy-raise: 0.10          # 每買一次漲多少｜Price rise per purchase
+    unsold-drop: 0.03        # 沒賣掉跌多少｜Price drop when nobody bought it
+    recover-per-hour: 0.08   # 每小時回到原價的比例｜Recovery toward normal per hour
+    min: 0.6                 # 最低倍率｜Lowest multiplier
+    max: 3.0                 # 最高倍率｜Highest multiplier
+
+
+# ==============================================================
+# 以物易物｜Bartering
+# ==============================================================
+
+# 極稀有商品和詞條裝備要用「稀有物＋綠寶石」換｜Epic goods and affix gear cost a rare item plus emeralds
+barter:
+  enabled: true
+  dragon-egg-chance: 3       # 每趟帶龍蛋的機率 (%)｜Chance of a dragon egg for sale per visit (%)
+  share: [0.3, 0.9]          # 稀有物佔總價的比例｜Share of the price paid with the rare item
+  gear-from: 45              # 詞條裝備低於這個價錢就只收綠寶石｜Affix gear cheaper than this costs emeralds only
+  max-count: 5               # 同一種最多收幾個｜Most of one item they will ask for
+  # 格式：物品ID = 折抵多少綠寶石。挑的標準：可以自己去挖或去打、不靠運氣開箱、也不能蓋農場刷
+  # Format: ITEM = value in emeralds. Good picks can be mined or fought for, need no lucky chest, and cannot be farmed
+  items:
+    # 便宜的收鑽石｜Diamonds for cheaper goods
+    - 'DIAMOND = 5'
+    - 'DIAMOND_BLOCK = 45'
+    # 貴的收獄髓｜Netherite for expensive ones
+    - 'NETHERITE_SCRAP = 19'
+    - 'NETHERITE_INGOT = 80'
+    - 'NETHERITE_BLOCK = 730'  # 只有龍蛋這種等級才會收｜Only for things like the dragon egg
+    # 打凋零怪｜Wither fights
+    - 'NETHER_STAR = 88'
+    # 想要更多花樣，可以自己加這些｜For more variety, add any of these:
+    #   ELYTRA = 220、HEART_OF_THE_SEA = 25、SPONGE = 36、CONDUIT = 62、ECHO_SHARD = 5、RECOVERY_COMPASS = 40
+    #   ENCHANTED_GOLDEN_APPLE = 85、OMINOUS_TRIAL_KEY = 40、HEAVY_CORE = 280、MUSIC_DISC_PIGSTEP = 24、ZOMBIE_HEAD = 24
+
+
+# ==============================================================
+# 生態域主題｜Biome themes
+# ==============================================================
+# 每趟商團從一個隨機的生態域來，整團商人都會帶那裡的特產。營地還是只在主世界
+# Each visit comes from a random biome, and every merchant carries its goods. Camps are always in the overworld
+
+themes:
+  leader: 6                  # 商隊長賣幾樣特產｜Specialties sold by the leader
+  per-merchant: [4, 6]       # 其他商人各賣幾樣，算在一般商品裡｜Specialties per merchant, part of their regular goods
+  discount: 0.8              # 特產價格倍率｜Price multiplier for specialties
+  # 特產不賣這些零件，物品ID正則｜Never sold as specialties, item regex
+  skip: '.*_(BUTTON|PRESSURE_PLATE|SLAB|STAIRS|WALL|FENCE|FENCE_GATE|DOOR|TRAPDOOR|SIGN)|(STRIPPED|CRACKED|WAXED|EXPOSED|WEATHERED|OXIDIZED)_.*'
+  # 想刪主題就整段刪掉，想加就照抄一段｜Delete a block to remove a theme, copy one to add your own
+  # name 名稱、tents 帳篷顏色、goods 特產（物品ID，可用正則，空格隔開）
+  # talk 商人聊這趟旅途時會說的話｜talk = what merchants say about the trip
+  # weight 出現權重（沒寫是 10）、also 商隊長一定會賣的特殊商品類別
+  # name = what players see, tents = tent blocks, goods = item ids or regex, split by spaces
+  # weight = how often (10 if missing), also = special goods the leader always sells
+  list:
+    plains:   # 平原｜Plains
+      name: "lang:region.plains"
+      tents: [yellow_terracotta, lime_terracotta, white_terracotta]
+      goods: 'HAY_BLOCK BREAD WHEAT.* CARROT POTATO PUMPKIN.* SUNFLOWER DANDELION POPPY CORNFLOWER LEAD SADDLE (IRON|GOLDEN|COPPER)_HORSE_ARMOR BEE_NEST HONEY.* OAK_LOG APPLE LEATHER EGG'
+      talk: ["lang:gossip.trip.plains"]
+    forest:   # 森林｜Forest
+      name: "lang:region.forest"
+      tents: [green_terracotta, brown_terracotta, lime_terracotta]
+      goods: 'OAK_.* BIRCH_LOG APPLE LEAF_LITTER WOLF_ARMOR BONE BONE_MEAL HONEY.* BEEHIVE BEE_NEST LILY_OF_THE_VALLEY DANDELION POPPY CHARCOAL BOOKSHELF'
+      talk: ["lang:gossip.trip.forest"]
+    birch:   # 樺木林｜Birch forest
+      name: "lang:region.birch"
+      tents: [white_terracotta, light_gray_terracotta, lime_terracotta]
+      goods: 'BIRCH_.* WILDFLOWERS LILAC PEONY ROSE_BUSH LILY_OF_THE_VALLEY HONEY.* BEE.* PAPER'
+      talk: ["lang:gossip.trip.birch"]
+    flowers:   # 繁花森林｜Flower forest
+      name: "lang:region.flowers"
+      tents: [pink_terracotta, magenta_terracotta, yellow_terracotta]
+      goods: '.*_TULIP ALLIUM AZURE_BLUET OXEYE_DAISY CORNFLOWER LILY_OF_THE_VALLEY LILAC PEONY ROSE_BUSH POPPY HONEY.* BEE.* .*_DYE CANDLE FLOWER_POT'
+      talk: ["lang:gossip.trip.flowers"]
+    meadow:   # 草甸｜Meadow
+      name: "lang:region.meadow"
+      tents: [lime_terracotta, light_blue_terracotta, yellow_terracotta]
+      goods: 'WILDFLOWERS CORNFLOWER ALLIUM OXEYE_DAISY BEE.* HONEY.* WHITE_WOOL SHEARS BELL MILK_BUCKET CAKE LEAD CANDLE JUKEBOX'
+      talk: ["lang:gossip.trip.meadow"]
+    dark_forest:   # 黑森林｜Dark forest
+      name: "lang:region.dark_forest"
+      tents: [brown_terracotta, black_terracotta, red_terracotta]
+      goods: 'DARK_OAK_.* (RED|BROWN)_MUSHROOM.* MUSHROOM_.* ROSE_BUSH TOTEM_OF_UNDYING VEX_ARMOR.* CROSSBOW OMINOUS_BOTTLE LEAF_LITTER'
+      talk: ["lang:gossip.trip.dark_forest"]
+    pale:   # 蒼白花園｜Pale garden
+      name: "lang:region.pale"
+      tents: [light_gray_terracotta, gray_terracotta, white_terracotta]
+      goods: 'PALE_.* .*RESIN.* .*EYEBLOSSOM CREAKING_HEART'
+      talk: ["lang:gossip.trip.pale"]
+    dappled:   # 白楊林｜Dappled forest
+      name: "lang:region.dappled"
+      tents: [orange_terracotta, yellow_terracotta, red_terracotta]
+      goods: '.*POPLAR.* LEAF_LITTER PUMPKIN.* CARVED_PUMPKIN JACK_O_LANTERN APPLE CAMPFIRE HONEY.* BEE.* ORANGE_DYE YELLOW_DYE BREAD'
+      talk: ["lang:gossip.trip.dappled"]
+    cherry:   # 櫻花林｜Cherry grove
+      name: "lang:region.cherry"
+      tents: [pink_terracotta, white_terracotta, magenta_terracotta]
+      goods: 'CHERRY_.* PINK_(PETALS|WOOL|DYE|TERRACOTTA|CANDLE|BED|CARPET|TULIP|GLAZED_TERRACOTTA|SHULKER_BOX) PEONY HONEY.* BEE.*'
+      talk: ["lang:gossip.trip.cherry"]
+    taiga:   # 針葉林｜Taiga
+      name: "lang:region.taiga"
+      tents: [green_terracotta, brown_terracotta, cyan_terracotta]
+      goods: 'SPRUCE_.* SWEET_BERRIES FERN LARGE_FERN CAMPFIRE LEATHER RABBIT_.* WOLF_ARMOR SPRUCE_BOAT BOW ARROW BREAD COOKED_RABBIT RED_BED LANTERN PODZOL BROWN_MUSHROOM PUMPKIN BONE'
+      talk: ["lang:gossip.trip.taiga"]
+    old_taiga:   # 原始針葉林｜Old growth taiga
+      name: "lang:region.old_taiga"
+      tents: [brown_terracotta, green_terracotta, gray_terracotta]
+      goods: 'PODZOL COARSE_DIRT MOSSY_COBBLESTONE.* SPRUCE_(LOG|WOOD|SAPLING|PLANKS|SHELF) BROWN_MUSHROOM RED_MUSHROOM SWEET_BERRIES LARGE_FERN CAMPFIRE BONE LANTERN SPRUCE_BOAT IRON_AXE BOW LEATHER COOKED_RABBIT ARROW BARREL TORCH STRING'
+      talk: ["lang:gossip.trip.old_taiga"]
+    snow:   # 雪原｜Snowfields
+      name: "lang:region.snow"
+      tents: [white_terracotta, light_blue_terracotta, light_gray_terracotta]
+      goods: 'SNOW.* PACKED_ICE POWDER_SNOW_BUCKET SWEET_BERRIES SPRUCE_LOG LEATHER_.* LANTERN CAMPFIRE RABBIT_HIDE BLUE_WOOL WHITE_WOOL TIPPED_ARROW WHITE_BED BLUE_ICE ICE COD SALMON RABBIT_STEW WHITE_CANDLE LIGHT_BLUE_WOOL IRON_INGOT BEETROOT_SOUP FURNACE LEAD WHITE_BANNER SPRUCE_SAPLING'
+      talk: ["lang:gossip.trip.snow"]
+    ice:   # 冰刺平原｜Ice spikes
+      name: "lang:region.ice"
+      tents: [light_blue_terracotta, white_terracotta, cyan_terracotta]
+      goods: 'BLUE_ICE PACKED_ICE ICE SNOW_BLOCK POWDER_SNOW_BUCKET LIGHT_BLUE_.* DIAMOND IRON_ORE COAL_ORE SALMON'
+      talk: ["lang:gossip.trip.ice"]
+    jungle:   # 叢林｜Jungle
+      name: "lang:region.jungle"
+      tents: [lime_terracotta, green_terracotta, brown_terracotta]
+      goods: 'JUNGLE_.* COCOA_BEANS MELON.* VINE COOKIE MOSSY_.* CHISELED_STONE_BRICKS WILD_ARMOR.* SPORE_BLOSSOM GLISTERING_MELON_SLICE TRIPWIRE_HOOK'
+      talk: ["lang:gossip.trip.jungle"]
+    bamboo:   # 竹林｜Bamboo jungle
+      name: "lang:region.bamboo"
+      tents: [lime_terracotta, yellow_terracotta, green_terracotta]
+      goods: '.*BAMBOO.* SCAFFOLDING PODZOL COCOA_BEANS LIME_DYE GREEN_DYE STICK LANTERN PAPER MELON VINE JUNGLE_LOG FEATHER BONE_MEAL LIME_WOOL GREEN_CANDLE SUGAR_CANE FISHING_ROD LOOM'
+      talk: ["lang:gossip.trip.bamboo"]
+    swamp:   # 沼澤｜Swamp
+      name: "lang:region.swamp"
+      tents: [green_terracotta, brown_terracotta, gray_terracotta]
+      goods: 'SLIME_.* LILY_PAD BLUE_ORCHID VINE .*MUSHROOM CAULDRON .*_POTION GLASS_BOTTLE FIREFLY_BUSH CLAY.* SUGAR_CANE STICKY_PISTON OCHRE_FROGLIGHT'
+      talk: ["lang:gossip.trip.swamp"]
+    mangrove:   # 紅樹林沼澤｜Mangrove swamp
+      name: "lang:region.mangrove"
+      tents: [red_terracotta, brown_terracotta, green_terracotta]
+      goods: 'MANGROVE_.* MUD.* PACKED_MUD MUDDY_.* .*FROGLIGHT TADPOLE_BUCKET MOSS_.*'
+      talk: ["lang:gossip.trip.mangrove"]
+    savanna:   # 莽原｜Savanna
+      name: "lang:region.savanna"
+      tents: [orange_terracotta, yellow_terracotta, brown_terracotta]
+      goods: 'ACACIA_.* ARMADILLO_SCUTE WOLF_ARMOR COARSE_DIRT HAY_BLOCK LEATHER SADDLE LEAD .*_CARPET .*DRY_GRASS'
+      talk: ["lang:gossip.trip.savanna"]
+    desert:   # 沙漠｜Desert
+      name: "lang:region.desert"
+      tents: [yellow_terracotta, orange_terracotta, white_terracotta]
+      goods: '(SMOOTH_|CUT_|CHISELED_)?SANDSTONE SAND CACTUS.* DEAD_BUSH .*DRY_GRASS TERRACOTTA RABBIT_(HIDE|FOOT) GOLDEN_APPLE (ARCHER|MINER|PRIZE|SKULL|ARMS_UP|BREWER)_POTTERY_SHERD DUNE_ARMOR.* BRUSH TNT BONE'
+      talk: ["lang:gossip.trip.desert"]
+    badlands:   # 惡地｜Badlands
+      name: "lang:region.badlands"
+      tents: [red_terracotta, orange_terracotta, yellow_terracotta]
+      goods: '(SMOOTH_|CUT_|CHISELED_)?RED_SANDSTONE RED_SAND (RED|ORANGE|YELLOW|BROWN|WHITE)_TERRACOTTA GOLD_.* RAW_GOLD.* .*RAIL .*MINECART CACTUS.* GOLDEN_.*'
+      talk: ["lang:gossip.trip.badlands"]
+    mushroom:   # 蘑菇島｜Mushroom fields
+      name: "lang:region.mushroom"
+      tents: [red_terracotta, white_terracotta, brown_terracotta]
+      goods: 'MYCELIUM .*MUSHROOM.* BOWL MILK_BUCKET BUCKET SHEARS LEATHER LEAD RABBIT_STEW FERMENTED_SPIDER_EYE COMPOSTER OAK_BOAT RED_DYE BROWN_DYE RED_WOOL PODZOL CAULDRON'
+      talk: ["lang:gossip.trip.mushroom"]
+    windswept:   # 風蝕山丘｜Windswept hills
+      name: "lang:region.windswept"
+      tents: [gray_terracotta, light_gray_terracotta, green_terracotta]
+      goods: 'STONE.* GRAVEL FLINT COAL.* IRON_.* RAW_IRON.* WHITE_WOOL SPRUCE_LOG WIND_CHARGE'
+      talk: ["lang:gossip.trip.windswept"]
+    peaks:   # 裸岩山峰｜Stony peaks
+      name: "lang:region.peaks"
+      tents: [white_terracotta, light_gray_terracotta, gray_terracotta]
+      goods: 'CALCITE STONE.* .*COPPER_(INGOT|BLOCK) COAL.* .*_ORE IRON_(INGOT|BLOCK) ANDESITE.* GRANITE.* SPYGLASS'
+      talk: ["lang:gossip.trip.peaks"]
+    beach:   # 海灘｜Beach
+      name: "lang:region.beach"
+      tents: [yellow_terracotta, light_blue_terracotta, white_terracotta]
+      goods: 'SAND SANDSTONE TURTLE_.* .*_BOAT MAP COMPASS SPYGLASS HEART_OF_THE_SEA COD SALMON BUCKET FISHING_ROD GOLD_INGOT TNT'
+      talk: ["lang:gossip.trip.beach"]
+    river:   # 河畔｜Riverside
+      name: "lang:region.river"
+      tents: [cyan_terracotta, light_blue_terracotta, green_terracotta]
+      goods: 'CLAY.* SUGAR_CANE PAPER BOOK SALMON.* COOKED_SALMON FISHING_ROD .*_BOAT .*INK_SAC FIREFLY_BUSH SAND GRAVEL BRICK.* LILY_PAD'
+      talk: ["lang:gossip.trip.river"]
+    ocean:   # 海洋｜Ocean
+      name: "lang:region.ocean"
+      tents: [blue_terracotta, cyan_terracotta, light_blue_terracotta]
+      goods: '.*PRISMARINE.* SEA_LANTERN .*SPONGE NAUTILUS_SHELL .*NAUTILUS_ARMOR HEART_OF_THE_SEA CONDUIT TRIDENT KELP DRIED_KELP.* COD .*INK_SAC (TIDE|COAST)_ARMOR.* ANGLER_POTTERY.*'
+      talk: ["lang:gossip.trip.ocean"]
+      also: [dive]
+    warm_ocean:   # 溫暖海洋｜Warm ocean
+      name: "lang:region.warm_ocean"
+      tents: [cyan_terracotta, pink_terracotta, yellow_terracotta]
+      goods: '(TUBE|BRAIN|BUBBLE|FIRE|HORN)_CORAL.* SEA_PICKLE TROPICAL_FISH.* PUFFERFISH.* AXOLOTL_BUCKET NAUTILUS_SHELL SAND SNIFFER_EGG'
+      talk: ["lang:gossip.trip.warm_ocean"]
+      also: [dive]
+    frozen_ocean:   # 冰凍海洋｜Frozen ocean
+      name: "lang:region.frozen_ocean"
+      tents: [white_terracotta, blue_terracotta, light_blue_terracotta]
+      goods: 'BLUE_ICE PACKED_ICE ICE SALMON.* COD.* TRIDENT .*INK_SAC SNOW_BLOCK KELP NAUTILUS_SHELL PRISMARINE.* PACKED_ICE SEA_LANTERN BONE SPRUCE_BOAT LEATHER_BOOTS WHITE_WOOL LIGHT_BLUE_DYE CONDUIT FISHING_ROD'
+      talk: ["lang:gossip.trip.frozen_ocean"]
+      also: [dive]
+    lush:   # 蒼鬱洞窟｜Lush caves
+      name: "lang:region.lush"
+      tents: [green_terracotta, lime_terracotta, magenta_terracotta]
+      goods: 'MOSS.* .*AZALEA.* SPORE_BLOSSOM GLOW_BERRIES .*DRIPLEAF HANGING_ROOTS ROOTED_DIRT AXOLOTL_BUCKET TROPICAL_FISH_BUCKET CLAY.* GLOW_INK_SAC'
+      talk: ["lang:gossip.trip.lush"]
+    dripstone:   # 鐘乳石洞窟｜Dripstone caves
+      name: "lang:region.dripstone"
+      tents: [brown_terracotta, orange_terracotta, gray_terracotta]
+      goods: '.*DRIPSTONE.* .*COPPER.* LAVA_BUCKET CAULDRON .*_ORE AMETHYST.* LANTERN'
+      talk: ["lang:gossip.trip.dripstone"]
+    deep_dark:   # 深淵｜Deep dark
+      name: "lang:region.deep_dark"
+      tents: [black_terracotta, cyan_terracotta, blue_terracotta]
+      goods: 'SCULK.* CALIBRATED.* ECHO_SHARD RECOVERY_COMPASS .*DEEPSLATE.* (WARD|SILENCE)_ARMOR.* DISC_FRAGMENT.* MUSIC_DISC_5 SOUL_LANTERN .*CANDLE WHITE_WOOL ENCHANTED_BOOK'
+      talk: ["lang:gossip.trip.deep_dark"]
+    sulfur:   # 硫磺洞窟｜Sulfur caves
+      name: "lang:region.sulfur"
+      tents: [yellow_terracotta, red_terracotta, orange_terracotta]
+      goods: '.*SULFUR.* .*CINNABAR.* GUNPOWDER TNT.* FIRE_CHARGE YELLOW_DYE RED_DYE FLINT_AND_STEEL LAVA_BUCKET MAGMA_BLOCK YELLOW_CONCRETE RED_CONCRETE YELLOW_CANDLE FLINT CREEPER_BANNER_PATTERN FIREWORK_ROCKET TORCH IRON_PICKAXE GLASS_BOTTLE'
+      talk: ["lang:gossip.trip.sulfur"]
+    nether:   # 地獄荒原｜Nether wastes
+      name: "lang:region.nether"
+      tents: [red_terracotta, black_terracotta, gray_terracotta]
+      goods: 'NETHERRACK (RED_)?NETHER_BRICK.* CHISELED_NETHER.* QUARTZ.* GLOWSTONE.* GOLD_.* NETHER_(WART|GOLD_ORE|QUARTZ_ORE) BLAZE_.* MAGMA_.* FIRE_CHARGE ANCIENT_DEBRIS NETHERITE_SCRAP NETHER_STAR LODESTONE RESPAWN_ANCHOR WITHER_SKELETON_SKULL RIB_ARMOR.*'
+      talk: ["lang:gossip.trip.nether"]
+    crimson:   # 緋紅森林｜Crimson forest
+      name: "lang:region.crimson"
+      tents: [red_terracotta, magenta_terracotta, black_terracotta]
+      goods: 'CRIMSON_.* NETHER_WART.* WEEPING_VINES SHROOMLIGHT SNOUT_ARMOR.* PIGLIN_.* MUSIC_DISC_PIGSTEP GILDED_BLACKSTONE CRYING_OBSIDIAN COOKED_PORKCHOP GOLDEN_(SWORD|AXE|HELMET)'
+      talk: ["lang:gossip.trip.crimson"]
+    warped:   # 扭曲森林｜Warped forest
+      name: "lang:region.warped"
+      tents: [cyan_terracotta, light_blue_terracotta, black_terracotta]
+      goods: 'WARPED_.* TWISTING_VINES SHROOMLIGHT ENDER_(PEARL|EYE|CHEST) SADDLE CYAN_DYE BLACK_DYE CHORUS_FRUIT RESPAWN_ANCHOR NETHER_BRICKS GOLD_INGOT CYAN_CONCRETE OBSIDIAN END_CRYSTAL'
+      talk: ["lang:gossip.trip.warped"]
+    soul:   # 靈魂砂谷｜Soul sand valley
+      name: "lang:region.soul"
+      tents: [light_blue_terracotta, brown_terracotta, gray_terracotta]
+      goods: 'SOUL_.* BONE.* GHAST_TEAR DRIED_GHAST .*HARNESS BASALT ARROW SPECTRAL_ARROW MUSIC_DISC_TEARS WITHER_ROSE'
+      talk: ["lang:gossip.trip.soul"]
+    basalt:   # 玄武岩三角洲｜Basalt deltas
+      name: "lang:region.basalt"
+      tents: [black_terracotta, gray_terracotta, light_gray_terracotta]
+      goods: '.*BASALT .*BLACKSTONE.* MAGMA_.* LAVA_BUCKET SLIME_BALL OBSIDIAN CRYING_OBSIDIAN ANCIENT_DEBRIS LAVA_BUCKET MAGMA_CREAM FIRE_CHARGE GOLD_NUGGET NETHER_BRICKS GRAVEL QUARTZ POLISHED_DEEPSLATE GRAY_CONCRETE LODESTONE STRING'
+      talk: ["lang:gossip.trip.basalt"]
+    end:   # 終界｜End
+      name: "lang:region.end"
+      tents: [black_terracotta, purple_terracotta, yellow_terracotta]
+      goods: 'END_(STONE.*|CRYSTAL|ROD) ENDER_.* OBSIDIAN DRAGON_(BREATH|HEAD) LINGERING_POTION GLASS_BOTTLE CHORUS_FRUIT BLACK_CONCRETE PURPLE_STAINED_GLASS TIPPED_ARROW IRON_BARS PURPUR_BLOCK END_STONE_BRICKS ELYTRA SHULKER_SHELL PURPLE_CANDLE YELLOW_CONCRETE BLACK_WOOL'
+      talk: ["lang:gossip.trip.end"]
+    end_city:   # 終界高地｜End highlands
+      name: "lang:region.end_city"
+      tents: [purple_terracotta, magenta_terracotta, black_terracotta]
+      goods: 'PURPUR.* .*CHORUS.* SHULKER_SHELL SHULKER_BOX PURPLE_SHULKER_BOX MAGENTA_SHULKER_BOX ELYTRA END_(ROD|STONE_BRICKS) SPIRE_ARMOR.* DIAMOND_(HELMET|CHESTPLATE|LEGGINGS|BOOTS|SWORD) MAGENTA_STAINED_GLASS PHANTOM_MEMBRANE'
+      talk: ["lang:gossip.trip.end_city"]
+
+
+# ==============================================================
+# 福袋｜Lucky bags
+# ==============================================================
+
+lucky-bag:
+  count: 3                   # 每趟幾個｜Bags per visit
+  price: 24
+  # 各類內容的權重｜Weights of what is inside
+  trash: 0                   # 泥土、腐肉……｜Dirt, rotten flesh...
+  normal: 0                  # 少見級｜Uncommon goods
+  rare: 15                   # 稀有級｜Rare goods
+  epic: 5                    # 極稀有級｜Epic goods
+  junk-gear: 5               # 廢品裝備｜Junk gear
+  affix-gear: 5              # 正常詞條裝備｜Proper affix gear
+  oddity: 70                 # 奇怪的商品｜Oddities
+  # 「泥土、腐肉」那類會放什麼｜What counts as trash
+  trash-items: [DIRT, ROTTEN_FLESH, DEAD_BUSH, POISONOUS_POTATO, COBBLESTONE, GRAVEL, STICK, BOWL, SPIDER_EYE, PUFFERFISH]
+
+
+# ==============================================================
+# 奇怪的商品｜Oddities
+# ==============================================================
+
+oddities:
+  per-merchant: 3            # 每個商人幾樣，不重複｜Per merchant, no repeats
+  # 類別權重，0＝不賣。名稱對應 items 資料夾的檔名，自己新增的檔案也寫在這裡
+  # Category weights, 0 = never. Names match files in the items folder, including your own
+  weights:
+    hat: 20                  # 造型帽子｜Hats
+    food: 25                 # 造型食物｜Novelty food
+    decor: 24                # 建築師小物：隱形展示框、盔甲座、絕版畫｜Builder trinkets
+    banner: 14               # 異國旗幟｜Foreign banners
+    friend: 16               # 線上玩家的頭顱，至少兩人在線才賣｜Heads of players online, needs two or more
+    sound: 16                # 怪聲音樂器｜Silly instruments
+    baby: 12                 # 長不大的動物｜Forever babies
+    added: 20                # 用 /caravan add 加進來的東西｜Things added with /caravan add
+    horse: 16                # 坐騎：千里馬、空中巴士……｜Mounts: fast horses, a flying bus...
+    outfit: 18               # 造型盔甲座｜Dressed armor stands
+    box: 18                  # 盲盒：唱片、寶石、神秘蛋、便當……｜Blind boxes: discs, gems, eggs, lunch...
+    map: 5                   # 藏寶圖，每批最多一張｜Treasure maps, one per visit at most
+    head: 0                  # 裝飾頭顱：由建築師專賣，不混進其他商人｜Decorative heads: the builder's specialty
+    kit: 0                   # 建材箱：建築師專賣｜Building crates, sold by the builder
+    headset: 0               # 頭顱組合包：同上｜Head sets: same as above
+    brew: 20                 # 特製藥水：飛天、石像……｜Special brews
+    toss: 18                 # 丟丟樂：砸臉蛋糕、河豚手榴彈｜Throwables
+    snack: 18                # 管理員點心：指令方塊巧克力｜Edible admin blocks
+    challenge: 20            # 挑戰怪物包，分五級｜Challenge sacks in five tiers
+    dive: 0                  # 潛水藥水，海洋主題才賣｜Diving potion, sold with ocean themes
+    cocktail: 3              # 極致雞尾酒，很少見也很貴｜The furious cocktail, rare and pricey
+    fake: 12                 # 假貨｜Fakes
+    weapon: 20               # 搞怪武器｜Silly weapons
+    sack: 18                 # 怪物包，苦力怕會炸壞建築｜Monster sacks. Creepers can wreck builds
+    horn: 5                  # 召團號角｜The calling horn
+    compass: 9               # 行商羅盤、奇遇羅盤｜Caravan and encounter compasses
+    charm: 16                # 護身符：免死一次，或拿在副手有用｜Charms: save you once, or help from the off hand
+    song: 8                  # 會唱歌的馬鈴薯｜Singing potato
+    potion: 18               # 怪味藥水｜Odd potions
+    firework: 12             # 慶典煙火｜Festival fireworks
+    diary: 12                # 旅人日記｜Traveler's diary
+    example: 10              # example.yml 裡啟用的商品｜Anything enabled in example.yml
+  price:                     # 內容隨機組合的商品底價｜Base prices of generated goods
+    song: 24
+    potion: 17
+    firework: 14
+    diary: 9
+    souvenir: 10
+    friend: 26
+  # 紀念品：物品 = 名稱，%s 會換成商會名字｜Souvenirs: item = name. %s becomes the guild name
+  souvenirs:
+    - 'bowl = lang:souvenir.bowl'
+    - 'gold_nugget = lang:souvenir.gold_nugget'
+    - 'feather = lang:souvenir.feather'
+    - 'brick = lang:souvenir.brick'
+    - 'amethyst_shard = lang:souvenir.amethyst_shard'
+    - 'leather = lang:souvenir.leather'
+  songs: [cat, blocks, chirp, far, mall, mellohi, stal, strad, ward, wait, pigstep, otherside, relic, creator, creator_music_box, precipice]
+
+pets:
+  chance: 50                 # 每趟帶一隻的機率 (%)｜Chance of one per visit (%)
+  # 體型倍率，1 是正常，5 是五倍大。越極端越少見。原版最多 0.06～16
+  # Size, 1 is normal, 5 is five times as big. Extremes are rarer. Vanilla allows 0.06 to 16
+  tiny-scale: [0.1, 0.6]     # 迷你｜Tiny
+  giant-scale: [1.5, 5.0]    # 巨大｜Giant
+
+
+# ==============================================================
+# 詞條裝備｜Affix gear
+# ==============================================================
+
+affix:
+  chance: 45                 # 會賣裝備的商人帶一件的機率 (%)｜Chance per merchant whose type has gear: true (%)
+  tier-weight:               # 品質權重｜Quality weights
+    junk: 25                 # 廢品｜Junk
+    fine: 55                 # 精良｜Fine
+    rare: 28                 # 稀有｜Rare
+    epic: 12                 # 史詩｜Epic
+    legendary: 4             # 傳說｜Legendary
+    mythic: 1                # 神話｜Mythic
+  flaw-chance:               # 附帶一條負面詞條的機率 (%)｜Chance of one flaw (%)
+    fine: 50
+    rare: 40
+    epic: 30
+    legendary: 20
+    mythic: 10
+  flaw-discount: 0.8         # 有瑕疵的價格倍率｜Price multiplier for flawed gear
+  # affixes 詞條數、over-enchants 其中保底幾條附魔類、quality 數值落在範圍的哪一段（0~1）
+  # affixes: how many. over-enchants: guaranteed enchant affixes. quality: where values land in their range (0-1)
+  tiers:
+    junk:      {affixes: 1, over-enchants: 1, quality: [0.50, 1.00], price: 12,  color: "#8E8E8A"}
+    fine:      {affixes: 2, over-enchants: 1, quality: [0.00, 0.45], price: 90,  color: "#A3B899"}
+    rare:      {affixes: 3, over-enchants: 1, quality: [0.15, 0.65], price: 160, color: "#93AEC4"}
+    epic:      {affixes: 4, over-enchants: 2, quality: [0.30, 0.80], price: 320, color: "#AE9CC2"}
+    legendary: {affixes: 5, over-enchants: 2, quality: [0.50, 0.95], price: 600, color: "#CFB68A"}
+    mythic:    {affixes: 6, over-enchants: 3, quality: [0.75, 1.00], price: 900, color: "#CB9494"}
+  # 要 config.yml 的 over-enchants 開著才有用｜Only matters when over-enchants is on in config.yml
+  # 附魔突破上限時，再多 1 級的機率 (%)，例如鋒利 7。快速上弦除外，再高弩會拉不開
+  # When an enchantment breaks its limit, chance of a second extra level (%), e.g. Sharpness 7. Not quick charge, crossbows stop working
+  two-over-chance: {rare: 10, epic: 20, legendary: 35, mythic: 50}
+  # 裝備的名字，想加就直接寫。junk 廢品、good 精良和稀有、top 史詩以上
+  # Gear names, add your own freely. junk = junk, good = fine and rare, top = epic and above
+  names:
+    sword:
+      junk: ["lang:gear.sword.junk1", "lang:gear.sword.junk2"]
+      good: ["lang:gear.sword.good1", "lang:gear.sword.good2", "lang:gear.sword.good3", "lang:gear.sword.good4"]
+      top: ["lang:gear.sword.top1", "lang:gear.sword.top2", "lang:gear.sword.top3"]
+    axe:
+      junk: ["lang:gear.axe.junk1", "lang:gear.axe.junk2"]
+      good: ["lang:gear.axe.good1", "lang:gear.axe.good2", "lang:gear.axe.good3", "lang:gear.axe.good4"]
+      top: ["lang:gear.axe.top1", "lang:gear.axe.top2", "lang:gear.axe.top3"]
+    mace:
+      junk: ["lang:gear.mace.junk1", "lang:gear.mace.junk2"]
+      good: ["lang:gear.mace.good1", "lang:gear.mace.good2", "lang:gear.mace.good3", "lang:gear.mace.good4"]
+      top: ["lang:gear.mace.top1", "lang:gear.mace.top2", "lang:gear.mace.top3"]
+    trident:
+      junk: ["lang:gear.trident.junk1", "lang:gear.trident.junk2"]
+      good: ["lang:gear.trident.good1", "lang:gear.trident.good2", "lang:gear.trident.good3", "lang:gear.trident.good4"]
+      top: ["lang:gear.trident.top1", "lang:gear.trident.top2", "lang:gear.trident.top3"]
+    bow:
+      junk: ["lang:gear.bow.junk1", "lang:gear.bow.junk2"]
+      good: ["lang:gear.bow.good1", "lang:gear.bow.good2", "lang:gear.bow.good3", "lang:gear.bow.good4"]
+      top: ["lang:gear.bow.top1", "lang:gear.bow.top2", "lang:gear.bow.top3"]
+    crossbow:
+      junk: ["lang:gear.crossbow.junk1", "lang:gear.crossbow.junk2"]
+      good: ["lang:gear.crossbow.good1", "lang:gear.crossbow.good2", "lang:gear.crossbow.good3", "lang:gear.crossbow.good4"]
+      top: ["lang:gear.crossbow.top1", "lang:gear.crossbow.top2", "lang:gear.crossbow.top3"]
+    pickaxe:
+      junk: ["lang:gear.pickaxe.junk1", "lang:gear.pickaxe.junk2"]
+      good: ["lang:gear.pickaxe.good1", "lang:gear.pickaxe.good2", "lang:gear.pickaxe.good3", "lang:gear.pickaxe.good4"]
+      top: ["lang:gear.pickaxe.top1", "lang:gear.pickaxe.top2", "lang:gear.pickaxe.top3"]
+    shovel:
+      junk: ["lang:gear.shovel.junk1", "lang:gear.shovel.junk2"]
+      good: ["lang:gear.shovel.good1", "lang:gear.shovel.good2", "lang:gear.shovel.good3", "lang:gear.shovel.good4"]
+      top: ["lang:gear.shovel.top1", "lang:gear.shovel.top2", "lang:gear.shovel.top3"]
+    helmet:
+      junk: ["lang:gear.helmet.junk1", "lang:gear.helmet.junk2"]
+      good: ["lang:gear.helmet.good1", "lang:gear.helmet.good2", "lang:gear.helmet.good3", "lang:gear.helmet.good4"]
+      top: ["lang:gear.helmet.top1", "lang:gear.helmet.top2", "lang:gear.helmet.top3"]
+    chestplate:
+      junk: ["lang:gear.chestplate.junk1", "lang:gear.chestplate.junk2"]
+      good: ["lang:gear.chestplate.good1", "lang:gear.chestplate.good2", "lang:gear.chestplate.good3", "lang:gear.chestplate.good4"]
+      top: ["lang:gear.chestplate.top1", "lang:gear.chestplate.top2", "lang:gear.chestplate.top3"]
+    leggings:
+      junk: ["lang:gear.leggings.junk1", "lang:gear.leggings.junk2"]
+      good: ["lang:gear.leggings.good1", "lang:gear.leggings.good2", "lang:gear.leggings.good3", "lang:gear.leggings.good4"]
+      top: ["lang:gear.leggings.top1", "lang:gear.leggings.top2", "lang:gear.leggings.top3"]
+    boots:
+      junk: ["lang:gear.boots.junk1", "lang:gear.boots.junk2"]
+      good: ["lang:gear.boots.good1", "lang:gear.boots.good2", "lang:gear.boots.good3", "lang:gear.boots.good4"]
+      top: ["lang:gear.boots.top1", "lang:gear.boots.top2", "lang:gear.boots.top3"]
+    spear:
+      junk: ["lang:gear.spear.junk1", "lang:gear.spear.junk2"]
+      good: ["lang:gear.spear.good1", "lang:gear.spear.good2", "lang:gear.spear.good3", "lang:gear.spear.good4"]
+      top: ["lang:gear.spear.top1", "lang:gear.spear.top2", "lang:gear.spear.top3"]
+    totem_of_undying:
+      junk: ["lang:gear.totem_of_undying.junk1", "lang:gear.totem_of_undying.junk2"]
+      good: ["lang:gear.totem_of_undying.good1", "lang:gear.totem_of_undying.good2", "lang:gear.totem_of_undying.good3", "lang:gear.totem_of_undying.good4"]
+      top: ["lang:gear.totem_of_undying.top1", "lang:gear.totem_of_undying.top2", "lang:gear.totem_of_undying.top3"]
+    shield:
+      junk: ["lang:gear.shield.junk1", "lang:gear.shield.junk2"]
+      good: ["lang:gear.shield.good1", "lang:gear.shield.good2", "lang:gear.shield.good3", "lang:gear.shield.good4"]
+      top: ["lang:gear.shield.top1", "lang:gear.shield.top2", "lang:gear.shield.top3"]
+    trinket:
+      junk: ["lang:gear.trinket.junk1", "lang:gear.trinket.junk2"]
+      good: ["lang:gear.trinket.good1", "lang:gear.trinket.good2", "lang:gear.trinket.good3", "lang:gear.trinket.good4"]
+      top: ["lang:gear.trinket.top1", "lang:gear.trinket.top2", "lang:gear.trinket.top3"]
+  # 材質：mixed 是照下面的機率抽，也可以固定一種，例如 netherite
+  # Material: mixed rolls from the table below. Or fix one, e.g. netherite
+  material: mixed
+  materials:                 # 各品質抽到哪種材質的機率｜Chances per quality
+    fine: {copper: 1, chainmail: 2, iron: 6, diamond: 3}
+    rare: {iron: 4, diamond: 6}
+    epic: {diamond: 7, netherite: 3}
+    legendary: {diamond: 3, netherite: 7}
+    mythic: {netherite: 1}
+  junk-material: golden      # 廢品的材質｜Junk gear
+  # 副手小飾品會用哪些東西，效果要拿在副手才有｜Offhand trinkets. Their bonuses work only in the off hand
+  trinkets: [RABBIT_FOOT, FEATHER, CLOCK, COMPASS, SPYGLASS, HEART_OF_THE_SEA, NAUTILUS_SHELL, AMETHYST_SHARD]
+  # 用掉就沒了的東西，只比普通的貴一點，而且只收綠寶石｜Used up when they work, so just above the plain item, emeralds only
+  emeralds-only: [TOTEM_OF_UNDYING]
+  # 本身就很難拿的東西，價格從普通版往上加｜Hard to get even when plain, so the plain price is added on top
+  plus-plain-price: [TOTEM_OF_UNDYING, MACE, TRIDENT]
+  # 價格倍率，會消耗的圖騰便宜，永久的副手貴｜Price multipliers. Totems get used up, other offhand gear lasts
+  material-price: {trinket: 0.9, shield: 0.9, totem_of_undying: 0.08, copper: 0.35, chainmail: 0.4, iron: 0.45, diamond: 0.75, netherite: 1}
+  # 底子附魔有多完整，0~1。1 是全部都有而且滿級，0.5 是大約一半有、等級也只有一半
+  # How complete the starting enchantments are, 0-1. 1 = all of them at max, 0.5 = about half, at half level
+  start:
+    fine: [0.25, 0.55]
+    rare: [0.40, 0.75]
+    epic: [0.60, 0.90]
+    legendary: [0.80, 1.00]
+    mythic: [1.00, 1.00]
+  always: {}                 # 每件一定會有的附魔｜Enchantments on every piece
+  base-enchants:             # 底子會抽到哪些，all 是每種裝備都可能有｜What the start is made of. all = any gear
+    all: {unbreaking: 3, mending: 1}
+    sword: {sharpness: 5, looting: 3, fire_aspect: 2, sweeping_edge: 3}
+    axe: {sharpness: 5, efficiency: 5}
+    spear: {sharpness: 5, looting: 3, fire_aspect: 2, lunge: 3}
+    mace: {density: 5, wind_burst: 3}
+    trident: {impaling: 5, loyalty: 3, channeling: 1}
+    bow: {power: 5, punch: 2, flame: 1}
+    crossbow: {quick_charge: 3, piercing: 4}
+    pickaxe: {efficiency: 5, fortune: 3}
+    shovel: {efficiency: 5, fortune: 3}
+    helmet: {protection: 4, respiration: 3, aqua_affinity: 1}
+    chestplate: {protection: 4}
+    leggings: {protection: 4, swift_sneak: 3}
+    boots: {protection: 4, feather_falling: 4, depth_strider: 3, soul_speed: 3}
+  # 停用的詞條，寫代號｜Disabled affixes, by id. e.g. [tiny, titan]
+  disabled: []
+  # 覆蓋數值範圍，例如 builder: [1, 4]｜Override value ranges, e.g. builder: [1, 4]
+  values: {}
+  # 所有詞條：代號、原版屬性（@ 是附魔）、預設範圍、名稱
+  # Every affix: id, vanilla attribute (@ = enchantment), default range, name
+  #   damage     attack_damage                    [0.5, 2.5]   猛擊｜Mighty
+  #   haste      attack_speed                     [0.05, 0.25]   疾刃｜Swift-Striking
+  #   reach      entity_interaction_range         [0.2, 0.6]   長鋒｜Far-Reaching
+  #   knock      attack_knockback                 [0.2, 0.8]   震退｜Thunderous
+  #   swift      movement_speed                   [2, 6]   輕靈｜Nimble
+  #   luck       luck                             [0.5, 1]   天運｜Lucky
+  #   health     max_health                       [1, 3]   厚命｜Hearty
+  #   armor      armor                            [0.5, 1.5]   堅甲｜Hardened
+  #   tough      armor_toughness                  [0.5, 1.5]   鋼骨｜Steel-Boned
+  #   steady     knockback_resistance             [0.03, 0.08]   磐石｜Steadfast
+  #   fireproof  burning_time                     [-30, -10]   避火｜Flame-Shy
+  #   oxygen     oxygen_bonus                     [1, 2]   深息｜Deep-Breathing
+  #   sneak      sneaking_speed                   [0.05, 0.2]   潛影｜Sneaky
+  #   feather    safe_fall_distance               [1, 4]   輕羽｜Feathery
+  #   leap       jump_strength                    [0.02, 0.06]   騰躍｜Leaping
+  #   stride     step_height                      [0.4, 0.5]   跨步｜Long-Striding
+  #   dig        mining_efficiency                [3, 9]   破岩｜Rock-Breaking
+  #   break      block_break_speed                [4, 12]   迅掘｜Quick-Digging
+  #   arm        block_interaction_range          [0.3, 1]   探臂｜Long-Armed
+  #   builder    block_interaction_range          [1, 2.5]   巧匠｜Builder's
+  #   farhand    entity_interaction_range         [0.3, 0.8]   遙擊｜Far-Striking
+  #   glove      block_break_speed                [4, 12]   巧手｜Deft
+  #   tiny       scale                            [-30, -10]   迷你｜Tiny
+  #   titan      scale                            [10, 25]   巨化｜Titanic
+  #   moon       gravity                          [-30, -10]   月步｜Moonwalking
+  #   cushion    fall_damage_multiplier           [-60, -20]   貓足｜Cat-Footed
+  #   bounce     bounciness                       [0.2, 0.6]   彈簧｜Bouncy
+  #   glide      air_drag_modifier                [-40, -15]   御風｜Windriding
+  #   ghost      waypoint_transmit_range          [-100, -100]   匿蹤｜Untraceable
+  #   nameless   name_tag_distance                [-90, -50]   無名｜Nameless
+  #   swim       water_movement_efficiency        [0.1, 0.4]   游魚｜Fishlike
+  #   trail      movement_efficiency              [0.2, 0.6]   踏荒｜Trailblazing
+  #   diver      submerged_mining_speed           [0.2, 0.7]   海匠｜Diver's
+  #   blast      explosion_knockback_resistance   [0.2, 0.6]   鎮爆｜Blast-Braced
+  #   sweep      sweeping_damage_ratio            [0.1, 0.25]   橫掃｜Sweeping
+  #   camera     camera_distance                  [4, 16]   天眼｜All-Seeing
+  #   sharp      @sharpness                       [6, 6]   斬鐵｜Iron-Cutting
+  #   loot       @looting                         [4, 4]   劫掠｜Plundering
+  #   flame      @fire_aspect                     [3, 3]   焚身｜Blazing
+  #   breach     @breach                          [1, 2]   破甲｜Armor-Piercing
+  #   gust       @wind_burst                      [1, 1]   乘風｜Gusting
+  #   crush      @density                         [6, 6]   墜星｜Starfall
+  #   storm      @wind_burst                      [4, 4]   狂嵐｜Stormy
+  #   spearfish  @impaling                        [6, 6]   獵海｜Sea Hunter's
+  #   power      @power                           [6, 6]   穿雲｜Cloud-Piercing
+  #   punch      @punch                           [3, 3]   衝擊｜Punching
+  #   endless    @infinity                        [1, 1]   無盡｜Endless
+  #   quick      @quick_charge                    [4, 4]   連弩｜Rapid-Loading
+  #   pierce     @piercing                        [5, 5]   貫穿｜Piercing
+  #   multi      @multishot                       [1, 1]   三星｜Triple-Shot
+  #   efficient  @efficiency                      [6, 6]   神工｜Masterwork
+  #   fortune    @fortune                         [4, 4]   聚寶｜Bountiful
+  #   guard      @protection                      [5, 5]   金湯｜Fortified
+  #   thorns     @thorns                          [4, 4]   荊棘｜Thorny
+  #   fall       @feather_falling                 [5, 5]   無重｜Weightless
+  #   soul       @soul_speed                      [4, 4]   魂行｜Soul-Striding
+  #   shadow     @swift_sneak                     [4, 4]   影步｜Shadow-Stepping
+  #   breath     @respiration                     [4, 4]   龍息｜Dragon's-Breath
+  #   lasting    @unbreaking                      [4, 4]   恆久｜Everlasting
+  #   clumsy     attack_damage                    [-3, -0.5]   手殘｜Butterfingered
+  #   lazy       attack_speed                     [-0.3, -0.05]   懶散｜Lazy
+  #   short      block_interaction_range          [-1.5, -0.5]   手短｜Short-Armed
+  #   trex       entity_interaction_range         [-0.8, -0.3]   暴龍手｜T. Rex-Armed
+  #   slow       movement_speed                   [-8, -2]   腳麻｜Leg-Numbing
+  #   frail      max_health                       [-4, -1]   體虛｜Sickly
+  #   unlucky    luck                             [-2, -0.5]   衰神｜Jinxed
+  #   kite       knockback_resistance             [-0.6, -0.2]   紙片人｜Paper-Thin
+  #   fat        scale                            [5, 20]   發福｜Plump
+  #   heavy      gravity                          [4, 10]   沉重｜Heavy
+  #   glass      fall_damage_multiplier           [20, 100]   玻璃腿｜Glass-Legged
+  #   tinder     burning_time                     [30, 100]   易燃｜Flammable
+  #   weakleg    jump_strength                    [-0.02, -0.01]   腿軟｜Weak-Kneed
+  #   slippery   friction_modifier                [-70, -30]   溜冰｜Slippery
+  #   cramp      sneaking_speed                   [-0.2, -0.1]   抽筋｜Cramped
+  #   noticed    name_tag_distance                [100, 300]   顯眼包｜Attention-Seeking
+  #   stuck      @binding_curse                   [1, 1]   黏人｜Clingy
+  #   fickle     @vanishing_curse                 [1, 1]   負心｜Faithless
+
+# ==============================================================
+# 物品權重｜Item weights
+# ==============================================================
+# 格式：物品ID正則 = 權重，由上往下第一個符合的生效｜Format: item regex = weight. First match wins
+# 權重越低越難抽到、也越貴，0＝永遠不賣｜Lower = rarer and pricier. 0 = never sold
+# 想單獨調一樣東西，加在最上面，例如 - 'CHERRY_LOG = 20'｜To tune one item, add a line at the top
+# 最簡單的改法是在遊戲裡打 /caravan price 物品 價格｜Easiest way: /caravan price <item> <emeralds> in game
+weights:
+  # --- 不賣｜Never sold ---
+  - '.*AIR|EMERALD|EMERALD_BLOCK|.*EMERALD_ORE = 0'
+  - 'BARRIER|LIGHT|BEDROCK|.*COMMAND_BLOCK.*|STRUCTURE_.*|JIGSAW|DEBUG_STICK|KNOWLEDGE_BOOK|TEST_.* = 0'
+  - '.*SPAWNER|VAULT|END_PORTAL_FRAME|.*_SPAWN_EGG|INFESTED_.*|REINFORCED_DEEPSLATE|PETRIFIED_OAK_SLAB = 0'
+  - 'BUDDING_AMETHYST|FARMLAND|DIRT_PATH|CHORUS_PLANT|FROGSPAWN|PLAYER_HEAD|SUSPICIOUS_.*|WRITTEN_BOOK|.*_MAP = 0'
+  - 'FIREWORK_STAR|GOAT_HORN = 0'            # 空白的沒有用，會響的另外賣｜Blank ones are useless
+  - 'COPPER_NUGGET = 113'
+  - '(IRON|GOLD)_NUGGET = 90'          # 粒不能比錠還貴｜Nuggets must not cost more than ingots
+  # --- 照材料成本單獨訂價｜Priced by what they are made of ---
+  - 'DRAGON_EGG = 0.5'                 # 一個世界只有一顆｜Only one per world
+  - 'NETHERITE_(SWORD|AXE|PICKAXE|SHOVEL|HOE|SPEAR|HELMET|CHESTPLATE|LEGGINGS|BOOTS) = 1.4'
+  - 'NETHERITE_INGOT = 2'
+  - 'CONDUIT = 2.3'
+  - 'WITHER_SKELETON_SKULL = 3.7'
+  - 'NETHERITE_SCRAP|ANCIENT_DEBRIS = 4.6'
+  - 'ANVIL = 5'
+  - 'CHIPPED_ANVIL = 6.5'
+  - 'DAMAGED_ANVIL = 9'
+  - 'GOLDEN_APPLE = 7'
+  - 'ENDER_EYE|HOPPER_MINECART = 9'
+  - 'ENDER_PEARL|CLOCK = 10.5'         # 牧師一顆珍珠賣 5｜Clerics sell a pearl for 5
+  - 'END_CRYSTAL|CRAFTER|CAULDRON = 8'
+  - 'ENDER_CHEST = 5.4'
+  - 'BELL|NAME_TAG = 5'                # 村民賣 20 以上｜Villagers charge 20 or more
+  - 'MINECART|HOPPER|COMPASS = 11'
+  - 'BUCKET|TNT = 14'
+  # --- 極稀有 (1~4)｜Epic (1-4) ---
+  - 'DRAGON_EGG|ELYTRA|HEAVY_CORE|MACE|NETHERITE_BLOCK = 1'
+  - 'NETHERITE_(SWORD|AXE|PICKAXE|SHOVEL|HOE|SPEAR|HELMET|CHESTPLATE|LEGGINGS|BOOTS|.*ARMOR)|ENCHANTED_GOLDEN_APPLE|BEACON|NETHER_STAR|TRIDENT|SILENCE_ARMOR_TRIM.* = 2'
+  - 'NETHERITE_INGOT|NETHERITE_UPGRADE.*|TOTEM_OF_UNDYING|DRAGON_HEAD|CONDUIT|SPONGE|WET_SPONGE|RECOVERY_COMPASS = 3'
+  - '.*SHULKER_BOX|NETHERITE_SCRAP|ANCIENT_DEBRIS|HEART_OF_THE_SEA|.*ARMOR_TRIM_SMITHING_TEMPLATE|DIAMOND_BLOCK|SNIFFER_EGG|MUSIC_DISC_(PIGSTEP|OTHERSIDE|5|RELIC|CREATOR|PRECIPICE)|CREEPER_HEAD|ZOMBIE_HEAD|SKELETON_SKULL|PIGLIN_HEAD = 4'
+  # --- 稀有 (5~14)｜Rare (5-14) ---
+  - 'DIAMOND_(HELMET|CHESTPLATE|LEGGINGS|BOOTS|SWORD|AXE|PICKAXE|SPEAR|.*ARMOR)|MUSIC_DISC_.*|WITHER_SKELETON_SKULL|ENCHANTING_TABLE|OMINOUS_TRIAL_KEY = 5'
+  - 'SHULKER_SHELL|DIAMOND_(SHOVEL|HOE)|JUKEBOX|LODESTONE|ENDER_CHEST|RESPAWN_ANCHOR|ENCHANTED_BOOK|DRIED_GHAST|.*HARNESS = 7'
+  - 'DIAMOND|.*DIAMOND_ORE|GOLDEN_APPLE|.*POTTERY_SHERD|TRIAL_KEY|DISC_FRAGMENT.*|.*BANNER_PATTERN|SADDLE|NAUTILUS_SHELL|ECHO_SHARD|GOAT_HORN|END_CRYSTAL|SCULK_(SENSOR|SHRIEKER|CATALYST)|CALIBRATED.* = 10'
+  - 'ANVIL|IRON_BLOCK|GOLD_BLOCK|RAW_GOLD_BLOCK|RAW_IRON_BLOCK|BELL|WITHER_ROSE|TURTLE_EGG|.*FROGLIGHT|CREAKING_HEART|BREEZE_ROD|EXPERIENCE_BOTTLE|TURTLE_SCUTE|TURTLE_HELMET|NAME_TAG|AXOLOTL_BUCKET|DRAGON_BREATH|IRON_(HELMET|CHESTPLATE|LEGGINGS|BOOTS|.*ARMOR)|GOLDEN_(HELMET|CHESTPLATE|LEGGINGS|BOOTS|.*ARMOR)|CHAINMAIL_.* = 12'
+  # --- 少見 (15~39)｜Uncommon (15-39) ---
+  - '.*POTION|TIPPED_ARROW|OMINOUS_BOTTLE|GHAST_TEAR|BLAZE_ROD|OBSERVER|PISTON|STICKY_PISTON|CRAFTER|HOPPER.*|LAPIS_BLOCK|REDSTONE_BLOCK|IRON_(SWORD|AXE|PICKAXE|SHOVEL|HOE|SPEAR)|GOLDEN_(SWORD|AXE|PICKAXE|SHOVEL|HOE|SPEAR)|.*GOLD_ORE|.*IRON_ORE|SPYGLASS|BREWING_STAND|LAVA_BUCKET|WATER_BUCKET|MILK_BUCKET|POWDER_SNOW_BUCKET|.*FISH_BUCKET|COD_BUCKET|SALMON_BUCKET|TADPOLE_BUCKET|PHANTOM_MEMBRANE|ENDER_EYE|ENDER_PEARL|GOLDEN_CARROT|CRYING_OBSIDIAN|SEA_LANTERN|PRISMARINE_CRYSTALS|CROSSBOW|BUCKET|CAULDRON|MINECART|.*_MINECART = 18'
+  - 'BOW|SHIELD|FISHING_ROD|.*_ON_A_STICK|SHEARS|FLINT_AND_STEEL|CLOCK|COMPASS|LEAD|IRON_INGOT|GOLD_INGOT|RAW_IRON|RAW_GOLD|COPPER_(SWORD|AXE|PICKAXE|SHOVEL|HOE|SPEAR|HELMET|CHESTPLATE|LEGGINGS|BOOTS|.*ARMOR)|LEATHER_.+|WOLF_ARMOR|ARMADILLO_SCUTE|ARMOR_STAND|OBSIDIAN|SLIME_BLOCK|HONEY_BLOCK|BOOKSHELF|CHISELED_BOOKSHELF|LECTERN|GLOWSTONE|SHROOMLIGHT|END_ROD|.*COPPER_BLOCK|.*CORAL.*|CAKE|TNT|.*BUNDLE|.*CANDLE.*|BLAZE_POWDER|MAGMA_CREAM|SLIME_BALL|.*REDSTONE_ORE|.*LAPIS_ORE|SPORE_BLOSSOM|TORCHFLOWER.*|PITCHER_.*|OPEN_EYEBLOSSOM|CLOSED_EYEBLOSSOM|CHORUS_FLOWER|WIND_CHARGE|AMETHYST_CLUSTER|FERMENTED_SPIDER_EYE = 24'
+  - '.*COPPER.*|.*RAIL|.*LANTERN|IRON_.*|CHAIN|REPEATER|COMPARATOR|DISPENSER|DROPPER|TARGET|DAYLIGHT_DETECTOR|.*LIGHTNING_ROD|.*SAPLING|MANGROVE_PROPAGULE|.*AMETHYST.*|.*QUARTZ.*|PRISMARINE.*|DARK_PRISMARINE.*|PURPUR.*|END_STONE.*|SEA_PICKLE|.*BANNER|PAINTING|.*ITEM_FRAME|DECORATED_POT|BEEHIVE|BEE_NEST|HONEY.*|LAPIS_LAZULI|REDSTONE.*|GUNPOWDER|FIREWORK.*|SPECTRAL_ARROW|BONE_BLOCK|HAY_BLOCK|COAL_BLOCK|.*COAL_ORE|RABBIT_FOOT|LILY_PAD|.*RESIN.*|SCULK.*|BLUE_ICE|PACKED_ICE|LOOM|SMOKER|BLAST_FURNACE|STONECUTTER|GRINDSTONE|SMITHING_TABLE|CARTOGRAPHY_TABLE|FLETCHING_TABLE|COOKED_.*|BAKED_POTATO|PUMPKIN_PIE|GLISTERING.*|RABBIT_STEW|.*_BED|BEDS?|.*SHELF = 32'
+  # --- 普通 (40~100)｜Common (40-100) ---
+  - '.*(CONCRETE|TERRACOTTA|WOOL|CARPET|GLASS|GLASS_PANE|CONCRETE_POWDER)|.*(LOG|WOOD|STEM|HYPHAE)|.*(CHERRY|PALE_OAK|MANGROVE|CRIMSON|WARPED|BAMBOO).*|.*BRICK.*|.*_TULIP|.*FLOWER|.*BOAT|.*RAFT|.*DYE|.*SIGN = 50'
+  - 'DIRT|COBBLESTONE|STONE|SAND|GRAVEL|NETHERRACK|COBBLED_DEEPSLATE|DEEPSLATE|TUFF|ANDESITE|DIORITE|GRANITE|.*_SEEDS|STICK|BREAD|SHORT_GRASS|FERN|DEAD_BUSH|KELP|ROTTEN_FLESH|BOWL|SNOWBALL|WHEAT = 100'
+
+# 只降低出現率、不影響價格，用來減少雜物｜Makes clutter show up less often without changing prices
+# 格式：物品ID正則 = 倍率，第一個符合的生效｜Format: item regex = multiplier. First match wins
+less-often:
+  - '.*_(STAIRS|SLAB|WALL|FENCE|FENCE_GATE|BUTTON|PRESSURE_PLATE|DOOR|TRAPDOOR|SIGN) = 0.08'
+  - '(WAXED|EXPOSED|WEATHERED|OXIDIZED|STRIPPED|CRACKED)_.* = 0.08'
+  - '.*_(GLASS_PANE|CARPET|BED|BANNER|CONCRETE_POWDER|CANDLE|HARNESS|BUNDLE|CONCRETE|TERRACOTTA|DYE|WOOL|STAINED_GLASS)|DEAD_.*CORAL.* = 0.2'
+  - 'DIRT|COARSE_DIRT|ROOTED_DIRT|GRAVEL|STICK|BOWL|DEAD_BUSH|SHORT_GRASS|FERN|ROTTEN_FLESH|NETHERRACK|POISONOUS_POTATO = 0.2'
+  - '(WOODEN|STONE|COPPER|LEATHER)_(PICKAXE|AXE|SHOVEL|HOE|SWORD|SPEAR|HELMET|CHESTPLATE|LEGGINGS|BOOTS) = 0.05'
+  - 'BRUSH|.*_STEW|BEETROOT_SOUP = 0.25'
+
+# 沒列到的物品（包含未來版本的新物品）｜Anything not listed, including items from future versions
+default-weight: 65
+
+
+# ==============================================================
+# 防刷綠寶石｜Anti-exploit price floors
+# ==============================================================
+# 單價下限，防止買來加工再賣給村民賺差價，不建議調低
+# Minimum unit prices so goods cannot be resold to villagers for profit. Lowering them is not recommended
+villager-floors:
+  - 'ACACIA_BOAT = 1.6'
+  - 'ACACIA_LOG = 1.28'
+  - 'ACACIA_PLANKS = 0.32'
+  - 'ALLIUM = 0.14'
+  - 'ANDESITE = 0.1'
+  - 'AZURE_BLUET = 0.14'
+  - 'BAKED_POTATO = 0.4'
+  - 'BAMBOO = 0.08'
+  - 'BAMBOO_BLOCK = 0.64'
+  - 'BAMBOO_PLANKS = 0.32'
+  - 'BAMBOO_RAFT = 1.6'
+  - 'BEEF = 0.16'
+  - 'BEETROOT = 0.14'
+  - 'BIRCH_BOAT = 1.6'
+  - 'BIRCH_LOG = 1.28'
+  - 'BIRCH_PLANKS = 0.32'
+  - 'BLACK_DYE = 0.14'
+  - 'BLACK_WOOL = 0.09'
+  - 'BLUE_DYE = 0.14'
+  - 'BLUE_ORCHID = 0.14'
+  - 'BLUE_WOOL = 0.09'
+  - 'BONE = 0.4'
+  - 'BONE_BLOCK = 1.2'
+  - 'BONE_MEAL = 0.14'
+  - 'BOOK = 0.4'
+  - 'BROWN_DYE = 0.14'
+  - 'BROWN_WOOL = 0.09'
+  - 'CACTUS_FLOWER = 0.14'
+  - 'CARROT = 0.08'
+  - 'CHERRY_BOAT = 1.6'
+  - 'CHERRY_LOG = 1.28'
+  - 'CHERRY_PLANKS = 0.32'
+  - 'CHICKEN = 0.12'
+  - 'CLAY = 0.64'
+  - 'CLAY_BALL = 0.16'
+  - 'CLOSED_EYEBLOSSOM = 0.14'
+  - 'COAL = 0.11'
+  - 'COAL_BLOCK = 0.96'
+  - 'COAL_ORE = 0.32'
+  - 'COBBLESTONE = 0.1'
+  - 'COCOA_BEANS = 0.14'
+  - 'COD = 0.11'
+  - 'COMPASS = 1.6'
+  - 'CORNFLOWER = 0.14'
+  - 'CRIMSON_PLANKS = 0.27'
+  - 'CRIMSON_STEM = 1.07'
+  - 'CYAN_DYE = 0.14'
+  - 'CYAN_WOOL = 0.09'
+  - 'DANDELION = 0.14'
+  - 'DARK_OAK_BOAT = 1.6'
+  - 'DARK_OAK_LOG = 1.28'
+  - 'DARK_OAK_PLANKS = 0.32'
+  - 'DEEPSLATE_COAL_ORE = 0.32'
+  - 'DEEPSLATE_DIAMOND_ORE = 4.8'
+  - 'DEEPSLATE_GOLD_ORE = 0.54'
+  - 'DEEPSLATE_IRON_ORE = 0.4'
+  - 'DIAMOND = 1.6'
+  - 'DIAMOND_BLOCK = 14.4'
+  - 'DIAMOND_ORE = 4.8'
+  - 'DIORITE = 0.1'
+  - 'DRIED_KELP = 0.02'
+  - 'DRIED_KELP_BLOCK = 0.16'
+  - 'FEATHER = 0.27'
+  - 'FERMENTED_SPIDER_EYE = 4.8'
+  - 'FLINT = 0.07'
+  - 'GLASS = 0.39'
+  - 'GLASS_BOTTLE = 0.18'
+  - 'GLASS_PANE = 0.15'
+  - 'GOLD_BLOCK = 4.8'
+  - 'GOLD_INGOT = 0.54'
+  - 'GOLD_NUGGET = 0.06'
+  - 'GOLD_ORE = 0.54'
+  - 'GOLDEN_DANDELION = 0.14'
+  - 'GRANITE = 0.1'
+  - 'GRAVEL = 0.07'
+  - 'GRAY_DYE = 0.14'
+  - 'GRAY_WOOL = 0.09'
+  - 'GREEN_DYE = 0.14'
+  - 'GREEN_WOOL = 0.09'
+  - 'HAY_BLOCK = 1.6'
+  - 'INK_SAC = 0.32'
+  - 'IRON_BLOCK = 3.6'
+  - 'IRON_INGOT = 0.4'
+  - 'IRON_NUGGET = 0.05'
+  - 'IRON_ORE = 0.4'
+  - 'JUNGLE_BOAT = 1.6'
+  - 'JUNGLE_LOG = 1.28'
+  - 'JUNGLE_PLANKS = 0.32'
+  - 'LAPIS_BLOCK = 1.2'
+  - 'LAPIS_LAZULI = 0.14'
+  - 'LAVA_BUCKET = 1.6'
+  - 'LEATHER = 0.27'
+  - 'LIGHT_BLUE_DYE = 0.14'
+  - 'LIGHT_BLUE_WOOL = 0.09'
+  - 'LIGHT_GRAY_DYE = 0.14'
+  - 'LIGHT_GRAY_WOOL = 0.09'
+  - 'LILAC = 0.27'
+  - 'LILY_OF_THE_VALLEY = 0.14'
+  - 'LIME_DYE = 0.14'
+  - 'LIME_WOOL = 0.09'
+  - 'MAGENTA_DYE = 0.14'
+  - 'MAGENTA_WOOL = 0.09'
+  - 'MANGROVE_BOAT = 1.6'
+  - 'MANGROVE_LOG = 1.28'
+  - 'MANGROVE_PLANKS = 0.32'
+  - 'MELON = 0.4'
+  - 'MELON_SLICE = 0.05'
+  - 'MILK_BUCKET = 3.2'
+  - 'MUTTON = 0.23'
+  - 'NETHER_GOLD_ORE = 0.54'
+  - 'NETHER_QUARTZ_ORE = 0.4'
+  - 'NETHER_WART = 0.08'
+  - 'OAK_BOAT = 1.6'
+  - 'OAK_LOG = 1.28'
+  - 'OAK_PLANKS = 0.32'
+  - 'OPEN_EYEBLOSSOM = 0.14'
+  - 'ORANGE_DYE = 0.14'
+  - 'ORANGE_TULIP = 0.14'
+  - 'ORANGE_WOOL = 0.09'
+  - 'OXEYE_DAISY = 0.14'
+  - 'PALE_OAK_BOAT = 1.6'
+  - 'PALE_OAK_LOG = 1.28'
+  - 'PALE_OAK_PLANKS = 0.32'
+  - 'PAPER = 0.1'
+  - 'PEONY = 0.27'
+  - 'PINK_DYE = 0.14'
+  - 'PINK_PETALS = 0.14'
+  - 'PINK_TULIP = 0.14'
+  - 'PINK_WOOL = 0.09'
+  - 'PITCHER_PLANT = 0.27'
+  - 'POPPY = 0.14'
+  - 'PORKCHOP = 0.23'
+  - 'POTATO = 0.07'
+  - 'PUFFERFISH = 0.4'
+  - 'PUMPKIN = 0.27'
+  - 'PURPLE_DYE = 0.14'
+  - 'PURPLE_WOOL = 0.09'
+  - 'QUARTZ = 0.14'
+  - 'RABBIT = 0.4'
+  - 'RABBIT_FOOT = 0.8'
+  - 'RABBIT_HIDE = 0.07'
+  - 'RAW_GOLD = 0.54'
+  - 'RAW_GOLD_BLOCK = 4.8'
+  - 'RAW_IRON = 0.4'
+  - 'RAW_IRON_BLOCK = 3.6'
+  - 'RED_DYE = 0.14'
+  - 'RED_SAND = 0.39'
+  - 'RED_TULIP = 0.14'
+  - 'RED_WOOL = 0.09'
+  - 'REDSTONE = 0.32'
+  - 'REDSTONE_BLOCK = 2.88'
+  - 'ROSE_BUSH = 0.27'
+  - 'ROTTEN_FLESH = 0.05'
+  - 'SALMON = 0.13'
+  - 'SAND = 0.39'
+  - 'SPRUCE_BOAT = 1.6'
+  - 'SPRUCE_LOG = 1.28'
+  - 'SPRUCE_PLANKS = 0.32'
+  - 'STICK = 0.14'
+  - 'STONE = 0.08'
+  - 'STRING = 0.12'
+  - 'SUGAR_CANE = 0.1'
+  - 'SUNFLOWER = 0.27'
+  - 'SWEET_BERRIES = 0.16'
+  - 'TORCHFLOWER = 0.14'
+  - 'TRIPWIRE_HOOK = 0.2'
+  - 'TROPICAL_FISH = 0.27'
+  - 'TURTLE_SCUTE = 0.4'
+  - 'WARPED_PLANKS = 0.27'
+  - 'WARPED_STEM = 1.07'
+  - 'WATER_BUCKET = 3.2'
+  - 'WHEAT = 0.08'
+  - 'WHITE_DYE = 0.14'
+  - 'WHITE_TULIP = 0.14'
+  - 'WHITE_WOOL = 0.09'
+  - 'WILDFLOWERS = 0.14'
+  - 'WITHER_ROSE = 0.14'
+  - 'WRITABLE_BOOK = 0.8'
+  - 'YELLOW_DYE = 0.14'
+  - 'YELLOW_WOOL = 0.09'

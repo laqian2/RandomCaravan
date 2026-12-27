@@ -1,0 +1,30 @@
+# 皮貨商：皮革、鞍具、坐騎｜Leather trader: leather, tack and mounts
+# 欄位的說明在 example.yml，改完打 /caravan reload｜Fields are explained in example.yml. Then /caravan reload
+
+name: "lang:merchant.3"
+gear: true             # 偶爾帶一件詞條裝備｜Now and then one piece of gear with bonuses
+oddities: [hat, weapon, horse, outfit, challenge]
+goods:
+  - "leather*"
+  - "saddle"
+  - "lead"
+  - "*bundle"
+  - "rabbit_hide"
+  - "*harness"
+  - "*_horse_armor"
+  - "wolf_armor"
+  - "armadillo_scute"
+  - "name_tag"
+  - "*wool"
+  - "*carpet"
+  - "*_bed"
+  - "string"
+  - "feather"
+  - "item_frame"
+  - "chainmail*"
+  - "elytra"
+  - "phantom_membrane"
+  - "shield"
+  - "bow"
+  - "crossbow"
+  - "armor_stand"
