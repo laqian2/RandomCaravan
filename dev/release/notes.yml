@@ -1,3 +1,3 @@
 notes:
-  zh: [篷車和帳篷只停在平地，不再架在木樁上, 修正柴堆的木頭偶爾懸空]
-  en: ["Wagons and tents only stand on level ground, no more log stilts", "Fixed a log that could float above a woodpile"]
+  zh: [新商品行商羅盤，拿著就指向最近的商團, 裝了路上奇遇也會賣奇遇羅盤]
+  en: ["New caravan compass that points to the nearest caravan", "Sells the encounter compass when RandomEncounters is installed"]
