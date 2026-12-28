@@ -43,10 +43,10 @@ final class Oddities {
     }
 
     /** 依權重抽一種；同一個商人不重複。 */
-    ItemFactory.Goods random(Set<String> used) { return random(used, List.of()); }
+    ItemFactory.Goods random(Set<String> used) { return random(used, null, List.of()); }
 
-    /** allowed 為空代表所有種類都可以。 */
-    ItemFactory.Goods random(Set<String> used, List<String> allowed) {
+    /** allowed 為空代表所有種類都可以。who 是哪種商人，隊長是 null。自己加的檔案放進去就會賣，不用再去別的地方登記。 */
+    ItemFactory.Goods random(Set<String> used, String who, List<String> allowed) {
         ConfigurationSection c = plugin.getConfig();
         List<String> kinds = kinds();
         if (!plugin.sells("odd-items")) return null;
@@ -58,15 +58,23 @@ final class Oddities {
         if (!plugin.sells("treasure-maps") || mapFrom == null || mapMade) kinds.remove("map");
         if (!plugin.sells("cocktail")) kinds.remove("cocktail");
         if (!plugin.sells("heads")) kinds.removeAll(List.of("head", "headset"));
-        if (!allowed.isEmpty()) kinds.retainAll(allowed);
+        kinds.removeIf(k -> !allowed.isEmpty() && !allowed.contains(k) && !open(k) || !plugin.special.sells(k, who == null ? "leader" : who));
         if (kinds.isEmpty()) return null;
-        double[] w = kinds.stream().mapToDouble(k -> c.contains("oddities.weights." + k) ? c.getDouble("oddities.weights." + k) : 10).toArray();
+        double[] w = kinds.stream().mapToDouble(k -> c.contains("oddities.weights." + k) ? c.getDouble("oddities.weights." + k) : plugin.special.chance(k)).toArray();
         double sum = 0;
         for (double x : w) sum += x;
         if (sum <= 0) return null;
         String kind = kinds.get(PriceModel.pick(w, rng));
         used.add(kind);
         return make(kind);
+    }
+
+    /** 使用者自己的檔案，而且沒有任何商人指名要賣：每位商人都可以賣。 */
+    private boolean open(String kind) {
+        if (BUILT_IN.contains(kind) || SpecialItems.shipped(kind)) return false;
+        ConfigurationSection all = plugin.getConfig().getConfigurationSection(Folders.TYPES);
+        if (all != null) for (String t : all.getKeys(false)) if (all.getStringList(t + ".oddities").contains(kind)) return false;
+        return true;
     }
 
     /** 組件格式若因遊戲改版失效，只略過這一件，不影響商團。 */

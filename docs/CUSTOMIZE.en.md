@@ -41,7 +41,14 @@ Edit, then run `/caravan reload`. No restart and no code needed.
 
 1. **Easiest**: hold the item in game and type `/caravan add 20`.
 2. **In a file**: add `my_goods.yml` to `items/`. Copy from `example.yml`, which has nine samples. The file name becomes a new category.
-3. In `advanced.yml`, add `my_goods: 20` under `oddities.weights`, then list `my_goods` in the `oddities` of the merchants who should sell it.
+3. Type `/caravan reload` and it is on sale, no other file to edit. To tune it, put these lines at the top of `my_goods.yml`:
+
+```yaml
+chance: 20                 # how often, built-in ones are mostly 5-25, 10 if left out
+sold-by: [spice, leader]   # only these merchants, leader is the caravan leader; left out, everyone sells it
+```
+
+If `oddities.weights` in `advanced.yml` has the same name, that number wins. If you list it in the `oddities` of a merchant, only that merchant and the leader sell it.
 
 A broken item is skipped, and the console says which one and why.
 

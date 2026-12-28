@@ -86,6 +86,17 @@ final class SpecialItems {
         }
     }
 
+    static boolean shipped(String file) { return List.of(DEFAULTS).contains(file); }
+
+    /** 這一類多常出現，寫在檔案最上面的 chance。 */
+    double chance(String file) { return raw.containsKey(file) ? Math.max(0, raw.get(file).getDouble("chance", 10)) : 10; }
+
+    /** 檔案寫了 sold-by 就只有那幾種商人賣；商隊長是 leader。 */
+    boolean sells(String file, String who) {
+        List<String> only = raw.containsKey(file) ? raw.get(file).getStringList("sold-by") : List.of();
+        return only.isEmpty() || only.contains(who);
+    }
+
     /** 每件都實際做一次，把做不出來的移除並說明原因。 */
     int[] validate() {
         int good = 0, bad = 0;

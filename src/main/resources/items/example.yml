@@ -7,8 +7,11 @@
 # 新增商品：複製這個檔案改名（例如 myitems.yml），把 enabled 改成 true。
 # To add your own: copy this file (e.g. myitems.yml) and set enabled to true.
 #
-# 出現機率：advanced.yml 的 oddities.weights，沒寫的類別算 10。
-# Chance: oddities.weights in advanced.yml. Categories not listed count as 10.
+# 放進來就會賣，不用再改別的檔案。想調整的話，在檔案最上面加這兩行：
+# It is sold as soon as it is here, no other file to edit. To tune it, put these lines at the top of your file:
+#   chance: 20                # 多常出現，內建的多半是 5~25，沒寫算 10｜How often. Built-in ones are mostly 5-25, 10 if left out
+#   sold-by: [spice, leader]  # 只給這幾種商人賣，名字是 merchants 資料夾裡的代號，leader 是商隊長。沒寫就都賣
+#                             # Only these merchants sell it. Ids from the merchants folder, leader is the leader. Left out: everyone
 #
 # 測試：/caravan reload，然後 /caravan give 檔名　做不出來的商品會在後台說明原因。
 # Test: /caravan reload, then /caravan give <file>. Broken items are reported in the console.

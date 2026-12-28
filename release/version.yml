@@ -1,7 +1,7 @@
 # 插件靠這個檔案知道有沒有新版｜The plugin reads this to find new versions
-version: '2.30.1'
+version: '2.31.0'
 needs: '26.3'
-sha256: 0f8e05a3b1e33cf9499f50eb1ae9772f9c5ee01d24aa631aadfefacdd06c85d0
+sha256: 9136a7cc79433f53856e8b057ce725136a00b93e468ff3e7ea44140052168e1c
 notes:
-  zh: ["你在空島下面時，商團在地面紮營，不會紮到頭頂的島上"]
-  en: ["Under a floating island the caravan camps on the ground, not on top of the island"]
+  zh: ["附近沒人時營地先收起來，有人走近原樣擺回去", "自己的商品放進 items 就會賣"]
+  en: ["Camps are packed away while nobody is near and put back as they were", "Your own goods sell as soon as they are in items"]

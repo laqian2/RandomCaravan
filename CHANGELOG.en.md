@@ -2,6 +2,11 @@
 
 [繁體中文](CHANGELOG.md) | **English**
 
+## 2.31.0
+
+- With nobody around, a camp is packed away and no longer keeps its chunks loaded, settled ones too. It is put back as it was when someone comes near, with the same goods, sales and time left. Set the distance with `camp.sleep-distance` in `advanced.yml`, 160 by default, 0 for always out
+- Your own goods are on sale as soon as the file is in `items`, with nothing to add to `advanced.yml`. At the top of the file you can set `chance` (how often) and `sold-by` (which merchants)
+
 ## 2.30.1
 
 - Tells floating islands from the ground. When you are under an island, the caravan camps and walks on the ground below it instead of on top of the island

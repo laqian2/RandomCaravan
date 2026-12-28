@@ -60,9 +60,10 @@ final class Caravan {
     private final CaravanPlugin plugin;
     /** 正在趕路的隊形；紮營的就是 null。 */
     final March road;
-    private final List<Home.Shelf> saved;
+    /** 上次的貨架；沒有就是 null。 */
+    private List<Home.Shelf> saved;
     /** 駐點重開時沿用上次的主題，null 代表隨機。 */
-    private final String theme;
+    private String theme;
     /** 每位商人的名稱與商品種類，順序和 merchants 相同。 */
     private final List<Home.Shelf> shelves = new ArrayList<>();
     private final World world;
@@ -169,7 +170,7 @@ final class Caravan {
     private boolean mapMade;
 
     /** 貨進好、人也到齊了。 */
-    boolean ready() { return todo.isEmpty() && !working; }
+    boolean ready() { return todo.isEmpty() && !working && !asleep; }
 
     /** 到齊後才做；已經到齊就馬上做。中途被收掉就不會做。 */
     void whenReady(Runnable r) {
@@ -563,7 +564,7 @@ final class Caravan {
         int[] done = {0, 0};
         to.add(() -> {
             if (done[0]++ >= odd * 3 || done[1] >= odd) return false;
-            if (offer(recipes, () -> plugin.oddities.random(kinds, type == null ? List.of() : type.getStringList("oddities")))) done[1]++;
+            if (offer(recipes, () -> plugin.oddities.random(kinds, type == null ? null : type.getName(), type == null ? List.of() : type.getStringList("oddities")))) done[1]++;
             return true;
         });
         if (leader) {
@@ -916,6 +917,7 @@ final class Caravan {
 
     /** 回傳 true 表示該離開了。 */
     boolean tick() {
+        if (asleep) return --secondsLeft <= 0 || awaited() && !wake();
         if (!ready()) return false;
         countTrades();
         soldAnimals();
@@ -929,7 +931,65 @@ final class Caravan {
         camp.tick();
         for (TraderLlama l : llamas) if (!l.isValid()) return true;
         for (WanderingTrader t : merchants) if (!t.isValid()) return true;
-        return secondsLeft <= 0;
+        if (secondsLeft <= 0) return true;
+        double far = quiet();
+        alone = far <= 0 || road != null || busy() || someone(far) ? 0 : alone + 1;
+        if (alone >= 30) sleep();
+        return false;
+    }
+
+    // ==================== 附近沒人的時候 ====================
+
+    /** 收起來等人：貨架和時間都還在，實體和區塊放掉。 */
+    private boolean asleep;
+    /** 附近連續幾秒沒有人。 */
+    private int alone;
+
+    private double quiet() { return plugin.getConfig().getDouble("camp.sleep-distance", 160); }
+
+    private boolean someone(double far) {
+        for (Player p : world.getPlayers()) if (Visits.within(p.getLocation(), center, far)) return true;
+        return false;
+    }
+
+    /** 有人走近，而且營地那一帶已經載入了。早一點擺好，才不會在眼前冒出來。 */
+    private boolean awaited() {
+        double far = quiet();
+        if (far > 0 && !someone(Math.max(far * 0.5, far - 32))) return false;
+        for (int x = center.getBlockX() - size.w >> 4; x <= center.getBlockX() + size.w >> 4; x++)
+            for (int z = center.getBlockZ() - size.d >> 4; z <= center.getBlockZ() + size.d >> 4; z++) if (!world.isChunkLoaded(x, z)) return false;
+        return true;
+    }
+
+    private void sleep() {
+        countTrades();
+        saved = shelves();
+        theme = region == null ? null : region.id();
+        remove();
+        roles.clear();
+        posts.clear();
+        shelves.clear();
+        offered.clear();
+        counted.clear();
+        life = null;
+        watch = null;
+        alone = 0;
+        asleep = true;
+    }
+
+    /** 原樣擺回去；地方被蓋掉了就回傳 false。 */
+    private boolean wake() {
+        asleep = false;
+        try {
+            spot(0, 0);
+            plan(plugin.rng, false);
+            return true;
+        } catch (IllegalStateException e) {
+            asleep = true;
+            todo.clear();
+            remove();
+            return false;
+        }
     }
 
     /** 靠近的怪物交給護衛。 */
@@ -954,6 +1014,7 @@ final class Caravan {
 
     /** 每刻一次。 */
     void step() {
+        if (asleep) return;
         if (!ready()) {
             prepare();
             return;
@@ -1334,7 +1395,7 @@ final class Caravan {
 
     void settleDemand() {
         // 還沒開張，不能算滯銷
-        if (!ready()) return;
+        if (!ready() && !asleep) return;
         countTrades();
         for (String k : goodsKeys) if (!soldKeys.contains(k)) plugin.demand.unsold(k);
     }

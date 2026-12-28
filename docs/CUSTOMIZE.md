@@ -41,7 +41,14 @@
 
 1. **最簡單**：在遊戲裡拿著東西打 `/caravan add 20`。
 2. **寫檔案**：在 `items/` 新增 `my_goods.yml`，格式抄 `example.yml`，裡面有九種範例。檔名會自動變成一個新類別。
-3. 在 `advanced.yml` 的 `oddities.weights` 加上 `my_goods: 20`，再把 `my_goods` 寫進想賣它的商人的 `oddities`。
+3. 打 `/caravan reload` 就會開始賣，不用再改別的檔案。想調整的話，在 `my_goods.yml` 最上面加：
+
+```yaml
+chance: 20                 # 多常出現，內建的多半是 5~25，沒寫算 10
+sold-by: [spice, leader]   # 只給這幾種商人賣，leader 是商隊長；沒寫就每位都會賣
+```
+
+`advanced.yml` 的 `oddities.weights` 有寫同一個名字的話，以那邊為準。已經把它寫進某位商人的 `oddities`，就只有那位和商隊長會賣。
 
 壞掉的商品只會被略過，後台會告訴你是哪一個、哪裡錯。
 

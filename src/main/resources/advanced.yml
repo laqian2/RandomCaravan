@@ -59,6 +59,9 @@ merchants:
 # 營地布置，用不存檔的展示實體做成，離開就消失，不會改動地形
 # Camp scenery made of unsaved display entities. Nothing is built, and it vanishes with the caravan
 camp:
+  # 附近這個距離內沒人，營地就先收起來，不佔伺服器；有人走近會原樣擺回去，貨和時間都一樣。0＝一直擺著
+  # With nobody this close the camp is packed away and costs nothing. It is put back as it was when someone comes near. 0 = always out
+  sleep-distance: 160
   tents: 3                   # 最多幾頂帳篷 0~3｜Tents at most, 0-3
   tent-cloth: [green_terracotta, brown_terracotta, light_gray_terracotta]   # 帳篷顏色，方塊 ID｜Tent colors, block ids
   wagon: true                # 貨車｜Supply wagon
@@ -368,8 +371,8 @@ lucky-bag:
 
 oddities:
   per-merchant: 3            # 每個商人幾樣，不重複｜Per merchant, no repeats
-  # 類別權重，0＝不賣。名稱對應 items 資料夾的檔名，自己新增的檔案也寫在這裡
-  # Category weights, 0 = never. Names match files in the items folder, including your own
+  # 內建類別的權重，0＝不賣。名稱對應 items 資料夾的檔名。自己的檔案在檔案裡寫 chance 就好，不用寫在這裡
+  # Weights of the built-in categories, 0 = never. Names match files in the items folder. Your own files can say chance themselves
   weights:
     hat: 20                  # 造型帽子｜Hats
     food: 25                 # 造型食物｜Novelty food
