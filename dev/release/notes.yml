@@ -1,3 +1,3 @@
 notes:
-  zh: [新商品行商羅盤，拿著就指向最近的商團, 裝了路上奇遇也會賣奇遇羅盤]
-  en: ["New caravan compass that points to the nearest caravan", "Sells the encounter compass when RandomEncounters is installed"]
+  zh: [商團不會再來得那麼頻繁，兩支之間至少隔 60 分鐘]
+  en: ["Caravans come less often, at least 60 minutes apart"]

@@ -42,6 +42,6 @@ run(p,4);Caravan c=c(p);ok(c!=null&&c.road!=null&&live(WanderingTrader.class)>=3
  M.sea=false;M.hm=fl;run(p,1);ok(c(p)!=null&&c(p).road==null||live(BlockDisplay.class)<20,"boat: packed away on land "+live(BlockDisplay.class));cmd(p,a,"go","all");ok(live(BlockDisplay.class)==0,"boat: none left behind");
  M.hm=(x,y)->50;M.sea=true;cmd(p,a,"set","road.boats","off");cmd(p,a,"come","road");run(p,30);ok(c(p)==null&&p.roads.count()==1,"boat: switched off, never on water");cmd(p,a,"set","road.boats","on");M.sea=false;M.hm=fl;cmd(p,a,"go","all");
  for(int i=0;i<4;i++)cmd(p,a,"come","road");ok(p.roads.count()==3,"road: counts towards the limit");cmd(p,a,"go","all");
- cmd(p,a,"set","on-the-road","100");p.getConfig().set("spawn.chance",100);p.visits.reset();for(int i=0;i<3000;i++)p.visits.everySecond();ok(p.roads.count()>=1,"road: visits can come by road");cmd(p,a,"go","all");cmd(p,a,"set","on-the-road","0");}
+ cmd(p,a,"set","on-the-road","100");p.getConfig().set("spawn.chance",100);p.visits.reset();for(int i=0;i<9000;i++)p.visits.everySecond();ok(p.roads.count()>=1,"road: visits can come by road");cmd(p,a,"go","all");cmd(p,a,"set","on-the-road","0");}
 p.onDisable();ok(live(Mob.class)==0&&M.tickets==0,"road: nothing left behind "+live(Mob.class)+" "+M.tickets);
 }}
