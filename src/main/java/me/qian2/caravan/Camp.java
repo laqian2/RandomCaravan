@@ -344,8 +344,11 @@ final class Camp {
     // ==================== 路上的推車 ====================
 
     /** 羊駝拉的兩輪車，車頭朝 +z，原點在輪軸正下方。每一塊的原點都一樣，所以一起移動就不會散開。 */
-    void roadCart(Location at) {
+    void roadCart(Location ground) {
         int from = pieces.size();
+        // 光線看的是展示實體在哪一格。上坡時原點會滑進土裡，整台變黑，所以放高一格、造型往下畫
+        Location at = ground.clone().add(0, LIFT, 0);
+        down = LIFT;
         box(at, WOOD, 0, 0.66, 0, 1.0, 0.1, 1.7);
         for (int side = -1; side <= 1; side += 2) {
             box(at, DARK, side * 0.5, 0.86, 0, 0.07, 0.3, 1.7);
@@ -359,6 +362,7 @@ final class Camp {
         box(at, "barrel[facing=up]", -0.18, 1.0, -0.45, 0.56, 0.58, 0.56);
         box(at, "hay_block", 0.12, 0.96, 0.3, 0.62, 0.5, 0.6);
         lantern(at, 0, 0.45, -0.98, 0.42);
+        down = 0;
         cart.addAll(pieces.subList(from, pieces.size()));
         for (Entity e : cart) ((Display) e).setTeleportDuration(3);
         for (BlockDisplay w : wheels) w.setInterpolationDuration(3);
@@ -386,16 +390,21 @@ final class Camp {
     private final List<Entity> cart = new ArrayList<>();
 
     /** 每三刻叫一次，中間由玩家的遊戲自己補滑順。turn 是輪子轉了幾弧度。 */
-    void drive(Location at, double turn) {
+    void drive(Location ground, double turn) {
+        Location at = ground.clone().add(0, LIFT, 0);
         for (Entity e : cart) e.teleport(at);
         for (int i = 0; i < wheels.size(); i++) {
             BlockDisplay w = wheels.get(i);
             w.setInterpolationDelay(0);
-            w.setTransformation(shape((i < 2 ? -1 : 1) * (0.62 + i % 2 * 0.005), 0.32, 0, 0.09, 0.56, 0.56, turn % (Math.PI * 2) + i % 2 * Math.PI / 4, 0));
+            w.setTransformation(shape((i < 2 ? -1 : 1) * (0.62 + i % 2 * 0.005), 0.32 - LIFT, 0, 0.09, 0.56, 0.56, turn % (Math.PI * 2) + i % 2 * Math.PI / 4, 0));
         }
     }
 
     // ==================== 積木 ====================
+
+    private static final int LIFT = 1;
+    /** 正在擺的東西，實體比造型高多少。 */
+    private double down;
 
     private void lantern(Location at, double x, double y, double z, double size) {
         piece(at, "lantern[hanging=true]", x, y, z, size, size, size, 0, 0, true);
@@ -409,7 +418,7 @@ final class Camp {
     private void piece(Location at, String block, double x, double y, double z, double sx, double sy, double sz, double rx, double rz, boolean glow) {
         BlockDisplay d = add(at.getWorld().spawn(at, BlockDisplay.class));
         d.setBlock(Bukkit.createBlockData("minecraft:" + block));
-        d.setTransformation(shape(x, y, z, sx, sy, sz, rx, rz));
+        d.setTransformation(shape(x, y - down, z, sx, sy, sz, rx, rz));
         if (glow) d.setBrightness(new Display.Brightness(15, 15));
     }
 

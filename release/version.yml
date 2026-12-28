@@ -1,7 +1,7 @@
 # 插件靠這個檔案知道有沒有新版｜The plugin reads this to find new versions
-version: '2.31.0'
+version: '2.31.1'
 needs: '26.3'
-sha256: 9136a7cc79433f53856e8b057ce725136a00b93e468ff3e7ea44140052168e1c
+sha256: 4a7a116d57869bdd4c652a3800ecea3a828eac262b6b580bc981f991ae1036b0
 notes:
-  zh: ["附近沒人時營地先收起來，有人走近原樣擺回去", "自己的商品放進 items 就會賣"]
-  en: ["Camps are packed away while nobody is near and put back as they were", "Your own goods sell as soon as they are in items"]
+  zh: ["趕路的推車上坡時不會再變黑"]
+  en: ["The travelling cart no longer turns black going uphill"]

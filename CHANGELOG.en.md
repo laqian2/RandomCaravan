@@ -2,6 +2,10 @@
 
 [繁體中文](CHANGELOG.md) | **English**
 
+## 2.31.1
+
+- The cart of a travelling caravan could turn black going uphill. Fixed
+
 ## 2.31.0
 
 - With nobody around, a camp is packed away and no longer keeps its chunks loaded, settled ones too. It is put back as it was when someone comes near, with the same goods, sales and time left. Set the distance with `camp.sleep-distance` in `advanced.yml`, 160 by default, 0 for always out
