@@ -8,6 +8,6 @@ ok(p.special.entries("compass").size()==1,"compass: the encounter compass is hid
 boolean only=true;for(int i=0;i<200;i++)only&=p.special.pick("compass").id().equals("caravan");ok(only,"compass: never picks what cannot be made");
 ok(p.make("compass caravan")!=null,"compass: one exact item");ok(p.make("compass encounter")==null,"compass: missing plugin gives nothing");ok(p.make("compass nothing")==null&&p.make("nothing here")==null,"compass: unknown names give nothing");
 var all=p.oddities.kinds();ok(all.contains("compass"),"compass: merchants can carry it");
-int n=0;for(int i=0;i<3000;i++){var used=new HashSet<String>();var g=p.oddities.random(used,p.getConfig().getStringList("merchants.types.curio.oddities"));if(used.contains("compass"))n++;}
+int n=0;for(int i=0;i<3000;i++){var used=new HashSet<String>();var g=p.oddities.random(used,null,p.getConfig().getStringList("merchants.types.curio.oddities"));if(used.contains("compass"))n++;}
 System.out.println("INFO curio picks compass "+n/30.0+"%");ok(n>60&&n<400,"compass: not too common "+n);
 }}
