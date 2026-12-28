@@ -7,7 +7,7 @@
   <groupId>me.qian2</groupId>
   <artifactId>RandomCaravan</artifactId>
   <!-- 要跟 src/main/resources/plugin.yml 一樣 Keep in step with plugin.yml -->
-  <version>2.31.1</version>
+  <version>2.31.2</version>
   <packaging>jar</packaging>
   <name>RandomCaravan</name>
   <url>https://github.com/laqian2/RandomCaravan</url>

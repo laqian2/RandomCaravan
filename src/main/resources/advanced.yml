@@ -18,8 +18,8 @@ protect-spawners: true
 spawn:
   worlds: []                 # 世界名稱，留空＝所有主世界，地獄和終界不會去｜World names. Empty = every overworld. Never the Nether or End
   check-minutes: 10          # 每隔幾分鐘判定一次｜Minutes between rolls
-  chance: 25                 # 每次成功機率 (%)｜Chance per roll (%)
-  cooldown-minutes: 30       # 離開後至少隔多久｜Minimum wait after leaving
+  chance: 20                 # 每次成功機率 (%)｜Chance per roll (%)
+  cooldown-minutes: 60       # 離開後至少隔多久，同一個人走到別處也一樣｜Minimum wait after leaving, also for players who move elsewhere
   distance: [24, 56]         # 離玩家幾格｜Distance from the chosen player
   spacing: 400               # 兩支商團至少隔幾格｜Smallest distance between two caravans
   crowd-distance: 128        # 幾格內的玩家算同一群，每一群各自判定｜Players this close count as one group. Each group rolls on its own

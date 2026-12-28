@@ -129,7 +129,7 @@ More: [item list](docs/ITEMS.en.md), [customizing](docs/CUSTOMIZE.en.md), [chang
 ## Questions
 
 **No caravan shows up?**
-The plugin rolls every 10 minutes with a 25% chance, higher where players gather. Camps need natural ground away from buildings, or an open paved square, in the overworld. Type `/caravan come` to see one now, or `/caravan set visits many` for more visits.
+The plugin rolls every 10 minutes with a 20% chance, higher where players gather. After one leaves, the next is at least 60 minutes away. Camps need natural ground away from buildings, or an open paved square, in the overworld. Type `/caravan come` to see one now, or `/caravan set visits many` for more visits.
 
 **Didn't see the message?**
 Only players within 500 blocks get it. Set `announce.distance` to 0 in `advanced.yml` to tell everyone.

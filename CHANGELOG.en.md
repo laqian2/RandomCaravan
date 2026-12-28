@@ -2,6 +2,11 @@
 
 [繁體中文](CHANGELOG.md) | **English**
 
+## 2.31.2
+
+- Caravans came too often: ones passing by on the road never started the waiting time, so the next came soon after. Fixed. Moving elsewhere no longer skips the wait either
+- The wait is now 60 minutes instead of 30, and the chance per roll 20% instead of 25%. Numbers you changed yourself are kept. See `spawn` in `advanced.yml`
+
 ## 2.31.1
 
 - The cart of a travelling caravan could turn black going uphill. Fixed

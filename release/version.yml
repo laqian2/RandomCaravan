@@ -1,7 +1,7 @@
 # 插件靠這個檔案知道有沒有新版｜The plugin reads this to find new versions
-version: '2.31.1'
+version: '2.31.2'
 needs: '26.3'
-sha256: 4a7a116d57869bdd4c652a3800ecea3a828eac262b6b580bc981f991ae1036b0
+sha256: 9f825dc280b233366ebfcce15cc3813acab0443c79cc7f88c373865e9dbebd65
 notes:
-  zh: ["趕路的推車上坡時不會再變黑"]
-  en: ["The travelling cart no longer turns black going uphill"]
+  zh: [商團不會再來得那麼頻繁，兩支之間至少隔 60 分鐘]
+  en: ["Caravans come less often, at least 60 minutes apart"]

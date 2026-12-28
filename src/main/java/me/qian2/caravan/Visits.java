@@ -29,6 +29,8 @@ final class Visits {
     private final Map<UUID, Stay> stays = new HashMap<>();
     /** 剛有商團離開的地方，要休息一陣子。 */
     private final List<Rest> resting = new ArrayList<>();
+    /** 剛遇過商團的人，走到別的地方也要休息。趕路的商團會在很遠的地方才散，只記地點不夠。 */
+    private final Map<UUID, Long> met = new HashMap<>();
     private long now, nextCheck;
 
     Visits(CaravanPlugin plugin) { this.plugin = plugin; }
@@ -44,7 +46,15 @@ final class Visits {
         return a.getWorld().equals(b.getWorld()) && Math.hypot(a.getX() - b.getX(), a.getZ() - b.getZ()) < far;
     }
 
-    void left(Location at, double factor) { resting.add(new Rest(at, now + (long) (plugin.getConfig().getLong("spawn.cooldown-minutes", 30) * 60 * factor))); }
+    void left(Location at, double factor) { resting.add(new Rest(at, now + rest(factor))); }
+
+    private long rest(double factor) { return (long) (plugin.getConfig().getLong("spawn.cooldown-minutes", 60) * 60 * factor); }
+
+    /** 這一區的人遇到一支了：停留的時間加上休息的時間之內，不再為他們擲骰子。 */
+    private void met(List<Player> group) {
+        long until = now + Math.max(1, plugin.getConfig().getLong("stay-minutes", 12)) * 60 + rest(plugin.visitsFactor());
+        for (Player p : group) met.put(p.getUniqueId(), until);
+    }
 
     void everySecond() {
         now++;
@@ -58,6 +68,7 @@ final class Visits {
             } else s.seconds++;
         }
         resting.removeIf(r -> r.until <= now);
+        met.values().removeIf(until -> until <= now);
         if (plugin.visitsFactor() == 0 || --nextCheck > 0) return;
         nextCheck = period();
         roll();
@@ -65,7 +76,7 @@ final class Visits {
 
     /** 這一區的機率 (%)。 */
     double chance(List<Player> group) {
-        double c = plugin.getConfig().getDouble("spawn.chance", 25);
+        double c = plugin.getConfig().getDouble("spawn.chance", 20);
         c *= 1 + Math.min(4, group.size() - 1) * plugin.getConfig().getDouble("spawn.crowd-bonus", 0.4);
         long longest = 0;
         for (Player p : group) if (stays.containsKey(p.getUniqueId())) longest = Math.max(longest, stays.get(p.getUniqueId()).seconds);
@@ -99,16 +110,23 @@ final class Visits {
         Collections.shuffle(all, plugin.rng);
         for (List<Player> group : all) {
             if (full()) return;
+            // 剛遇過的人不算；同一群裡還沒遇過的照樣有機會
+            group.removeIf(p -> met.containsKey(p.getUniqueId()));
+            if (group.isEmpty()) continue;
             Location at = group.get(plugin.rng.nextInt(group.size())).getLocation();
             if (plugin.near(at, spacing()) != null || plugin.roads.near(at, spacing()) || resting.stream().anyMatch(r -> within(r.at, at, spacing()))) continue;
             if (plugin.rng.nextDouble() * 100 >= chance(group)) continue;
             // 一部分是趕路經過的，不是直接來紮營
-            if (plugin.rng.nextDouble() * 100 < plugin.getConfig().getDouble("on-the-road", 50) && plugin.roads.start(group.get(plugin.rng.nextInt(group.size())), false)) continue;
+            if (plugin.rng.nextDouble() * 100 < plugin.getConfig().getDouble("on-the-road", 50) && plugin.roads.start(group.get(plugin.rng.nextInt(group.size())), false)) {
+                met(group);
+                continue;
+            }
             int[] far = plugin.intRange("spawn.distance", 24, 56);
             CaravanPlugin.Site camp = plugin.findCamp(at, far[0], far[1]);
             if (camp == null) continue;
             try {
                 plugin.arrive(camp);
+                met(group);
             } catch (IllegalStateException e) {
                 plugin.getLogger().info("No suitable camp site this time.");
             } catch (RuntimeException | LinkageError e) {
