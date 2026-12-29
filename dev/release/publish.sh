@@ -1,0 +1,6 @@
+cd /home/claude/src; G="git -c user.name=qian2 -c user.email=344350261+laqian2@users.noreply.github.com"
+wait_ci() { for i in $(seq 40); do sleep 12; o=$(gh api "repos/laqian2/$1/actions/runs?head_sha=$2&per_page=1" --jq '.workflow_runs[0]|"\(.status) \(.conclusion)"' 2>/dev/null); case "$o" in completed*) echo "$1 $3 $o"; [ "$o" = "completed success" ]; return;; esac; done; echo "$1 $3 timeout $o"; return 1; }
+go() { r=$1 v=$2 t=$3 zh=$4 en=$5; cd /home/claude/src; cp /tmp/n/$r.jar $r/release/$r.jar; python3 /tmp/ver.py $r $v "$zh" "$en" >/dev/null || return 1; cd $r; git add -A; if git log -1 --format=%s | grep -q "^$v"; then $G commit -q --amend --no-edit; else $G commit -qm "$v: $t"; fi
+ git push -q -f origin HEAD:refs/heads/v$v 2>&1 | grep -i error; h=$(git rev-parse HEAD); wait_ci $r $h branch || return 1; git fetch -q; [ "$(git rev-list --count HEAD..origin/main)" = 0 ] || { echo "$r main moved"; return 1; }; git push -q origin HEAD:main 2>&1 | grep -i error; wait_ci $r $h main; echo "$r pushed $(git rev-parse --short origin/main)"; }
+go RandomEvents 1.20.2 "woodpeckers that fly in stay lit" "飛過來才停上樹幹的啄木鳥也不會變黑" "Woodpeckers that fly in before landing no longer turn black either"
+echo PUBDONE

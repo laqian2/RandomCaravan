@@ -1,0 +1,2 @@
+cd /home/claude/src; bash RandomEvents/dev/build.sh /home/claude/sv 2>&1 | grep -i error; bash RandomEncounters/dev/build.sh /home/claude/sv 2>&1|grep -i error; bash /tmp/bjar2.sh 2>&1 | grep -i error; cp /tmp/fr/release/RandomCaravan.jar /tmp/rc.jar; bash /tmp/fj2.sh 2>&1 | grep -i error
+cp RandomEvents/target/RandomEvents.jar RandomEncounters/target/RandomEncounters.jar /tmp/rc.jar /tmp/RandomFishing.jar /tmp/n/; mv /tmp/n/rc.jar /tmp/n/RandomCaravan.jar; cp /tmp/n/*.jar /tmp/nj/; ls -la --time-sort=yes /tmp/n 2>/dev/null || ls -lat /tmp/n

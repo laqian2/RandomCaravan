@@ -1,0 +1,1 @@
+cd /home/claude/src; for r in RandomEvents RandomCaravan RandomFishing RandomEncounters; do git -C $r fetch -q; echo $r $(git -C $r show origin/main:release/version.yml | grep -E "^version|^sha" | tr '\n' ' ') $(git -C $r show origin/main:release/$r.jar | sha256sum | cut -c1-12) $(git -C $r rev-parse --short origin/main); done

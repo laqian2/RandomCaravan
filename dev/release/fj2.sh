@@ -1,0 +1,3 @@
+set -e; cd /home/claude/src/RandomFishing; J=/usr/lib/jvm/java-25-openjdk-amd64/bin; T=/tmp/fj; rm -rf $T; mkdir -p $T/source
+$J/javac -nowarn -proc:none --release 21 -encoding UTF-8 -cp "$(ls /home/claude/sv/bundler/libraries/*.jar | tr "\n" ":"):/tmp/rc.jar" -d $T $(find src/main/java -name '*.java') 2>&1 | grep -v ^Note || true
+cp -r src/main/java/* $T/source/; cp -r src/main/resources/. LICENSE $T/; printf 'paperweight-mappings-namespace: mojang\n' > /tmp/fm; rm -f /tmp/RandomFishing.jar; (cd $T; $J/jar --create --file /tmp/RandomFishing.jar --manifest /tmp/fm --date 2026-01-01T00:00:00Z .); true
